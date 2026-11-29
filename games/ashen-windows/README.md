@@ -10,7 +10,7 @@ The world is drawn in charcoal greys. Colour belongs to people: each survivor's 
 
 Everything (art, animation, music and sound) is generated in code. The game is one self-contained `index.html` with no downloads, no network requests and no tracking. It runs offline and in any modern browser, on desktop or mobile.
 
-**Version 1.4.0.** See [CHANGELOG.md](CHANGELOG.md) for what is new.
+**Version 1.5.0.** See [CHANGELOG.md](CHANGELOG.md) for what is new.
 
 **Player's Guide:** [Ashen-Windows-Players-Guide.pdf](Ashen-Windows-Players-Guide.pdf) covers controls, modes, settings, every recipe, item, enemy and hazard, the site layouts, a story walkthrough, all 50 Long Walk levels and the release notes. The game links to it from the JORJ splash screen, the title menu and the pause menu.
 

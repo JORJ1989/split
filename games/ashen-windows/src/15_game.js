@@ -146,7 +146,7 @@ function crash(e) {
 }
 function boot() {
   const canvas = document.getElementById('c');
-  Save.load(); Parts.init(); Floaters.init(); Input.init(canvas); Render.init(canvas); wire();
+  hookWorkshop(); Save.load(); Parts.init(); Floaters.init(); Input.init(canvas); Render.init(canvas); wire();
   window.addEventListener('resize', () => Render.resize());
   window.addEventListener('orientationchange', () => setTimeout(() => Render.resize(), 200));
   window.addEventListener('blur', () => Game.onBlur());
@@ -181,6 +181,6 @@ function boot() {
   }
   requestAnimationFrame(frame);
 }
-if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', boot); else boot();
+if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', boot); else setTimeout(boot, 0);   // later files must finish first
 
 })();

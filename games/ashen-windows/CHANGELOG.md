@@ -1,5 +1,19 @@
 # Changelog
 
+## 1.5.0
+
+More to do, and somewhere to go between nights. New code is in `src/15_exD_workshop.js`.
+
+- **Cellar Workshop:** a storage locker, workbench and generator, opened from the title screen, dawn reports, results, between chain rounds and Long Walk levels, and from the cellar during a day at home. The locker lasts across runs and modes. Goods move to and from a campaign at a dawn report, or from the title and results screens.
+- **Generator:** build it, fuel it (1 fuel lasts 3 nights), then add a battery charger, heating coil, water still and grow lamp.
+- **Side jobs** with locker rewards on sorties, home days and nights, Hot Meal, Ledger Winter, the Night Market and The Long Walk.
+- **Scavenging sites:** salvage heaps, a strongbox and a fuse box.
+- **At home:** repair chores by day and during night watches.
+- **The Long Walk:** two parts crates and three bonus goals on every level.
+- All Unlocked games pay nothing into the locker. The daily challenge gets no generator bonuses.
+
+The Player's Guide PDF still describes 1.4.0.
+
 ## 1.4.0
 
 This round adds an **All Unlocked** mode, black and white, film grain and VHS **screen filters**, slows the player down (with every timing that depended on speed retuned so it all stays beatable), and makes **1000 improvements to the player sprites and their animations**, listed one by one below. New code lives in `src/15_exA_sprites.js` (the sprite and animation overhaul) `src/15_exB_unlocked.js` (All Unlocked) and `src/15_exC_filters.js` (screen filters).

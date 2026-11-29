@@ -5,7 +5,7 @@
 /* ==========================================================================
    SECTION 1: CONSTANTS AND CONFIG
    ========================================================================== */
-const VERSION = '1.4.0';
+const VERSION = '1.5.0';
 const W = 960, H = 540;                       // logical resolution (16:9)
 const DEBUG = /[?&]debug\b/.test(location.search);
 
