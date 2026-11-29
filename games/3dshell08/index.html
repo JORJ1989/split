@@ -1,0 +1,937 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>Game VI</title>
+<style>
+  html, body { margin:0; height:100%; overflow:hidden; background:#0b1020; font-family: system-ui, -apple-system, Segoe UI, Roboto, sans-serif; color:#eef3ff; user-select:none; }
+  canvas { position:fixed; inset:0; width:100%; height:100%; display:block; cursor:grab; }
+  canvas:active { cursor:grabbing; }
+  #hud { position:fixed; top:14px; left:14px; font-size:18px; font-weight:600; text-shadow:0 2px 6px #000; pointer-events:none; }
+  #hud .hint { font-size:13px; font-weight:400; opacity:.75; margin-top:6px; }
+  #pauseBtn { position:fixed; top:14px; right:14px; padding:8px 14px; font:600 14px system-ui, sans-serif; color:#eef3ff; background:rgba(20,30,55,.85); border:1px solid #4a6fb5; border-radius:8px; cursor:pointer; }
+  #pauseBtn:hover { background:rgba(40,60,100,.95); }
+  #menu { position:fixed; inset:0; display:none; align-items:center; justify-content:center; background:rgba(5,8,18,.6); backdrop-filter:blur(3px); }
+  #menu.open { display:flex; }
+  .card { background:rgba(18,26,48,.96); border:1px solid #3a5a9a; border-radius:14px; padding:28px 32px; min-width:300px; max-width:90vw; text-align:center; box-shadow:0 20px 60px rgba(0,0,0,.5); }
+  .card h1 { margin:0 0 18px; font-size:28px; letter-spacing:2px; }
+  .card button { display:block; width:100%; margin:10px 0; padding:11px; font:600 16px system-ui, sans-serif; color:#fff; background:#2d5bd6; border:0; border-radius:9px; cursor:pointer; }
+  .card button:hover, .card button:focus-visible { background:#3d6df0; outline:2px solid #9bb8ff; outline-offset:2px; }
+  .card button.secondary { background:#243352; }
+  .card button.secondary:hover, .card button.secondary:focus-visible { background:#2f4470; }
+  .bindRow { display:flex; justify-content:space-between; align-items:center; gap:12px; margin:6px 0; text-align:left; font-size:14px; }
+  .bindRow button { display:inline-block; width:auto; min-width:130px; margin:0; padding:6px 10px; font-size:13px; }
+  .row { display:flex; justify-content:space-between; align-items:center; gap:10px; margin:12px 0 4px; font-size:14px; }
+  #debug { position:fixed; left:14px; bottom:14px; display:none; padding:12px 14px; background:rgba(0,0,0,.75); border:1px solid #2f8f5b; border-radius:10px; font:13px/1.45 ui-monospace, Menlo, Consolas, monospace; color:#b9ffd6; min-width:270px; }
+  #debug.on { display:block; }
+  #debug pre { margin:0 0 8px; white-space:pre; }
+  #debug label { display:flex; align-items:center; justify-content:space-between; gap:8px; margin-top:6px; color:#dfffea; }
+</style>
+<script type="importmap">
+{ "imports": {
+    "three": "https://unpkg.com/three@0.160.0/build/three.module.js",
+    "three/addons/": "https://unpkg.com/three@0.160.0/examples/jsm/"
+} }
+</script>
+</head>
+<body>
+
+<div id="hud">
+  <div id="hudText"></div>
+  <div class="hint">Move · Shift sprint · Space jump · Drag or right stick to look · Wheel zoom · C recenter · P / Esc pause</div>
+</div>
+
+<button id="pauseBtn">❚❚ Pause</button>
+
+<div id="menu">
+  <div class="card" id="mainCard">
+    <h1 id="menuTitle">PAUSED</h1>
+    <button id="btnResume">Resume</button>
+    <button id="btnControls" class="secondary">Controls</button>
+    <button id="btnDebug" class="secondary">Debug Mode: OFF</button>
+    <button id="btnRestart" class="secondary">Restart</button>
+  </div>
+  <div class="card" id="controlsCard" style="display:none">
+    <h1>Controls</h1>
+    <div id="bindList"></div>
+    <div class="row">
+      <span>Mouse sensitivity</span>
+      <span><input type="range" id="sens" min="0.5" max="2" step="0.1" value="1" /> <span id="sensVal">1.0</span></span>
+    </div>
+    <button id="btnInvert" class="secondary">Invert vertical look: OFF</button>
+    <button id="btnResetBind" class="secondary">Reset controls</button>
+    <button id="btnBack">Back</button>
+  </div>
+</div>
+
+<div id="debug">
+  <pre id="debugText"></pre>
+  <label>Wireframe <input type="checkbox" id="dbgWire" /></label>
+  <label>Show colliders <input type="checkbox" id="dbgCol" checked /></label>
+  <label>Bloom <input type="checkbox" id="dbgBloom" checked /></label>
+  <label>Shadows <input type="checkbox" id="dbgShadow" checked /></label>
+  <label>Time scale <span><input type="range" id="dbgTs" min="0.1" max="2" step="0.1" value="1" /> <span id="dbgTsVal">1.0x</span></span></label>
+</div>
+
+<script type="module">
+import * as THREE from 'three';
+import { EffectComposer } from 'three/addons/postprocessing/EffectComposer.js';
+import { RenderPass } from 'three/addons/postprocessing/RenderPass.js';
+import { UnrealBloomPass } from 'three/addons/postprocessing/UnrealBloomPass.js';
+import { OutputPass } from 'three/addons/postprocessing/OutputPass.js';
+
+const $ = (id) => document.getElementById(id);
+const clamp = (v, lo, hi) => Math.max(lo, Math.min(hi, v));
+const wrapAngle = (a) => ((a + Math.PI) % (2 * Math.PI) + 2 * Math.PI) % (2 * Math.PI) - Math.PI;
+
+// ---------- world scale ----------
+// The arena is 100x the previous area (80x80 -> 800x800) and holds 100x the objects,
+// so the object density per square unit is unchanged.
+const WORLD = 400;               // half-size of the arena
+const OBJECT_COUNT = 1600;       // previously 16
+const GEM_TOTAL = 1200;          // previously 12
+const GEM_GOAL = 100;            // collect this many to win
+const PW = 0.4, PH = 1.4;        // player half width / height
+const GRAVITY = -28, MOVE_SPEED = 7.5, SPRINT_MULT = 1.7, JUMP_SPEED = 10.5;
+const COYOTE_TIME = 0.12, JUMP_BUFFER = 0.12;
+const STICK_DEADZONE = 0.15;
+
+// ---------- settings & key bindings ----------
+const DEFAULT_BINDINGS = {
+  forward: ['KeyW', 'ArrowUp'],
+  back: ['KeyS', 'ArrowDown'],
+  left: ['KeyA', 'ArrowLeft'],
+  right: ['KeyD', 'ArrowRight'],
+  jump: ['Space'],
+  sprint: ['ShiftLeft', 'ShiftRight'],
+  camLeft: ['KeyQ'],
+  camRight: ['KeyE'],
+  camUp: ['KeyR'],
+  camDown: ['KeyF'],
+  recenter: ['KeyC'],
+  pause: ['KeyP', 'Escape'],
+};
+const ACTION_LABELS = {
+  forward: 'Move forward', back: 'Move back', left: 'Strafe left', right: 'Strafe right',
+  jump: 'Jump', sprint: 'Sprint', camLeft: 'Camera left', camRight: 'Camera right',
+  camUp: 'Camera up', camDown: 'Camera down', recenter: 'Recenter camera', pause: 'Pause',
+};
+
+const settings = { bindings: structuredClone(DEFAULT_BINDINGS), invertY: false, sens: 1 };
+try {
+  const saved = JSON.parse(localStorage.getItem('gameVI.settings') || 'null');
+  if (saved) {
+    if (saved.bindings) for (const k in saved.bindings) if (k in DEFAULT_BINDINGS) settings.bindings[k] = saved.bindings[k];
+    if (typeof saved.invertY === 'boolean') settings.invertY = saved.invertY;
+    if (typeof saved.sens === 'number') settings.sens = clamp(saved.sens, 0.5, 2);
+  }
+} catch (e) { /* storage unavailable: use defaults */ }
+function saveSettings() {
+  try { localStorage.setItem('gameVI.settings', JSON.stringify(settings)); } catch (e) { /* ignore */ }
+}
+function keyName(code) {
+  return code.replace(/^(Key|Digit)/, '').replace(/^Arrow/, 'Arrow ').replace(/^Shift/, 'Shift ').replace(/^Control/, 'Ctrl ').replace(/^Alt/, 'Alt ');
+}
+
+// ---------- state ----------
+const state = { paused:false, won:false, debug:false, timeScale:1, time:0, gems:0, rebinding:null, bloom:true, shadows:true };
+const keys = {};
+const inputPrev = { jump:false };
+let controlsOpen = false;
+let last = performance.now();
+
+// camera
+let camYaw = 0, camPitch = 0.33, camZoom = 8, camZoomTarget = 8, recenterTimer = 0;
+const CAM_PITCH_MIN = 0.05, CAM_PITCH_MAX = 1.2, CAM_ZOOM_MIN = 3, CAM_ZOOM_MAX = 16;
+
+// pointer look accumulators
+let dragging = false, dragDistance = 0, lookDX = 0, lookDY = 0;
+
+// ---------- renderer ----------
+const renderer = new THREE.WebGLRenderer({ antialias:true, powerPreference:'high-performance' });
+renderer.setPixelRatio(Math.min(window.devicePixelRatio, 2));
+renderer.setSize(window.innerWidth, window.innerHeight);
+renderer.shadowMap.enabled = true;
+renderer.shadowMap.type = THREE.PCFSoftShadowMap;
+renderer.toneMapping = THREE.ACESFilmicToneMapping;
+renderer.toneMappingExposure = 1.1;
+renderer.info.autoReset = false;       // we reset once per frame so the debug counts cover all passes
+document.body.prepend(renderer.domElement);
+const canvas = renderer.domElement;
+
+// post-processing: scene -> bloom -> output (tone map + sRGB)
+const scene = new THREE.Scene();
+const camera = new THREE.PerspectiveCamera(60, window.innerWidth / window.innerHeight, 0.1, 2000);
+const composer = new EffectComposer(renderer);
+composer.addPass(new RenderPass(scene, camera));
+const bloom = new UnrealBloomPass(new THREE.Vector2(window.innerWidth, window.innerHeight), 0.5, 0.45, 0.85);
+composer.addPass(bloom);
+composer.addPass(new OutputPass());
+
+// sky: vertical gradient dome that follows the camera
+const sky = new THREE.Mesh(
+  new THREE.SphereGeometry(1500, 32, 16),
+  new THREE.ShaderMaterial({
+    side: THREE.BackSide,
+    depthWrite: false,
+    uniforms: {
+      top: { value: new THREE.Color(0x14204a) },
+      horizon: { value: new THREE.Color(0x2a4470) },
+      bottom: { value: new THREE.Color(0x0b1020) },
+    },
+    vertexShader: `
+      varying vec3 vDir;
+      void main() {
+        vDir = normalize(position);
+        gl_Position = projectionMatrix * modelViewMatrix * vec4(position, 1.0);
+      }`,
+    fragmentShader: `
+      uniform vec3 top; uniform vec3 horizon; uniform vec3 bottom;
+      varying vec3 vDir;
+      void main() {
+        float h = vDir.y;
+        vec3 c = h > 0.0 ? mix(horizon, top, smoothstep(0.0, 0.6, h))
+                         : mix(horizon, bottom, smoothstep(0.0, -0.3, h));
+        gl_FragColor = vec4(c, 1.0);
+      }`,
+  })
+);
+scene.add(sky);
+scene.fog = new THREE.Fog(0x2a4470, 80, 320);
+
+scene.add(new THREE.HemisphereLight(0x9fb8ff, 0x203040, 0.9));
+const sun = new THREE.DirectionalLight(0xffffff, 1.2);
+sun.castShadow = true;
+sun.shadow.mapSize.set(2048, 2048);
+sun.shadow.bias = -0.0004;
+sun.shadow.normalBias = 0.03;
+Object.assign(sun.shadow.camera, { left:-30, right:30, top:30, bottom:-30, near:1, far:90 });
+scene.add(sun);
+scene.add(sun.target);
+
+const floor = new THREE.Mesh(
+  new THREE.PlaneGeometry(WORLD * 2, WORLD * 2),
+  new THREE.MeshStandardMaterial({ color:0x1d2a3f, roughness:0.9 })
+);
+floor.rotation.x = -Math.PI / 2;
+floor.position.y = -0.05;               // sits below the grid and every object's base
+floor.receiveShadow = true;
+scene.add(floor);
+const grid = new THREE.GridHelper(WORLD * 2, 160, 0x3a5fa0, 0x22324f);
+grid.position.y = 0;
+scene.add(grid);
+
+// ---------- obstacles (instanced, seeded) ----------
+const obstacles = [];          // Box3 colliders for every solid object (including walls)
+const colliderInfo = [];       // same order: used to draw the collider debug lines
+const allMats = [];            // materials that take the wireframe toggle
+const boxGeo = new THREE.BoxGeometry(1, 1, 1);
+const wallMat = new THREE.MeshStandardMaterial({ color:0x223355, roughness:0.7 });
+allMats.push(wallMat);
+
+function addWall(x, z, w, h, d) {
+  const mesh = new THREE.Mesh(boxGeo, wallMat);
+  mesh.scale.set(w, h, d);
+  mesh.position.set(x, h / 2, z);
+  mesh.castShadow = true;
+  mesh.receiveShadow = true;
+  scene.add(mesh);
+  addCollider(x - w / 2, 0, z - d / 2, x + w / 2, h, z + d / 2);
+}
+function addCollider(x0, y0, z0, x1, y1, z1) {
+  const b = new THREE.Box3(new THREE.Vector3(x0, y0, z0), new THREE.Vector3(x1, y1, z1));
+  obstacles.push(b);
+  colliderInfo.push(b);
+}
+
+// deterministic PRNG so the layout is identical on every load
+function mulberry32(seed) {
+  return function () {
+    seed |= 0; seed = seed + 0x6D2B79F5 | 0;
+    let t = Math.imul(seed ^ seed >>> 15, 1 | seed);
+    t = t + Math.imul(t ^ t >>> 7, 61 | t) ^ t;
+    return ((t ^ t >>> 14) >>> 0) / 4294967296;
+  };
+}
+const rnd = mulberry32(1337);
+
+const PALETTE = [0x7a5cff, 0x3fb8a0, 0xff7a59, 0xe0c04a, 0x5aa9ff, 0xff5ac8, 0x9ad0ff, 0xb0a0ff];
+const ROCK_PALETTE = [0x6b6f7a, 0x7c7468, 0x5e6470];
+
+// generate instances, rejecting overlaps and keeping the spawn clear
+const items = { box: [], pillar: [], rock: [] };
+const placed = [];
+let attempts = 0, count = 0;
+while (count < OBJECT_COUNT && attempts < OBJECT_COUNT * 40) {
+  attempts++;
+  const x = (rnd() * 2 - 1) * (WORLD - 15);
+  const z = (rnd() * 2 - 1) * (WORLD - 15);
+  if (Math.hypot(x, z) < 8) continue;
+
+  const k = rnd();
+  let type, reach, it;
+  if (k < 0.5) {
+    type = 'box';
+    const sx = 1.5 + rnd() * 4, sz = 1.5 + rnd() * 4, sy = 1 + rnd() * 5;
+    reach = Math.hypot(sx, sz) / 2;
+    it = { x, z, sx, sy, sz, rot:0, hx:sx / 2, hz:sz / 2, top:sy, color:PALETTE[Math.floor(rnd() * PALETTE.length)] };
+  } else if (k < 0.75) {
+    type = 'pillar';
+    const r = 0.5 + rnd() * 0.8, sy = 2 + rnd() * 6;
+    reach = r;
+    it = { x, z, sx:r, sy, sz:r, rot:0, hx:r, hz:r, top:sy, color:PALETTE[Math.floor(rnd() * PALETTE.length)] };
+  } else {
+    type = 'rock';
+    const r = 0.8 + rnd() * 1.6, sy = r * 0.8;
+    reach = r;
+    it = { x, z, sx:r, sy, sz:r, rot:rnd() * Math.PI * 2, hx:r, hz:r, top:sy * 2, color:ROCK_PALETTE[Math.floor(rnd() * ROCK_PALETTE.length)] };
+  }
+
+  if (placed.some(p => Math.hypot(p.x - x, p.z - z) < p.reach + reach + 0.5)) continue;
+  placed.push({ x, z, reach });
+  items[type].push(it);
+  count++;
+}
+
+const rockMat = new THREE.MeshStandardMaterial({ roughness:0.95, flatShading:true });
+const solidMat = new THREE.MeshStandardMaterial({ roughness:0.6 });
+allMats.push(rockMat, solidMat);
+
+const _m = new THREE.Matrix4(), _q = new THREE.Quaternion(), _e = new THREE.Euler();
+const _p = new THREE.Vector3(), _s = new THREE.Vector3(), _c = new THREE.Color();
+
+function makeInstanced(geo, mat, list, yOf) {
+  const im = new THREE.InstancedMesh(geo, mat, list.length);
+  list.forEach((o, i) => {
+    _q.setFromEuler(_e.set(0, o.rot, 0));
+    _m.compose(_p.set(o.x, yOf(o), o.z), _q, _s.set(o.sx, o.sy, o.sz));
+    im.setMatrixAt(i, _m);
+    im.setColorAt(i, _c.setHex(o.color));
+  });
+  im.instanceMatrix.needsUpdate = true;
+  if (im.instanceColor) im.instanceColor.needsUpdate = true;
+  im.castShadow = true;
+  im.receiveShadow = true;
+  scene.add(im);
+  return im;
+}
+
+// box: unit cube, centred on its height; pillar: unit cylinder; rock: squashed icosphere sitting on the ground
+makeInstanced(boxGeo, solidMat, items.box, (o) => o.sy / 2);
+makeInstanced(new THREE.CylinderGeometry(1, 1, 1, 14), solidMat, items.pillar, (o) => o.sy / 2);
+makeInstanced(new THREE.IcosahedronGeometry(1, 1), rockMat, items.rock, (o) => o.sy);
+
+for (const list of Object.values(items)) {
+  for (const o of list) addCollider(o.x - o.hx, 0, o.z - o.hz, o.x + o.hx, o.top, o.z + o.hz);
+}
+
+// arena walls
+addWall(0, -WORLD, WORLD * 2, 4, 1);
+addWall(0,  WORLD, WORLD * 2, 4, 1);
+addWall(-WORLD, 0, 1, 4, WORLD * 2);
+addWall(WORLD, 0, 1, 4, WORLD * 2);
+
+// ---------- gems (single instanced mesh) ----------
+const gemGeo = new THREE.OctahedronGeometry(0.45);
+const gemMat = new THREE.MeshStandardMaterial({ color:0xffd23f, emissive:0x8a5a00, emissiveIntensity:0.9, metalness:0.3, roughness:0.2 });
+allMats.push(gemMat);
+const gemIM = new THREE.InstancedMesh(gemGeo, gemMat, GEM_TOTAL);
+scene.add(gemIM);
+const gems = [];
+
+function freeSpot() {
+  for (let i = 0; i < 300; i++) {
+    const x = (rnd() * 2 - 1) * (WORLD - 20);
+    const z = (rnd() * 2 - 1) * (WORLD - 20);
+    if (Math.hypot(x, z) < 4) continue;
+    const clear = obstacles.every(b => x < b.min.x - 1 || x > b.max.x + 1 || z < b.min.z - 1 || z > b.max.z + 1);
+    if (clear) return [x, z];
+  }
+  return [0, 20];
+}
+for (let i = 0; i < GEM_TOTAL; i++) {
+  const [x, z] = freeSpot();
+  gems.push({ x, z, phase: rnd() * Math.PI * 2, taken: false });
+}
+
+const dummy = new THREE.Object3D();
+function gemY(g, t) { return 1.1 + Math.sin(t * 2 + g.phase) * 0.2; }
+function writeGemMatrices(t) {
+  for (let i = 0; i < gems.length; i++) {
+    const g = gems[i];
+    dummy.position.set(g.x, gemY(g, t), g.z);
+    dummy.rotation.y = t * 2.5 + g.phase;
+    dummy.scale.setScalar(g.taken ? 0 : 1);
+    dummy.updateMatrix();
+    gemIM.setMatrixAt(i, dummy.matrix);
+  }
+  gemIM.instanceMatrix.needsUpdate = true;
+}
+
+// ---------- collect particles ----------
+const PART = 320;
+const partPos = new Float32Array(PART * 3);
+const partVel = new Float32Array(PART * 3);
+const partLife = new Float32Array(PART);
+let partCursor = 0;
+for (let i = 0; i < PART; i++) partPos[i * 3 + 1] = -1000;
+const partGeo = new THREE.BufferGeometry();
+partGeo.setAttribute('position', new THREE.BufferAttribute(partPos, 3));
+const partMat = new THREE.PointsMaterial({ color:0xffd23f, size:0.25, transparent:true, opacity:0.95, depthWrite:false, blending:THREE.AdditiveBlending });
+const points = new THREE.Points(partGeo, partMat);
+points.frustumCulled = false;
+scene.add(points);
+
+function burst(x, y, z) {
+  for (let n = 0; n < 16; n++) {
+    const i = partCursor;
+    partCursor = (partCursor + 1) % PART;
+    partPos[i * 3] = x; partPos[i * 3 + 1] = y; partPos[i * 3 + 2] = z;
+    partVel[i * 3] = (Math.random() - 0.5) * 6;
+    partVel[i * 3 + 1] = 3 + Math.random() * 4;
+    partVel[i * 3 + 2] = (Math.random() - 0.5) * 6;
+    partLife[i] = 0.8;
+  }
+}
+function updateParticles(dt) {
+  for (let i = 0; i < PART; i++) {
+    if (partLife[i] <= 0) continue;
+    partLife[i] -= dt;
+    partVel[i * 3 + 1] -= 14 * dt;
+    for (let k = 0; k < 3; k++) partPos[i * 3 + k] += partVel[i * 3 + k] * dt;
+    if (partLife[i] <= 0) partPos[i * 3 + 1] = -1000;
+  }
+  partGeo.attributes.position.needsUpdate = true;
+}
+
+// ---------- player ----------
+const playerGroup = new THREE.Group();
+scene.add(playerGroup);
+const bodyMat = new THREE.MeshStandardMaterial({ color:0x4dd0ff, roughness:0.4 });
+const noseMat = new THREE.MeshStandardMaterial({ color:0xffffff });
+allMats.push(bodyMat, noseMat);
+const body = new THREE.Mesh(new THREE.BoxGeometry(0.8, PH, 0.8), bodyMat);
+body.position.y = PH / 2;
+body.castShadow = true;
+const nose = new THREE.Mesh(new THREE.ConeGeometry(0.18, 0.4, 8), noseMat);
+nose.rotation.x = Math.PI / 2;
+nose.position.set(0, 1.1, 0.6);
+playerGroup.add(body, nose);
+
+const player = { pos:new THREE.Vector3(), vel:new THREE.Vector3(), grounded:false, facing:0, coyote:0, jumpBuffer:0 };
+const playerBox = new THREE.Box3();
+
+// collider debug: one batched LineSegments for every solid (was one helper per object)
+function boxEdgeVerts(b, out) {
+  const a = b.min, c = b.max;
+  const p = [
+    [a.x, a.y, a.z], [c.x, a.y, a.z], [c.x, a.y, c.z], [a.x, a.y, c.z],
+    [a.x, c.y, a.z], [c.x, c.y, a.z], [c.x, c.y, c.z], [a.x, c.y, c.z],
+  ];
+  const edges = [[0,1],[1,2],[2,3],[3,0],[4,5],[5,6],[6,7],[7,4],[0,4],[1,5],[2,6],[3,7]];
+  for (const [i, j] of edges) out.push(...p[i], ...p[j]);
+}
+const colliderVerts = [];
+for (const b of colliderInfo) boxEdgeVerts(b, colliderVerts);
+const colliderGeo = new THREE.BufferGeometry();
+colliderGeo.setAttribute('position', new THREE.Float32BufferAttribute(colliderVerts, 3));
+const colliderLines = new THREE.LineSegments(colliderGeo, new THREE.LineBasicMaterial({ color:0xff3366 }));
+colliderLines.visible = false;
+scene.add(colliderLines);
+const playerHelper = new THREE.Box3Helper(playerBox, 0x00ff88);
+playerHelper.visible = false;
+scene.add(playerHelper);
+
+// ---------- input ----------
+function down(action) {
+  return settings.bindings[action].some(code => keys[code]);
+}
+
+const prevBtn = [];
+function dz(v) {
+  const a = Math.abs(v);
+  return a < STICK_DEADZONE ? 0 : Math.sign(v) * (a - STICK_DEADZONE) / (1 - STICK_DEADZONE);
+}
+function readGamepad() {
+  const out = { connected:false, lx:0, ly:0, rx:0, ry:0, jumpHeld:false, sprint:false, edge:{} };
+  const pads = navigator.getGamepads ? [...navigator.getGamepads()] : [];
+  const pad = pads.find(p => p && p.connected);
+  if (!pad) { prevBtn.length = 0; return out; }
+  out.connected = true;
+  out.lx = dz(pad.axes[0] || 0);
+  out.ly = dz(pad.axes[1] || 0);
+  out.rx = dz(pad.axes[2] || 0);
+  out.ry = dz(pad.axes[3] || 0);
+  const pressed = (i) => !!(pad.buttons[i] && pad.buttons[i].pressed);
+  out.jumpHeld = pressed(0);
+  out.sprint = pressed(5);
+  for (const i of [0, 1, 8, 9, 12, 13]) {
+    const now = pressed(i);
+    out.edge[i] = now && !prevBtn[i];
+    prevBtn[i] = now;
+  }
+  return out;
+}
+
+function getInput(gp) {
+  const kbF = (down('forward') ? 1 : 0) - (down('back') ? 1 : 0);
+  const kbR = (down('right') ? 1 : 0) - (down('left') ? 1 : 0);
+  const jumpHeld = down('jump') || gp.jumpHeld;
+  const out = {
+    f: clamp(kbF - gp.ly, -1, 1),
+    r: clamp(kbR + gp.lx, -1, 1),
+    jumpHeld,
+    jumpPressed: jumpHeld && !inputPrev.jump,
+    sprint: down('sprint') || gp.sprint,
+  };
+  inputPrev.jump = jumpHeld;
+  return out;
+}
+
+// ---------- physics ----------
+function resolveCollisions() {
+  const p = player.pos;
+  for (let pass = 0; pass < 2; pass++) {
+    for (const b of obstacles) {
+      const ox = Math.min(p.x + PW, b.max.x) - Math.max(p.x - PW, b.min.x);
+      const oy = Math.min(p.y + PH, b.max.y) - Math.max(p.y, b.min.y);
+      const oz = Math.min(p.z + PW, b.max.z) - Math.max(p.z - PW, b.min.z);
+      if (ox <= 0 || oy <= 0 || oz <= 0) continue;
+
+      if (oy <= ox && oy <= oz) {
+        const midY = (b.min.y + b.max.y) / 2;
+        if (p.y + PH / 2 > midY) {
+          p.y = b.max.y;
+          if (player.vel.y <= 0) { player.vel.y = 0; player.grounded = true; }
+        } else {
+          p.y = b.min.y - PH;
+          if (player.vel.y > 0) player.vel.y = 0;
+        }
+      } else if (ox < oz) {
+        const cx = (b.min.x + b.max.x) / 2;
+        p.x += p.x < cx ? -ox : ox;
+        player.vel.x = 0;
+      } else {
+        const cz = (b.min.z + b.max.z) / 2;
+        p.z += p.z < cz ? -oz : oz;
+        player.vel.z = 0;
+      }
+    }
+  }
+}
+
+function updatePlayer(dt, inp) {
+  player.coyote = player.grounded ? COYOTE_TIME : player.coyote - dt;
+  if (inp.jumpPressed) player.jumpBuffer = JUMP_BUFFER;
+  else player.jumpBuffer -= dt;
+
+  if (player.jumpBuffer > 0 && player.coyote > 0) {
+    player.vel.y = JUMP_SPEED;
+    player.grounded = false;
+    player.coyote = 0;
+    player.jumpBuffer = 0;
+  }
+
+  const s = Math.sin(camYaw), c = Math.cos(camYaw);
+  const wx = -s * inp.f + c * inp.r;
+  const wz = -c * inp.f - s * inp.r;
+  const len = Math.hypot(wx, wz);
+  const mag = Math.min(1, Math.hypot(inp.f, inp.r));
+
+  if (len > 0.001 && mag > 0.01) {
+    const target = Math.atan2(wx, wz);
+    player.facing += wrapAngle(target - player.facing) * Math.min(1, dt * 12);
+  }
+
+  const speed = MOVE_SPEED * (inp.sprint ? SPRINT_MULT : 1) * mag;
+  const tvx = len > 0.001 ? (wx / len) * speed : 0;
+  const tvz = len > 0.001 ? (wz / len) * speed : 0;
+  const accel = player.grounded ? 14 : 4;
+  player.vel.x += (tvx - player.vel.x) * Math.min(1, accel * dt);
+  player.vel.z += (tvz - player.vel.z) * Math.min(1, accel * dt);
+
+  const g = (player.vel.y > 0 && !inp.jumpHeld) ? GRAVITY * 2.5 : GRAVITY;
+  player.vel.y = Math.max(player.vel.y + g * dt, -40);
+
+  player.pos.addScaledVector(player.vel, dt);
+  player.grounded = false;
+  resolveCollisions();
+
+  if (player.pos.y <= 0) {
+    player.pos.y = 0;
+    if (player.vel.y <= 0) player.vel.y = 0;
+    player.grounded = true;
+  }
+}
+
+function applyLook(dt, gp) {
+  const keyYaw = (down('camLeft') ? 1 : 0) - (down('camRight') ? 1 : 0);
+  const keyPitch = (down('camUp') ? 1 : 0) - (down('camDown') ? 1 : 0);
+  const rotating = lookDX !== 0 || lookDY !== 0 || keyYaw !== 0 || gp.rx !== 0 || gp.ry !== 0;
+  if (rotating) recenterTimer = 0;
+
+  const mouseSens = settings.sens * 0.004;
+  const vSign = settings.invertY ? 1 : -1;
+  camYaw -= lookDX * mouseSens;
+  camPitch += vSign * lookDY * mouseSens;
+  lookDX = 0;
+  lookDY = 0;
+
+  camYaw += keyYaw * 2.2 * dt;
+  camPitch += keyPitch * 1.2 * dt;
+  camYaw -= gp.rx * 2.5 * dt;
+  camPitch += vSign * gp.ry * 1.5 * dt;
+
+  if (recenterTimer > 0) {
+    recenterTimer -= dt;
+    const diff = wrapAngle((player.facing + Math.PI) - camYaw);
+    camYaw += diff * Math.min(1, dt * 6);
+  }
+  camPitch = clamp(camPitch, CAM_PITCH_MIN, CAM_PITCH_MAX);
+}
+
+function updateGems(dt) {
+  const cx = player.pos.x, cy = player.pos.y + PH / 2, cz = player.pos.z;
+  for (const g of gems) {
+    if (g.taken) continue;
+    const dx = g.x - cx, dy = gemY(g, state.time) - cy, dz = g.z - cz;
+    if (dx * dx + dy * dy + dz * dz < 1.3 * 1.3) {
+      g.taken = true;
+      state.gems++;
+      burst(g.x, gemY(g, state.time), g.z);
+    }
+  }
+  if (state.gems >= GEM_GOAL && !state.won) {
+    state.won = true;
+    setPaused(true);
+  }
+}
+
+// ---------- camera / visuals ----------
+function updateCamera(dt) {
+  camZoom += (camZoomTarget - camZoom) * Math.min(1, dt * 10);
+  const p = player.pos;
+  const horiz = camZoom * Math.cos(camPitch);
+  const vert = camZoom * Math.sin(camPitch);
+  camera.position.set(
+    p.x + Math.sin(camYaw) * horiz,
+    p.y + 1.0 + vert,
+    p.z + Math.cos(camYaw) * horiz
+  );
+  camera.lookAt(p.x, p.y + 1.0, p.z);
+  sky.position.copy(camera.position);
+}
+
+function syncVisuals() {
+  const p = player.pos;
+  playerGroup.position.copy(p);
+  playerGroup.rotation.y = player.facing;
+  playerBox.min.set(p.x - PW, p.y, p.z - PW);
+  playerBox.max.set(p.x + PW, p.y + PH, p.z + PW);
+  sun.position.set(p.x + 10, 20, p.z + 8);
+  sun.target.position.set(p.x, 0, p.z);
+}
+
+// ---------- UI ----------
+const menu = $('menu'), menuTitle = $('menuTitle');
+const mainCard = $('mainCard'), controlsCard = $('controlsCard');
+const btnResume = $('btnResume'), btnControls = $('btnControls'), btnDebug = $('btnDebug'), btnRestart = $('btnRestart');
+const btnInvert = $('btnInvert'), btnResetBind = $('btnResetBind'), btnBack = $('btnBack');
+const sensInput = $('sens'), sensVal = $('sensVal');
+const pauseBtn = $('pauseBtn'), debugPanel = $('debug'), debugText = $('debugText');
+const dbgWire = $('dbgWire'), dbgCol = $('dbgCol'), dbgBloom = $('dbgBloom'), dbgShadow = $('dbgShadow');
+const dbgTs = $('dbgTs'), dbgTsVal = $('dbgTsVal');
+const hudText = $('hudText');
+
+function setPaused(on) {
+  state.paused = on;
+  menu.classList.toggle('open', on);
+  pauseBtn.style.display = on ? 'none' : '';
+  menuTitle.textContent = state.won ? 'VICTORY!' : 'PAUSED';
+  btnResume.style.display = state.won ? 'none' : '';
+  if (on) {
+    for (const k in keys) keys[k] = false;
+    if (!state.won) showControls(false);
+    if (document.pointerLockElement) document.exitPointerLock();
+    if (!state.won) btnResume.focus({ preventScroll: true });
+  }
+}
+
+function togglePause() {
+  if (state.won) return;
+  setPaused(!state.paused);
+}
+
+function showControls(on) {
+  controlsOpen = on;
+  mainCard.style.display = on ? 'none' : '';
+  controlsCard.style.display = on ? '' : 'none';
+  if (on) { renderBindings(); btnBack.focus({ preventScroll: true }); }
+  else if (state.paused) btnControls.focus({ preventScroll: true });
+}
+
+function renderBindings() {
+  const list = $('bindList');
+  list.innerHTML = '';
+  for (const action of Object.keys(ACTION_LABELS)) {
+    const row = document.createElement('div');
+    row.className = 'bindRow';
+    const label = document.createElement('span');
+    label.textContent = ACTION_LABELS[action];
+    const btn = document.createElement('button');
+    btn.className = 'secondary';
+    btn.textContent = state.rebinding === action ? 'Press a key… (Esc cancels)' : keyName(settings.bindings[action][0]);
+    btn.onclick = () => { state.rebinding = action; renderBindings(); };
+    row.append(label, btn);
+    list.append(row);
+  }
+  btnInvert.textContent = `Invert vertical look: ${settings.invertY ? 'ON' : 'OFF'}`;
+  sensInput.value = settings.sens;
+  sensVal.textContent = settings.sens.toFixed(1);
+}
+
+function applyColliders() {
+  const on = state.debug && dbgCol.checked;
+  colliderLines.visible = on;
+  playerHelper.visible = on;
+}
+
+function setDebug(on) {
+  state.debug = on;
+  debugPanel.classList.toggle('on', on);
+  btnDebug.textContent = `Debug Mode: ${on ? 'ON' : 'OFF'}`;
+  applyColliders();
+}
+
+function applyWireframe() {
+  for (const m of allMats) m.wireframe = dbgWire.checked;
+}
+
+function applyShadows() {
+  state.shadows = dbgShadow.checked;
+  renderer.shadowMap.enabled = state.shadows;
+  scene.traverse(o => { if (o.material) o.material.needsUpdate = true; });
+}
+
+function restart() {
+  player.pos.set(0, 0, 0);
+  player.vel.set(0, 0, 0);
+  player.grounded = false;
+  player.coyote = 0;
+  player.jumpBuffer = 0;
+  player.facing = 0;
+  camYaw = 0;
+  camPitch = 0.33;
+  camZoom = camZoomTarget = 8;
+  recenterTimer = 0;
+  for (const g of gems) g.taken = false;
+  partLife.fill(0);
+  for (let i = 0; i < PART; i++) partPos[i * 3 + 1] = -1000;
+  state.gems = 0;
+  state.time = 0;
+  state.won = false;
+  setPaused(false);
+}
+
+btnResume.onclick = () => setPaused(false);
+btnControls.onclick = () => showControls(true);
+btnBack.onclick = () => showControls(false);
+btnDebug.onclick = () => setDebug(!state.debug);
+btnRestart.onclick = restart;
+pauseBtn.onclick = togglePause;
+btnInvert.onclick = () => { settings.invertY = !settings.invertY; saveSettings(); renderBindings(); btnInvert.blur(); };
+btnResetBind.onclick = () => {
+  settings.bindings = structuredClone(DEFAULT_BINDINGS);
+  state.rebinding = null;
+  saveSettings();
+  renderBindings();
+};
+sensInput.oninput = () => {
+  settings.sens = parseFloat(sensInput.value);
+  sensVal.textContent = settings.sens.toFixed(1);
+  saveSettings();
+};
+dbgWire.onchange = applyWireframe;
+dbgCol.onchange = applyColliders;
+dbgBloom.onchange = () => { state.bloom = dbgBloom.checked; };
+dbgShadow.onchange = applyShadows;
+dbgTs.oninput = () => {
+  state.timeScale = parseFloat(dbgTs.value);
+  dbgTsVal.textContent = state.timeScale.toFixed(1) + 'x';
+};
+for (const el of [dbgWire, dbgCol, dbgBloom, dbgShadow]) el.onclick = () => el.blur();
+
+// ---------- keyboard ----------
+window.addEventListener('keydown', (e) => {
+  if (state.rebinding) {
+    e.preventDefault();
+    if (e.code !== 'Escape') {
+      const action = state.rebinding;
+      const old = settings.bindings[action][0];
+      for (const other of Object.keys(settings.bindings)) {
+        if (other !== action && settings.bindings[other][0] === e.code) settings.bindings[other][0] = old;
+      }
+      settings.bindings[action][0] = e.code;
+      saveSettings();
+    }
+    state.rebinding = null;
+    renderBindings();
+    return;
+  }
+
+  if (['Space', 'ArrowUp', 'ArrowDown', 'ArrowLeft', 'ArrowRight'].includes(e.code)) e.preventDefault();
+  if (e.code === 'Space' && document.activeElement && document.activeElement !== document.body) {
+    document.activeElement.blur();
+  }
+
+  if (!e.repeat && controlsOpen && e.code === 'Escape') { showControls(false); return; }
+  if (!e.repeat && settings.bindings.pause.includes(e.code)) { togglePause(); return; }
+  if (!e.repeat && !state.paused && settings.bindings.recenter.includes(e.code)) recenterTimer = 0.6;
+
+  keys[e.code] = true;
+});
+window.addEventListener('keyup', (e) => { keys[e.code] = false; });
+
+// ---------- mouse ----------
+canvas.addEventListener('pointerdown', () => {
+  if (state.paused) return;
+  dragging = true;
+  dragDistance = 0;
+});
+window.addEventListener('pointerup', () => {
+  if (dragging && dragDistance < 4 && !document.pointerLockElement && !state.paused) {
+    const p = canvas.requestPointerLock?.();
+    if (p && p.catch) p.catch(() => {});
+  }
+  dragging = false;
+});
+window.addEventListener('pointermove', (e) => {
+  if (state.paused) return;
+  if (dragging) dragDistance += Math.abs(e.movementX) + Math.abs(e.movementY);
+  if (dragging || document.pointerLockElement) {
+    lookDX += e.movementX;
+    lookDY += e.movementY;
+  }
+});
+canvas.addEventListener('wheel', (e) => {
+  e.preventDefault();
+  if (!state.paused) camZoomTarget = clamp(camZoomTarget + e.deltaY * 0.01, CAM_ZOOM_MIN, CAM_ZOOM_MAX);
+}, { passive:false });
+document.addEventListener('pointerlockchange', () => {
+  if (!document.pointerLockElement && !state.paused && !state.won) setPaused(true);
+});
+
+window.addEventListener('blur', () => {
+  for (const k in keys) keys[k] = false;
+  if (!state.paused && !state.won) setPaused(true);
+});
+document.addEventListener('visibilitychange', () => {
+  if (document.hidden && !state.paused && !state.won) setPaused(true);
+});
+
+window.addEventListener('resize', () => {
+  const w = window.innerWidth, h = window.innerHeight;
+  camera.aspect = w / h;
+  camera.updateProjectionMatrix();
+  renderer.setSize(w, h);
+  composer.setSize(w, h);
+});
+
+// ---------- gamepad in menus ----------
+function visibleButtons() {
+  return [...menu.querySelectorAll('button')].filter(b => b.offsetParent !== null);
+}
+function handleMenuPad(gp) {
+  if (!gp.connected) return;
+  if (gp.edge[1] && controlsOpen) showControls(false);
+  if (gp.edge[12] || gp.edge[13]) {
+    const btns = visibleButtons();
+    if (btns.length) {
+      let i = btns.indexOf(document.activeElement);
+      i = i < 0 ? 0 : (i + (gp.edge[13] ? 1 : -1) + btns.length) % btns.length;
+      btns[i].focus({ preventScroll: true });
+    }
+  }
+  if (gp.edge[0]) {
+    const a = document.activeElement;
+    if (a && a.tagName === 'BUTTON' && menu.contains(a)) a.click();
+    else if (btnResume.offsetParent) btnResume.click();
+  }
+}
+
+// ---------- loop ----------
+let fpsFrames = 0, fpsTime = 0, fps = 0, debugRefresh = 0;
+
+function frame(now) {
+  requestAnimationFrame(frame);
+  const rawDt = (now - last) / 1000;
+  last = now;
+  const dt = Math.min(rawDt, 1 / 30);
+
+  const gp = readGamepad();
+  if (gp.edge[9]) togglePause();
+
+  if (state.paused) {
+    handleMenuPad(gp);
+    lookDX = 0;
+    lookDY = 0;
+  } else {
+    if (gp.edge[8]) recenterTimer = 0.6;
+    const inp = getInput(gp);
+    applyLook(dt, gp);
+    const sdt = dt * state.timeScale;
+    state.time += sdt;
+    updatePlayer(sdt, inp);
+    updateGems(sdt);
+    updateParticles(sdt);
+  }
+
+  updateCamera(dt);
+  syncVisuals();
+  writeGemMatrices(state.time);
+
+  renderer.info.reset();
+  if (state.bloom) composer.render();
+  else renderer.render(scene, camera);
+
+  fpsFrames++;
+  fpsTime += rawDt;
+  if (fpsTime >= 0.5) { fps = fpsFrames / fpsTime; fpsFrames = 0; fpsTime = 0; }
+
+  hudText.textContent = `Gems ${state.gems} / ${GEM_GOAL}   ·   ${state.time.toFixed(1)} s`;
+
+  if (state.debug) {
+    debugRefresh -= rawDt;
+    if (debugRefresh <= 0) {
+      debugRefresh = 0.1;
+      const p = player.pos, v = player.vel, info = renderer.info;
+      debugText.textContent =
+        `FPS          ${fps.toFixed(0)}\n` +
+        `Frame time   ${(rawDt * 1000).toFixed(2)} ms\n` +
+        `Draw calls   ${info.render.calls}\n` +
+        `Triangles    ${info.render.triangles}\n` +
+        `Objects      ${OBJECT_COUNT} + ${GEM_TOTAL} gems\n` +
+        `Arena        ${WORLD * 2} x ${WORLD * 2}\n` +
+        `Position     ${p.x.toFixed(2)}, ${p.y.toFixed(2)}, ${p.z.toFixed(2)}\n` +
+        `Velocity     ${v.x.toFixed(2)}, ${v.y.toFixed(2)}, ${v.z.toFixed(2)}\n` +
+        `Grounded     ${player.grounded}\n` +
+        `Cam yaw      ${((camYaw * 180 / Math.PI) % 360).toFixed(1)} deg\n` +
+        `Cam pitch    ${(camPitch * 180 / Math.PI).toFixed(1)} deg\n` +
+        `Cam zoom     ${camZoom.toFixed(2)}\n` +
+        `Gems         ${state.gems} / ${GEM_GOAL}\n` +
+        `Game time    ${state.time.toFixed(1)} s\n` +
+        `Bloom/Shadow ${state.bloom ? 'on' : 'off'} / ${state.shadows ? 'on' : 'off'}\n` +
+        `State        ${state.won ? 'WON' : state.paused ? 'PAUSED' : 'PLAYING'}`;
+    }
+  }
+}
+
+// ---------- start ----------
+renderBindings();
+setDebug(false);
+setPaused(false);
+requestAnimationFrame(frame);
+</script>
+</body>
+</html>

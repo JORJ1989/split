@@ -390,6 +390,19 @@ window.PROJECTS=[
 "poster": null
 },
 {
+"id": "3dshell08",
+"name": "3dShell08",
+"sub": "",
+"group": "local",
+"cat": "The Collection",
+"local": true,
+"url": "../games/3dshell08/index.html",
+"desc": "3D arena (Game VI): explore a large field of obstacles and collect 100 gems to win.",
+"tech": "Single HTML file; three.js 0.160 from unpkg (needs a connection); keyboard, mouse and gamepad; rebindable keys",
+"accent": "220",
+"poster": null
+},
+{
 "id": "htmlgames",
 "name": "Night Harbor",
 "sub": "",
