@@ -1,0 +1,779 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Game VIII</title>
+<style>
+  html, body { margin: 0; height: 100%; overflow: hidden; background: #0b1020; font-family: system-ui, sans-serif; color: #eaf0ff; }
+  canvas { display: block; width: 100%; height: 100%; }
+  #hud { position: fixed; top: 12px; left: 12px; font-size: 16px; text-shadow: 0 1px 3px #000; pointer-events: none; }
+  #status { position: fixed; top: 44px; left: 12px; font-size: 13px; opacity: .75; text-shadow: 0 1px 3px #000; pointer-events: none; }
+  #hint { position: fixed; bottom: 12px; left: 12px; font-size: 13px; opacity: .7; pointer-events: none; }
+  #debugPane { position: fixed; top: 12px; right: 12px; background: rgba(0,0,0,.7); padding: 10px 12px; border-radius: 8px;
+               font: 12px/1.5 ui-monospace, monospace; white-space: pre; display: none; pointer-events: none; color: #9effb0; }
+  #menu { position: fixed; inset: 0; background: rgba(5,8,20,.75); display: none; align-items: center; justify-content: center;
+          flex-direction: column; gap: 12px; }
+  #menu h1 { font-size: 44px; margin: 0; letter-spacing: 6px; }
+  #menuSub { font-size: 18px; opacity: .85; margin-bottom: 10px; }
+  #menu button { width: 260px; padding: 12px; font-size: 16px; border: 0; border-radius: 8px; background: #3a7bff; color: #fff; cursor: pointer; }
+  #menu button:hover { background: #5b92ff; }
+  #menu button.alt { background: #2a3350; }
+  #menu button.alt:hover { background: #3a4670; }
+  #controls { font: 13px/1.6 ui-monospace, monospace; opacity: .8; margin-top: 10px; white-space: pre; text-align: left; }
+</style>
+</head>
+<body>
+<canvas id="c"></canvas>
+<div id="hud"></div>
+<div id="status"></div>
+<pre id="debugPane"></pre>
+<div id="hint">Click to play · WASD move · Shift sprint · Ctrl crouch · Space jump · Mouse look · Wheel zoom · P / Esc pause · F3 debug</div>
+
+<div id="menu">
+  <h1>GAME VIII</h1>
+  <div id="menuSub">Collect all the gems</div>
+  <button id="resume">Start</button>
+  <button id="debugBtn" class="alt">Debug Mode: OFF</button>
+  <button id="invertBtn" class="alt">Invert Y: OFF</button>
+  <button id="sensBtn" class="alt">Sensitivity: 1.00x</button>
+  <button id="restart" class="alt">Restart</button>
+  <pre id="controls"></pre>
+</div>
+
+<script type="importmap">
+{ "imports": { "three": "https://unpkg.com/three@0.160.0/build/three.module.js" } }
+</script>
+
+<script type="module">
+import * as THREE from 'three';
+
+const $ = id => document.getElementById(id);
+const clamp = (v, a, b) => Math.min(b, Math.max(a, v));
+const lerp = (a, b, t) => a + (b - a) * t;
+
+// ---------- World scale ----------
+// The original world was 120 units wide with 40 boxes and 25 gems.
+// Keeping that density while multiplying object count by 100 means
+// the world area grows 100x, so the side length grows 10x.
+const WORLD = 1200;
+const BOX_COUNT = 4000;     // 40 x 100
+const GEM_COUNT = 2500;     // 25 x 100
+const WIN_GOAL = 250;       // gems needed to win (collecting all 2500 would take too long)
+const CELL = 20;            // spatial hash cell size
+
+// ---------- Settings (user adjustable from pause menu) ----------
+const settings = {
+  sensitivity: 1.0,
+  invertY: false,
+  zoomMin: 2.5,
+  zoomMax: 14,
+  gamepadDeadzone: 0.15,
+  dynamicResolution: true,
+};
+const SENS_STEPS = [0.5, 0.75, 1.0, 1.5, 2.0, 3.0];
+
+// ---------- Key bindings ----------
+const BIND = {
+  forward:  ['KeyW', 'ArrowUp'],
+  back:     ['KeyS', 'ArrowDown'],
+  left:     ['KeyA', 'ArrowLeft'],
+  right:    ['KeyD', 'ArrowRight'],
+  jump:     ['Space'],
+  sprint:   ['ShiftLeft', 'ShiftRight'],
+  crouch:   ['ControlLeft', 'KeyC'],
+  pause:    ['Escape', 'KeyP'],
+  debug:    ['F3'],
+  restart:  ['KeyR'],
+  camLeft:  ['KeyQ'],
+  camRight: ['KeyE'],
+  camReset: ['KeyF'],
+};
+const held = new Set();
+const pressedThisFrame = new Set();
+const isDown = action => BIND[action].some(c => held.has(c));
+const wasPressed = action => BIND[action].some(c => pressedThisFrame.has(c));
+
+$('controls').textContent =
+`Move        WASD / Arrows / Left stick
+Sprint      Shift / RT
+Crouch      Ctrl or C / B
+Jump        Space / A
+Look        Mouse / Right stick
+Zoom        Mouse wheel
+Reset cam   F
+Restart     R
+Pause       P / Esc / Start
+Debug       F3`;
+
+// ---------- Renderer ----------
+const canvas = $('c');
+const renderer = new THREE.WebGLRenderer({ canvas, antialias: true, powerPreference: 'high-performance' });
+let pixelScale = Math.min(devicePixelRatio, 2);
+renderer.setPixelRatio(pixelScale);
+renderer.setSize(innerWidth, innerHeight);
+renderer.outputColorSpace = THREE.SRGBColorSpace;                 // correct colour output
+renderer.toneMapping = THREE.ACESFilmicToneMapping;               // filmic tone mapping
+renderer.toneMappingExposure = 1.05;
+renderer.shadowMap.enabled = true;
+renderer.shadowMap.type = THREE.PCFSoftShadowMap;                 // soft shadows
+
+const HORIZON = new THREE.Color(0x9fc4e8);
+const ZENITH = new THREE.Color(0x2a5fb0);
+const scene = new THREE.Scene();
+scene.fog = new THREE.FogExp2(HORIZON, 0.0045);                   // distance haze hides the world edge
+
+const camera = new THREE.PerspectiveCamera(70, innerWidth / innerHeight, 0.1, 900);
+
+// Sky dome: gradient that follows the camera so it never runs out
+const sky = new THREE.Mesh(
+  new THREE.SphereGeometry(700, 32, 16),
+  new THREE.ShaderMaterial({
+    side: THREE.BackSide,
+    depthWrite: false,
+    fog: false,
+    uniforms: { top: { value: ZENITH }, horizon: { value: HORIZON } },
+    vertexShader: `varying vec3 vDir; void main(){ vDir = normalize(position); gl_Position = projectionMatrix * modelViewMatrix * vec4(position,1.0); }`,
+    fragmentShader: `uniform vec3 top; uniform vec3 horizon; varying vec3 vDir;
+      void main(){ float h = clamp(vDir.y * 1.6, 0.0, 1.0); gl_FragColor = vec4(mix(horizon, top, pow(h, 0.7)), 1.0); }`,
+  })
+);
+scene.add(sky);
+
+scene.add(new THREE.HemisphereLight(0xcfe3ff, 0x2a3a2a, 0.75));
+const sun = new THREE.DirectionalLight(0xfff1d6, 1.6);
+sun.castShadow = true;
+sun.shadow.mapSize.set(2048, 2048);
+sun.shadow.bias = -0.0004;
+sun.shadow.normalBias = 0.03;
+Object.assign(sun.shadow.camera, { left: -45, right: 45, top: 45, bottom: -45, near: 1, far: 200 });
+scene.add(sun);
+scene.add(sun.target);
+
+// Procedural grass texture (no external images needed)
+function makeGrassTexture() {
+  const size = 256;
+  const c = document.createElement('canvas');
+  c.width = c.height = size;
+  const g = c.getContext('2d');
+  g.fillStyle = '#3d6b3a';
+  g.fillRect(0, 0, size, size);
+  for (let i = 0; i < 2400; i++) {
+    const l = 25 + rand() * 25;
+    g.fillStyle = `hsla(${95 + rand() * 25}, ${35 + rand() * 20}%, ${l}%, 0.35)`;
+    g.fillRect(rand() * size, rand() * size, 1 + rand() * 2, 2 + rand() * 4);
+  }
+  const t = new THREE.CanvasTexture(c);
+  t.wrapS = t.wrapT = THREE.RepeatWrapping;
+  t.repeat.set(WORLD / 6, WORLD / 6);
+  t.colorSpace = THREE.SRGBColorSpace;
+  t.anisotropy = renderer.capabilities.getMaxAnisotropy();
+  return t;
+}
+
+// ---------- Deterministic random ----------
+let seed = 8;
+function rand() { seed = (seed * 16807) % 2147483647; return (seed - 1) / 2147483646; }
+
+const ground = new THREE.Mesh(
+  new THREE.PlaneGeometry(WORLD, WORLD),
+  new THREE.MeshStandardMaterial({ map: makeGrassTexture(), roughness: 1 })
+);
+ground.rotation.x = -Math.PI / 2;
+ground.position.y = -0.02;   // sits just below the debug grid so lines never z-fight
+ground.receiveShadow = true;
+scene.add(ground);
+
+// ---------- Spatial hash (keeps 4000 boxes cheap to query) ----------
+const cells = new Map();
+const cellKey = (ix, iz) => (ix + 10000) * 20011 + (iz + 10000);
+const colliders = [];          // { min, max }
+const stamp = new Uint32Array(BOX_COUNT);
+let stampVal = 1;
+
+function addToCells(idx, c) {
+  const x0 = Math.floor(c.min.x / CELL), x1 = Math.floor(c.max.x / CELL);
+  const z0 = Math.floor(c.min.z / CELL), z1 = Math.floor(c.max.z / CELL);
+  for (let ix = x0; ix <= x1; ix++) for (let iz = z0; iz <= z1; iz++) {
+    const k = cellKey(ix, iz);
+    let arr = cells.get(k);
+    if (!arr) cells.set(k, arr = []);
+    arr.push(idx);
+  }
+}
+
+const queryBuf = [];
+function queryColliders(x, z, r) {
+  queryBuf.length = 0;
+  stampVal++;
+  const x0 = Math.floor((x - r) / CELL), x1 = Math.floor((x + r) / CELL);
+  const z0 = Math.floor((z - r) / CELL), z1 = Math.floor((z + r) / CELL);
+  for (let ix = x0; ix <= x1; ix++) for (let iz = z0; iz <= z1; iz++) {
+    const arr = cells.get(cellKey(ix, iz));
+    if (!arr) continue;
+    for (const idx of arr) {
+      if (stamp[idx] === stampVal) continue;
+      stamp[idx] = stampVal;
+      queryBuf.push(colliders[idx]);
+    }
+  }
+  return queryBuf;
+}
+
+function insideAnyBox(x, z, margin = 1) {
+  return queryColliders(x, z, margin).some(c =>
+    x > c.min.x - margin && x < c.max.x + margin &&
+    z > c.min.z - margin && z < c.max.z + margin);
+}
+
+// ---------- Instanced obstacles ----------
+const boxGeo = new THREE.BoxGeometry(1, 1, 1);
+const boxMat = new THREE.MeshStandardMaterial({ roughness: 0.7, metalness: 0.05 });
+const boxMesh = new THREE.InstancedMesh(boxGeo, boxMat, BOX_COUNT);
+boxMesh.castShadow = true;
+boxMesh.receiveShadow = true;
+
+const dummy = new THREE.Object3D();
+const tmpColor = new THREE.Color();
+let boxN = 0;
+while (boxN < BOX_COUNT) {
+  const w = 2 + rand() * 4, h = 1 + rand() * 4, d = 2 + rand() * 4;
+  const x = (rand() - 0.5) * (WORLD - 10), z = (rand() - 0.5) * (WORLD - 10);
+  if (Math.hypot(x, z) < 8) continue;
+  dummy.position.set(x, h / 2, z);
+  dummy.scale.set(w, h, d);
+  dummy.rotation.set(0, 0, 0);
+  dummy.updateMatrix();
+  boxMesh.setMatrixAt(boxN, dummy.matrix);
+  boxMesh.setColorAt(boxN, tmpColor.setHSL(rand(), 0.4 + rand() * 0.2, 0.45 + rand() * 0.15));
+  const c = {
+    min: new THREE.Vector3(x - w / 2, 0, z - d / 2),
+    max: new THREE.Vector3(x + w / 2, h, z + d / 2),
+  };
+  colliders.push(c);
+  addToCells(boxN, c);
+  boxN++;
+}
+boxMesh.instanceMatrix.needsUpdate = true;
+boxMesh.instanceColor.needsUpdate = true;
+boxMesh.computeBoundingSphere();
+scene.add(boxMesh);
+
+// Height of the highest box top under (x,z) that the feet can reach
+function surfaceHeightAt(x, z, feetY) {
+  let h = 0;
+  for (const c of queryColliders(x, z, 0.5)) {
+    if (x >= c.min.x && x <= c.max.x && z >= c.min.z && z <= c.max.z && c.max.y <= feetY + 0.5) {
+      h = Math.max(h, c.max.y);
+    }
+  }
+  return h;
+}
+
+// ---------- Player ----------
+const player = new THREE.Group();
+const body = new THREE.Mesh(
+  new THREE.CapsuleGeometry(0.4, 0.8, 4, 12),
+  new THREE.MeshStandardMaterial({ color: 0xff6b6b, roughness: 0.4 })
+);
+body.position.y = 0.8;
+body.castShadow = true;
+player.add(body);
+
+const nose = new THREE.Mesh(new THREE.BoxGeometry(0.2, 0.2, 0.2), new THREE.MeshStandardMaterial({ color: 0xffffff }));
+nose.position.set(0, 1.3, 0.4);
+player.add(nose);
+
+const pickupRing = new THREE.Mesh(
+  new THREE.SphereGeometry(1.0, 12, 8),
+  new THREE.MeshBasicMaterial({ color: 0x66ccff, wireframe: true })
+);
+pickupRing.position.y = 0.8;
+pickupRing.visible = false;
+player.add(pickupRing);
+scene.add(player);
+
+const TUNE = {
+  walk: 6, sprint: 10, crouch: 3,
+  accelGround: 45, accelAir: 14, decel: 35,
+  gravity: -28, fallMult: 1.6, jump: 9.5,
+  coyote: 0.12, jumpBuffer: 0.12,
+  lowJumpCut: 0.5,
+};
+
+const P = {
+  pos: new THREE.Vector3(), vel: new THREE.Vector3(),
+  yaw: 0, pitch: 0.35, onGround: true, crouching: false,
+  coyoteT: 0, jumpBufT: 0, moveAmt: 0,
+};
+
+const cam = { yaw: 0, pitch: 0.35, dist: 6, targetDist: 6, focus: new THREE.Vector3() };
+
+function resolveCollisions() {
+  const r = 0.4;
+  for (const c of queryColliders(P.pos.x, P.pos.z, r + 0.5)) {
+    if (P.pos.y >= c.max.y - 0.2) continue;
+    const cx = clamp(P.pos.x, c.min.x, c.max.x);
+    const cz = clamp(P.pos.z, c.min.z, c.max.z);
+    const dx = P.pos.x - cx, dz = P.pos.z - cz;
+    const d2 = dx * dx + dz * dz;
+    if (d2 > 0 && d2 < r * r) {
+      const d = Math.sqrt(d2), push = (r - d) / d;
+      P.pos.x += dx * push;
+      P.pos.z += dz * push;
+    }
+  }
+}
+
+// ---------- Instanced gems ----------
+const gemGeo = new THREE.OctahedronGeometry(0.4);
+const gemMat = new THREE.MeshStandardMaterial({ color: 0xffd23f, emissive: 0x664400, emissiveIntensity: 1, metalness: 0.6, roughness: 0.2 });
+const gemMesh = new THREE.InstancedMesh(gemGeo, gemMat, GEM_COUNT);
+gemMesh.castShadow = true;
+const gemData = [];
+{
+  let n = 0;
+  while (n < GEM_COUNT) {
+    const x = (rand() - 0.5) * (WORLD - 10), z = (rand() - 0.5) * (WORLD - 10);
+    if (Math.hypot(x, z) < 5 || insideAnyBox(x, z)) continue;
+    gemData.push({ x, z, idx: n, taken: false });
+    n++;
+  }
+}
+gemMesh.computeBoundingSphere();
+scene.add(gemMesh);
+
+let collected = 0;
+let playTime = 0;
+
+function updateGemInstances(t) {
+  for (const g of gemData) {
+    if (g.taken) {
+      dummy.scale.setScalar(0);
+    } else {
+      dummy.scale.setScalar(1);
+    }
+    dummy.position.set(g.x, 1.2 + Math.sin(t * 2 + g.idx) * 0.15, g.z);
+    dummy.rotation.y = t * 1.5 + g.idx;
+    dummy.updateMatrix();
+    gemMesh.setMatrixAt(g.idx, dummy.matrix);
+  }
+  gemMesh.instanceMatrix.needsUpdate = true;
+}
+
+// ---------- Debug helpers ----------
+const debugGroup = new THREE.Group();
+debugGroup.visible = false;
+scene.add(debugGroup);
+
+const gridHelper = new THREE.GridHelper(WORLD, 120, 0x44ff88, 0x225533);
+gridHelper.position.y = 0.02;   // above the ground plane so it is always visible
+debugGroup.add(gridHelper);
+
+const axes = new THREE.AxesHelper(6);
+axes.position.y = 0.05;
+debugGroup.add(axes);
+
+// One merged line object for all box outlines (fast even with 4000 boxes)
+{
+  const corners = [[0,0,0],[1,0,0],[1,0,1],[0,0,1],[0,1,0],[1,1,0],[1,1,1],[0,1,1]];
+  const edgesIdx = [[0,1],[1,2],[2,3],[3,0],[4,5],[5,6],[6,7],[7,4],[0,4],[1,5],[2,6],[3,7]];
+  const pos = new Float32Array(colliders.length * edgesIdx.length * 6);
+  let o = 0;
+  for (const c of colliders) {
+    for (const [a, b] of edgesIdx) {
+      for (const k of [a, b]) {
+        const u = corners[k];
+        pos[o++] = c.min.x + u[0] * (c.max.x - c.min.x);
+        pos[o++] = c.min.y + u[1] * (c.max.y - c.min.y);
+        pos[o++] = c.min.z + u[2] * (c.max.z - c.min.z);
+      }
+    }
+  }
+  const g = new THREE.BufferGeometry();
+  g.setAttribute('position', new THREE.BufferAttribute(pos, 3));
+  debugGroup.add(new THREE.LineSegments(g, new THREE.LineBasicMaterial({ color: 0xffff00 })));
+}
+
+// ---------- Game state & UI ----------
+let state = 'start'; // 'start' | 'playing' | 'paused' | 'won'
+let debug = false;
+const menu = $('menu'), menuSub = $('menuSub'), resumeBtn = $('resume'), restartBtn = $('restart');
+const debugBtn = $('debugBtn'), invertBtn = $('invertBtn'), sensBtn = $('sensBtn');
+const debugPane = $('debugPane'), hud = $('hud'), statusEl = $('status');
+
+function requestLock() {
+  try { const p = canvas.requestPointerLock(); if (p && p.catch) p.catch(() => {}); } catch (_) {}
+}
+
+// navigator.getGamepads can throw a SecurityError when the page is embedded
+// without the "gamepad" permission. Guard it so the game keeps running.
+let gamepadsAllowed = true;
+function getPads() {
+  if (!gamepadsAllowed) return [];
+  try {
+    return navigator.getGamepads ? Array.from(navigator.getGamepads()) : [];
+  } catch (err) {
+    gamepadsAllowed = false;
+    console.warn('Gamepad API unavailable in this context:', err && err.name);
+    return [];
+  }
+}
+
+function showMenu(mode) {
+  menu.style.display = 'flex';
+  const isPause = mode === 'paused';
+  resumeBtn.style.display = mode === 'won' ? 'none' : '';
+  resumeBtn.textContent = mode === 'start' ? 'Start' : 'Resume';
+  restartBtn.style.display = mode === 'start' ? 'none' : '';
+  restartBtn.textContent = mode === 'won' ? 'Play Again' : 'Restart';
+  invertBtn.style.display = sensBtn.style.display = isPause ? '' : 'none';
+  debugBtn.style.display = mode === 'start' ? 'none' : '';
+  $('controls').style.display = mode === 'start' ? 'none' : '';
+  menuSub.textContent =
+    mode === 'start' ? `Collect ${WIN_GOAL} gems to win` :
+    mode === 'paused' ? 'PAUSED' :
+    `You win! Time: ${fmtTime(playTime)}`;
+}
+
+function pause() {
+  if (state !== 'playing') return;
+  state = 'paused';
+  held.clear();
+  mouseDown = false;
+  showMenu('paused');
+  if (document.pointerLockElement) document.exitPointerLock();
+}
+
+function resume() {
+  state = 'playing';
+  menu.style.display = 'none';
+  held.clear();
+  last = performance.now();
+  requestLock();
+}
+
+function resetGame() {
+  for (const g of gemData) g.taken = false;
+  collected = 0;
+  playTime = 0;
+  P.pos.set(0, 0, 0);
+  P.vel.set(0, 0, 0);
+  P.yaw = 0; P.pitch = 0.35;
+  P.onGround = true; P.coyoteT = 0; P.jumpBufT = 0; P.crouching = false;
+  player.rotation.y = 0;
+  cam.yaw = P.yaw; cam.pitch = P.pitch; cam.targetDist = 6; cam.dist = 6;
+}
+
+function setDebug(v) {
+  debug = v;
+  debugGroup.visible = v;
+  pickupRing.visible = v;
+  debugPane.style.display = v ? 'block' : 'none';
+  debugBtn.textContent = 'Debug Mode: ' + (v ? 'ON' : 'OFF');
+}
+
+function fmtTime(s) {
+  const m = Math.floor(s / 60), sec = Math.floor(s % 60);
+  return `${String(m).padStart(2, '0')}:${String(sec).padStart(2, '0')}`;
+}
+
+resumeBtn.addEventListener('click', () => resume());
+restartBtn.addEventListener('click', () => { resetGame(); resume(); });
+debugBtn.addEventListener('click', () => setDebug(!debug));
+invertBtn.addEventListener('click', () => {
+  settings.invertY = !settings.invertY;
+  invertBtn.textContent = 'Invert Y: ' + (settings.invertY ? 'ON' : 'OFF');
+});
+sensBtn.addEventListener('click', () => {
+  const i = SENS_STEPS.indexOf(settings.sensitivity);
+  settings.sensitivity = SENS_STEPS[(i + 1) % SENS_STEPS.length];
+  sensBtn.textContent = `Sensitivity: ${settings.sensitivity.toFixed(2)}x`;
+});
+
+// ---------- Input ----------
+let mouseDown = false;
+addEventListener('keydown', e => {
+  if (e.repeat) { held.add(e.code); return; }
+  held.add(e.code);
+  pressedThisFrame.add(e.code);
+  if (['Space', 'F3', 'ArrowUp', 'ArrowDown', 'ArrowLeft', 'ArrowRight'].includes(e.code)) e.preventDefault();
+  if (state === 'playing' && BIND.pause.includes(e.code)) pause();
+  else if (state === 'paused' && BIND.pause.includes(e.code)) resume();
+  if (BIND.debug.includes(e.code)) setDebug(!debug);
+  if (state === 'playing' && BIND.restart.includes(e.code)) resetGame();
+});
+addEventListener('keyup', e => { held.delete(e.code); });
+
+addEventListener('blur', () => { held.clear(); mouseDown = false; if (state === 'playing') pause(); });
+document.addEventListener('visibilitychange', () => { if (document.hidden && state === 'playing') pause(); });
+
+canvas.addEventListener('mousedown', e => { if (state === 'playing' && e.button === 0) mouseDown = true; });
+addEventListener('mouseup', e => { if (e.button === 0) mouseDown = false; });
+
+addEventListener('mousemove', e => {
+  if (state !== 'playing') return;
+  if (document.pointerLockElement || mouseDown) {
+    const s = 0.004 * settings.sensitivity;
+    P.yaw -= e.movementX * s;
+    const dy = e.movementY * s * 0.75 * (settings.invertY ? -1 : 1);
+    P.pitch = clamp(P.pitch + dy, 0.05, 1.25);
+  }
+});
+
+canvas.addEventListener('wheel', e => {
+  if (state !== 'playing') return;
+  e.preventDefault();
+  cam.targetDist = clamp(cam.targetDist + Math.sign(e.deltaY) * 0.8, settings.zoomMin, settings.zoomMax);
+}, { passive: false });
+
+canvas.addEventListener('contextmenu', e => e.preventDefault());
+canvas.addEventListener('click', () => { if (state === 'playing' && !document.pointerLockElement) requestLock(); });
+document.addEventListener('pointerlockchange', () => {
+  if (!document.pointerLockElement && state === 'playing') pause();
+});
+
+addEventListener('resize', () => {
+  renderer.setSize(innerWidth, innerHeight);
+  camera.aspect = innerWidth / innerHeight;
+  camera.updateProjectionMatrix();
+});
+
+// ---------- Gamepad ----------
+const gp = { move: { x: 0, y: 0 }, look: { x: 0, y: 0 }, jump: false, sprint: false, crouch: false, pause: false, restart: false, connected: false };
+const gpPrev = { jump: false, pause: false, restart: false, crouch: false };
+function readGamepad() {
+  const pads = getPads();
+  const pad = pads.find(p => p && p.connected);
+  gp.connected = !!pad;
+  gp.move = { x: 0, y: 0 }; gp.look = { x: 0, y: 0 };
+  gp.jump = gp.sprint = gp.crouch = gp.pause = gp.restart = false;
+  if (!pad) return;
+  const dz = settings.gamepadDeadzone;
+  const dead = v => Math.abs(v) < dz ? 0 : (v - Math.sign(v) * dz) / (1 - dz);
+  gp.move = { x: dead(pad.axes[0] || 0), y: dead(pad.axes[1] || 0) };
+  gp.look = { x: dead(pad.axes[2] || 0), y: dead(pad.axes[3] || 0) };
+  const b = i => !!(pad.buttons[i] && pad.buttons[i].pressed);
+  gp.jump = b(0);
+  gp.crouch = b(1);
+  gp.restart = b(3);
+  gp.sprint = b(7);
+  gp.pause = b(9);
+}
+
+// ---------- Update ----------
+function updateCameraInput(dt) {
+  const look = gp.look;
+  if (state === 'playing' && (Math.abs(look.x) + Math.abs(look.y) > 0)) {
+    const s = 2.4 * settings.sensitivity * dt;
+    P.yaw -= look.x * s;
+    P.pitch = clamp(P.pitch + look.y * s * (settings.invertY ? -1 : 1), 0.05, 1.25);
+  }
+  if (wasPressed('camLeft')) P.yaw += 0.25;
+  if (wasPressed('camRight')) P.yaw -= 0.25;
+  if (wasPressed('camReset')) { cam.targetDist = 6; P.pitch = 0.35; }
+}
+
+function updatePlayer(dt) {
+  const fx = -Math.sin(P.yaw), fz = -Math.cos(P.yaw);
+  const rx = Math.cos(P.yaw), rz = -Math.sin(P.yaw);
+  let ix = 0, iz = 0;
+  if (isDown('forward')) { ix += fx; iz += fz; }
+  if (isDown('back'))    { ix -= fx; iz -= fz; }
+  if (isDown('right'))   { ix += rx; iz += rz; }
+  if (isDown('left'))    { ix -= rx; iz -= rz; }
+  ix += gp.move.x * rx - gp.move.y * fx;
+  iz += gp.move.x * rz - gp.move.y * fz;
+  const inLen = Math.hypot(ix, iz);
+  const analogMag = clamp(Math.hypot(gp.move.x, gp.move.y), 0, 1);
+  if (inLen > 0) { ix /= inLen; iz /= inLen; }
+
+  if (wasPressed('crouch') || (gp.crouch && !gpPrev.crouch)) P.crouching = !P.crouching;
+  gpPrev.crouch = gp.crouch;
+  const sprinting = (isDown('sprint') || gp.sprint) && !P.crouching && P.onGround;
+
+  let maxSpeed = P.crouching ? TUNE.crouch : (sprinting ? TUNE.sprint : TUNE.walk);
+  maxSpeed *= inLen > 0 ? Math.max(analogMag, 1) : 0;
+
+  const accel = P.onGround ? TUNE.accelGround : TUNE.accelAir;
+  const targetX = ix * maxSpeed, targetZ = iz * maxSpeed;
+  const rate = inLen > 0 ? accel : TUNE.decel;
+  const k = 1 - Math.exp(-rate * dt / Math.max(maxSpeed, 1));
+  P.vel.x = lerp(P.vel.x, targetX, k);
+  P.vel.z = lerp(P.vel.z, targetZ, k);
+  P.moveAmt = Math.hypot(P.vel.x, P.vel.z);
+
+  if (P.moveAmt > 0.05) player.rotation.y = Math.atan2(P.vel.x, P.vel.z);
+
+  P.pos.x = clamp(P.pos.x + P.vel.x * dt, -WORLD / 2 + 5, WORLD / 2 - 5);
+  P.pos.z = clamp(P.pos.z + P.vel.z * dt, -WORLD / 2 + 5, WORLD / 2 - 5);
+  resolveCollisions();
+
+  if (wasPressed('jump') || (gp.jump && !gpPrev.jump)) P.jumpBufT = TUNE.jumpBuffer;
+  gpPrev.jump = gp.jump;
+  P.jumpBufT = Math.max(0, P.jumpBufT - dt);
+  P.coyoteT = P.onGround ? TUNE.coyote : Math.max(0, P.coyoteT - dt);
+
+  if (P.jumpBufT > 0 && P.coyoteT > 0 && !P.crouching) {
+    P.vel.y = TUNE.jump;
+    P.onGround = false;
+    P.coyoteT = 0;
+    P.jumpBufT = 0;
+  }
+
+  if (P.vel.y > 0 && !isDown('jump') && !gp.jump) P.vel.y *= TUNE.lowJumpCut ** (dt * 12);
+
+  const groundY = surfaceHeightAt(P.pos.x, P.pos.z, P.pos.y);
+  P.vel.y += TUNE.gravity * (P.vel.y < 0 ? TUNE.fallMult : 1) * dt;
+  P.pos.y += P.vel.y * dt;
+  if (P.pos.y <= groundY && P.vel.y <= 0) {
+    P.pos.y = groundY;
+    P.vel.y = 0;
+    P.onGround = true;
+  } else {
+    P.onGround = false;
+  }
+
+  body.scale.y = lerp(body.scale.y, P.crouching ? 0.6 : 1, Math.min(1, dt * 12));
+  player.position.copy(P.pos);
+}
+
+function updateGems(t) {
+  for (const g of gemData) {
+    if (g.taken) continue;
+    const dx = g.x - P.pos.x;
+    const dz = g.z - P.pos.z;
+    if (dx * dx + dz * dz > 2.25) continue;           // cheap pre-check
+    const dy = 1.2 - (P.pos.y + 0.8);
+    if (dx * dx + dy * dy + dz * dz < 1.0) {
+      g.taken = true;
+      collected++;
+      if (collected >= WIN_GOAL) {
+        state = 'won';
+        held.clear();
+        if (document.pointerLockElement) document.exitPointerLock();
+        showMenu('won');
+        return;
+      }
+    }
+  }
+}
+
+function updateCamera(dt) {
+  const followK = 1 - Math.exp(-12 * dt);
+  cam.yaw = P.yaw;
+  cam.pitch = lerp(cam.pitch, P.pitch, followK);
+  cam.dist = lerp(cam.dist, cam.targetDist, 1 - Math.exp(-10 * dt));
+
+  const headY = P.pos.y + (P.crouching ? 0.9 : 1.4);
+  cam.focus.x = lerp(cam.focus.x, P.pos.x, followK);
+  cam.focus.y = lerp(cam.focus.y, headY, followK);
+  cam.focus.z = lerp(cam.focus.z, P.pos.z, followK);
+
+  camera.position.set(
+    cam.focus.x + cam.dist * Math.cos(cam.pitch) * Math.sin(cam.yaw),
+    cam.focus.y + cam.dist * Math.sin(cam.pitch),
+    cam.focus.z + cam.dist * Math.cos(cam.pitch) * Math.cos(cam.yaw)
+  );
+  camera.lookAt(cam.focus);
+
+  // Sky, sun and shadow frustum follow the player so detail is always sharp nearby
+  sky.position.copy(camera.position);
+  sun.position.set(P.pos.x + 30, P.pos.y + 50, P.pos.z + 20);
+  sun.target.position.copy(P.pos);
+  sun.target.updateMatrixWorld();
+}
+
+// Dynamic resolution: lower pixel ratio when frame rate drops, raise it when there is headroom
+let resTimer = 0;
+function adaptResolution(dt, fpsNow) {
+  if (!settings.dynamicResolution) return;
+  resTimer += dt;
+  if (resTimer < 2) return;
+  resTimer = 0;
+  const maxPR = Math.min(devicePixelRatio, 2);
+  if (fpsNow < 40 && pixelScale > 0.5) pixelScale = Math.max(0.5, pixelScale - 0.1);
+  else if (fpsNow > 58 && pixelScale < maxPR) pixelScale = Math.min(maxPR, pixelScale + 0.1);
+  renderer.setPixelRatio(pixelScale);
+  renderer.setSize(innerWidth, innerHeight, false);
+}
+
+let last = performance.now();
+let fpsAcc = 0, fpsFrames = 0, fps = 0, hudTick = 0;
+
+function updateDebugPane() {
+  const pads = getPads();
+  debugPane.textContent = [
+    'DEBUG MODE',
+    `FPS           ${fps.toFixed(0)}`,
+    `Frame         ${(1000 / Math.max(fps, 1)).toFixed(1)} ms`,
+    `Draw calls    ${renderer.info.render.calls}`,
+    `Triangles     ${renderer.info.render.triangles}`,
+    `Pixel ratio   ${pixelScale.toFixed(2)}`,
+    `Boxes         ${BOX_COUNT} (instanced)`,
+    `Gems          ${GEM_COUNT} (instanced), ${collected}/${WIN_GOAL} to win`,
+    `Position      ${P.pos.x.toFixed(2)}, ${P.pos.y.toFixed(2)}, ${P.pos.z.toFixed(2)}`,
+    `Velocity      ${P.vel.x.toFixed(2)}, ${P.vel.y.toFixed(2)}, ${P.vel.z.toFixed(2)}`,
+    `Speed         ${P.moveAmt.toFixed(2)}`,
+    `Grounded      ${P.onGround}  Coyote ${P.coyoteT.toFixed(2)}  Buffer ${P.jumpBufT.toFixed(2)}`,
+    `Crouching     ${P.crouching}`,
+    `Yaw/Pitch     ${P.yaw.toFixed(2)} / ${P.pitch.toFixed(2)}`,
+    `Cam dist      ${cam.dist.toFixed(2)}`,
+    `Sensitivity   ${settings.sensitivity.toFixed(2)}  InvertY ${settings.invertY}`,
+    `Gamepad       ${gp.connected ? 'connected' : 'none'}${gamepadsAllowed ? '' : ' (API blocked)'}`,
+    `Pads seen     ${pads.length}`,
+    `State         ${state}`,
+    `Play time     ${fmtTime(playTime)}`,
+  ].join('\n');
+}
+
+function frame(now) {
+  const dt = Math.min((now - last) / 1000, 0.05);
+  last = now;
+
+  readGamepad();
+  if (gp.pause && !gpPrev.pause) {
+    if (state === 'playing') pause(); else if (state === 'paused') resume();
+  }
+  if (gp.restart && !gpPrev.restart && state === 'playing') resetGame();
+  gpPrev.pause = gp.pause;
+  gpPrev.restart = gp.restart;
+
+  if (state === 'playing') {
+    playTime += dt;
+    updateCameraInput(dt);
+    updatePlayer(dt);
+    updateGems(playTime);
+  }
+  updateGemInstances(playTime);
+  updateCamera(dt);
+  renderer.render(scene, camera);
+
+  pressedThisFrame.clear();
+
+  fpsFrames++;
+  fpsAcc += dt;
+  if (fpsAcc >= 0.5) {
+    fps = fpsFrames / fpsAcc;
+    adaptResolution(fpsAcc, fps);
+    fpsFrames = 0; fpsAcc = 0;
+  }
+
+  hudTick += dt;
+  if (hudTick > 0.1) {
+    hudTick = 0;
+    hud.textContent = `Gems ${collected}/${WIN_GOAL}   Time ${fmtTime(playTime)}`;
+    statusEl.textContent =
+      (P.crouching ? 'Crouching  ' : '') +
+      (P.onGround ? '' : 'Airborne  ') +
+      (settings.invertY ? 'Y inverted  ' : '');
+    if (debug) updateDebugPane();
+  }
+  requestAnimationFrame(frame);
+}
+
+showMenu('start');
+requestAnimationFrame(frame);
+</script>
+</body>
+</html>

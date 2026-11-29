@@ -429,6 +429,19 @@ window.PROJECTS=[
 "poster": "posters/3dshell10.webp"
 },
 {
+"id": "3dshell11",
+"name": "3dShell11",
+"sub": "",
+"group": "local",
+"cat": "The Collection",
+"local": true,
+"url": "../games/3dshell11/index.html",
+"desc": "3D collect-a-thon (Game VIII): run and jump across a huge field and gather 250 gems to win.",
+"tech": "Single HTML file; three.js 0.160 from unpkg (needs a connection); keyboard, mouse and gamepad",
+"accent": "110",
+"poster": null
+},
+{
 "id": "htmlgames",
 "name": "Night Harbor",
 "sub": "",
