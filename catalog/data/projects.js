@@ -416,6 +416,19 @@ window.PROJECTS=[
 "poster": null
 },
 {
+"id": "3dshell10",
+"name": "3dShell10",
+"sub": "",
+"group": "local",
+"cat": "The Collection",
+"local": true,
+"url": "../games/3dshell10/index.html",
+"desc": "3D survival shooter (Game VII): hold out against growing swarms with fire, auto-fire and dash.",
+"tech": "Single HTML file; WebGL 2, no libraries; keyboard, mouse and gamepad",
+"accent": "5",
+"poster": "posters/3dshell10.webp"
+},
+{
 "id": "htmlgames",
 "name": "Night Harbor",
 "sub": "",
