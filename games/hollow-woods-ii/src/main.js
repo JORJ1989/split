@@ -166,7 +166,7 @@
     drawCutscene() {
       const R = this.renderer, c = this.cut; if (!c) return;
       H.story.draw(R.ctx, c.id, c.t);
-      if (c.t > 1.5 && c.t < 4.5) R.text('Space / Enter to skip', H.VIEW.W - 12, H.VIEW.H - 14, 11, 'right', 'rgba(255,255,255,.35)', 'system-ui, sans-serif');
+      if (c.t > 1.5 && c.t < 4.5) R.text(H.TOUCH ? 'Tap to skip' : 'Space / Enter to skip', H.VIEW.W - 12, H.VIEW.H - 14, 11, 'right', 'rgba(255,255,255,.35)', 'system-ui, sans-serif');
     }
 
     unlocked() { if (this.store.data.settings.allUnlocked) return H.LEVEL_ORDER.length - 1; const s = this.store.slot(this.slot); return Math.min(H.LEVEL_ORDER.length - 1, (s && s.unlocked) || 0); }
@@ -374,7 +374,8 @@
         }
       }
       R.text(H.runner.mapName(this.rSel) + `  ·  100 monsters  ·  100 obstacles  ·  best ${Math.round(this.store.data.settings.runnerBest || 0)} m`, V.W / 2, V.H - 30, 14, 'center', '#bbb', 'system-ui, sans-serif');
-      R.text('Arrows choose · Space/Enter run · Esc back', V.W / 2, V.H - 11, 11.5, 'center', '#666', 'system-ui, sans-serif');
+      if (H.TOUCH) R.text('‹ Back', 22, 34, 20, 'left', '#ddd', 'system-ui, sans-serif');
+      R.text(H.TOUCH ? 'Tap a map, tap it again to run' : 'Arrows choose · Space/Enter run · Esc back', V.W / 2, V.H - 11, 11.5, 'center', '#666', 'system-ui, sans-serif');
     }
 
     toggleMute() {
@@ -436,7 +437,8 @@
       });
       const lvl = H.levels[H.LEVEL_ORDER[this.mapSel]];
       R.text(`${lvl.name}  ·  ${lvl.stats.interactiveTotal} items to use  ·  ${lvl.stats.obstacleTotal} obstacles  ·  two halves, two worlds`, V.W / 2, V.H - 30, 14, 'center', '#bbb', 'system-ui, sans-serif');
-      R.text(this.store.data.settings.allUnlocked ? 'ALL UNLOCKED MODE · R to turn off · Arrows choose · Space/Enter play · Esc back' : 'Arrows choose · Space/Enter play · Esc back · R: All Unlocked Mode', V.W / 2, V.H - 11, 11.5, 'center', '#666', 'system-ui, sans-serif');
+      if (H.TOUCH) R.text('‹ Back', 22, 34, 20, 'left', '#ddd', 'system-ui, sans-serif');
+      R.text(H.TOUCH ? 'Tap a level, tap it again to play' : this.store.data.settings.allUnlocked ? 'ALL UNLOCKED MODE · R to turn off · Arrows choose · Space/Enter play · Esc back' : 'Arrows choose · Space/Enter play · Esc back · R: All Unlocked Mode', V.W / 2, V.H - 11, 11.5, 'center', '#666', 'system-ui, sans-serif');
     }
 
     // ---------------- mouse ----------------
@@ -452,11 +454,38 @@
     }
     click(e) {
       if (this.modal.open) return;
+      if (this.tapScreen(e)) return;
       const i = this.hitIndex(e);
       if (i < 0) return;
       if (this.state === 'title') this.activateTitle(i);
       else if (this.state === 'pause') this.activatePause(i);
       else if (this.state === 'runOver') this.activateRunOver(i);
+    }
+
+    // Taps and clicks on the screens that are not plain menus. Positions match drawMap / drawRMap.
+    tapScreen(e) {
+      const p = this.renderer.toView(e.clientX, e.clientY), V = H.VIEW, back = p.x < 130 && p.y < 66;
+      if (this.state === 'splash') { if (this.splashT > 0.4) this.state = 'title'; return true; }
+      if (this.state === 'cutscene') { const c = this.cut; if (c && c.t > 0.7) { this.cut = null; if (c.after) c.after(); } return true; }
+      if (this.state === 'gameEnd') { this.state = 'title'; this.sel = this.slot; return true; }
+      if (this.state === 'map') {
+        if (back) { this.state = 'title'; this.sel = this.slot; return true; }
+        const wi = Math.floor((p.y - 76) / 84), li = Math.round((p.x - 160) / 72);
+        if (wi < 0 || wi >= H.WORLDS.length || li < 0 || li > 9 || Math.abs(p.x - (160 + li * 72)) > 30) return true;
+        const idx = wi * 10 + li;
+        if (idx > this.unlocked()) return true;
+        if (idx === this.mapSel) this.playLevel(idx); else this.mapSel = idx;
+        return true;
+      }
+      if (this.state === 'rmap') {
+        if (back) { this.state = 'title'; this.sel = H.save.SLOT_COUNT + 3; return true; }
+        const wi = Math.floor((p.y - 92) / 70), k = Math.round((p.x - 250) / 120);
+        if (wi < 0 || wi > 4 || k < 0 || k > 4 || Math.abs(p.x - (250 + k * 120)) > 40) return true;
+        const idx = wi * 5 + k;
+        if (idx === this.rSel) { this.input.latch.add('confirm'); } else this.rSel = idx;
+        return true;
+      }
+      return false;
     }
 
     // ---------------- draw ----------------
@@ -470,7 +499,7 @@
       if (this.state === 'title') {
         this.menuRects = R.drawMenu('Hollow Woods II', 'v2.0', this.titleItems(), this.sel, {
           solid: true, top: 76, titleSize: 40, bottom: 92,
-          footer: 'Arrows / W S to choose · Space or Enter to start · Delete erases a slot · M mutes · Esc pauses',
+          footer: H.TOUCH ? 'Tap a line to choose it' : 'Arrows / W S to choose · Space or Enter to start · Delete erases a slot · M mutes · Esc pauses',
           message: this.message,
         });
         R.text('Sneak A/D · Run: double-tap or hold X · Jump Space/W · Grab, push, pull & levers Shift/E · Climb W/S · Crouch S', V.W / 2, V.H - 80, 12.5, 'center', '#555', 'system-ui, sans-serif');
@@ -620,5 +649,6 @@
   window.addEventListener('keydown', (e) => {
     if ((e.code === 'Delete' || e.code === 'Backspace') && H.game && !H.game.modal.open) { e.preventDefault(); H.game.eraseSelected(); }
   });
+  H.TOUCH = !!(window.matchMedia && window.matchMedia('(pointer: coarse)').matches);
   window.addEventListener('DOMContentLoaded', () => { H.game = new Game(); });
 })(globalThis.Hollow = globalThis.Hollow || {});

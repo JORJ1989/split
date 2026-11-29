@@ -21,7 +21,9 @@
     cv.style.cssText = 'position:fixed;pointer-events:none;background:transparent;box-shadow:none;border:0;margin:0;max-width:none;max-height:none;aspect-ratio:auto;display:block;z-index:2147482000;left:' + r.left + 'px;top:' + r.top + 'px;width:' + W + 'px;height:' + H + 'px';
     g.setTransform(d, 0, 0, d, 0, 0); g.clearRect(0, 0, W, H); g.globalCompositeOperation = 'lighter';
     var k = Math.max(0.7, H / 540), t = now / 1000;
-    for (var i = 0; i < N; i++) {
+    var n = Math.max(8, Math.min(N, Math.round(W / 40)));
+    cv.style.opacity = W < 700 ? '0.55' : '0.8';
+    for (var i = 0; i < n; i++) {
       var q = flies[i];
       q.a += (Math.random() - 0.5) * 3 * dt;
       q.x = (q.x + Math.cos(q.a) * q.s * dt + 1) % 1;
