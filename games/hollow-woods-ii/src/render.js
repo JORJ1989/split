@@ -4,8 +4,15 @@
 (function (H) {
   'use strict';
   const { TS } = H;
-  const VIEW_W = 960, VIEW_H = 540;
+  let VIEW_W = 960;
+  const VIEW_H = 540;
   H.VIEW = { W: VIEW_W, H: VIEW_H };
+  // Mobile full screen: widen the view to the screen's shape (null = normal 16:9).
+  H.setViewAspect = a => {
+    VIEW_W = H.VIEW.W = a ? Math.max(960, Math.min(1300, Math.round(VIEW_H * a / 2) * 2)) : 960;
+    if (H.setWeatherWidth) H.setWeatherWidth(VIEW_W);
+    if (H.game && H.game.renderer) H.game.renderer.resize();
+  };
   const lerp = (a, b, t) => a + (b - a) * t;
 
   class Camera {

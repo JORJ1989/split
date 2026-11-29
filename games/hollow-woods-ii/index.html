@@ -118,6 +118,7 @@
 <script>
 MobileMode.init({
   id: 'hollow-woods-ii', canvas: '#game', aspect: 16 / 9,
+  onView: function (a) { Hollow.setViewAspect(a); },
   playing: function () { try { return Hollow.game.state === 'play'; } catch (e) { return false; } },
   gestureHelp: 'Drag left/right to sneak (push the stick all the way, or swipe-and-swipe again, to run), flick up to jump, tap to grab or pull.',
   pad: {

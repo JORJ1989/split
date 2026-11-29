@@ -3,7 +3,9 @@
 // drifting dust), film grain and vignette.
 (function (H) {
   'use strict';
-  const VW = 960, VH = 540;
+  let VW = 960;
+  const VH = 540;
+  H.setWeatherWidth = w => { VW = w; };
 
   const THEMES = {
     forest:  { sky: ['#dedfd8', '#9d9e96'], ground: '#1b1c1a', edge: '#2f312c', far: 'rgba(60,62,56,.28)', near: 'rgba(30,31,28,.55)', shape: 'trees',   weather: ['rain', 'fog', 'none', 'rain', 'smoke'] },
@@ -268,7 +270,7 @@
     const g = vhsCanvas.getContext('2d'); g.setTransform(1, 0, 0, 1, 0, 0); g.drawImage(cv, 0, 0);
     grain(ctx, Math.floor(t * 30) % 8, 1.0);
     ctx.save(); ctx.setTransform(1, 0, 0, 1, 0, 0);
-    const w = cv.width, h = cv.height, s = w / 960;
+    const w = cv.width, h = cv.height, s = w / H.VIEW.W;
     // colour-fringe ghosting
     ctx.globalAlpha = 0.2; ctx.drawImage(vhsCanvas, 3 * s, 0); ctx.globalAlpha = 0.14; ctx.drawImage(vhsCanvas, -3 * s, 0); ctx.globalAlpha = 1;
     ctx.globalCompositeOperation = 'lighter'; ctx.fillStyle = 'rgba(40,6,10,0.05)'; ctx.fillRect(0, 0, w, h); ctx.globalCompositeOperation = 'source-over';

@@ -13,7 +13,7 @@
   if (window.MobileMode) return;
 
   var KEY = 'mm:v1';
-  var DEF = { on: false, pad: true, opacity: 0.55, size: 1, gestures: true, left: false, haptics: true };
+  var DEF = { on: false, pad: true, opacity: 0.55, size: 1, gestures: true, left: false, haptics: true, full: false, opFull: 0.4 };
   var S = Object.assign({}, DEF);
   try { var raw = JSON.parse(localStorage.getItem(KEY) || 'null'); if (raw && typeof raw === 'object') for (var k in DEF) if (typeof raw[k] === typeof DEF[k]) S[k] = raw[k]; } catch (e) { }
   function save() { try { localStorage.setItem(KEY, JSON.stringify(S)); } catch (e) { } }
@@ -164,6 +164,10 @@
     var g = el('div', 'mm-sys', root, '⚙'); g.setAttribute('aria-label', 'Mobile mode settings');
     g.addEventListener('pointerdown', function (e) { e.preventDefault(); e.stopPropagation(); openPanel(); });
     sysEls.push({ n: g, def: { gear: true } });
+    var fb = el('div', 'mm-sys', root, '⛶'); fb.setAttribute('aria-label', 'Full screen');
+    fb.addEventListener('pointerdown', function (e) { e.preventDefault(); e.stopPropagation(); });
+    fb.addEventListener('click', function (e) { e.preventDefault(); e.stopPropagation(); setFull(!S.full); });
+    sysEls.push({ n: fb, def: { fs: true } });
   }
 
   function setDirs(d) {
@@ -191,21 +195,44 @@
   }
 
   /* ---------- layout ---------- */
-  var geo = { land: true };
+  var geo = { land: true }, viewNow = null;
+  // Full screen: the game fills the whole device screen and the pad sits on top of it.
+  function setView(a) {
+    if (a === viewNow) return; viewNow = a;
+    if (cfg.onView) { try { cfg.onView(a); } catch (e) { } }
+  }
+  function setFull(v) {
+    S.full = !!v; save(); releaseAll();
+    var d = document.documentElement;
+    try {
+      var p = null;
+      if (v && d.requestFullscreen && !document.fullscreenElement) p = d.requestFullscreen();
+      else if (!v && document.fullscreenElement) p = document.exitFullscreen();
+      if (p && p.catch) p.catch(function () { });
+    } catch (e) { }
+    apply();
+    if (v && window.innerHeight > window.innerWidth) toast('Turn the phone sideways to fill the screen.');
+  }
   function fsK(t, base) { var n = String(t).length; return n <= 1 ? base * 1.3 : n <= 3 ? base : n === 4 ? base * 0.76 : base * 0.64; }
   function layout() {
     var html = document.documentElement;
-    if (!S.on) { html.classList.remove('mm-on'); if (canvas) canvas.classList.remove('mm-canvas'); root.hidden = true; return; }
+    if (!S.on) { setView(null); html.classList.remove('mm-on'); if (canvas) canvas.classList.remove('mm-canvas'); root.hidden = true; return; }
     html.classList.add('mm-on'); if (canvas) canvas.classList.add('mm-canvas'); root.hidden = false;
     var vw = window.innerWidth, vh = window.innerHeight, sa = safe(), land = vw > vh, pad = S.pad;
     geo.land = land;
-    padEl.hidden = !pad; root.style.setProperty('--mm-op', S.opacity);
+    padEl.hidden = !pad; var op = (S.full && land) ? S.opFull : S.opacity; root.style.setProperty('--mm-op', op);
     var gw = 0, gh = 0;
     if (pad) { if (land) gw = clamp(vw * 0.17, 104, 168); else gh = clamp(vh * 0.36, 210, 300); }
     var rx = sa.l + gw, ry = sa.t, rw = vw - sa.l - sa.r - 2 * gw, rh = vh - sa.t - sa.b - gh;
     var ar = cfg.aspect || ((canvas && canvas.width && canvas.height) ? canvas.width / canvas.height : 16 / 9);
     var w = Math.min(rw, rh * ar), h = w / ar;
     var x = rx + (rw - w) / 2, y = ry + (rh - h) / (land ? 2 : 3);
+    var full = S.full && land;
+    if (full) {
+      // widen the game view to the screen shape (between 16:9 and 2.4:1) so nothing is stretched or cut off
+      var va = clamp(vw / vh, 16 / 9, 2.4);
+      setView(va); w = Math.min(vw, vh * va); h = w / va; x = (vw - w) / 2; y = (vh - h) / 2;
+    } else setView(null);
     var st = document.documentElement.style;
     st.setProperty('--mm-x', Math.round(x) + 'px'); st.setProperty('--mm-y', Math.round(y) + 'px'); st.setProperty('--mm-w', Math.floor(w) + 'px'); st.setProperty('--mm-h', Math.floor(h) + 'px');
 
@@ -251,7 +278,11 @@
       });
       // system buttons (pause, OK ...) + gear
       var sys = sysEls.slice(); sysN = sys.length;
-      if (land) {
+      if (full) {
+        // thin column down the stick-side edge, between the status text and the stick
+        var colX = swap ? vw - sa.r - 48 : sa.l + 4;
+        sys.forEach(function (o, i) { place(o.n, colX, sa.t + 46 + i * 33, 44, 29); o.n.style.fontSize = o.def.gear || o.def.fs ? '17px' : '11px'; });
+      } else if (land) {
         // gear top of the stick gutter, the rest top of the button gutter
         var gearX = swap ? vw - sa.r - gw / 2 - sysSize / 2 : sa.l + gw / 2 - sysSize / 2;
         var oX = swap ? sa.l + 8 : vw - sa.r - gw + 8;
@@ -260,7 +291,7 @@
         others.forEach(function (o, i) { var ww = Math.min(gw - 16, 56), col = i % 2, row = Math.floor(i / 2); place(o.n, oX + col * (ww + 4), sa.t + 8 + row * 42, ww, sysSize); o.n.style.fontSize = '14px'; });
       } else {
         var rowT = vh - sa.b - gh + 6, sw = Math.min(56, (vw - 24) / sysN - 6), tot = sysN * (sw + 6) - 6, sx0 = (vw - tot) / 2;
-        sys.forEach(function (o, i) { place(o.n, sx0 + i * (sw + 6), rowT, sw, sysSize); o.n.style.fontSize = o.def.gear ? '20px' : '14px'; });
+        sys.forEach(function (o, i) { place(o.n, sx0 + i * (sw + 6), rowT, sw, sysSize); o.n.style.fontSize = o.def.gear || o.def.fs ? '20px' : '14px'; });
       }
     } else {
       if (stickEl) stickEl.style.display = 'none';
@@ -272,7 +303,7 @@
       oth.forEach(function (o, i) { place(o.n, vw - sa.r - 6 - (i + 1) * 40, sa.t + 6, 34); o.n.style.fontSize = '12px'; });
     }
     // system buttons sit in .mm-root, not in .mm-pad, so they follow the pad opacity separately
-    sysEls.forEach(function (o) { o.n.style.opacity = S.pad ? S.opacity : Math.min(S.opacity, 0.6); o.n.style.display = ''; });
+    sysEls.forEach(function (o) { o.n.style.opacity = S.pad ? op : Math.min(op, 0.6); o.n.style.display = ''; });
   }
 
   /* ---------- gestures on the play area ---------- */
@@ -341,6 +372,9 @@
       var v = el('small', '', w, fmt(S[key])); v.style.textAlign = 'right';
       inp.oninput = function () { S[key] = parseFloat(inp.value); v.textContent = fmt(S[key]); apply(); }; inp.onchange = function () { save(); };
     }
+    var fr = row('Full screen play', 'The game fills the screen with the controls on top. Use sideways.');
+    var fbt = el('button', 'mm-sw' + (S.full ? ' on' : ''), fr); fbt.setAttribute('aria-label', 'Full screen play'); fbt.onclick = function () { setFull(!S.full); fbt.classList.toggle('on', S.full); };
+    rng('Full screen controls opacity', 'How see-through the controls are when they sit on top of the game.', 'opFull', 0.05, 1, 0.05, function (v) { return Math.round(v * 100) + '%'; });
     sw('Virtual gamepad', 'Stick and buttons in the screen margins.', 'pad');
     rng('Gamepad opacity', 'Lower = more see-through.', 'opacity', 0.1, 1, 0.05, function (v) { return Math.round(v * 100) + '%'; });
     rng('Button size', '', 'size', 0.7, 1.4, 0.05, function (v) { return Math.round(v * 100) + '%'; });

@@ -174,6 +174,9 @@
     DURATION: DUR,
     draw(ctx, id, t) {
       ctx.save(); ctx.setTransform(ctx.getTransform()); // keep renderer scale
+      // cutscenes are drawn 960 wide: centre them in a wider view
+      const side = (H.VIEW.W - 960) / 2;
+      if (side > 0) { ctx.fillStyle = '#000'; ctx.fillRect(0, 0, H.VIEW.W, VH); ctx.translate(side, 0); ctx.beginPath(); ctx.rect(0, 0, 960, VH); ctx.clip(); }
       if (id === 0) intro(ctx, t); else if (id === 5) finale(ctx, t); else journey(ctx, t, id);
       ctx.restore();
     },
