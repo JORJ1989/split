@@ -1,0 +1,702 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
+<title>3D01</title>
+<style>
+  html,body{margin:0;height:100%;overflow:hidden;background:#0b1020;font-family:system-ui,sans-serif;color:#fff;user-select:none;-webkit-user-select:none;touch-action:none}
+  #hud{position:fixed;top:12px;left:12px;font-size:18px;line-height:1.5;text-shadow:0 1px 3px #000;pointer-events:none}
+  #help{position:fixed;bottom:12px;left:12px;font-size:13px;opacity:.7;pointer-events:none;max-width:90vw}
+  #msg{position:fixed;inset:0;display:none;flex-direction:column;align-items:center;justify-content:center;font-size:32px;background:rgba(0,0,0,.55);text-align:center}
+  #msg small{font-size:18px;margin-top:12px;opacity:.8}
+  #splash{position:fixed;inset:0;background:#000;display:flex;align-items:center;justify-content:center;z-index:10;transition:opacity .6s}
+  #splash span{font-size:14px;letter-spacing:.4em;opacity:.85}
+  #btns{position:fixed;top:12px;right:12px;display:flex;gap:8px;flex-wrap:wrap;justify-content:flex-end;max-width:90vw}
+  #btns button{font:14px system-ui,sans-serif;padding:8px 14px;border:0;border-radius:6px;background:#1e293b;color:#fff;cursor:pointer;opacity:.9}
+  #btns button:hover{opacity:1;background:#334155}
+  #debug{display:none;position:fixed;top:64px;right:12px;font:13px/1.6 monospace;background:rgba(0,0,0,.6);padding:10px 12px;border-radius:6px;pointer-events:none}
+  #settings{display:none;position:fixed;top:64px;left:12px;width:280px;max-height:80vh;overflow:auto;background:rgba(10,15,30,.92);padding:14px;border-radius:8px;font-size:14px;line-height:1.4}
+  #settings label{display:block;margin-bottom:10px}
+  #settings input[type=range]{width:100%}
+  #settings input[type=checkbox]{transform:scale(1.2);margin-right:6px}
+  #settings button{font:14px system-ui,sans-serif;padding:6px 10px;border:0;border-radius:6px;background:#1e293b;color:#fff;cursor:pointer;width:100%}
+  #jump{display:none;position:fixed;bottom:24px;right:24px;width:96px;height:96px;border-radius:50%;border:0;background:rgba(255,255,255,.18);color:#fff;font-size:18px}
+  #joy{display:none;position:fixed;bottom:24px;left:24px;width:120px;height:120px;border-radius:50%;background:rgba(255,255,255,.1);border:2px solid rgba(255,255,255,.25)}
+  body.touch #jump,body.touch #joy{display:block}
+  body.touch #help{display:none}
+</style>
+<script type="importmap">
+{"imports":{"three":"https://unpkg.com/three@0.160.0/build/three.module.js"}}
+</script>
+</head>
+<body>
+<div id="splash"><span>JORJ</span></div>
+<div id="hud"></div>
+<div id="help">Move: WASD / arrows (camera-relative) · Sprint: Shift · Jump: Space · Rotate: Q/E or drag · Zoom: wheel · Pause: P / Esc · Debug: D · Restart: R · Fullscreen: F · Gamepad supported</div>
+<div id="msg"></div>
+<div id="btns">
+  <button id="pauseBtn">Pause</button>
+  <button id="restartBtn">Restart</button>
+  <button id="settingsBtn">Settings</button>
+  <button id="debugBtn">Debug: off</button>
+</div>
+<div id="settings">
+  <label>Field of view <span id="fovVal"></span><input type="range" id="fov" min="50" max="100" step="1"></label>
+  <label>Camera speed <span id="camVal"></span><input type="range" id="camSpeed" min="0.2" max="3" step="0.1"></label>
+  <label>Mouse sensitivity <span id="mouseVal"></span><input type="range" id="mouseSens" min="0.2" max="3" step="0.1"></label>
+  <label>Movement speed <span id="moveVal"></span><input type="range" id="moveSpeed" min="0.5" max="2" step="0.1"></label>
+  <label>World shape variety <span id="svVal"></span><input type="range" id="shapeVariety" min="1" max="1000" step="1"></label>
+  <label>World colour variety <span id="cvVal"></span><input type="range" id="colorVariety" min="1" max="1000" step="1"></label>
+  <label>User object shape <span id="usVal"></span><input type="range" id="userShape" min="0" max="999" step="1"></label>
+  <label>User object colour <span id="ucVal"></span><input type="range" id="userColor" min="0" max="999" step="1"></label>
+  <button id="randUser">Randomise user object</button>
+  <label style="margin-top:10px"><input type="checkbox" id="shadows" checked>Shadows</label>
+  <label><input type="checkbox" id="ambiance" checked>Ambiance (sky and fog)</label>
+  <label><input type="checkbox" id="hitboxes">Show hitboxes (dev)</label>
+</div>
+<div id="joy"></div>
+<button id="jump">JUMP</button>
+<div id="debug"></div>
+<script type="module">
+import * as THREE from 'three';
+
+const clamp = THREE.MathUtils.clamp;
+
+// ---------- World & population (density unchanged) ----------
+const WORLD = 600;
+const HALF = WORLD / 2 - 5;
+const ORB_COUNT = 2400;
+const BLOCK_COUNT = 1600;
+const SPARK_COUNT = 400;
+const SHAPE_TOTAL = 1000;   // distinct shapes available
+const COLOR_TOTAL = 1000;   // distinct colours available
+
+const GRAVITY = 25, JUMP_SPEED = 9, JUMP_CUT_GRAVITY = 60;
+const WALK = 8, SPRINT = 13, COYOTE = 0.1, JUMP_BUFFER = 0.12, INVULN = 1.0;
+
+// ---------- Settings ----------
+const settings = {
+  fov: 60, camSpeed: 1, mouseSens: 1, moveSpeed: 1,
+  shapeVariety: 1000, colorVariety: 1000,
+  userShape: 9, userColor: 0,
+  shadows: true, ambiance: true, hitboxes: false
+};
+
+// ---------- Platform ----------
+const isTouch = matchMedia('(pointer: coarse)').matches || 'ontouchstart' in window;
+const platform = /Android/i.test(navigator.userAgent) ? 'Android'
+  : /iPhone|iPad|iPod/i.test(navigator.userAgent) ? 'iPhone/iPad'
+  : /Linux/i.test(navigator.platform || navigator.userAgent) ? 'Linux'
+  : /Mac/i.test(navigator.platform) ? 'Mac' : /Win/i.test(navigator.platform) ? 'Windows' : 'Other';
+if (isTouch) document.body.classList.add('touch');
+
+// ---------- Shapes and colours ----------
+// 1000 shapes from 10 side counts x 4 star ratios x 5 heights x 5 twists (all unique)
+function shapeParams(id) {
+  return {
+    sides: 3 + (id % 10),
+    star: [1, 0.75, 0.55, 0.35][Math.floor(id / 10) % 4],
+    height: [0.6, 0.9, 1.2, 1.5, 1.8][Math.floor(id / 40) % 5],
+    twist: [0, 0.25, 0.5, -0.25, -0.5][Math.floor(id / 200) % 5]
+  };
+}
+const shapeCache = new Map();
+function shapeGeo(id, radius) {
+  const key = id + ':' + radius;
+  if (shapeCache.has(key)) return shapeCache.get(key);
+  const p = shapeParams(id);
+  const segs = p.sides * 2;
+  const g = new THREE.CylinderGeometry(0.5, 0.5, p.height, segs, 1, false);
+  const pos = g.attributes.position;
+  const cols = segs + 1;
+  for (let v = 0; v < pos.count; v++) {
+    const col = v % cols;
+    let x = pos.getX(v), y = pos.getY(v), z = pos.getZ(v);
+    const f = col % 2 === 1 ? p.star : 1;   // alternate radius gives star shapes
+    x *= f; z *= f;
+    const a = p.twist * y * 2;              // twist around the vertical axis
+    pos.setXYZ(v, x * Math.cos(a) - z * Math.sin(a), y, x * Math.sin(a) + z * Math.cos(a));
+  }
+  g.computeVertexNormals();
+  g.computeBoundingSphere();
+  const s = radius / g.boundingSphere.radius;   // normalise size so each shape fits the same footprint
+  g.scale(s, s, s);
+  shapeCache.set(key, g);
+  return g;
+}
+// 1000 colours spread by the golden ratio so neighbours differ clearly
+function paletteColor(i) {
+  return new THREE.Color().setHSL((i * 0.618034) % 1, 0.7, 0.45 + (i % 7) * 0.04);
+}
+
+// ---------- Renderer ----------
+const renderer = new THREE.WebGLRenderer({ antialias: true });
+renderer.setSize(innerWidth, innerHeight);
+renderer.setPixelRatio(Math.min(devicePixelRatio, 2));
+renderer.shadowMap.enabled = settings.shadows;
+renderer.shadowMap.type = THREE.PCFSoftShadowMap;
+renderer.toneMapping = THREE.ACESFilmicToneMapping;
+renderer.toneMappingExposure = 1.1;
+renderer.outputColorSpace = THREE.SRGBColorSpace;
+renderer.domElement.style.touchAction = 'none';
+document.body.insertBefore(renderer.domElement, document.getElementById('help'));
+
+const scene = new THREE.Scene();
+
+const skyCanvas = document.createElement('canvas');
+skyCanvas.width = 2; skyCanvas.height = 256;
+{
+  const g = skyCanvas.getContext('2d');
+  const grad = g.createLinearGradient(0, 0, 0, 256);
+  grad.addColorStop(0, '#050814');
+  grad.addColorStop(0.6, '#14213d');
+  grad.addColorStop(1, '#2b3f66');
+  g.fillStyle = grad;
+  g.fillRect(0, 0, 2, 256);
+}
+const skyTex = new THREE.CanvasTexture(skyCanvas);
+skyTex.colorSpace = THREE.SRGBColorSpace;
+const fog = new THREE.Fog(0x14213d, 40, 170);
+
+const camera = new THREE.PerspectiveCamera(settings.fov, innerWidth / innerHeight, 0.1, 400);
+
+// ---------- Lights ----------
+scene.add(new THREE.HemisphereLight(0xbfd8ff, 0x334455, 1.0));
+const sun = new THREE.DirectionalLight(0xfff4e0, 1.6);
+sun.castShadow = settings.shadows;
+sun.shadow.mapSize.set(2048, 2048);
+Object.assign(sun.shadow.camera, { left: -45, right: 45, top: 45, bottom: -45, near: 1, far: 120 });
+sun.shadow.bias = -0.0005;
+sun.shadow.normalBias = 0.03;
+scene.add(sun);
+scene.add(sun.target);
+const sunOffset = new THREE.Vector3(10, 20, 10);
+
+// ---------- Floor ----------
+const checkCanvas = document.createElement('canvas');
+checkCanvas.width = 64; checkCanvas.height = 64;
+{
+  const g = checkCanvas.getContext('2d');
+  g.fillStyle = '#1e293b'; g.fillRect(0, 0, 64, 64);
+  g.fillStyle = '#263548'; g.fillRect(0, 0, 32, 32); g.fillRect(32, 32, 32, 32);
+}
+const groundTex = new THREE.CanvasTexture(checkCanvas);
+groundTex.wrapS = groundTex.wrapT = THREE.RepeatWrapping;
+groundTex.repeat.set(WORLD / 4, WORLD / 4);
+groundTex.colorSpace = THREE.SRGBColorSpace;
+groundTex.anisotropy = renderer.capabilities.getMaxAnisotropy();
+
+const ground = new THREE.Mesh(
+  new THREE.PlaneGeometry(WORLD, WORLD),
+  new THREE.MeshStandardMaterial({ map: groundTex, roughness: 0.95 })
+);
+ground.rotation.x = -Math.PI / 2;
+ground.position.y = -0.05;
+ground.receiveShadow = true;
+scene.add(ground);
+
+const grid = new THREE.GridHelper(WORLD, WORLD, 0x3d4f6b, 0x243247);
+grid.position.y = 0.01;
+scene.add(grid);
+
+// ---------- Player (user object) ----------
+const userMat = new THREE.MeshStandardMaterial({ color: 0x38bdf8, emissive: 0x0c4a6e, roughness: 0.3, metalness: 0.1 });
+const player = new THREE.Mesh(shapeGeo(settings.userShape, 0.6), userMat);
+player.castShadow = true;
+scene.add(player);
+
+const hitbox = new THREE.Mesh(
+  new THREE.SphereGeometry(0.9, 16, 8),
+  new THREE.MeshBasicMaterial({ color: 0x22d3ee, wireframe: true })
+);
+hitbox.visible = false;
+scene.add(hitbox);
+
+function applyUser() {
+  player.geometry = shapeGeo(settings.userShape, 0.6);
+  userMat.color.copy(paletteColor(settings.userColor));
+}
+
+// ---------- World objects (instanced, grouped by shape) ----------
+const dummy = new THREE.Object3D();
+const worldGroup = new THREE.Group();
+scene.add(worldGroup);
+
+const orbMat = new THREE.MeshStandardMaterial({ color: 0xffffff, emissive: 0x8a6a10, emissiveIntensity: 0.8, roughness: 0.2, metalness: 0.6 });
+const blockMat = new THREE.MeshStandardMaterial({ color: 0xffffff, roughness: 0.6 });
+
+const sparkGeo = new THREE.SphereGeometry(0.12, 6, 4);
+const sparkMat = new THREE.MeshBasicMaterial({ color: 0xfde68a });
+const sparkMesh = new THREE.InstancedMesh(sparkGeo, sparkMat, 400);
+sparkMesh.frustumCulled = false;
+scene.add(sparkMesh);
+const SPARK_N = 400;
+const sparks = Array.from({ length: SPARK_N }, () => ({ p: new THREE.Vector3(), v: new THREE.Vector3(), life: 0 }));
+let sparkCursor = 0;
+function burst(x, y, z) {
+  for (let n = 0; n < 8; n++) {
+    const s = sparks[sparkCursor];
+    sparkCursor = (sparkCursor + 1) % SPARK_N;
+    s.p.set(x, y, z);
+    s.v.set((Math.random() - 0.5) * 6, 3 + Math.random() * 4, (Math.random() - 0.5) * 6);
+    s.life = 0.6;
+  }
+}
+
+const orbData = Array.from({ length: ORB_COUNT }, () => ({ x: 0, z: 0, ph: Math.random() * Math.PI * 2, mesh: null, slot: 0 }));
+const blockData = Array.from({ length: BLOCK_COUNT }, () => ({ x: 0, z: 0, mesh: null, slot: 0 }));
+let builtShapes = -1, builtColors = -1;
+let shapeMeshCount = 0;
+
+// Assign every object a random shape and colour, then build one InstancedMesh per shape in use
+function buildWorld() {
+  worldGroup.clear();
+  const SV = settings.shapeVariety, CV = settings.colorVariety;
+
+  function build(list, count, radius, mat, y) {
+    const counts = new Map();
+    const shapeOf = list.map(() => {
+      const s = Math.floor(Math.random() * SV);
+      counts.set(s, (counts.get(s) || 0) + 1);
+      return s;
+    });
+    const meshes = new Map();
+    for (const [s, n] of counts) {
+      const m = new THREE.InstancedMesh(shapeGeo(s, radius), mat, n);
+      m.castShadow = true;
+      m.receiveShadow = true;
+      m.frustumCulled = false;
+      worldGroup.add(m);
+      meshes.set(s, { mesh: m, next: 0 });
+    }
+    const c = new THREE.Color();
+    list.forEach((item, i) => {
+      const entry = meshes.get(shapeOf[i]);
+      item.mesh = entry.mesh;
+      item.slot = entry.next++;
+      entry.mesh.setColorAt(item.slot, paletteColor(Math.floor(Math.random() * CV)));
+    });
+    for (const { mesh } of meshes.values()) if (mesh.instanceColor) mesh.instanceColor.needsUpdate = true;
+    return meshes.size;
+  }
+
+  const a = build(orbData, ORB_COUNT, 0.4, orbMat, 1);
+  const b = build(blockData, BLOCK_COUNT, 0.6, blockMat, 0.6);
+  shapeMeshCount = a + b;
+  builtShapes = SV; builtColors = CV;
+  blockData.forEach((_, i) => writeBlock(i));
+}
+
+// ---------- UI refs ----------
+const hud = document.getElementById('hud');
+const msg = document.getElementById('msg');
+const debugPanel = document.getElementById('debug');
+const pauseBtn = document.getElementById('pauseBtn');
+const restartBtn = document.getElementById('restartBtn');
+const debugBtn = document.getElementById('debugBtn');
+const settingsBtn = document.getElementById('settingsBtn');
+const settingsPanel = document.getElementById('settings');
+const splash = document.getElementById('splash');
+const jumpBtn = document.getElementById('jump');
+
+// ---------- State ----------
+let score, lives, over, paused = false, debugOn = false, settingsOn = false, splashUp = true;
+let vel, onGround, coyote, jumpBuffer, invuln, time;
+let yaw = 0, camDist = 10, camHeight = 6, dragging = false;
+let fps = 60, lastInput = { x: 0, y: 0, sprint: false };
+let prevPadA = false, prevPadStart = false, prevPadY = false;
+let touchMove = { x: 0, y: 0 }, joyId = null, joyOrigin = null, jumpTouch = false;
+
+// ---------- Settings UI ----------
+const sliders = {
+  fov: { el: document.getElementById('fov'), out: document.getElementById('fovVal'), fmt: v => v + '°' },
+  camSpeed: { el: document.getElementById('camSpeed'), out: document.getElementById('camVal'), fmt: v => v.toFixed(1) + '×' },
+  mouseSens: { el: document.getElementById('mouseSens'), out: document.getElementById('mouseVal'), fmt: v => v.toFixed(1) + '×' },
+  moveSpeed: { el: document.getElementById('moveSpeed'), out: document.getElementById('moveVal'), fmt: v => v.toFixed(1) + '×' },
+  shapeVariety: { el: document.getElementById('shapeVariety'), out: document.getElementById('svVal'), fmt: v => v + ' shapes' },
+  colorVariety: { el: document.getElementById('colorVariety'), out: document.getElementById('cvVal'), fmt: v => v + ' colours' },
+  userShape: { el: document.getElementById('userShape'), out: document.getElementById('usVal'), fmt: v => '#' + v },
+  userColor: { el: document.getElementById('userColor'), out: document.getElementById('ucVal'), fmt: v => '#' + v }
+};
+const checks = {
+  shadows: document.getElementById('shadows'),
+  ambiance: document.getElementById('ambiance'),
+  hitboxes: document.getElementById('hitboxes')
+};
+function syncSettingsUI() {
+  for (const k in sliders) {
+    sliders[k].el.value = settings[k];
+    sliders[k].out.textContent = sliders[k].fmt(settings[k]);
+  }
+  for (const k in checks) checks[k].checked = settings[k];
+}
+for (const k in sliders) {
+  sliders[k].el.addEventListener('input', () => {
+    settings[k] = parseFloat(sliders[k].el.value);
+    sliders[k].out.textContent = sliders[k].fmt(settings[k]);
+    applySettings();
+  });
+}
+for (const k in checks) {
+  checks[k].addEventListener('change', () => { settings[k] = checks[k].checked; applySettings(); });
+}
+document.getElementById('randUser').onclick = () => {
+  settings.userShape = Math.floor(Math.random() * SHAPE_TOTAL);
+  settings.userColor = Math.floor(Math.random() * COLOR_TOTAL);
+  syncSettingsUI();
+  applyUser();
+};
+
+function applySettings() {
+  camera.fov = settings.fov;
+  camera.updateProjectionMatrix();
+  sun.castShadow = settings.shadows;
+  renderer.shadowMap.enabled = settings.shadows;
+  scene.fog = settings.ambiance ? fog : null;
+  scene.background = settings.ambiance ? skyTex : new THREE.Color(0x0b1020);
+  hitbox.visible = settings.hitboxes;
+  applyUser();
+  if (settings.shapeVariety !== builtShapes || settings.colorVariety !== builtColors) buildWorld();
+}
+function toggleSettings() {
+  settingsOn = !settingsOn;
+  settingsPanel.style.display = settingsOn ? 'block' : 'none';
+}
+settingsBtn.onclick = toggleSettings;
+
+// ---------- Input ----------
+const keys = {};
+addEventListener('keydown', e => {
+  const gameKeys = ['Space', 'ArrowUp', 'ArrowDown', 'ArrowLeft', 'ArrowRight'];
+  if (gameKeys.includes(e.code)) e.preventDefault();
+  keys[e.code] = true;
+  if (splashUp) { dismissSplash(); return; }
+  if (e.repeat) return;
+  if (e.code === 'Space') jumpBuffer = JUMP_BUFFER;
+  if (e.code === 'KeyR') reset();
+  if (e.code === 'KeyP' || e.code === 'Escape') togglePause();
+  if (e.code === 'KeyD') toggleDebug();
+  if (e.code === 'KeyF') toggleFullscreen();
+});
+addEventListener('keyup', e => { keys[e.code] = false; });
+addEventListener('blur', () => {
+  for (const k in keys) keys[k] = false;
+  dragging = false;
+  if (!over && !splashUp && !paused) togglePause();
+});
+
+renderer.domElement.addEventListener('pointerdown', e => {
+  if (splashUp) { dismissSplash(); return; }
+  if (e.pointerType === 'touch' && e.clientX < innerWidth / 2) {
+    joyId = e.pointerId;
+    joyOrigin = { x: e.clientX, y: e.clientY };
+    return;
+  }
+  dragging = true;
+  renderer.domElement.setPointerCapture(e.pointerId);
+});
+addEventListener('pointermove', e => {
+  if (e.pointerId === joyId && joyOrigin) {
+    const dx = clamp((e.clientX - joyOrigin.x) / 60, -1, 1);
+    const dy = clamp((joyOrigin.y - e.clientY) / 60, -1, 1);
+    touchMove = { x: dx, y: dy };
+    return;
+  }
+  if (!dragging) return;
+  yaw -= e.movementX * 0.006 * settings.mouseSens;
+  camHeight = clamp(camHeight - e.movementY * 0.03, 2, 14);
+});
+addEventListener('pointerup', e => {
+  dragging = false;
+  if (e.pointerId === joyId) { joyId = null; joyOrigin = null; touchMove = { x: 0, y: 0 }; }
+});
+renderer.domElement.addEventListener('wheel', e => {
+  camDist = clamp(camDist + e.deltaY * 0.01, 4, 20);
+}, { passive: true });
+
+jumpBtn.addEventListener('pointerdown', e => { e.preventDefault(); jumpTouch = true; jumpBuffer = JUMP_BUFFER; });
+addEventListener('pointerup', () => { jumpTouch = false; });
+
+addEventListener('resize', () => {
+  camera.aspect = innerWidth / innerHeight;
+  camera.updateProjectionMatrix();
+  renderer.setSize(innerWidth, innerHeight);
+});
+
+function toggleFullscreen() {
+  if (!document.fullscreenElement) document.documentElement.requestFullscreen?.();
+  else document.exitFullscreen?.();
+}
+
+function readGamepad() {
+  const pads = navigator.getGamepads ? navigator.getGamepads() : [];
+  for (const p of pads) if (p && p.connected) return p;
+  return null;
+}
+const deadzone = v => (Math.abs(v) < 0.15 ? 0 : v);
+
+// ---------- Splash ----------
+function dismissSplash() {
+  if (!splashUp) return;
+  splashUp = false;
+  splash.style.opacity = '0';
+  setTimeout(() => { splash.style.display = 'none'; }, 650);
+}
+setTimeout(dismissSplash, 2200);
+
+// ---------- Placement ----------
+function randCell() {
+  return {
+    x: Math.floor(Math.random() * 2 * HALF - HALF) + 0.5,
+    z: Math.floor(Math.random() * 2 * HALF - HALF) + 0.5
+  };
+}
+function randCellAwayFromPlayer() {
+  let p;
+  do { p = randCell(); } while (Math.hypot(p.x - player.position.x, p.z - player.position.z) < 12);
+  return p;
+}
+function writeBlock(i) {
+  const b = blockData[i];
+  if (!b.mesh) return;
+  dummy.position.set(b.x, 0.6, b.z);
+  dummy.rotation.set(0, Math.random() * 0, 0);
+  dummy.scale.set(1, 1, 1);
+  dummy.updateMatrix();
+  b.mesh.setMatrixAt(b.slot, dummy.matrix);
+  b.mesh.instanceMatrix.needsUpdate = true;
+}
+
+function reset() {
+  player.position.set(0.5, 0.6, 0.5);
+  player.visible = true;
+  score = 0; lives = 3; over = false;
+  paused = false;
+  pauseBtn.textContent = 'Pause';
+  vel = new THREE.Vector3();
+  onGround = true; coyote = 0; jumpBuffer = 0; invuln = 0;
+  time = 0;
+  msg.style.display = 'none';
+  orbData.forEach(o => { const p = randCellAwayFromPlayer(); o.x = p.x; o.z = p.z; });
+  blockData.forEach((b, i) => { const p = randCellAwayFromPlayer(); b.x = p.x; b.z = p.z; writeBlock(i); });
+  sparks.forEach(s => { s.life = 0; });
+}
+
+function gameOver() {
+  over = true;
+  msg.innerHTML = `Game over<br>Score: ${score}<small>Press R or Restart to play again</small>`;
+  msg.style.display = 'flex';
+}
+
+function togglePause() {
+  if (over) return;
+  paused = !paused;
+  if (paused) {
+    msg.innerHTML = 'Paused<small>Press P / Esc or click Resume to continue</small>';
+    msg.style.display = 'flex';
+  } else {
+    msg.style.display = 'none';
+  }
+  pauseBtn.textContent = paused ? 'Resume' : 'Pause';
+}
+
+function toggleDebug() {
+  debugOn = !debugOn;
+  debugPanel.style.display = debugOn ? 'block' : 'none';
+  debugBtn.textContent = 'Debug: ' + (debugOn ? 'on' : 'off');
+}
+
+pauseBtn.onclick = togglePause;
+restartBtn.onclick = reset;
+debugBtn.onclick = toggleDebug;
+
+syncSettingsUI();
+applySettings();
+reset();
+
+// ---------- Loop ----------
+let last = performance.now();
+const orbMeshes = () => worldGroup.children;
+
+function frame(now) {
+  const dt = Math.min((now - last) / 1000, 0.05);
+  last = now;
+  const gated = paused || splashUp;
+  if (!gated) time += dt;
+  if (dt > 0) fps = fps * 0.9 + (1 / dt) * 0.1;
+
+  // Gamepad
+  const pad = readGamepad();
+  let padX = 0, padY = 0, padSprint = false, padJump = false;
+  if (pad) {
+    padX = deadzone(pad.axes[0]);
+    padY = deadzone(-pad.axes[1]);
+    padSprint = !!pad.buttons[5]?.pressed;
+    padJump = !!pad.buttons[0]?.pressed;
+    yaw -= deadzone(pad.axes[2]) * dt * 2.5 * settings.camSpeed;
+    if (padJump && !prevPadA) jumpBuffer = JUMP_BUFFER;
+    prevPadA = padJump;
+    const start = !!pad.buttons[9]?.pressed;
+    if (start && !prevPadStart) togglePause();
+    prevPadStart = start;
+    const y = !!pad.buttons[3]?.pressed;
+    if (y && !prevPadY) reset();
+    prevPadY = y;
+  }
+
+  if (keys.KeyQ) yaw += dt * 2 * settings.camSpeed;
+  if (keys.KeyE) yaw -= dt * 2 * settings.camSpeed;
+
+  if (!over && !gated) {
+    let ix = (keys.KeyD || keys.ArrowRight ? 1 : 0) - (keys.KeyA || keys.ArrowLeft ? 1 : 0) + padX + touchMove.x;
+    let iy = (keys.KeyW || keys.ArrowUp ? 1 : 0) - (keys.KeyS || keys.ArrowDown ? 1 : 0) + padY + touchMove.y;
+    ix = clamp(ix, -1, 1);
+    iy = clamp(iy, -1, 1);
+    const mag = Math.hypot(ix, iy);
+    if (mag > 1) { ix /= mag; iy /= mag; }
+    const sprint = !!(keys.ShiftLeft || keys.ShiftRight || padSprint);
+    lastInput = { x: ix, y: iy, sprint };
+
+    const fwdX = -Math.sin(yaw), fwdZ = -Math.cos(yaw);
+    const rgtX = Math.cos(yaw), rgtZ = -Math.sin(yaw);
+    const speed = (sprint ? SPRINT : WALK) * settings.moveSpeed;
+    const targetX = (rgtX * ix + fwdX * iy) * speed;
+    const targetZ = (rgtZ * ix + fwdZ * iy) * speed;
+
+    const moving = mag > 0.01;
+    const rate = onGround ? (moving ? 14 : 10) : 4;
+    const k = 1 - Math.exp(-rate * dt);
+    vel.x += (targetX - vel.x) * k;
+    vel.z += (targetZ - vel.z) * k;
+
+    player.position.x += vel.x * dt;
+    player.position.z += vel.z * dt;
+    if (Math.abs(player.position.x) > HALF) { player.position.x = clamp(player.position.x, -HALF, HALF); vel.x = 0; }
+    if (Math.abs(player.position.z) > HALF) { player.position.z = clamp(player.position.z, -HALF, HALF); vel.z = 0; }
+
+    if (onGround) coyote = COYOTE; else coyote -= dt;
+    jumpBuffer -= dt;
+    if (jumpBuffer > 0 && coyote > 0) {
+      vel.y = JUMP_SPEED;
+      onGround = false;
+      jumpBuffer = 0;
+      coyote = 0;
+    }
+    const jumpHeld = !!(keys.Space || padJump || jumpTouch);
+    const g = vel.y > 0 && !jumpHeld ? JUMP_CUT_GRAVITY : GRAVITY;
+    vel.y -= g * dt;
+    player.position.y += vel.y * dt;
+    if (player.position.y <= 0.6) {
+      player.position.y = 0.6;
+      vel.y = 0;
+      onGround = true;
+    } else {
+      onGround = false;
+    }
+
+    const px = player.position.x, py = player.position.y, pz = player.position.z;
+    for (let i = 0; i < ORB_COUNT; i++) {
+      const o = orbData[i];
+      const dx = px - o.x, dz = pz - o.z;
+      const dy = py - (1 + Math.sin(time * 3 + o.ph) * 0.2);
+      if (dx * dx + dy * dy + dz * dz < 1.0) {
+        burst(o.x, 1, o.z);
+        score += 10;
+        const p = randCellAwayFromPlayer();
+        o.x = p.x; o.z = p.z;
+      }
+    }
+
+    invuln -= dt;
+    if (invuln <= 0 && py < 1.4) {
+      for (let i = 0; i < BLOCK_COUNT; i++) {
+        const b = blockData[i];
+        const dx = px - b.x, dz = pz - b.z;
+        const d = Math.hypot(dx, dz);
+        if (d < 0.9) {
+          lives--;
+          const nx = d > 0 ? dx / d : 1, nz = d > 0 ? dz / d : 0;
+          vel.x = nx * 6;
+          vel.z = nz * 6;
+          invuln = INVULN;
+          const p = randCellAwayFromPlayer();
+          b.x = p.x; b.z = p.z;
+          writeBlock(i);
+          if (lives <= 0) gameOver();
+          break;
+        }
+      }
+    }
+  }
+
+  // Orb animation (keeps moving while paused)
+  orbMat.emissiveIntensity = 0.6 + 0.4 * Math.sin(time * 4);
+  for (let i = 0; i < ORB_COUNT; i++) {
+    const o = orbData[i];
+    if (!o.mesh) continue;
+    dummy.position.set(o.x, 1 + Math.sin(time * 3 + o.ph) * 0.2, o.z);
+    dummy.rotation.set(0, time * 3 + o.ph, 0);
+    dummy.scale.set(1, 1, 1);
+    dummy.updateMatrix();
+    o.mesh.setMatrixAt(o.slot, dummy.matrix);
+  }
+  for (const m of orbMeshes()) m.instanceMatrix.needsUpdate = true;
+
+  // Sparks
+  let activeSparks = 0;
+  for (let i = 0; i < SPARK_N; i++) {
+    const s = sparks[i];
+    if (s.life > 0) {
+      activeSparks++;
+      s.life -= dt;
+      s.v.y -= 9 * dt;
+      s.p.addScaledVector(s.v, dt);
+      const sc = Math.max(s.life, 0) / 0.6;
+      dummy.position.copy(s.p);
+      dummy.rotation.set(0, 0, 0);
+      dummy.scale.set(sc, sc, sc);
+    } else {
+      dummy.position.set(0, -100, 0);
+      dummy.scale.set(0, 0, 0);
+    }
+    dummy.updateMatrix();
+    sparkMesh.setMatrixAt(i, dummy.matrix);
+  }
+  sparkMesh.instanceMatrix.needsUpdate = true;
+
+  player.visible = invuln <= 0 || Math.floor(time * 12) % 2 === 0;
+  hitbox.position.copy(player.position);
+
+  sun.target.position.copy(player.position);
+  sun.position.copy(player.position).add(sunOffset);
+
+  const offset = new THREE.Vector3(Math.sin(yaw) * camDist, camHeight, Math.cos(yaw) * camDist);
+  const desired = player.position.clone().add(offset);
+  camera.position.lerp(desired, 1 - Math.exp(-10 * settings.camSpeed * dt));
+  camera.lookAt(player.position.x, player.position.y + 1, player.position.z);
+
+  hud.innerHTML = `Score: ${score}<br>Lives: ${'❤'.repeat(Math.max(lives, 0))}`;
+  if (debugOn) {
+    debugPanel.innerHTML =
+      `Platform: ${platform}${isTouch ? ' (touch)' : ''}<br>` +
+      `FPS: ${fps.toFixed(0)}<br>` +
+      `Objects: ${ORB_COUNT + BLOCK_COUNT} (orbs ${ORB_COUNT}, blocks ${BLOCK_COUNT})<br>` +
+      `Density: ${((ORB_COUNT + BLOCK_COUNT) / (WORLD * WORLD) * 100).toFixed(2)} per 100 sq units<br>` +
+      `Shapes in use: ${shapeMeshCount} of ${settings.shapeVariety} · Colours: ${settings.colorVariety}<br>` +
+      `User shape #${settings.userShape} · colour #${settings.userColor}<br>` +
+      `Draw calls: ${renderer.info.render.calls} · Triangles: ${renderer.info.render.triangles}<br>` +
+      `Player: ${player.position.x.toFixed(2)}, ${player.position.y.toFixed(2)}, ${player.position.z.toFixed(2)}<br>` +
+      `Velocity: ${vel.x.toFixed(2)}, ${vel.y.toFixed(2)}, ${vel.z.toFixed(2)}<br>` +
+      `On ground: ${onGround} · Coyote: ${Math.max(coyote, 0).toFixed(2)}<br>` +
+      `Input: ${lastInput.x.toFixed(2)}, ${lastInput.y.toFixed(2)} · Sprint: ${lastInput.sprint}<br>` +
+      `Paused: ${paused} · Splash: ${splashUp} · Time: ${time.toFixed(1)}s`;
+  }
+
+  renderer.render(scene, camera);
+  requestAnimationFrame(frame);
+}
+requestAnimationFrame(frame);
+</script>
+</body>
+</html>

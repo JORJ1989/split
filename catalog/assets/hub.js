@@ -41,6 +41,14 @@ function refresh(after){const k='qc-gh-dates';let m=null;try{m=JSON.parse(sessio
  fetch('https://api.github.com/users/JORJ2026/repos?per_page=100&sort=pushed').then(r=>r.ok?r.json():Promise.reject()).then(js=>{
   const m={};for(const r of js)m[r.name.toLowerCase()]=r.pushed_at;try{sessionStorage.setItem(k,JSON.stringify(m))}catch(e){}apply(m)}).catch(()=>{})}
 
+/* pick a project by name */
+const pick=$('#pick');
+if(pick){const label=p=>p.name+(p.sub?' ('+p.sub+')':'');
+ for(const[g,gl]of SECTIONS){const items=P.filter(p=>p.group===g&&!p.hidden).sort((a,b)=>label(a).localeCompare(label(b)));if(!items.length)continue;
+  const og=document.createElement('optgroup');og.label=gl;for(const p of items)og.appendChild(new Option(label(p),p.url));pick.appendChild(og)}
+ pick.addEventListener('change',()=>{if(pick.value)location.href=pick.value});
+ addEventListener('pageshow',()=>{pick.value=''})}
+
 if($('#app')){const app=$('#app');
  for(const[g,gl]of SECTIONS){const items=P.filter(p=>p.group===g&&!p.hidden);if(!items.length)continue;
   if(g!=='local'){const h=document.createElement('h2');h.className='sec';h.textContent=gl;app.appendChild(h)}

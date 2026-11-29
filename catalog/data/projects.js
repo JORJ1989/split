@@ -299,6 +299,19 @@ window.PROJECTS=[
 "poster": "posters/verdigris-elsewhere.webp"
 },
 {
+"id": "3dshell01",
+"name": "3dShell01",
+"sub": "",
+"group": "local",
+"cat": "The Collection",
+"local": true,
+"url": "../games/3dshell01/index.html",
+"desc": "3D arena: collect glowing orbs and dodge blocks in a wide world of random shapes and colours, with adjustable camera and settings.",
+"tech": "Single HTML file; three.js 0.160 from unpkg (needs a connection); keyboard, touch and gamepad",
+"accent": "200",
+"poster": null
+},
+{
 "id": "htmlgames",
 "name": "Night Harbor",
 "sub": "",
