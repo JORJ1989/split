@@ -351,6 +351,19 @@ window.PROJECTS=[
 "poster": null
 },
 {
+"id": "3dshell05",
+"name": "3dShell05",
+"sub": "",
+"group": "local",
+"cat": "The Collection",
+"local": true,
+"url": "../games/3dshell05/index.html",
+"desc": "3D block builder (XIi): place, stack, rotate and remove shapes on a grid while walking around them.",
+"tech": "Single HTML file; three.js 0.160 from unpkg (needs a connection); keyboard, mouse and gamepad; rebindable keys",
+"accent": "140",
+"poster": null
+},
+{
 "id": "htmlgames",
 "name": "Night Harbor",
 "sub": "",
