@@ -1,0 +1,922 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>JUST 5</title>
+<style>
+  html, body { margin: 0; height: 100%; overflow: hidden; background: #0b0f1a;
+    font-family: system-ui, -apple-system, Segoe UI, Roboto, sans-serif; color: #e8eefc; user-select: none; }
+  #hud { position: fixed; top: 12px; left: 12px; font-size: 18px; pointer-events: none; text-shadow: 0 1px 4px #000; }
+  #hud2 { position: fixed; bottom: 12px; left: 12px; font-size: 13px; opacity: .8; pointer-events: none; text-shadow: 0 1px 4px #000; }
+  #crosshair { position: fixed; left: 50%; top: 50%; width: 6px; height: 6px; margin: -3px 0 0 -3px;
+    border-radius: 50%; background: rgba(255,255,255,.8); box-shadow: 0 0 0 1px rgba(0,0,0,.5); pointer-events: none; }
+  #debug { position: fixed; top: 12px; right: 12px; display: none; pointer-events: none;
+    background: rgba(0,0,0,.72); padding: 10px 14px; border-radius: 8px;
+    font: 13px/1.5 ui-monospace, Menlo, Consolas, monospace; white-space: pre; }
+  #help { position: fixed; right: 12px; bottom: 12px; display: none; background: rgba(10,14,24,.9);
+    padding: 12px 16px; border-radius: 10px; font-size: 13px; line-height: 1.7; }
+  #help b { display: inline-block; min-width: 110px; color: #9cc3ff; }
+  #pause { position: fixed; inset: 0; display: none; align-items: center; justify-content: center; background: rgba(0,0,0,.6); }
+  #pause .panel { background: #141b2d; padding: 26px 34px; border-radius: 14px; min-width: 300px; text-align: center;
+    box-shadow: 0 10px 40px #000; }
+  #pause h1 { margin: 0 0 2px; font-size: 32px; letter-spacing: 2px; }
+  #pause p { margin: 6px 0 12px; opacity: .8; }
+  #pause button { display: block; width: 100%; margin: 7px 0; padding: 10px; font-size: 16px; border: 0;
+    border-radius: 8px; background: #2d6cdf; color: #fff; cursor: pointer; }
+  #pause button:hover { background: #3d7cef; }
+  #pause button.secondary { background: #2a3550; }
+  #pause button.secondary:hover { background: #36436a; }
+  #pause .setting { display: flex; justify-content: space-between; align-items: center; margin: 10px 0; font-size: 14px; }
+  #pause small { display: block; margin-top: 12px; opacity: .6; line-height: 1.6; }
+  #splash { position: fixed; inset: 0; z-index: 10; display: flex; align-items: center; justify-content: center;
+    background: #0b0f1a; transition: opacity .6s ease; }
+  #splash span { font-size: 13px; letter-spacing: 6px; opacity: .7; }
+  #splash.hide { opacity: 0; pointer-events: none; }
+</style>
+<script type="importmap">
+{ "imports": { "three": "https://unpkg.com/three@0.160.0/build/three.module.js" } }
+</script>
+</head>
+<body>
+<div id="splash"><span>JORJ</span></div>
+<div id="hud"></div>
+<div id="hud2"></div>
+<div id="crosshair"></div>
+<div id="debug"></div>
+
+<div id="help">
+  <b>Move</b> W A S D / Arrows<br>
+  <b>Look</b> Mouse (click game to capture) · Q / E<br>
+  <b>Zoom</b> Mouse wheel<br>
+  <b>Jump</b> Space (hold for higher jump)<br>
+  <b>Sprint</b> Shift<br>
+  <b>Crouch</b> Ctrl or C (hold)<br>
+  <b>Dash</b> F (cooldown 1.2s)<br>
+  <b>Pause</b> P / Esc<br>
+  <b>Restart</b> R<br>
+  <b>Debug</b> F3<br>
+  <b>Help</b> H<br>
+  <b>Gamepad</b> Left stick move · Right stick look · A jump · B dash · X crouch · RB sprint · Start pause
+</div>
+
+<div id="pause">
+  <div class="panel">
+    <h1>JUST 5</h1>
+    <p>Paused</p>
+    <button id="resumeBtn">Resume</button>
+    <div class="setting">
+      <span>Mouse sensitivity</span>
+      <input id="sens" type="range" min="0.3" max="3" step="0.1">
+    </div>
+    <div class="setting">
+      <span>Invert mouse Y</span>
+      <input id="invert" type="checkbox">
+    </div>
+    <div class="setting">
+      <span>Field of view</span>
+      <input id="fov" type="range" min="50" max="100" step="1">
+    </div>
+    <div class="setting">
+      <span>Camera speed</span>
+      <input id="camSpeed" type="range" min="0.3" max="3" step="0.1">
+    </div>
+    <button id="helpBtn" class="secondary">Controls</button>
+    <button id="debugBtn" class="secondary">Debug Mode: Off</button>
+    <button id="restartBtn" class="secondary">Restart</button>
+    <small>Click the game to capture the mouse. P or Esc pauses. H shows controls.</small>
+  </div>
+</div>
+
+<script type="module">
+import * as THREE from 'three';
+
+// ================= Configuration =================
+// World is 100x the area of the previous version, so object density per unit stays the same
+// while the object count is 100x higher.
+const ARENA = 300;                 // half-size of the playable world (was 30)
+const OBSTACLE_COUNT = 1400;       // was 14
+const DECOR_GEM_COUNT = 1980;      // non-collectible crystals, instanced
+const ORB_COUNT = 297;             // floating ambient orbs, instanced
+const GEM_TARGET = 20;             // collectible gems
+const DRONE_COUNT = 3;             // hostile drones
+const CHUNK = 48;                  // instanced meshes are split into chunks so frustum culling works
+const SPAWN_CLEAR = 8;             // no obstacles this close to spawn
+const ROUND_TIME = 90;
+const START_LIVES = 3;
+const PLAYER_R = 0.4;
+const CAPSULE_HALF = 0.8;
+const GRAVITY = -28;
+const JUMP_SPEED = 10;
+const JUMP_CUT = 0.5;
+const COYOTE_TIME = 0.1;
+const JUMP_BUFFER = 0.12;
+const STEP_HEIGHT = 0.45;
+const WALK_SPEED = 6, SPRINT_SPEED = 10, CROUCH_SPEED = 3;
+const GROUND_ACCEL = 45, AIR_ACCEL = 14;
+const DASH_SPEED = 22, DASH_TIME = 0.18, DASH_COOLDOWN = 1.2;
+const CROUCH_SCALE = 0.6;
+const GAMEPAD_DEADZONE = 0.15;
+const PITCH_MIN = -0.3, PITCH_MAX = 0.9;
+const ZOOM_MIN = 3, ZOOM_MAX = 14;
+const BASE_FOV = 70, SPRINT_FOV = 76;
+const CELL = 12;                   // spatial hash cell size for collision lookups
+
+const CONTROLS = {
+  forward:   ['KeyW', 'ArrowUp'],
+  back:      ['KeyS', 'ArrowDown'],
+  left:      ['KeyA', 'ArrowLeft'],
+  right:     ['KeyD', 'ArrowRight'],
+  jump:      ['Space'],
+  sprint:    ['ShiftLeft', 'ShiftRight'],
+  crouch:    ['ControlLeft', 'ControlRight', 'KeyC'],
+  dash:      ['KeyF'],
+  lookLeft:  ['KeyQ'],
+  lookRight: ['KeyE'],
+  pause:     ['KeyP', 'Escape'],
+  restart:   ['KeyR'],
+  debug:     ['F3'],
+  help:      ['KeyH'],
+};
+const BLOCK_KEYS = new Set(['Space', 'ArrowUp', 'ArrowDown', 'ArrowLeft', 'ArrowRight', 'F3']);
+
+// ================= Settings (saved) =================
+const settings = { sensitivity: 1, invertY: false, fov: 70, cameraSpeed: 1 };
+try { Object.assign(settings, JSON.parse(localStorage.getItem('gameV.settings') || '{}')); } catch (e) { /* ignore */ }
+function saveSettings() {
+  try { localStorage.setItem('gameV.settings', JSON.stringify(settings)); } catch (e) { /* ignore */ }
+}
+
+// ================= DOM =================
+const hudEl = document.getElementById('hud');
+const hud2El = document.getElementById('hud2');
+const debugEl = document.getElementById('debug');
+const helpEl = document.getElementById('help');
+const pauseEl = document.getElementById('pause');
+const resumeBtn = document.getElementById('resumeBtn');
+const helpBtn = document.getElementById('helpBtn');
+const debugBtn = document.getElementById('debugBtn');
+const restartBtn = document.getElementById('restartBtn');
+const sensEl = document.getElementById('sens');
+const invertEl = document.getElementById('invert');
+
+// ================= Renderer =================
+const renderer = new THREE.WebGLRenderer({ antialias: true, powerPreference: 'high-performance' });
+renderer.setPixelRatio(Math.min(window.devicePixelRatio, 2));
+renderer.setSize(window.innerWidth, window.innerHeight);
+renderer.shadowMap.enabled = true;
+renderer.shadowMap.type = THREE.PCFSoftShadowMap;
+renderer.outputColorSpace = THREE.SRGBColorSpace;          // correct colour output
+renderer.toneMapping = THREE.ACESFilmicToneMapping;        // filmic highlight rolloff
+renderer.toneMappingExposure = 1.05;
+document.body.prepend(renderer.domElement);
+const MAX_ANISO = renderer.capabilities.getMaxAnisotropy();
+
+const scene = new THREE.Scene();
+scene.background = new THREE.Color(0x0b0f1a);
+scene.fog = new THREE.Fog(0x0b0f1a, 90, 420);             // distance fog hides the far edge of the world
+
+const camera = new THREE.PerspectiveCamera(BASE_FOV, window.innerWidth / window.innerHeight, 0.3, 900);
+
+scene.add(new THREE.HemisphereLight(0xbfd8ff, 0x223344, 0.9));
+const sun = new THREE.DirectionalLight(0xfff4e0, 1.3);
+sun.castShadow = true;
+sun.shadow.mapSize.set(2048, 2048);                        // sharper shadows than before
+sun.shadow.bias = -0.0005;
+sun.shadow.normalBias = 0.02;
+Object.assign(sun.shadow.camera, { left: -40, right: 40, top: 40, bottom: -40, near: 1, far: 200 });
+scene.add(sun);
+scene.add(sun.target);
+
+// Sky: vertical gradient sphere
+const skyMat = new THREE.ShaderMaterial({
+  side: THREE.BackSide,
+  depthWrite: false,
+  uniforms: {
+    top: { value: new THREE.Color(0x0d1a33) },
+    horizon: { value: new THREE.Color(0x2a3c5c) },
+  },
+  vertexShader: `varying vec3 vDir; void main(){ vDir = normalize(position); gl_Position = projectionMatrix * modelViewMatrix * vec4(position,1.0); }`,
+  fragmentShader: `uniform vec3 top; uniform vec3 horizon; varying vec3 vDir;
+    void main(){ float h = clamp(vDir.y * 1.6, 0.0, 1.0); gl_FragColor = vec4(mix(horizon, top, h), 1.0); }`,
+});
+const sky = new THREE.Mesh(new THREE.SphereGeometry(800, 32, 16), skyMat);
+scene.add(sky);
+
+// Stars (one draw call)
+{
+  const n = 2500, pos = new Float32Array(n * 3);
+  for (let i = 0; i < n; i++) {
+    const th = Math.random() * Math.PI * 2;
+    const ph = Math.acos(Math.random() * 0.9 + 0.1);   // upper hemisphere only
+    const r = 700;
+    pos[i * 3] = r * Math.sin(ph) * Math.cos(th);
+    pos[i * 3 + 1] = r * Math.cos(ph);
+    pos[i * 3 + 2] = r * Math.sin(ph) * Math.sin(th);
+  }
+  const g = new THREE.BufferGeometry();
+  g.setAttribute('position', new THREE.BufferAttribute(pos, 3));
+  scene.add(new THREE.Points(g, new THREE.PointsMaterial({ color: 0xffffff, size: 1.6, sizeAttenuation: false, fog: false })));
+}
+
+// Ground with a tiling texture
+const tileCanvas = document.createElement('canvas');
+tileCanvas.width = tileCanvas.height = 128;
+{
+  const cx = tileCanvas.getContext('2d');
+  cx.fillStyle = '#1d2b3a';
+  cx.fillRect(0, 0, 128, 128);
+  cx.strokeStyle = '#2a4057';
+  cx.lineWidth = 3;
+  cx.strokeRect(1.5, 1.5, 125, 125);
+}
+const tileTex = new THREE.CanvasTexture(tileCanvas);
+tileTex.wrapS = tileTex.wrapT = THREE.RepeatWrapping;
+tileTex.repeat.set(ARENA * 2 / 4, ARENA * 2 / 4);          // one tile every 4 units
+tileTex.colorSpace = THREE.SRGBColorSpace;
+tileTex.anisotropy = MAX_ANISO;
+
+const ground = new THREE.Mesh(
+  new THREE.PlaneGeometry(ARENA * 2, ARENA * 2),
+  new THREE.MeshStandardMaterial({ map: tileTex, roughness: 1 })
+);
+ground.rotation.x = -Math.PI / 2;
+ground.position.y = -0.02;
+ground.receiveShadow = true;
+scene.add(ground);
+
+const grid = new THREE.GridHelper(ARENA * 2, ARENA / 2, 0x3a5a7a, 0x26384d);
+grid.position.y = 0.01;
+scene.add(grid);
+
+// ================= Seeded random (same layout every load) =================
+let seed = 1337;
+function rand() { seed = (seed * 16807) % 2147483647; return seed / 2147483647; }
+function rrange(a, b) { return a + (b - a) * rand(); }
+
+// ================= Spatial hash for collision =================
+const hash = new Map();
+function cellCoord(v) { return Math.floor(v / CELL); }
+function hashKey(i, j) { return i * 100003 + j; }
+function hashInsert(o) {
+  const k = hashKey(cellCoord(o.cx), cellCoord(o.cz));
+  if (!hash.has(k)) hash.set(k, []);
+  hash.get(k).push(o);
+}
+function nearby(x, z, r) {
+  const out = [];
+  const i0 = cellCoord(x - r), i1 = cellCoord(x + r);
+  const j0 = cellCoord(z - r), j1 = cellCoord(z + r);
+  for (let i = i0; i <= i1; i++) {
+    for (let j = j0; j <= j1; j++) {
+      const arr = hash.get(hashKey(i, j));
+      if (arr) for (const o of arr) out.push(o);
+    }
+  }
+  return out;
+}
+
+// ================= Obstacles (collidable) =================
+const obstacles = [];
+{
+  let attempts = 0;
+  while (obstacles.length < OBSTACLE_COUNT && attempts < OBSTACLE_COUNT * 20) {
+    attempts++;
+    const x = rrange(-ARENA + 6, ARENA - 6);
+    const z = rrange(-ARENA + 6, ARENA - 6);
+    if (Math.hypot(x, z) < SPAWN_CLEAR) continue;
+    const size = rrange(1.5, 3.2);
+    const h = rrange(1.2, 5.6);
+    const o = { cx: x, cz: z, hw: size / 2, top: h, size, h };
+    // keep a little space between obstacles
+    if (nearby(x, z, 4).some(n => Math.abs(n.cx - x) < n.hw + size / 2 + 1.2 && Math.abs(n.cz - z) < n.hw + size / 2 + 1.2)) continue;
+    obstacles.push(o);
+    hashInsert(o);
+  }
+}
+
+function groundAt(x, z) {
+  let g = 0;
+  for (const o of nearby(x, z, 4)) {
+    if (Math.abs(x - o.cx) < o.hw && Math.abs(z - o.cz) < o.hw) g = Math.max(g, o.top);
+  }
+  return g;
+}
+function isBlockedPoint(x, y, z, pad) {
+  if (y < 0.2) return true;
+  for (const o of nearby(x, z, pad + 4)) {
+    if (y < o.top && Math.abs(x - o.cx) < o.hw + pad && Math.abs(z - o.cz) < o.hw + pad) return true;
+  }
+  return false;
+}
+function insideObstacle(x, z, margin) {
+  return nearby(x, z, margin + 4).some(o => Math.abs(x - o.cx) < o.hw + margin && Math.abs(z - o.cz) < o.hw + margin);
+}
+
+// Push player out of boxes they are beside; climb low ledges if on the ground
+function resolveWalls(p, onGround) {
+  for (const o of nearby(p.x, p.z, PLAYER_R + 4)) {
+    if (p.y > o.top - 0.1) continue;
+    const dx = p.x - o.cx;
+    const dz = p.z - o.cz;
+    const ox = (o.hw + PLAYER_R) - Math.abs(dx);
+    const oz = (o.hw + PLAYER_R) - Math.abs(dz);
+    if (ox > 0 && oz > 0) {
+      if (onGround && o.top - p.y <= STEP_HEIGHT) { p.y = o.top; continue; }
+      if (ox < oz) p.x += (dx >= 0 ? 1 : -1) * ox;
+      else p.z += (dz >= 0 ? 1 : -1) * oz;
+    }
+  }
+}
+
+// Instanced mesh builder: groups items into chunks so each chunk can be frustum-culled
+const _m4 = new THREE.Matrix4(), _q = new THREE.Quaternion(), _s = new THREE.Vector3(), _p = new THREE.Vector3();
+const _up = new THREE.Vector3(0, 1, 0);
+function buildInstanced(items, geometry, material, shadows) {
+  const groups = new Map();
+  for (const it of items) {
+    const k = Math.floor(it.x / CHUNK) + ',' + Math.floor(it.z / CHUNK);
+    if (!groups.has(k)) groups.set(k, []);
+    groups.get(k).push(it);
+  }
+  const meshes = [];
+  for (const list of groups.values()) {
+    const im = new THREE.InstancedMesh(geometry, material, list.length);
+    im.castShadow = shadows;
+    im.receiveShadow = shadows;
+    list.forEach((it, i) => {
+      _p.set(it.x, it.y, it.z);
+      _q.setFromAxisAngle(_up, it.rot || 0);
+      _s.set(it.sx || 1, it.sy || 1, it.sz || 1);
+      _m4.compose(_p, _q, _s);
+      im.setMatrixAt(i, _m4);
+      if (it.color) im.setColorAt(i, it.color);
+    });
+    im.instanceMatrix.needsUpdate = true;
+    if (im.instanceColor) im.instanceColor.needsUpdate = true;
+    im.computeBoundingSphere();
+    scene.add(im);
+    meshes.push(im);
+  }
+  return meshes;
+}
+
+const palette = [0x5b7083, 0x4d6276, 0x66798c, 0x3f5468, 0x718499].map(c => new THREE.Color(c));
+const obsItems = obstacles.map(o => ({
+  x: o.cx, y: o.h / 2, z: o.cz, sx: o.size, sy: o.h, sz: o.size,
+  color: palette[Math.floor(rand() * palette.length)],
+}));
+buildInstanced(obsItems, new THREE.BoxGeometry(1, 1, 1),
+  new THREE.MeshStandardMaterial({ roughness: 0.8 }), true);
+
+// Debug wireframes for all obstacles (one LineSegments object)
+const debugLines = (() => {
+  const pts = [];
+  for (const o of obstacles) {
+    const x0 = o.cx - o.hw, x1 = o.cx + o.hw, z0 = o.cz - o.hw, z1 = o.cz + o.hw, y0 = 0, y1 = o.h;
+    const c = [
+      [x0, y0, z0], [x1, y0, z0], [x1, y0, z1], [x0, y0, z1],
+      [x0, y1, z0], [x1, y1, z0], [x1, y1, z1], [x0, y1, z1],
+    ];
+    const e = [[0, 1], [1, 2], [2, 3], [3, 0], [4, 5], [5, 6], [6, 7], [7, 4], [0, 4], [1, 5], [2, 6], [3, 7]];
+    for (const [a, b] of e) pts.push(...c[a], ...c[b]);
+  }
+  const g = new THREE.BufferGeometry();
+  g.setAttribute('position', new THREE.Float32BufferAttribute(pts, 3));
+  const l = new THREE.LineSegments(g, new THREE.LineBasicMaterial({ color: 0x00ff88 }));
+  l.visible = false;
+  scene.add(l);
+  return l;
+})();
+
+// ================= Decorative crystals (non-collidable, instanced) =================
+{
+  const items = [];
+  let attempts = 0;
+  while (items.length < DECOR_GEM_COUNT && attempts < DECOR_GEM_COUNT * 10) {
+    attempts++;
+    const x = rrange(-ARENA + 3, ARENA - 3);
+    const z = rrange(-ARENA + 3, ARENA - 3);
+    if (Math.hypot(x, z) < 3 || insideObstacle(x, z, 0.8)) continue;
+    const s = rrange(0.4, 0.9);
+    items.push({
+      x, y: 0.3 * s, z, sx: s, sy: s * 1.4, sz: s, rot: rand() * Math.PI,
+      color: new THREE.Color().setHSL(0.1 + rand() * 0.5, 0.6, 0.45 + rand() * 0.2),
+    });
+  }
+  buildInstanced(items, new THREE.OctahedronGeometry(0.5),
+    new THREE.MeshStandardMaterial({ roughness: 0.3, metalness: 0.4 }), false);
+}
+
+// ================= Floating orbs (ambient, instanced, emissive) =================
+{
+  const items = [];
+  for (let i = 0; i < ORB_COUNT; i++) {
+    items.push({
+      x: rrange(-ARENA + 3, ARENA - 3), y: rrange(4, 14), z: rrange(-ARENA + 3, ARENA - 3),
+      color: new THREE.Color().setHSL(rand(), 0.8, 0.6),
+    });
+  }
+  buildInstanced(items, new THREE.SphereGeometry(0.35, 8, 6),
+    new THREE.MeshStandardMaterial({ emissive: 0xffffff, emissiveIntensity: 0.6, roughness: 0.4 }), false);
+}
+
+// ================= Collectible gems =================
+const gems = [];
+const gemGeo = new THREE.OctahedronGeometry(0.35);
+const gemMat = new THREE.MeshStandardMaterial({ color: 0xffd23f, emissive: 0x806400, metalness: 0.5, roughness: 0.2 });
+for (let i = 0; gems.length < GEM_TARGET && i < 2000; i++) {
+  const a = rand() * Math.PI * 2;
+  const r = rrange(8, 60);
+  const x = Math.cos(a) * r;
+  const z = Math.sin(a) * r;
+  if (insideObstacle(x, z, 1.2)) continue;
+  const mesh = new THREE.Mesh(gemGeo, gemMat);
+  mesh.position.set(x, 1.2, z);
+  mesh.castShadow = true;
+  mesh.userData = { base: 1.2, ph: gems.length * 0.7, taken: false };
+  scene.add(mesh);
+  gems.push(mesh);
+}
+const GEMS = gems.length;
+
+// ================= Drones =================
+const drones = [];
+const droneMat = new THREE.MeshStandardMaterial({ color: 0xff4d6d, emissive: 0x550011, roughness: 0.4 });
+for (let i = 0; i < DRONE_COUNT; i++) {
+  const mesh = new THREE.Mesh(new THREE.IcosahedronGeometry(0.6, 0), droneMat);
+  mesh.castShadow = true;
+  scene.add(mesh);
+  drones.push({ mesh, r: 20 + i * 15, speed: 0.6 + i * 0.25, a: i * 2.1, ph: i * 2 });
+}
+
+// ================= Player =================
+const body = new THREE.Mesh(
+  new THREE.CapsuleGeometry(PLAYER_R, 0.8, 4, 12),
+  new THREE.MeshStandardMaterial({ color: 0xffb347, roughness: 0.5 })
+);
+body.castShadow = true;
+scene.add(body);
+
+const SPAWN = new THREE.Vector3(0, 0, 0);
+const player = {
+  pos: new THREE.Vector3(),
+  vel: new THREE.Vector3(),
+  onGround: true,
+  crouchScale: 1,
+  coyote: 0,
+  jumpBuffer: 0,
+  cutJump: false,
+  dashTime: 0,
+  dashCooldown: 0,
+  dashDir: new THREE.Vector2(),
+  sprinting: false,
+};
+
+// ================= Game state =================
+const held = {};
+const pressed = {};
+let paused = true;
+let debug = false;
+let locked = false;
+let state = 'playing';
+let message = '';
+let yaw = 0;
+let pitch = 0.35;
+let cameraDist = 8;
+let zoomTarget = 8;
+let gemsCollected = 0;
+let lives = START_LIVES;
+let timeLeft = ROUND_TIME;
+let invuln = 0;
+let elapsed = 0;
+let helpVisible = false;
+
+const gp = {
+  connected: false,
+  x: 0, y: 0, lookX: 0, lookY: 0,
+  jump: false, jumpPressed: false,
+  dash: false, dashPressed: false,
+  crouch: false, sprint: false,
+  pause: false, pausePressed: false,
+};
+const prevPad = [];
+let gamepadBlocked = false;   // set if the browser's Permissions Policy forbids getGamepads()
+
+function approach(a, b, maxDelta) {
+  if (a < b) return Math.min(a + maxDelta, b);
+  return Math.max(a - maxDelta, b);
+}
+function dz(v) { return Math.abs(v) < GAMEPAD_DEADZONE ? 0 : v; }
+
+function reset() {
+  player.pos.copy(SPAWN);
+  player.vel.set(0, 0, 0);
+  player.onGround = true;
+  player.coyote = 0;
+  player.jumpBuffer = 0;
+  player.dashTime = 0;
+  player.dashCooldown = 0;
+  player.crouchScale = 1;
+  gems.forEach(g => { g.userData.taken = false; g.visible = true; });
+  gemsCollected = 0;
+  lives = START_LIVES;
+  timeLeft = ROUND_TIME;
+  invuln = 0;
+  state = 'playing';
+  message = '';
+}
+
+function tryLockPointer() {
+  try {
+    const r = renderer.domElement.requestPointerLock();
+    if (r && r.catch) r.catch(() => {});
+  } catch (e) { /* not supported in this context */ }
+}
+
+function setPaused(p) {
+  paused = p;
+  pauseEl.style.display = p ? 'flex' : 'none';
+  if (p && document.pointerLockElement) document.exitPointerLock();
+}
+function togglePause() { setPaused(!paused); }
+
+function toggleDebug() {
+  debug = !debug;
+  debugEl.style.display = debug ? 'block' : 'none';
+  debugBtn.textContent = 'Debug Mode: ' + (debug ? 'On' : 'Off');
+  debugLines.visible = debug;
+}
+function toggleHelp() {
+  helpVisible = !helpVisible;
+  helpEl.style.display = helpVisible ? 'block' : 'none';
+}
+
+// ================= Input: keyboard =================
+function actionOf(code) {
+  for (const name in CONTROLS) if (CONTROLS[name].includes(code)) return name;
+  return null;
+}
+function isDown(action) { return CONTROLS[action].some(c => held[c]); }
+function wasPressed(action) { return CONTROLS[action].some(c => pressed[c]); }
+
+window.addEventListener('keydown', e => {
+  if (BLOCK_KEYS.has(e.code)) e.preventDefault();
+  held[e.code] = true;
+  if (e.repeat) return;
+  pressed[e.code] = true;
+  const action = actionOf(e.code);
+  if (action === 'pause') togglePause();
+  else if (action === 'restart') reset();
+  else if (action === 'debug') toggleDebug();
+  else if (action === 'help') toggleHelp();
+});
+window.addEventListener('keyup', e => { held[e.code] = false; });
+window.addEventListener('blur', () => { for (const k in held) held[k] = false; setPaused(true); });
+document.addEventListener('visibilitychange', () => { if (document.hidden) setPaused(true); });
+
+// ================= Input: mouse =================
+renderer.domElement.addEventListener('click', () => {
+  if (paused) setPaused(false);
+  if (!document.pointerLockElement) tryLockPointer();
+});
+document.addEventListener('pointerlockchange', () => {
+  locked = !!document.pointerLockElement;
+  if (!locked && !paused && state === 'playing') setPaused(true);
+});
+document.addEventListener('mousemove', e => {
+  if (!locked || paused) return;
+  const sens = 0.0022 * settings.sensitivity;
+  yaw -= e.movementX * sens;
+  const dirY = settings.invertY ? 1 : -1;
+  pitch = Math.max(PITCH_MIN, Math.min(PITCH_MAX, pitch + dirY * e.movementY * sens));
+});
+renderer.domElement.addEventListener('wheel', e => {
+  e.preventDefault();
+  zoomTarget = Math.max(ZOOM_MIN, Math.min(ZOOM_MAX, zoomTarget + e.deltaY * 0.01));
+}, { passive: false });
+
+// ================= Input: gamepad =================
+// navigator.getGamepads() throws "disallowed by Permissions Policy" inside some embedded
+// frames (for example a preview iframe). Catch it once and turn gamepad support off.
+function getPads() {
+  if (gamepadBlocked || !navigator.getGamepads) return [];
+  try {
+    return navigator.getGamepads() || [];
+  } catch (e) {
+    gamepadBlocked = true;
+    console.info('Gamepad API unavailable in this context:', e && e.message);
+    return [];
+  }
+}
+function readGamepad() {
+  let pad = null;
+  for (const p of getPads()) if (p) { pad = p; break; }
+  gp.connected = !!pad;
+  gp.jumpPressed = gp.dashPressed = gp.pausePressed = false;
+  if (!pad) {
+    gp.x = gp.y = gp.lookX = gp.lookY = 0;
+    gp.jump = gp.dash = gp.crouch = gp.sprint = gp.pause = false;
+    return;
+  }
+  gp.x = dz(pad.axes[0] || 0);
+  gp.y = dz(pad.axes[1] || 0);
+  gp.lookX = dz(pad.axes[2] || 0);
+  gp.lookY = dz(pad.axes[3] || 0);
+  const btn = i => !!(pad.buttons[i] && pad.buttons[i].pressed);
+  const now = { jump: btn(0), dash: btn(1), crouch: btn(2), sprint: btn(5), pause: btn(9) };
+  const prev = prevPad[0] || {};
+  gp.jump = now.jump; gp.dash = now.dash; gp.crouch = now.crouch; gp.sprint = now.sprint; gp.pause = now.pause;
+  gp.jumpPressed = now.jump && !prev.jump;
+  gp.dashPressed = now.dash && !prev.dash;
+  gp.pausePressed = now.pause && !prev.pause;
+  prevPad[0] = now;
+  if (gp.pausePressed) togglePause();
+}
+
+// ================= Settings UI =================
+sensEl.value = settings.sensitivity;
+invertEl.checked = settings.invertY;
+sensEl.addEventListener('input', () => { settings.sensitivity = parseFloat(sensEl.value); saveSettings(); });
+invertEl.addEventListener('change', () => { settings.invertY = invertEl.checked; saveSettings(); });
+const fovEl = document.getElementById('fov');
+const camSpeedEl = document.getElementById('camSpeed');
+fovEl.value = settings.fov;
+camSpeedEl.value = settings.cameraSpeed;
+fovEl.addEventListener('input', () => { settings.fov = parseFloat(fovEl.value); saveSettings(); });
+camSpeedEl.addEventListener('input', () => { settings.cameraSpeed = parseFloat(camSpeedEl.value); saveSettings(); });
+
+resumeBtn.addEventListener('click', () => { setPaused(false); tryLockPointer(); });
+helpBtn.addEventListener('click', toggleHelp);
+debugBtn.addEventListener('click', toggleDebug);
+restartBtn.addEventListener('click', () => { reset(); setPaused(false); tryLockPointer(); });
+document.querySelectorAll('button').forEach(b => b.addEventListener('mouseup', () => b.blur()));
+
+window.addEventListener('resize', () => {
+  camera.aspect = window.innerWidth / window.innerHeight;
+  camera.updateProjectionMatrix();
+  renderer.setSize(window.innerWidth, window.innerHeight);
+});
+
+// ================= Update =================
+function movePlayer(dt, ix, iz, crouching, sprinting) {
+  const p = player.pos;
+  const v = player.vel;
+  const s = Math.sin(yaw), c = Math.cos(yaw);
+  const wx = ix * c + iz * s;
+  const wz = -ix * s + iz * c;
+  const il = Math.hypot(ix, iz);
+
+  if (player.dashCooldown > 0) player.dashCooldown -= dt;
+  if ((wasPressed('dash') || gp.dashPressed) && player.dashCooldown <= 0) {
+    if (il > 0.1) player.dashDir.set(wx, wz).normalize();
+    else player.dashDir.set(-s, -c);
+    player.dashTime = DASH_TIME;
+    player.dashCooldown = DASH_COOLDOWN;
+  }
+
+  const maxSpeed = crouching ? CROUCH_SPEED : sprinting ? SPRINT_SPEED : WALK_SPEED;
+  const accel = player.onGround ? GROUND_ACCEL : AIR_ACCEL;
+  if (player.dashTime > 0) {
+    player.dashTime -= dt;
+    v.x = player.dashDir.x * DASH_SPEED;
+    v.z = player.dashDir.y * DASH_SPEED;
+  } else {
+    v.x = approach(v.x, wx * maxSpeed, accel * dt);
+    v.z = approach(v.z, wz * maxSpeed, accel * dt);
+  }
+
+  p.x += v.x * dt;
+  p.z += v.z * dt;
+  resolveWalls(p, player.onGround);
+  p.x = Math.max(-ARENA + 1, Math.min(ARENA - 1, p.x));
+  p.z = Math.max(-ARENA + 1, Math.min(ARENA - 1, p.z));
+}
+
+function jumpPhysics(dt) {
+  const p = player.pos;
+  const v = player.vel;
+  if (wasPressed('jump') || gp.jumpPressed) player.jumpBuffer = JUMP_BUFFER;
+  player.jumpBuffer = Math.max(0, player.jumpBuffer - dt);
+  player.coyote = player.onGround ? COYOTE_TIME : Math.max(0, player.coyote - dt);
+
+  if (player.jumpBuffer > 0 && player.coyote > 0) {
+    v.y = JUMP_SPEED;
+    player.jumpBuffer = 0;
+    player.coyote = 0;
+    player.onGround = false;
+    player.cutJump = false;
+  }
+  const jumpHeld = isDown('jump') || gp.jump;
+  if (!jumpHeld && v.y > 0 && !player.cutJump) {
+    v.y *= JUMP_CUT;
+    player.cutJump = true;
+  }
+
+  v.y += GRAVITY * dt;
+  p.y += v.y * dt;
+  const floor = groundAt(p.x, p.z);
+  if (p.y <= floor) {
+    p.y = floor;
+    v.y = 0;
+    player.onGround = true;
+  } else {
+    player.onGround = false;
+  }
+}
+
+const _dir = new THREE.Vector3();
+const _desired = new THREE.Vector3();
+function updateCamera(dt, target, sprinting) {
+  cameraDist += (zoomTarget - cameraDist) * (1 - Math.exp(-10 * dt));
+
+  const cp = Math.cos(pitch), sp = Math.sin(pitch);
+  _dir.set(Math.sin(yaw) * cp, sp, Math.cos(yaw) * cp);
+  // Pull the camera in if a box is between it and the player
+  let dist = cameraDist;
+  for (let d = cameraDist; d > 0.6; d -= 0.25) {
+    if (isBlockedPoint(target.x + _dir.x * d, target.y + _dir.y * d, target.z + _dir.z * d, 0.2)) {
+      dist = Math.max(0.6, d + 0.25);
+      break;
+    }
+  }
+  _desired.copy(target).addScaledVector(_dir, dist);
+  camera.position.lerp(_desired, 1 - Math.exp(-14 * dt));
+  camera.lookAt(target);
+
+  const fovGoal = sprinting ? settings.fov + (SPRINT_FOV - BASE_FOV) : settings.fov;
+  if (Math.abs(camera.fov - fovGoal) > 0.05) {
+    camera.fov = approach(camera.fov, fovGoal, 60 * dt);
+    camera.updateProjectionMatrix();
+  }
+}
+
+function update(dt) {
+  elapsed += dt;
+
+  if (isDown('lookLeft')) yaw += 2.5 * settings.cameraSpeed * dt;
+  if (isDown('lookRight')) yaw -= 2.5 * settings.cameraSpeed * dt;
+  if (gp.connected) {
+    yaw -= gp.lookX * 2.8 * settings.cameraSpeed * dt;
+    pitch = Math.max(PITCH_MIN, Math.min(PITCH_MAX, pitch - (settings.invertY ? -1 : 1) * gp.lookY * 1.6 * dt));
+  }
+
+  if (state !== 'playing') return;
+
+  timeLeft -= dt;
+  if (timeLeft <= 0) {
+    timeLeft = 0;
+    state = 'over';
+    message = 'Time up! Press R to play again';
+    return;
+  }
+
+  let ix = 0, iz = 0;
+  if (isDown('left')) ix -= 1;
+  if (isDown('right')) ix += 1;
+  if (isDown('forward')) iz -= 1;
+  if (isDown('back')) iz += 1;
+  ix += gp.x;
+  iz += gp.y;
+  const len = Math.hypot(ix, iz);
+  if (len > 1) { ix /= len; iz /= len; }
+
+  const wantCrouch = isDown('crouch') || gp.crouch;
+  const crouching = wantCrouch && player.onGround;
+  const sprinting = (isDown('sprint') || gp.sprint) && !crouching && len > 0.1;
+  player.sprinting = sprinting;
+
+  movePlayer(dt, ix, iz, crouching, sprinting);
+  jumpPhysics(dt);
+
+  player.crouchScale = approach(player.crouchScale, crouching ? CROUCH_SCALE : 1, 6 * dt);
+  const cs = player.crouchScale;
+  const centerY = player.pos.y + CAPSULE_HALF * cs;
+  body.scale.y = cs;
+  body.position.set(player.pos.x, centerY, player.pos.z);
+  invuln = Math.max(0, invuln - dt);
+  body.visible = invuln <= 0 || Math.floor(elapsed * 12) % 2 === 0;
+
+  // Collectible gems
+  for (const g of gems) {
+    if (g.userData.taken) continue;
+    g.rotation.y += dt * 2.5;
+    g.position.y = g.userData.base + Math.sin(elapsed * 3 + g.userData.ph) * 0.2;
+    const dx = player.pos.x - g.position.x;
+    const dzv = player.pos.z - g.position.z;
+    if (dx * dx + dzv * dzv < 1.0 && Math.abs(centerY - g.position.y) < 1.5) {
+      g.userData.taken = true;
+      g.visible = false;
+      gemsCollected++;
+    }
+  }
+  if (gemsCollected >= GEMS) {
+    state = 'won';
+    message = 'All gems collected! Press R to play again';
+    return;
+  }
+
+  // Drones
+  for (const d of drones) {
+    d.a += dt * d.speed;
+    d.mesh.position.set(Math.cos(d.a) * d.r, 1.6 + Math.sin(elapsed * 2 + d.ph) * 0.4, Math.sin(d.a) * d.r);
+    d.mesh.rotation.y += dt * 1.5;
+    if (invuln <= 0) {
+      const dx = d.mesh.position.x - player.pos.x;
+      const dy = d.mesh.position.y - centerY;
+      const dzv = d.mesh.position.z - player.pos.z;
+      if (dx * dx + dy * dy + dzv * dzv < 1.2 * 1.2) {
+        lives--;
+        invuln = 1.5;
+        player.pos.copy(SPAWN);
+        player.vel.set(0, 0, 0);
+        player.dashTime = 0;
+        if (lives <= 0) {
+          state = 'over';
+          message = 'Game over! Press R to play again';
+          return;
+        }
+        message = 'Hit! Lives left: ' + lives;
+      }
+    }
+  }
+
+  // Shadow light follows the player
+  sun.position.set(player.pos.x + 30, player.pos.y + 40, player.pos.z + 15);
+  sun.target.position.set(player.pos.x, player.pos.y, player.pos.z);
+  sun.target.updateMatrixWorld();
+
+  updateCamera(dt, new THREE.Vector3(player.pos.x, player.pos.y + 1.2 * cs, player.pos.z), sprinting);
+}
+
+// ================= HUD / debug =================
+function updateHud() {
+  hudEl.textContent =
+    `Gems ${gemsCollected}/${GEMS}   Lives ${lives}   Time ${Math.ceil(timeLeft)}s` +
+    (message ? `   ·   ${message}` : '');
+  const dash = player.dashCooldown > 0 ? `Dash ${player.dashCooldown.toFixed(1)}s` : 'Dash ready';
+  const mode = locked ? 'Mouse captured' : 'Click game to capture mouse';
+  const pad = gp.connected ? '   ·   Gamepad' : (gamepadBlocked ? '   ·   Gamepad unavailable here' : '');
+  hud2El.textContent = `${dash}   ·   ${mode}${pad}`;
+}
+
+let fpsFrames = 0, fpsTime = 0, fps = 0;
+function updateDebug(dt) {
+  fpsFrames++; fpsTime += dt;
+  if (fpsTime >= 0.5) { fps = fpsFrames / fpsTime; fpsFrames = 0; fpsTime = 0; }
+  if (!debug) return;
+  const p = player.pos, v = player.vel;
+  debugEl.textContent = [
+    'DEBUG MODE',
+    `FPS           ${fps.toFixed(0)}`,
+    `State         ${state}${paused ? ' (paused)' : ''}`,
+    `Position      ${p.x.toFixed(2)}, ${p.y.toFixed(2)}, ${p.z.toFixed(2)}`,
+    `Velocity      ${v.x.toFixed(2)}, ${v.y.toFixed(2)}, ${v.z.toFixed(2)}`,
+    `On ground     ${player.onGround}`,
+    `Sprinting     ${player.sprinting}`,
+    `Crouch scale  ${player.crouchScale.toFixed(2)}`,
+    `Dash cooldown ${Math.max(0, player.dashCooldown).toFixed(2)}s`,
+    `Yaw / pitch   ${((yaw * 180 / Math.PI) % 360).toFixed(1)}° / ${(pitch * 180 / Math.PI).toFixed(1)}°`,
+    `Cam distance  ${cameraDist.toFixed(2)}  (target ${zoomTarget.toFixed(2)})`,
+    `FOV           ${camera.fov.toFixed(1)}`,
+    `Pointer lock  ${locked}`,
+    `Gamepad       ${gp.connected}${gamepadBlocked ? ' (blocked)' : ''}`,
+    `Obstacles     ${obstacles.length}`,
+    `Crystals      ${DECOR_GEM_COUNT}   Orbs ${ORB_COUNT}`,
+    `Gems          ${gemsCollected}/${GEMS}`,
+    `Draw calls    ${renderer.info.render.calls}`,
+    `Triangles     ${renderer.info.render.triangles}`,
+  ].join('\n');
+}
+
+// ================= Loop =================
+const clock = new THREE.Clock();
+function animate() {
+  requestAnimationFrame(animate);
+  const dt = Math.min(clock.getDelta(), 0.05);
+  readGamepad();
+  if (!paused) update(dt);
+  for (const k in pressed) delete pressed[k];
+  gp.jumpPressed = gp.dashPressed = false;
+  sky.position.copy(camera.position);     // sky follows the camera so it never runs out
+  renderer.render(scene, camera);
+  updateHud();
+  updateDebug(dt);
+}
+
+reset();
+setPaused(true);
+animate();
+
+// Splash screen: fades out after a short delay or on the first click or key press
+const splashEl = document.getElementById('splash');
+const hideSplash = () => {
+  splashEl.classList.add('hide');
+  setTimeout(() => splashEl.remove(), 700);
+};
+setTimeout(hideSplash, 1600);
+window.addEventListener('keydown', hideSplash, { once: true });
+window.addEventListener('pointerdown', hideSplash, { once: true });
+</script>
+</body>
+</html>

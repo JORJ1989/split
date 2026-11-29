@@ -325,6 +325,19 @@ window.PROJECTS=[
 "poster": "posters/3dshell02.webp"
 },
 {
+"id": "3dshell03",
+"name": "3dShell03",
+"sub": "",
+"group": "local",
+"cat": "The Collection",
+"local": true,
+"url": "../games/3dshell03/index.html",
+"desc": "3D arena (JUST 5): collect 20 gems against the clock, jump, dash and crouch, and avoid the drones.",
+"tech": "Single HTML file; three.js 0.160 from unpkg (needs a connection); keyboard, mouse and gamepad",
+"accent": "215",
+"poster": null
+},
+{
 "id": "htmlgames",
 "name": "Night Harbor",
 "sub": "",
