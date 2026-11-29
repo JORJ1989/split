@@ -44,7 +44,7 @@ class SplashScene {
     if (a2 > 0) {
       ctx.globalAlpha = a2; ctx.fillStyle = grey(140); ctx.fillRect(cx - 150 * a2, cy + 82, 300 * a2, 1.5);
       txt(ctx, 'p r e s e n t s', cx, cy + 104, 13, G.bone, 'center', { outline: false });
-      txt(ctx, 'ASHEN WINDOWS', cx, cy + 144, 22, G.paper, 'center', { serif: true, rot: -0.01 });
+      txt(ctx, 'LOCKDOWN', cx, cy + 144, 22, G.paper, 'center', { serif: true, rot: -0.01 });
       txt(ctx, 'a quiet winter in Greywater', cx, cy + 168, 11, G.dust, 'center', { outline: false, normal: true });
       ctx.globalAlpha = 1;
     }

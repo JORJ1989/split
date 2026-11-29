@@ -52,7 +52,7 @@ class TitleScene {
     const tg = ctx.createRadialGradient(740, 90, 10, 740, 90, 260); tg.addColorStop(0, 'rgba(0,0,0,0.55)'); tg.addColorStop(1, 'rgba(0,0,0,0)'); ctx.fillStyle = tg; ctx.fillRect(480, -170, 520, 520);   // a dark pool so the title reads over the skyline
     ctx.save(); ctx.translate(588, 84); ctx.rotate(-0.025);
     const word = (s, y, size) => { let x = 0; setFont(ctx, size, { serif: true, fixed: true }); for (let i = 0; i < s.length; i++) { const k = Ease.outBack(clamp((t - i * 0.05) / 0.4, 0, 1)), cw = ctx.measureText(s[i]).width; const sway = Save.s.reduce ? 0 : Math.sin(t * 1.3 + i * 0.7 + y) * 1.2; txt(ctx, s[i], x + 3, y + Math.sin(i * 2.1) * 2 + (1 - k) * -20 + sway + 4, size, 'rgba(0,0,0,0.5)', 'left', { serif: true, fixed: true, outline: false }); txt(ctx, s[i], x, y + Math.sin(i * 2.1) * 2 + (1 - k) * -20 + sway, size, G.bone, 'left', { serif: true, fixed: true, lw: 5 }); x += cw + 2; } };
-    word('ASHEN', 0, 50); word('WINDOWS', 48, 50); ctx.restore();
+    word('LOCK', 0, 50); word('DOWN', 48, 50); ctx.restore();
     txt(ctx, 'a quiet winter in Greywater', 600, 160, 12, G.pewter, 'left', { normal: true, rot: -0.02 });
     this.menu.render(ctx);
     drawTip(ctx, this.tip, H - 30);
@@ -386,7 +386,7 @@ class EndingScene {
   }
 }
 
-const CREDITS = ['JORJ', 'presents', '', 'ASHEN WINDOWS', '', 'a quiet winter in Greywater', '', 'Everything here is drawn and sounded in code:', 'the city, the people, the music box.', '', 'The survivors', 'Marta, Dov, Ines, Toby, Granny Beatrix,', 'Ravi, Yara, Pavel, and one Lamplighter', '', 'Also appearing', 'Mr. Halloran of 5B (weather)', 'the neighbor from 6A', 'a grey cat (unpaid)', 'a mouse (signage)', '', 'No dogs, cats, pigeons or mice were harmed.', 'The Grey Coats, the Magpies and the long guns are invented.', 'No real places, people or conflicts are depicted.', '', 'For everyone who kept a small light going', 'for somebody else.', '', 'Release ' + VERSION, 'Free to play in any browser, offline too.'];
+const CREDITS = ['JORJ', 'presents', '', 'LOCKDOWN', '', 'a quiet winter in Greywater', '', 'Everything here is drawn and sounded in code:', 'the city, the people, the music box.', '', 'The survivors', 'Marta, Dov, Ines, Toby, Granny Beatrix,', 'Ravi, Yara, Pavel, and one Lamplighter', '', 'Also appearing', 'Mr. Halloran of 5B (weather)', 'the neighbor from 6A', 'a grey cat (unpaid)', 'a mouse (signage)', '', 'No dogs, cats, pigeons or mice were harmed.', 'The Grey Coats, the Magpies and the long guns are invented.', 'No real places, people or conflicts are depicted.', '', 'For everyone who kept a small light going', 'for somebody else.', '', 'Release ' + VERSION, 'Free to play in any browser, offline too.'];
 class CreditsScene {
   enter(p) { this.p = p; this.t = 0; Snd.setTrack('ending'); Snd.tension = 0; }
   update(dt) { this.t += dt; if (!this.done && this.t > 0.6 && (Input.menu.ok || Input.menu.back || Input.ptr.click)) { this.done = true; this.p.next(); } }   // 1.2: waits for the player at the end

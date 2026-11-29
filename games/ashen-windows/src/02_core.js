@@ -219,7 +219,7 @@ const Input = {
       try { this.canvas.setPointerCapture(e.pointerId); } catch (err) { /* capture is optional */ }
       try { if (document.activeElement !== this.canvas) this.canvas.focus({ preventScroll: true }); } catch (err) { /* focus is optional */ }   // keyboard works after a click when embedded in a page
       // gameplay touch controls take priority when the scene asks for them
-      if (this.wantControls && (isTouch || this.touch)) {
+      if (this.wantControls && !(window.MobileMode && window.MobileMode.on) && (isTouch || this.touch)) {
         for (const b of this.tbtn) {
           if (Math.hypot(p.x - b.x, p.y - b.y) <= b.r + 6) {
             this.tPtr[e.pointerId] = b.id; this.tHeld[b.id] = true; this.dev.main.buf[b.id] = true; this.tAnim[b.id] = 1;

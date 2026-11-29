@@ -352,9 +352,9 @@ const SaveIO = {
   },
   /* accepts the file text, or the bare save object */
   apply(text) {
-    let o; try { o = JSON.parse(text); } catch (e) { return 'That file is not an Ashen Windows save.'; }
+    let o; try { o = JSON.parse(text); } catch (e) { return 'That file is not a LockDown save.'; }
     const d = o && o.game === 'ashen-windows' ? o.data : o;
-    if (!d || d.v !== 1 || typeof d.settings !== 'object') return 'That file is not an Ashen Windows save.';
+    if (!d || d.v !== 1 || typeof d.settings !== 'object') return 'That file is not a LockDown save.';
     Save.data = deepMerge(Save.defaults(), d); Save.write(); Snd.applyVol(); return null;
   },
   importAll() {

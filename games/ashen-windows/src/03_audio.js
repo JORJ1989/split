@@ -76,7 +76,7 @@ const TRACKS = {
     pluck: SQ('0 . . . . . . . 2 . . . . . . . | 2 . . . . . . . 4 . . . . . . . | 5 . . . . . . . 3 . . . . . . . | 4 . . . . . . . -1 . . . . . . .') }
 };
 /* For the Listening Room (Profile). A track is unlocked once it has been heard. */
-const TRACK_INFO = [['menu', 'Ashen Windows', 'The title. A lit window, seen from the street.'], ['ch1', 'The First Candle', 'Chapter one. Learning the stairs.'], ['homeDay', 'Day, on the Landing', 'Jobs, soup, the radio.'],
+const TRACK_INFO = [['menu', 'LockDown', 'The title. A lit window, seen from the street.'], ['ch1', 'The First Candle', 'Chapter one. Learning the stairs.'], ['homeDay', 'Day, on the Landing', 'Jobs, soup, the radio.'],
   ['homeNight', 'Night, on the Landing', 'Somebody is always awake.'], ['sortie', 'The Night Road', 'Flashlight off. Count your steps.'], ['danger', 'Boots on the Stairs', 'When the cones turn to you.'],
   ['ch2', 'Thin Soup', 'Chapter two. A table, set anyway.'], ['market', 'Night Market', 'Prams, whispers, fair prices. Mostly.'], ['ch3', 'The Long Cold', 'Chapter three. Frost on the inside.'],
   ['snow', 'Snowbound', 'Everyone in one room, and the heater ticking.'], ['ch4', 'Quiet Hands', 'Chapter four. Knocks on other doors.'], ['courier', 'Letters After Dark', 'Ines, running.'],

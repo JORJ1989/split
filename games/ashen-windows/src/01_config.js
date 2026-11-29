@@ -1,4 +1,4 @@
-/* ASHEN WINDOWS - a single-file survival drama. Everything below is original, procedural, and offline. */
+/* LOCKDOWN - a single-file survival drama. Everything below is original, procedural, and offline. */
 (function () {
 'use strict';
 

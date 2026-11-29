@@ -69,7 +69,7 @@ class PlayScene {
     items.push({ type: 'head', label: 'SCREEN FILTERS' }, ...filterItems());
     if (this.pauseExtra) this.pauseExtra(items);
     items.push({ label: 'Quit to menu', sub: Game.run && MODE_BY_ID[Game.run.mode] && MODE_BY_ID[Game.run.mode].kind === 'campaign' ? 'Progress is kept from the last dawn.' : 'This run will end.', act: () => { Game.ov.length = 0; Game.go('Title', {}, 'flicker'); } });
-    const run = Game.run, info = (run && MODE_BY_ID[run.mode] ? MODE_BY_ID[run.mode].n + '   day ' + run.day + '   ' : '') + 'Ashen Windows v' + VERSION;
+    const run = Game.run, info = (run && MODE_BY_ID[run.mode] ? MODE_BY_ID[run.mode].n + '   day ' + run.day + '   ' : '') + 'LockDown v' + VERSION;
     Game.push(menuOverlay({ title: 'Paused', key: 'pause', w: 340, y: 130, items, onBack: () => Game.pop(), noBackItem: true, extra: (ctx, m) => { txt(ctx, info, W / 2, m.y + m.height() + 64, 10, G.dust, 'center', { normal: true }); txt(ctx, Input.glyph('pause') + ' to resume', W / 2, m.y - 10, 10, G.pewter, 'center', { normal: true }); } }));
     Snd.sfx('page');
   }
@@ -178,7 +178,7 @@ class PlayScene {
   }
   /* Touch controls: floating stick on the left, stitched cloth buttons in a thumb arc on the right. */
   renderTouch(ctx) {
-    if (!Input.touch || Input.last !== 'touch' || !Input.wantControls) return;
+    if (!Input.touch || Input.last !== 'touch' || !Input.wantControls || (window.MobileMode && window.MobileMode.on)) return;
     const a = clamp(num(Save.s.btnOpacity, 0.7), 0.2, 1), j = Input.joy, s = this.activeS(0);
     ctx.save(); ctx.globalAlpha = a;
     if (j.on) { ctx.strokeStyle = G.paper; ctx.lineWidth = 2; ctx.setLineDash([5, 5]); ctx.beginPath(); ctx.arc(j.ox, j.oy, 46, 0, TAU); ctx.stroke(); ctx.setLineDash([]); ctx.fillStyle = grey(230, 0.8); ctx.beginPath(); ctx.arc(j.ox + j.x * 46, j.oy + j.y * 46, 20, 0, TAU); ctx.fill(); }

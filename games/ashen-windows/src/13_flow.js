@@ -22,7 +22,7 @@ const Flow = {
       const first = (run.surv.find(s => s.id === 'marta') || run.surv[0]).id;
       const tut = () => Game.go('NightSortie', { loc: 'pharmacy', scouts: [first], pack: {}, battery: 1, tutorial: true, time: 320, onDone: res => { Save.data.tutorialDone = true; unlock('firstnight'); Flow.dawn(res); } }, 'iris');
       const next = (!Save.data.tutorialDone || o.tutorial) ? tut : () => Flow.day();
-      Game.go('Cutscene', { script: CUTS.intro, title: 'Ashen Windows', next }, 'flicker'); return;
+      Game.go('Cutscene', { script: CUTS.intro, title: 'LockDown', next }, 'flicker'); return;
     }
     if (M && M.kind === 'campaign') {
       let run;

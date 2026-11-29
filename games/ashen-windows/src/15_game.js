@@ -69,7 +69,7 @@ const Game = {
     this.toasts.forEach((to, i) => { const k = Ease.outBack(clamp(to.t / 0.3, 0, 1)) * clamp((3.8 - to.t) / 0.3, 0, 1), x = W - 250 * k - 6, y = 74 + i * 46;
       UI.paper(ctx, x, y, 244, 40, { seed: 23 + i, jit: 2, plain: true, rot: 0.01 }); if (!Save.s.reduce && to.t < 1.2) { const sx = x - 40 + to.t / 1.2 * 330; ctx.save(); ctx.beginPath(); ctx.rect(x, y, 244, 40); ctx.clip(); const sg = ctx.createLinearGradient(sx - 30, 0, sx + 30, 0); sg.addColorStop(0, 'rgba(255,255,255,0)'); sg.addColorStop(0.5, 'rgba(255,255,255,0.55)'); sg.addColorStop(1, 'rgba(255,255,255,0)'); ctx.fillStyle = sg; ctx.fillRect(sx - 30, y, 60, 40); ctx.restore(); } UI.icon(ctx, to.icon, x + 18, y + 20, 13 * (1 + 0.4 * Math.max(0, 1 - to.t * 3)), G.ink); txt(ctx, to.title, x + 34, y + 17, 11, G.ink, 'left', { outline: false }); if (to.sub) txt(ctx, to.sub.slice(0, 40), x + 34, y + 31, 8.5, G.iron, 'left', { outline: false, normal: true }); });
     if (this.padLostT > 0) { UI.paper(ctx, W / 2 - 230, 200, 460, 60, { seed: 33 }); txt(ctx, 'A hand let go of the controller. Pick it up again?', W / 2, 236, 13, G.ink, 'center', { outline: false }); }
-    if (Render.portrait) { UI.paper(ctx, W / 2 - 170, 6, 340, 26, { seed: 34, plain: true, jit: 1.5 }); txt(ctx, 'Rotate your phone for a wider view', W / 2, 24, 11, G.ink, 'center', { outline: false }); }
+    if (Render.portrait && !(window.MobileMode && window.MobileMode.on)) { UI.paper(ctx, W / 2 - 170, 6, 340, 26, { seed: 34, plain: true, jit: 1.5 }); txt(ctx, 'Rotate your phone for a wider view', W / 2, 24, 11, G.ink, 'center', { outline: false }); }
     if (Save.s.mute) txt(ctx, 'muted (M)', W - 8, 76, 9, G.fog, 'right', { normal: true });
   },
   renderDebug(ctx) {
