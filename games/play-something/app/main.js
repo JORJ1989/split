@@ -3,7 +3,7 @@ const path = require('path');
 function create() {
   const w = new BrowserWindow({
     width: 1100, height: 800, minWidth: 360, minHeight: 480,
-    backgroundColor: '#0f1d3a', title: 'Games Hub', autoHideMenuBar: true,
+    backgroundColor: '#241a15', title: 'Games Hub', autoHideMenuBar: true,
     webPreferences: { contextIsolation: true, nodeIntegration: false, sandbox: true, autoplayPolicy: 'no-user-gesture-required' }
   });
   w.loadFile(path.join(__dirname, 'www', 'index.html'));
