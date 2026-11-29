@@ -403,6 +403,19 @@ window.PROJECTS=[
 "poster": null
 },
 {
+"id": "3dshell09",
+"name": "3dShell09",
+"sub": "",
+"group": "local",
+"cat": "The Collection",
+"local": true,
+"url": "../games/3dshell09/index.html",
+"desc": "3D survival shooter (Game IX): fight off waves of enemies with fire, auto-fire and dash.",
+"tech": "Single HTML file; three.js r128 from cdnjs (needs a connection); keyboard, mouse and gamepad",
+"accent": "175",
+"poster": null
+},
+{
 "id": "htmlgames",
 "name": "Night Harbor",
 "sub": "",
