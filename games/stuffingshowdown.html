@@ -30,6 +30,15 @@ window.__mmPlaying = function () { return G.scene instanceof MatchScene; };
 // =====================================================================
 const VERSION = '1.0.0';
 const W = 1280, H = 720, STEP = 1 / 60, TAU = Math.PI * 2;
+/* ----- play-area zoom (V key, or ZOOM on the phone controller) ----- */
+const ZOOMS = [1, 1.25, 1.5, 1.75, 2];
+let userZoom = 1;
+try { const z = +localStorage.getItem('stuffing-zoom'); if (ZOOMS.indexOf(z) >= 0) userZoom = z; } catch (e) { }
+function cycleZoom() { userZoom = ZOOMS[(ZOOMS.indexOf(userZoom) + 1) % ZOOMS.length]; try { localStorage.setItem('stuffing-zoom', String(userZoom)); } catch (e) { } }
+window.addEventListener('keydown', e => { if (e.code === 'KeyV' && !e.repeat && !e.ctrlKey && !e.metaKey && !e.altKey) cycleZoom(); });
+// Mobile full screen: VIEW.w is the visible width, VIEW.off the margin either side of the 1280 layout.
+const VIEW = { a: null, w: W, off: 0 };
+window.stuffingSetView = a => { VIEW.a = a ? Math.max(W / H, Math.min(2.4, a)) : null; VIEW.w = VIEW.a ? Math.round(H * VIEW.a) : W; VIEW.off = (VIEW.w - W) / 2; if (typeof G !== 'undefined' && G.canvas) G.resize(); };
 const FLOOR = { x: 50, y: 112, w: 1180, h: 520 };
 const PAL = {
   cream: '#fff4e0', cream2: '#f3dfbf', tomato: '#e8553f', butter: '#ffd35c', mint: '#8fdcc2',
@@ -486,7 +495,7 @@ class Input {
     window.addEventListener('blur', () => { this.down.clear(); this.clearTouch(); });
     window.addEventListener('gamepadconnected', e => { G.toast('Controller connected!', 'Press A to join'); G.bus.emit('padJoin', { index: e.gamepad.index }); });
     window.addEventListener('gamepaddisconnected', e => G.bus.emit('padLost', { index: e.gamepad.index }));
-    const pt = e => { const r = canvas.getBoundingClientRect(); return [(e.clientX - r.left) / (r.width || 1) * W, (e.clientY - r.top) / (r.height || 1) * H]; };
+    const pt = e => { const r = canvas.getBoundingClientRect(); return [(e.clientX - r.left) / (r.width || 1) * VIEW.w - VIEW.off, (e.clientY - r.top) / (r.height || 1) * H]; };
     canvas.addEventListener('pointerdown', e => {
       e.preventDefault(); try { window.focus(); canvas.focus(); } catch (er) { } G.audio.init(); const [x, y] = pt(e);
       if (e.pointerType === 'touch' || e.pointerType === 'pen') this.last = 'touch'; else if (this.last === 'touch') this.last = 'kb';
@@ -2655,7 +2664,13 @@ function renderMatch(ctx, m, alpha) {
   let sx = 0, sy = 0; if (S.shake && m.shakeA > 0) { sx = (R() * 2 - 1) * m.shakeA * silly; sy = (R() * 2 - 1) * m.shakeA * silly; }
   let z = 1 + m.zoomP * silly, cx = W / 2, cy = H / 2;
   if (m.koCam && m.state === 'kocam') { const k = clamp(m.koT / .3, 0, 1) * (S.silly ? .3 : 1); z = 1 + .5 * k; cx = lerp(W / 2, m.koCam.x, k); cy = lerp(H / 2, m.koCam.y, k); }
-  { const hw = W / (2 * z), hh = H / (2 * z); cx = clamp(cx, hw, W - hw); cy = clamp(cy, hh, H - hh); }
+  // zoom and full screen: fill the visible width, and follow the human players
+  const base = z; z = base * userZoom * (VIEW.w / W);
+  if (z > base * 1.001 && m.state !== 'kocam') {
+    const hs = m.plushies.filter(p => p.human && Number.isFinite(p.x) && Number.isFinite(p.y));
+    if (hs.length) { cx = hs.reduce((n, p) => n + p.x, 0) / hs.length; cy = hs.reduce((n, p) => n + p.y, 0) / hs.length; }
+  }
+  { const hw = VIEW.w / (2 * z), hh = H / (2 * z); cx = hw * 2 >= W ? W / 2 : clamp(cx, hw, W - hw); cy = clamp(cy, hh, H - hh); }
   ctx.translate(W / 2 + sx, H / 2 + sy); ctx.scale(z, z); ctx.translate(-cx, -cy);
   drawWall(ctx, m.theme, m); ctx.drawImage(getFloor(m.theme), FLOOR.x, FLOOR.y);
   if (m.level.ice) { ctx.fillStyle = 'rgba(200,235,255,.18)'; ctx.fillRect(FLOOR.x, FLOOR.y, FLOOR.w, FLOOR.h); }
@@ -3541,9 +3556,9 @@ const G = {
   },
   applySettings() { const S = Save.data.settings; this.textScale = S.textSize || 1; const q = { high: 2, medium: 1, low: 0 }[S.quality]; if (q != null && q !== this.quality) { this.quality = q; this.resize(); } this.audio.apply(); },
   resize() {
-    const wrap = document.getElementById('wrap'), b = wrap.getBoundingClientRect(); const s = Math.max(.1, Math.min(b.width / W, b.height / H));
-    const cw = Math.floor(W * s), ch = Math.floor(H * s); this.canvas.style.width = cw + 'px'; this.canvas.style.height = ch + 'px';
-    const dpr = Math.min(window.devicePixelRatio || 1, 2) * [.7, .85, 1][this.quality]; this.canvas.width = Math.max(1, Math.round(cw * dpr)); this.canvas.height = Math.max(1, Math.round(ch * dpr)); this.scale = this.canvas.width / W;
+    const wrap = document.getElementById('wrap'), b = wrap.getBoundingClientRect(); const s = Math.max(.1, Math.min(b.width / VIEW.w, b.height / H));
+    const cw = Math.floor(VIEW.w * s), ch = Math.floor(H * s); this.canvas.style.width = cw + 'px'; this.canvas.style.height = ch + 'px';
+    const dpr = Math.min(window.devicePixelRatio || 1, 2) * [.7, .85, 1][this.quality]; this.canvas.width = Math.max(1, Math.round(cw * dpr)); this.canvas.height = Math.max(1, Math.round(ch * dpr)); this.scale = this.canvas.width / VIEW.w;
     const port = b.height > b.width; document.getElementById('rotate').style.display = port && this.input && this.input.last === 'touch' ? 'block' : 'none';
   },
   autoPause() { const s = this.scene; if (s instanceof MatchScene && !s.pm && s.match.state === 'play') s.pause('Paused while you were away'); this.input.clearTouch(); },
@@ -3563,7 +3578,7 @@ const G = {
     this.input.pointer.moved = false; Save.data.stats.playTime += 0;
   },
   render() {
-    const ctx = this.ctx; ctx.setTransform(this.scale, 0, 0, this.scale, 0, 0); ctx.globalAlpha = 1; ctx.fillStyle = '#171a33'; ctx.fillRect(0, 0, W, H);
+    const ctx = this.ctx; ctx.setTransform(this.scale, 0, 0, this.scale, VIEW.off * this.scale, 0); ctx.globalAlpha = 1; ctx.fillStyle = '#171a33'; ctx.fillRect(-VIEW.off, 0, VIEW.w, H);
     this.scene.hits = []; ctx.save(); this.scene.render(ctx); ctx.restore();
     if (this.trans) this.renderTrans(ctx);
     this.toasts.forEach((t, i) => { const k = t.t < .3 ? Ease.outBack(t.t / .3) : t.t > 2.8 ? 1 - (t.t - 2.8) / .4 : 1, x = W - 330 * k + 10; panel(ctx, x, 70 + i * 70, 310, 60, { fill: '#fff4e0', stitch: 'rgba(232,85,63,.6)', r: 14 }); ctx.fillStyle = '#ffd35c'; starPath(ctx, x + 30, 100 + i * 70, 16, 5); ctx.fill(); txt(ctx, t.title, x + 56, 88 + i * 70, { size: 15, align: 'left', col: PAL.ink, stroke: false }); txt(ctx, t.desc, x + 56, 110 + i * 70, { size: 12, align: 'left', col: '#6b5a62', stroke: false }); });
@@ -3647,7 +3662,7 @@ window.__G = G; G.GADGETS = GADGETS; G.CHARS = CHARS; G.ROOMS = ROOMS; G.Plushie
   if (window.MobileMode) return;
 
   var KEY = 'mm:v1';
-  var DEF = { on: false, pad: true, opacity: 0.55, size: 1, gestures: true, left: false, haptics: true };
+  var DEF = { on: false, pad: true, opacity: 1, size: 1, gestures: true, left: false, haptics: true, full: true, opFull: 1 };
   var S = Object.assign({}, DEF);
   try { var raw = JSON.parse(localStorage.getItem(KEY) || 'null'); if (raw && typeof raw === 'object') for (var k in DEF) if (typeof raw[k] === typeof DEF[k]) S[k] = raw[k]; } catch (e) { }
   function save() { try { localStorage.setItem(KEY, JSON.stringify(S)); } catch (e) { } }
@@ -3798,6 +3813,10 @@ window.__G = G; G.GADGETS = GADGETS; G.CHARS = CHARS; G.ROOMS = ROOMS; G.Plushie
     var g = el('div', 'mm-sys', root, '⚙'); g.setAttribute('aria-label', 'Mobile mode settings');
     g.addEventListener('pointerdown', function (e) { e.preventDefault(); e.stopPropagation(); openPanel(); });
     sysEls.push({ n: g, def: { gear: true } });
+    var fb = el('div', 'mm-sys', root, '⛶'); fb.setAttribute('aria-label', 'Full screen');
+    fb.addEventListener('pointerdown', function (e) { e.preventDefault(); e.stopPropagation(); });
+    fb.addEventListener('click', function (e) { e.preventDefault(); e.stopPropagation(); setFull(!S.full); });
+    sysEls.push({ n: fb, def: { fs: true } });
   }
 
   function setDirs(d) {
@@ -3823,21 +3842,44 @@ window.__G = G; G.GADGETS = GADGETS; G.CHARS = CHARS; G.ROOMS = ROOMS; G.Plushie
   }
 
   /* ---------- layout ---------- */
-  var geo = { land: true };
+  var geo = { land: true }, viewNow = null;
+  // Full screen: the game fills the whole device screen and the pad sits on top of it.
+  function setView(a) {
+    if (a === viewNow) return; viewNow = a;
+    if (cfg.onView) { try { cfg.onView(a); } catch (e) { } }
+  }
+  function setFull(v) {
+    S.full = !!v; save(); releaseAll();
+    var d = document.documentElement;
+    try {
+      var p = null;
+      if (v && d.requestFullscreen && !document.fullscreenElement) p = d.requestFullscreen();
+      else if (!v && document.fullscreenElement) p = document.exitFullscreen();
+      if (p && p.catch) p.catch(function () { });
+    } catch (e) { }
+    apply();
+    if (v && window.innerHeight > window.innerWidth) toast('Turn the phone sideways to fill the screen.');
+  }
   function fsK(t, base) { var n = String(t).length; return n <= 1 ? base * 1.3 : n <= 3 ? base : n === 4 ? base * 0.76 : base * 0.64; }
   function layout() {
     var html = document.documentElement;
-    if (!S.on) { html.classList.remove('mm-on'); if (canvas) canvas.classList.remove('mm-canvas'); root.hidden = true; return; }
+    if (!S.on) { setView(null); html.classList.remove('mm-on'); if (canvas) canvas.classList.remove('mm-canvas'); root.hidden = true; return; }
     html.classList.add('mm-on'); if (canvas) canvas.classList.add('mm-canvas'); root.hidden = false;
     var vw = window.innerWidth, vh = window.innerHeight, sa = safe(), land = vw > vh, pad = S.pad;
     geo.land = land;
-    padEl.hidden = !pad; root.style.setProperty('--mm-op', S.opacity);
+    padEl.hidden = !pad; var op = (S.full && land) ? S.opFull : S.opacity; root.style.setProperty('--mm-op', op);
     var gw = 0, gh = 0;
     if (pad) { if (land) gw = clamp(vw * 0.17, 104, 168); else gh = clamp(vh * 0.36, 210, 300); }
     var rx = sa.l + gw, ry = sa.t, rw = vw - sa.l - sa.r - 2 * gw, rh = vh - sa.t - sa.b - gh;
     var ar = cfg.aspect || ((canvas && canvas.width && canvas.height) ? canvas.width / canvas.height : 16 / 9);
     var w = Math.min(rw, rh * ar), h = w / ar;
     var x = rx + (rw - w) / 2, y = ry + (rh - h) / (land ? 2 : 3);
+    var full = S.full && land;
+    if (full) {
+      // widen the game view to the screen shape (between 16:9 and 2.4:1) so nothing is stretched or cut off
+      var va = clamp(vw / vh, 16 / 9, 2.4);
+      setView(va); w = Math.min(vw, vh * va); h = w / va; x = (vw - w) / 2; y = (vh - h) / 2;
+    } else setView(null);
     var st = document.documentElement.style;
     st.setProperty('--mm-x', Math.round(x) + 'px'); st.setProperty('--mm-y', Math.round(y) + 'px'); st.setProperty('--mm-w', Math.floor(w) + 'px'); st.setProperty('--mm-h', Math.floor(h) + 'px');
 
@@ -3883,7 +3925,11 @@ window.__G = G; G.GADGETS = GADGETS; G.CHARS = CHARS; G.ROOMS = ROOMS; G.Plushie
       });
       // system buttons (pause, OK ...) + gear
       var sys = sysEls.slice(); sysN = sys.length;
-      if (land) {
+      if (full) {
+        // thin column down the stick-side edge, between the status text and the stick
+        var colX = swap ? vw - sa.r - 48 : sa.l + 4;
+        sys.forEach(function (o, i) { place(o.n, colX, sa.t + 46 + i * 33, 44, 29); o.n.style.fontSize = o.def.gear || o.def.fs ? '17px' : '11px'; });
+      } else if (land) {
         // gear top of the stick gutter, the rest top of the button gutter
         var gearX = swap ? vw - sa.r - gw / 2 - sysSize / 2 : sa.l + gw / 2 - sysSize / 2;
         var oX = swap ? sa.l + 8 : vw - sa.r - gw + 8;
@@ -3892,7 +3938,7 @@ window.__G = G; G.GADGETS = GADGETS; G.CHARS = CHARS; G.ROOMS = ROOMS; G.Plushie
         others.forEach(function (o, i) { var ww = Math.min(gw - 16, 56), col = i % 2, row = Math.floor(i / 2); place(o.n, oX + col * (ww + 4), sa.t + 8 + row * 42, ww, sysSize); o.n.style.fontSize = '14px'; });
       } else {
         var rowT = vh - sa.b - gh + 6, sw = Math.min(56, (vw - 24) / sysN - 6), tot = sysN * (sw + 6) - 6, sx0 = (vw - tot) / 2;
-        sys.forEach(function (o, i) { place(o.n, sx0 + i * (sw + 6), rowT, sw, sysSize); o.n.style.fontSize = o.def.gear ? '20px' : '14px'; });
+        sys.forEach(function (o, i) { place(o.n, sx0 + i * (sw + 6), rowT, sw, sysSize); o.n.style.fontSize = o.def.gear || o.def.fs ? '20px' : '14px'; });
       }
     } else {
       if (stickEl) stickEl.style.display = 'none';
@@ -3904,7 +3950,7 @@ window.__G = G; G.GADGETS = GADGETS; G.CHARS = CHARS; G.ROOMS = ROOMS; G.Plushie
       oth.forEach(function (o, i) { place(o.n, vw - sa.r - 6 - (i + 1) * 40, sa.t + 6, 34); o.n.style.fontSize = '12px'; });
     }
     // system buttons sit in .mm-root, not in .mm-pad, so they follow the pad opacity separately
-    sysEls.forEach(function (o) { o.n.style.opacity = S.pad ? S.opacity : Math.min(S.opacity, 0.6); o.n.style.display = ''; });
+    sysEls.forEach(function (o) { o.n.style.opacity = S.pad ? op : Math.min(op, 0.6); o.n.style.display = ''; });
   }
 
   /* ---------- gestures on the play area ---------- */
@@ -3973,6 +4019,9 @@ window.__G = G; G.GADGETS = GADGETS; G.CHARS = CHARS; G.ROOMS = ROOMS; G.Plushie
       var v = el('small', '', w, fmt(S[key])); v.style.textAlign = 'right';
       inp.oninput = function () { S[key] = parseFloat(inp.value); v.textContent = fmt(S[key]); apply(); }; inp.onchange = function () { save(); };
     }
+    var fr = row('Full screen play', 'The game fills the screen with the controls on top. Use sideways.');
+    var fbt = el('button', 'mm-sw' + (S.full ? ' on' : ''), fr); fbt.setAttribute('aria-label', 'Full screen play'); fbt.onclick = function () { setFull(!S.full); fbt.classList.toggle('on', S.full); };
+    rng('Full screen controls opacity', 'How see-through the controls are when they sit on top of the game.', 'opFull', 0.05, 1, 0.05, function (v) { return Math.round(v * 100) + '%'; });
     sw('Virtual gamepad', 'Stick and buttons in the screen margins.', 'pad');
     rng('Gamepad opacity', 'Lower = more see-through.', 'opacity', 0.1, 1, 0.05, function (v) { return Math.round(v * 100) + '%'; });
     rng('Button size', '', 'size', 0.7, 1.4, 0.05, function (v) { return Math.round(v * 100) + '%'; });
@@ -4024,6 +4073,7 @@ window.__G = G; G.GADGETS = GADGETS; G.CHARS = CHARS; G.ROOMS = ROOMS; G.Plushie
 
 MobileMode.init({
   id: 'stuffing-showdown', canvas: '#game', aspect: 16 / 9,
+  onView: function (a) { if (window.stuffingSetView) window.stuffingSetView(a); },
   playing: function () { try { return !!window.__mmPlaying && window.__mmPlaying(); } catch (e) { return false; } },
   gestureHelp: 'Drag to move, flick to dash, tap to attack, two-finger tap for your special.',
   pad: {
@@ -4035,7 +4085,7 @@ MobileMode.init({
       { label: 'SPEC', key: 'KeyQ', slot: 'y' },
       { label: 'TAUNT', key: 'KeyT', small: true }
     ],
-    sys: [{ label: 'II', key: 'Escape' }, { label: 'OK', key: 'Enter' }]
+    sys: [{ label: 'ZOOM', key: 'KeyV' }, { label: 'II', key: 'Escape' }, { label: 'OK', key: 'Enter' }]
   },
   gestures: { hold: { left: 'ArrowLeft', right: 'ArrowRight', up: 'ArrowUp', down: 'ArrowDown' },
               flick: { up: 'KeyK', down: 'KeyK', left: 'KeyK', right: 'KeyK' }, tap: 'Space', twoFinger: 'KeyQ' }

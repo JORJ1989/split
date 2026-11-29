@@ -1,6 +1,6 @@
 <!DOCTYPE html>
 <html lang="en"><head><meta charset="utf-8">
-<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="icon" type="image/png" sizes="32x32" href="icons/favicon-32.png">
 <link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
@@ -3922,8 +3922,8 @@ const METER_TIPS={
 })();
 
 /* ----- zoom buttons ----- */
-(function(){const d=document.createElement('div');d.id='zoomBox';d.innerHTML='<button id="zOut" title="Zoom out (-)">−</button><span id="zoomLbl">100%</span><button id="zIn" title="Zoom in (=)">+</button>';document.body.appendChild(d);
- d.addEventListener('click',e=>{if(e.target.id==='zOut')setZoom(ZM-.1);if(e.target.id==='zIn')setZoom(ZM+.1)});document.getElementById('zoomLbl').textContent=Math.round(ZM*100)+'%'})();
+(function(){const d=document.createElement('div');d.id='zoomBox';d.innerHTML='<button id="zOut" title="Zoom out (-)">−</button><span id="zoomLbl">100%</span><button id="zIn" title="Zoom in (=)">+</button><button id="zFull" title="Full screen">⛶</button>';document.body.appendChild(d);
+ d.addEventListener('click',e=>{if(e.target.id==='zFull'){try{const r=document.documentElement;if(document.fullscreenElement)document.exitFullscreen();else(r.requestFullscreen||r.webkitRequestFullscreen).call(r)}catch(x){}return}if(e.target.id==='zOut')setZoom(ZM-.1);if(e.target.id==='zIn')setZoom(ZM+.1)});document.getElementById('zoomLbl').textContent=Math.round(ZM*100)+'%'})();
 
 /* ----- stylesheet overhaul ----- */
 (function(){const st=document.createElement('style');st.textContent=`
@@ -5955,7 +5955,7 @@ const _newGameV25=newGame;newGame=function(){MV25.game=null;return _newGameV25.a
 if(typeof screen!=='undefined'&&screen==='title')showTitle();
 // ================= v2.6 : MOBILE GAMEPLAY OVERHAUL (changes numbered in comments, listed in release notes) =================
 const TCK='wildroot_touch';
-const TC=Object.assign({mode:'auto',float:1,left:0,autorun:1,assist:1,haptic:1,size:1,op:.8,saver:0},(()=>{try{return JSON.parse(localStorage.getItem(TCK)||'{}')}catch(e){return {}}})());
+const TC=Object.assign({mode:'auto',float:1,left:0,autorun:1,assist:1,haptic:1,size:1,op:1,saver:0},(()=>{try{return JSON.parse(localStorage.getItem(TCK)||'{}')}catch(e){return {}}})());
 const tcSave=()=>{try{localStorage.setItem(TCK,JSON.stringify(TC))}catch(e){}};
 const isTouchDev=()=>('ontouchstart' in window)||matchMedia('(pointer:coarse)').matches;
 const tcOn=()=>TC.mode==='on'||(TC.mode==='auto'&&isTouchDev());
@@ -5966,7 +5966,7 @@ const vib=(p)=>{if(TC.haptic&&tcOn()&&navigator.vibrate){try{navigator.vibrate(p
 // ---------- CSS ----------
 const TCCSS=`
 /*21 stop browser gestures*/html,body{overscroll-behavior:none;-webkit-touch-callout:none;-webkit-tap-highlight-color:transparent}canvas#c,#touch,#hotbar{touch-action:none}#map25{touch-action:none}
-body.tc{--tcs:1;--tco:.8;--hs:clamp(34px,calc((100vw - 24px)/10 - 4px),48px)}
+body.tc{--tcs:1;--tco:1;--hs:clamp(34px,calc((100vw - 24px)/10 - 4px),48px)}
 /*20 safe areas*/body.tc #bars{left:calc(8px + env(safe-area-inset-left))!important;top:calc(8px + env(safe-area-inset-top))!important}
 body.tc #topright{right:calc(8px + env(safe-area-inset-right));top:calc(8px + env(safe-area-inset-top))}
 body.tc #hotbar{bottom:calc(6px + env(safe-area-inset-bottom))}
@@ -6167,7 +6167,7 @@ toggleHelp24=function(){_thV26();const h=document.querySelector('#helpX table');
  <tr class="tcr"><td>🎯</td><td>Show or hide your goals</td></tr>`)};
 tcApply(true);
 if(typeof screen!=='undefined'&&screen==='title')showTitle();
-(function(){const s=document.createElement('style');s.textContent='body.tc #zoomBox{display:none!important}';document.head.appendChild(s)})();   // pinch replaces the +/- zoom box
+(function(){const s=document.createElement('style');s.textContent='body.tc #zoomBox{right:calc(6px + env(safe-area-inset-right));top:calc(150px + env(safe-area-inset-top));bottom:auto;background:#10160f;opacity:1}body.tc #zoomBox button{min-width:36px;min-height:36px}#zFull{margin-left:2px}';document.head.appendChild(s)})();   // pinch replaces the +/- zoom box
 // ================= v2.7 : SURVIVOR'S COMFORTS (quality-of-life pack) =================
 const CMK='wildroot_comforts';
 const CM=Object.assign({autoeat:0,autodrink:0,autoheal:0,autotool:1,compass:1,danger:1,floatpick:1,prints:1,dust:1,banners:1,click:1,heart:1,cb:0,dayfx:1},(()=>{try{return JSON.parse(localStorage.getItem(CMK)||'{}')}catch(e){return {}}})());

@@ -112,7 +112,7 @@ function defaultSave() {
   return {
     v: 1,
     settings: { music: 0.6, sfx: 0.8, quality: 2, silly: false, rumble: true, haptics: true, autoFire: true, holdFire: true,
-      textSize: 1, touchSize: 1, touchAlpha: 0.7, subtitles: true, shapes: true, mute: false,
+      textSize: 1, touchSize: 1, touchAlpha: 1, subtitles: true, shapes: true, mute: false,
       allUnlocked: false, shake: 1, laser: true, bloom: true, crosshair: true, showFps: false, flashes: true },
     keys: JSON.parse(JSON.stringify(DEFAULT_KEYS)),
     stars: 0,
@@ -597,6 +597,8 @@ const Input = {
       special: { x: L.cw - sf.r - dashR * 3.1 - 26, y: L.ch - sf.b - dashR * 0.8 - 34 - (L.portrait ? 30 : 0), r: dashR * 0.78 },
       emote: { x: L.cw - sf.r - 36 * sz - 24, y: L.ch - sf.b - dashR * 2 - 86 - (L.portrait ? 30 : 0), r: 24 * sz },
       pause: { x: L.cw / 2, y: sf.t + 26, r: 22 },
+      zoom: { x: L.cw / 2 - 56, y: sf.t + 26, r: 22 },
+      full: { x: L.cw / 2 + 56, y: sf.t + 26, r: 22 },
       stick: 62 * sz, base
     };
   },
@@ -604,7 +606,9 @@ const Input = {
     const lay = this.touchLayout(), d = (b) => Math.hypot(x - b.x, y - b.y);
     if (d(lay.dash) < lay.dash.r * 1.35) { T.dashId = id; T.dashEdge = true; T.dashHeld = true; return; }
     if (d(lay.special) < lay.special.r * 1.3) { T.spEdge = true; return; }
-    if (d(lay.pause) < lay.pause.r * 1.8) { T.pauseEdge = true; return; }
+    if (d(lay.zoom) < lay.zoom.r * 1.2) { cycleZoom(); return; }
+    if (d(lay.full) < lay.full.r * 1.2) { toggleFull(); return; }
+    if (d(lay.pause) < lay.pause.r * 1.2) { T.pauseEdge = true; return; }
     if (d(lay.emote) < lay.emote.r * 1.5) { T.emoteEdge = true; return; }
     if (x < L.cw / 2) { if (T.moveId === null) { T.moveId = id; T.mox = T.mx = x; T.moy = T.my = y; } }
     else if (T.aimId === null) { T.aimId = id; T.aox = T.ax = x; T.aoy = T.ay = y; }
@@ -2700,6 +2704,12 @@ class MatchScene {
     const ar = this.arena, k = L.k * L.as;
     c.save(); c.translate(L.ax + this.shakeV.x, L.ay + this.shakeV.y); c.scale(L.as, L.as);
     c.beginPath(); c.rect(0, 0, WW, WH); c.clip();
+    if (userZoom > 1 && !this.attract && this.p1 && this.phase !== 'end') {
+      // player zoom: centre on the human fighters without showing past the arena edge
+      const hs = this.humans, hw = WW / 2 / userZoom, hh = WH / 2 / userZoom;
+      const fx = clamp(hs.reduce((n, f) => n + f.x, 0) / hs.length, hw, WW - hw), fy = clamp(hs.reduce((n, f) => n + f.y, 0) / hs.length, hh, WH - hh);
+      c.translate(WW / 2, WH / 2); c.scale(userZoom, userZoom); c.translate(-fx, -fy);
+    }
     if (this.cam.z !== 1) { c.translate(this.cam.fx, this.cam.fy); c.scale(this.cam.z, this.cam.z); c.translate(-this.cam.fx, -this.cam.fy); }
     this.drawWorld(c, al, k);
     c.restore();
@@ -2926,6 +2936,16 @@ class MatchScene {
   }
 }
 
+/* ----- play-area zoom (V key, or ZOOM on the phone controller) ----- */
+const ZOOMS = [1, 1.25, 1.5, 1.75, 2];
+let userZoom = 1;
+try { const z = +localStorage.getItem('pew-zoom'); if (ZOOMS.indexOf(z) >= 0) userZoom = z; } catch (e) { }
+function cycleZoom() { userZoom = ZOOMS[(ZOOMS.indexOf(userZoom) + 1) % ZOOMS.length]; try { localStorage.setItem('pew-zoom', String(userZoom)); } catch (e) { } }
+window.addEventListener('keydown', e => { if (e.code === 'KeyV' && !e.repeat && !e.ctrlKey && !e.metaKey && !e.altKey) cycleZoom(); });
+function toggleFull() {
+  try { const d = document.documentElement; if (document.fullscreenElement) document.exitFullscreen(); else (d.requestFullscreen || d.webkitRequestFullscreen).call(d); } catch (e) { /* not supported */ }
+}
+
 /* on-screen touch controls (twin stick + dash), drawn in CSS pixel space */
 function drawTouchUI(c) {
   const s = Save.data.settings, lay = Input.touchLayout(), al = s.touchAlpha, k = canvas.width / L.cw;
@@ -2942,6 +2962,9 @@ function drawTouchUI(c) {
   const sp = lay.special, spf = m ? clamp(1 - m.spCd / (m.fd.spCd || 9), 0, 1) : 1; c.fillStyle = spf >= 1 ? 'rgba(179,136,255,0.55)' : 'rgba(179,136,255,0.2)'; c.strokeStyle = '#b388ff'; c.lineWidth = 3; c.beginPath(); c.arc(sp.x, sp.y, sp.r, 0, TAU); c.fill(); c.stroke();
   c.strokeStyle = '#fff'; c.lineWidth = 5; c.beginPath(); c.arc(sp.x, sp.y, sp.r + 5, -Math.PI / 2, -Math.PI / 2 + TAU * spf); c.stroke(); label(c, 'SP', sp.x, sp.y, 15, '#fff');
   const e = lay.emote; c.fillStyle = 'rgba(255,255,255,0.18)'; c.beginPath(); c.arc(e.x, e.y, e.r, 0, TAU); c.fill(); c.strokeStyle = '#fff'; c.lineWidth = 2; c.stroke(); c.beginPath(); c.arc(e.x, e.y + 2, e.r * 0.5, 0.2, Math.PI - 0.2); c.stroke(); c.fillStyle = '#fff'; c.fillRect(e.x - e.r * 0.3, e.y - e.r * 0.3, 4, 4); c.fillRect(e.x + e.r * 0.2, e.y - e.r * 0.3, 4, 4);
+  for (const [btn, text] of [[lay.zoom, userZoom + 'x'], [lay.full, '\u26F6']]) {
+    c.fillStyle = 'rgba(20,24,48,0.9)'; c.beginPath(); c.arc(btn.x, btn.y, btn.r, 0, TAU); c.fill(); c.strokeStyle = '#fff'; c.lineWidth = 2; c.stroke(); label(c, text, btn.x, btn.y, 14, '#fff');
+  }
   if (L.portrait) label(c, 'Rotate your phone for a bigger arena', L.cw / 2, lay.pause.y + 50, 13, '#ffd23f');
   c.restore();
 }
