@@ -32,6 +32,20 @@
       });
     }
 
+    // Make sure every type is on the level: add the missing ones wherever there is room.
+    function fill(cands, types) {
+      const NEED = ['thorn', 'flame', 'icicle', 'bolt', 'snap', 'door', 'runway'];   // need wide open ground
+      const have = new Set(list.map((o) => o.type));
+      const missing = types.filter((t) => !have.has(t)).sort((a, b) => NEED.includes(b) - NEED.includes(a));
+      missing.forEach((type, i) => {
+        const ok = cands.filter((c) => (c.clear || !NEED.includes(type)) && list.every((o) => Math.abs(o.x - c.x) >= 90 || Math.abs(o.y - c.y) > 60));
+        if (!ok.length) return;
+        const s = ok[Math.floor(((i * 0.618) % 1) * ok.length)];
+        list.push({ type, x: s.x, y: s.y, done: false, n: 0, t: i * 0.73, s: [0, 0, 0], on: false, was: false });
+      });
+    }
+    function add(type, x, y, extra) { list.push(Object.assign({ type, x, y, done: false, n: 0, t: list.length * 0.73, s: [0, 0, 0], on: false, was: false }, extra)); }
+
     function step(dt) {
       const p = A.player();
       if (!p) return;
@@ -94,7 +108,7 @@
           case 'snap': o.on = m > 2.3; lethal(o.on && ad < 15 && up < 30 && up > -8); break;
           case 'bolt': o.on = m > 2.9; lethal(o.on && ad < 14 && up < 140 && up > -8); break;
           case 'icicle': { if (!o.on && !o.done && ad < 70) { o.on = true; o.n = 0; } if (o.on) { o.n += dt * (fx.slow > 0 ? 0.4 : 1); const iy = -150 + Math.max(0, o.n - 0.7) ** 2 * 500; lethal(o.n > 0.7 && ad < 11 && p.top < o.y + iy + 18 && p.feet > o.y + iy); if (iy > -16) { o.on = false; o.done = true; } } break; }
-          case 'hands': o.on = true; lethal(ad < 18 && p.top < o.y - 24 && p.feet > o.y - 52); break;
+          case 'hands': if (o.low) { o.on = m > 2.2; lethal(o.on && ad < 16 && p.feet > o.y - 30 && p.top < o.y); } else lethal(ad < 18 && p.top < o.y - 24 && p.feet > o.y - 52); break;
           case 'bog': if (ad < 34 && p.grounded && Math.abs(up) < 6 && fx.veil <= 0) A.nudge(-p.vx * 0.5 * dt); break;
           case 'web': if (ad < 16 && up < 40 && up > -8 && fx.veil <= 0) A.nudge(-p.vx * 0.65 * dt); break;
           case 'weed': case 'bat': { const wx = Math.sin(fx.ht * 1.4 + o.t) * 80, wy = o.type === 'bat' ? -46 : -12; if (o.t2 <= 0 && entered(touch(wx, wy, 13, 10)) && fx.veil <= 0) { o.t2 = 2.5; A.nudge(dx > wx ? 22 : -22); say(o.type === 'bat' ? 'bats!' : 'oof'); } break; }
@@ -159,7 +173,7 @@
           case 'snap': { const h = m > 2.3 ? 28 : 8; line(x, y, x, y - h, '#264'); tri(x - 7, y - h, 7, 9, '#c33'); tri(x + 7, y - h, 7, 9, '#c33'); if (m > 1.7 && m <= 2.3) dot(x, y - 18, 2, '#f55'); break; }
           case 'bolt': dot(x, y - 2, 4, m > 2.1 ? '#ff6' : '#556'); if (m > 2.1 && m <= 2.9) line(x, y - 140, x, y, 'rgba(255,255,150,.3)'); if (m > 2.9) { glow('#fff'); g.strokeStyle = '#fff'; g.lineWidth = 4; g.beginPath(); g.moveTo(x, y - 150); g.lineTo(x - 8, y - 90); g.lineTo(x + 7, y - 60); g.lineTo(x, y); g.stroke(); } break;
           case 'icicle': if (!o.done) { const iy = -150 + (o.on ? Math.max(0, o.n - 0.7) ** 2 * 500 : 0), j = o.on && o.n < 0.7 ? Math.sin(t * 60) * 2 : 0; glow('#cff'); tri(x + j, y + iy, 6, -22, '#dff'); } break;
-          case 'hands': box(x - 24, y - 190, 48, 138, '#000'); g.strokeStyle = '#fff'; for (let i = -14; i <= 14; i += 14) { line(x + i, y - 52, x + i + Math.sin(t * 5 + i) * 3, y - 28, '#fff'); dot(x + i + Math.sin(t * 5 + i) * 3, y - 27, 3, '#fff'); } g.fillStyle = '#fff'; g.fillText('duck', x, y - 60); break;
+          case 'hands': if (o.low) { const L = m > 2.2 ? 26 : m > 1.6 ? 11 : 5; g.shadowColor = '#fff'; g.shadowBlur = 8; for (let i = -10; i <= 10; i += 10) { line(x + i, y - 32, x + i, y - 32 + L, '#fff'); dot(x + i, y - 32 + L, 3, '#fff'); } break; } box(x - 24, y - 190, 48, 138, '#000'); g.strokeStyle = '#fff'; for (let i = -14; i <= 14; i += 14) { line(x + i, y - 52, x + i + Math.sin(t * 5 + i) * 3, y - 28, '#fff'); dot(x + i + Math.sin(t * 5 + i) * 3, y - 27, 3, '#fff'); } g.fillStyle = '#fff'; g.fillText('duck', x, y - 60); break;
           case 'bog': g.fillStyle = 'rgba(90,150,70,.75)'; g.beginPath(); g.ellipse(x, y, 34, 5, 0, 0, 6.283); g.fill(); dot(x + Math.sin(t) * 20, y - 3 - (t * 8 % 7), 2, '#ad8'); break;
           case 'web': for (let i = 0; i < 6; i++) line(x, y - 20, x + Math.cos(i * 1.047) * 18, y - 20 + Math.sin(i * 1.047) * 20, 'rgba(255,255,255,.55)'); break;
           case 'weed': case 'bat': { const q = x + Math.sin(fx.ht * 1.4 + o.t) * 80; if (o.type === 'weed') { g.strokeStyle = '#a98'; for (let i = 0; i < 3; i++) { g.beginPath(); g.arc(q, y - 11, 10, t * 4 + i * 2, t * 4 + i * 2 + 4); g.stroke(); } } else { const f = Math.sin(t * 18) * 6; line(q, y - 46, q - 13, y - 50 - f, '#000'); line(q, y - 46, q + 13, y - 50 - f, '#000'); dot(q, y - 46, 5, '#000'); dot(q - 2, y - 47, 1.2, '#f55'); dot(q + 2, y - 47, 1.2, '#f55'); } break; }
@@ -175,7 +189,7 @@
       }
       g.restore();
     }
-    return { init, step, draw, get list() { return list; }, fx };
+    return { init, fill, add, step, draw, get list() { return list; }, fx };
   }
   G.HollowExtras = { create, OBJ, PICK, HAZ, SAFE, EXTRA };
 })(typeof globalThis !== 'undefined' ? globalThis : window);
@@ -226,10 +240,81 @@
     return out;
   }
 
+  // Open flat columns anywhere on a map (n tiles of flat floor each side).
+  function openCells(world, n, avoid) {
+    const out = [];
+    for (let c = 8; c < world.cols - 8; c++) {
+      const x = c * TS + TS / 2;
+      if (x > world.endX - 160 || (world.rift && Math.abs(x - world.rift) < 120)) continue;
+      if (avoid.some(([q, d]) => Math.abs(q - x) < d)) continue;
+      for (let r = 5; r < world.rows; r++) {
+        let ok = true;
+        for (let i = -n; i <= n && ok; i++) {
+          if (world.tileAt(c + i, r) !== T.SOLID) ok = false;
+          for (let k = 1; k <= (n >= 3 ? 5 : 3) && ok; k++) if (world.tileAt(c + i, r - k) !== T.EMPTY) ok = false;
+        }
+        if (ok) { out.push({ x, y: r * TS, c, r, clear: n >= 3 }); break; }
+      }
+    }
+    return out;
+  }
+  function blockers(world) {
+    const a = [];
+    const add = (x, d) => a.push([x, d]);
+    for (const c of world.checkpoints) add(c.x, 130);
+    for (const l of world.levers) add(l.x + 12, 80);
+    for (const q of world.plates) add(q.x + q.w / 2, q.w / 2 + 80);
+    for (const b of world.bodies) add(b.x + 16, 200);
+    for (const m of world.movers) add(m.x + m.w / 2, m.w / 2 + Math.abs(m.ox) + 70);
+    for (const r of world.ropes) add(r.ax, r.len + 60);
+    for (const s of world.saws || []) add(s.x0, Math.abs(s.dx) + 90);
+    for (const t of world.traps || []) add(t.x + 13, 90);
+    for (const m of world.monsters || []) add(m.x, 150);
+    for (const k of ['motes', 'runes', 'sleepers', 'flies']) for (const q of world[k] || []) add(q.x, 110);
+    return a;
+  }
+  // Real low tunnels: a solid roof one tile above the floor, too tall to jump over, so you must crawl.
+  // The spots in H.TUNNELS were chosen by tools/find-tunnels.js: the route bot finishes every level with them in.
+  function tunnels(world) {
+    world.tunnels = [];
+    for (const [c, r] of (H.TUNNELS || {})[world.level.id] || []) {
+      for (let i = -2; i <= 2; i++) for (const k of [2, 3]) world.tiles[(r - k) * world.cols + c + i] = T.SOLID;
+      world.tunnels.push({ x: c * TS + TS / 2, y: r * TS, x0: (c - 2) * TS, x1: (c + 3) * TS });
+    }
+  }
+  H.tunnelCandidates = (world) => {
+    const a = [];
+    for (const c of world.checkpoints) a.push([c.x, 70]);
+    for (const l of world.levers) a.push([l.x + 12, 50]);
+    for (const q of world.plates) a.push([q.x + q.w / 2, q.w / 2 + 50]);
+    for (const b of world.bodies) a.push([b.x + 16, 80]);
+    for (const m of world.movers) a.push([m.x + m.w / 2, m.w / 2 + Math.abs(m.ox) + 20]);
+    for (const p of world.planks) a.push([p.x + p.w / 2, p.w / 2 + 60]);
+    for (const r of world.ropes) a.push([r.ax, r.len]);
+    for (const s of world.saws || []) a.push([s.x0, Math.abs(s.dx) + 60]);
+    for (const t of world.traps || []) a.push([t.x + 13, 60]);
+    for (const k of ['motes', 'runes', 'sleepers']) for (const q of world[k] || []) a.push([q.x, 60]);
+    const out = [];
+    for (let c = 8; c < world.cols - 8; c++) {
+      const x = c * TS + TS / 2;
+      if (x > world.endX - 160 || a.some(([q, d]) => Math.abs(q - x) < d + 48)) continue;
+      for (let r = 5; r < world.rows; r++) {
+        let ok = true;
+        for (let i = -3; i <= 3 && ok; i++) {
+          if (world.tileAt(c + i, r) !== T.SOLID) ok = false;
+          for (let k = 1; k <= 3 && ok; k++) if (world.tileAt(c + i, r - k) !== T.EMPTY) ok = false;
+        }
+        if (ok) out.push({ x, y: r * TS, c, r });
+      }
+    }
+    return out;
+  };
+
   H.extras = {
     spots,
     init(world, level) {
       let input = null;
+      if (!level.runner) tunnels(world);
       const p = () => world.player;
       const api = X.create({
         player: () => { const q = p(); return q.dead || world.finished ? null : { cx: q.x + q.w / 2, top: q.y, feet: q.y + q.h, vx: q.vx, vy: q.vy, grounded: q.grounded, crouch: q.crouch, use: !!(input && input.held && input.held.grab) }; },
@@ -242,7 +327,20 @@
         sound: () => world.emit('pickup', p().x, p().y, 1),
       });
       const index = Math.max(0, (H.LEVEL_ORDER || []).indexOf(level.id)) + (level.runner ? level.index || 0 : 0);
-      api.init(spots(world), index, { runner: !!level.runner, gentle: !!level.runner, extra: true });
+      const inTunnel = (x) => (world.tunnels || []).some((t) => x > t.x0 - 100 && x < t.x1 + 100);
+      api.init(spots(world).filter((s) => !inTunnel(s.x)), index, { runner: !!level.runner, gentle: !!level.runner, extra: false });
+      const free = blockers(world).filter(([, d]) => d !== 130).concat(world.checkpoints.map((c) => [c.x, 110]), (world.tunnels || []).map((t) => [t.x, 190]));
+      for (const t of world.tunnels || []) api.add('hands', t.x, t.y, { low: true });
+      const near = free.map(([x, d]) => [x, Math.min(d, 60)]);   // tighter spacing for filling in every type
+      const wide = openCells(world, 3, free), any = openCells(world, 1, near).filter((q) => !wide.some((w) => w.c === q.c));
+      const apart = (q) => api.list.every((o) => Math.abs(o.x - q.x) >= 90);
+      // two spring pads on every map
+      for (const frac of [0.3, 0.7]) {
+        const q = (wide.some(apart) ? wide : any).filter(apart).sort((a, b) => Math.abs(a.x - world.endX * frac) - Math.abs(b.x - world.endX * frac))[0];
+        if (q) api.add('spring', q.x, q.y);
+      }
+      const types = level.runner ? X.SAFE.concat(X.PICK) : X.OBJ.concat(X.PICK, X.HAZ, ['chain', 'bigstar']);
+      api.fill(wide.concat(any), types);
       api.step_ = api.step;
       world.extras = { api, step(dt, inp) { input = inp; api.step_(dt); } };
     },
