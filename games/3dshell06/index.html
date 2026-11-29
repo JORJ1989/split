@@ -1,0 +1,506 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Game XI</title>
+<style>
+html,body{margin:0;height:100%;overflow:hidden;background:#0d1117;font-family:system-ui,sans-serif;color:#e6edf3;user-select:none}
+canvas{display:block;touch-action:none}
+#hud{position:fixed;top:10px;left:12px;font-size:15px;pointer-events:none;text-shadow:0 1px 3px #000}
+#hint{position:fixed;bottom:10px;right:12px;font-size:12px;opacity:.75;text-align:right;pointer-events:none;text-shadow:0 1px 3px #000}
+#pause{position:fixed;inset:0;background:rgba(0,0,0,.6);display:none;align-items:center;justify-content:center}
+#pause .card{background:#161b22;padding:22px 26px;border-radius:12px;min-width:290px;border:1px solid #30363d}
+#pause h2{margin:0 0 6px}
+button{display:block;width:100%;margin:8px 0;padding:10px;border-radius:8px;border:1px solid #30363d;background:#21262d;color:#e6edf3;font-size:15px;cursor:pointer}
+button:hover{background:#30363d}
+label{display:block;font-size:13px;margin:10px 0 2px}
+input[type=range]{width:100%}
+#debug{position:fixed;bottom:10px;left:12px;font:12px/1.4 monospace;background:rgba(0,0,0,.65);padding:8px 10px;border-radius:6px;display:none;white-space:pre;pointer-events:none}
+#msg{position:fixed;top:40%;left:50%;transform:translate(-50%,-50%);font-size:34px;font-weight:700;display:none;text-shadow:0 2px 8px #000}
+</style>
+</head>
+<body>
+<canvas id="c"></canvas>
+<div id="hud"></div>
+<div id="msg"></div>
+<div id="hint">WASD / arrows: move · Left-click: place block · Right-click / Shift+Left: remove · B: build toggle · G: grid · Ctrl+Z: undo · Esc / P: pause · R: restart</div>
+<div id="debug"></div>
+
+<div id="pause">
+  <div class="card">
+    <h2>Paused</h2>
+    <button id="resume">Resume</button>
+    <button id="debugBtn">Debug Mode: OFF</button>
+    <button id="invertBtn">Invert camera Y: OFF</button>
+    <button id="gridBtn">Show grid: ON</button>
+    <label>Camera sensitivity <span id="sensVal"></span></label>
+    <input type="range" id="sens" min="0.2" max="3" step="0.1" value="1">
+    <label>Move speed <span id="spdVal"></span></label>
+    <input type="range" id="spd" min="2" max="12" step="1" value="6">
+    <button id="restart">Restart</button>
+  </div>
+</div>
+
+<script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+<script>
+(function () {
+  // ---------- Config ----------
+  // Density is kept constant: gems / cells is the same as the original 12 / 400.
+  // Area is 100x larger (200 x 200 instead of 20 x 20), so gems are 100x larger too.
+  const GRID = 200;
+  const HALF = GRID / 2;
+  const GEM_COUNT = 1200;          // was 12 on a 20x20 grid
+  const MAX_BLOCKS = 20000;        // instance capacity for placed blocks
+  const SHADOW_SPAN = 26;          // shadow area that follows the player
+
+  // ---------- Settings ----------
+  const settings = { sens: 1, invertY: false, moveRate: 6, debug: false, grid: true, deadzone: 0.2 };
+  try { Object.assign(settings, JSON.parse(localStorage.getItem('gameXI') || '{}')); } catch (e) {}
+  function saveSettings() { try { localStorage.setItem('gameXI', JSON.stringify(settings)); } catch (e) {} }
+
+  // ---------- Renderer ----------
+  const canvas = document.getElementById('c');
+  const renderer = new THREE.WebGLRenderer({ canvas, antialias: true, powerPreference: 'high-performance' });
+  renderer.setPixelRatio(Math.min(window.devicePixelRatio, 2));
+  renderer.setSize(window.innerWidth, window.innerHeight);
+  renderer.shadowMap.enabled = true;
+  renderer.shadowMap.type = THREE.PCFSoftShadowMap;
+  renderer.outputEncoding = THREE.sRGBEncoding;
+  renderer.toneMapping = THREE.ACESFilmicToneMapping;
+  renderer.toneMappingExposure = 1.05;
+
+  const scene = new THREE.Scene();
+  scene.background = new THREE.Color(0x0d1117);
+  scene.fog = new THREE.Fog(0x0d1117, 40, 140);
+
+  const camera = new THREE.PerspectiveCamera(55, window.innerWidth / window.innerHeight, 0.1, 300);
+
+  scene.add(new THREE.HemisphereLight(0xdde8ff, 0x223344, 0.8));
+  const sun = new THREE.DirectionalLight(0xffffff, 1.0);
+  sun.castShadow = true;
+  sun.shadow.mapSize.set(2048, 2048);
+  sun.shadow.bias = -0.0005;
+  sun.shadow.normalBias = 0.02;
+  Object.assign(sun.shadow.camera, { left: -SHADOW_SPAN, right: SHADOW_SPAN, top: SHADOW_SPAN, bottom: -SHADOW_SPAN, near: 1, far: 80 });
+  scene.add(sun);
+  scene.add(sun.target);
+
+  // Floor at y = 0. Grid lines lifted by 0.01 with a depth offset: no z-fighting, objects are never hidden.
+  const floor = new THREE.Mesh(new THREE.PlaneGeometry(GRID, GRID), new THREE.MeshStandardMaterial({ color: 0x1b2430, roughness: 0.95 }));
+  floor.rotation.x = -Math.PI / 2;
+  floor.receiveShadow = true;
+  scene.add(floor);
+
+  const gridHelper = new THREE.GridHelper(GRID, GRID, 0x3d4a5c, 0x243041);
+  gridHelper.position.y = 0.01;
+  gridHelper.material.polygonOffset = true;
+  gridHelper.material.polygonOffsetFactor = -1;
+  gridHelper.material.polygonOffsetUnits = -1;
+  scene.add(gridHelper);
+
+  // ---------- Instanced blocks ----------
+  const dummy = new THREE.Object3D();
+  const blockGeo = new THREE.BoxGeometry(1, 1, 1);
+  blockGeo.translate(0, 0.5, 0);                       // base sits on the grid plane
+  const blockMat = new THREE.MeshStandardMaterial({ roughness: 0.55, metalness: 0.1 });
+  const blockMesh = new THREE.InstancedMesh(blockGeo, blockMat, MAX_BLOCKS);
+  blockMesh.instanceMatrix.setUsage(THREE.DynamicDrawUsage);
+  blockMesh.castShadow = true;
+  blockMesh.receiveShadow = true;
+  blockMesh.count = 0;
+  scene.add(blockMesh);
+  const blockSlot = new Map();                         // "x,z" -> instance slot
+  const freeSlots = [];
+  let highWater = 0;
+
+  // ---------- Instanced gems ----------
+  const gemGeo = new THREE.OctahedronGeometry(0.28, 0);
+  const gemMat = new THREE.MeshStandardMaterial({ color: 0xffc83d, emissive: 0x7a4a00, emissiveIntensity: 0.9, roughness: 0.2, metalness: 0.4 });
+  const gemMesh = new THREE.InstancedMesh(gemGeo, gemMat, GEM_COUNT);
+  gemMesh.instanceMatrix.setUsage(THREE.DynamicDrawUsage);
+  gemMesh.castShadow = true;
+  scene.add(gemMesh);
+  const gems = [];                                     // { ix, iz, alive, phase }
+  const gemIndex = new Map();                          // "x,z" -> index into gems
+  let gemsLeft = 0;
+
+  // ---------- Player and hover ----------
+  const playerMat = new THREE.MeshStandardMaterial({ color: 0xff5f6d, roughness: 0.4 });
+  const player = { ix: 0, iz: 0, mesh: new THREE.Mesh(blockGeo, playerMat), pos: new THREE.Vector3(0.5, 0, 0.5) };
+  player.mesh.scale.set(0.7, 0.7, 0.7);
+  player.mesh.castShadow = true;
+  scene.add(player.mesh);
+
+  const hoverMesh = new THREE.Mesh(new THREE.BoxGeometry(1, 0.02, 1), new THREE.MeshBasicMaterial({ color: 0xffffff, transparent: true, opacity: 0.25, depthWrite: false }));
+  hoverMesh.position.y = 0.02;
+  hoverMesh.visible = false;
+  scene.add(hoverMesh);
+
+  // ---------- Helpers ----------
+  function cellKey(ix, iz) { return ix + ',' + iz; }
+  function inBounds(ix, iz) { return ix >= -HALF && ix < HALF && iz >= -HALF && iz < HALF; }
+  function worldToCell(p) { return { ix: Math.floor(p.x), iz: Math.floor(p.z) }; }
+  function isWalkable(ix, iz) { return inBounds(ix, iz) && !blockSlot.has(cellKey(ix, iz)); }
+
+  // Undo history (Ctrl+Z).
+  const undoStack = [];
+  const UNDO_LIMIT = 50;
+  let undoing = false;
+  function pushUndo(entry) {
+    if (undoing) return;
+    undoStack.push(entry);
+    if (undoStack.length > UNDO_LIMIT) undoStack.shift();
+  }
+
+  function writeBlock(slot, ix, iz, visible) {
+    const s = visible ? 1 : 0;
+    dummy.position.set(ix + 0.5, 0, iz + 0.5);
+    dummy.rotation.set(0, 0, 0);
+    dummy.scale.set(s, s, s);
+    dummy.updateMatrix();
+    blockMesh.setMatrixAt(slot, dummy.matrix);
+    blockMesh.instanceMatrix.needsUpdate = true;
+  }
+
+  function placeBlock(ix, iz) {
+    const k = cellKey(ix, iz);
+    if (!inBounds(ix, iz) || blockSlot.has(k) || gemIndex.has(k)) return;
+    if (ix === player.ix && iz === player.iz) return;
+    let slot;
+    if (freeSlots.length) slot = freeSlots.pop();
+    else if (highWater < MAX_BLOCKS) slot = highWater++;
+    else return;                                       // capacity reached
+    blockSlot.set(k, slot);
+    const c = new THREE.Color().setHSL(0.6 + Math.random() * 0.03, 0.65, 0.55);
+    blockMesh.setColorAt(slot, c);
+    blockMesh.instanceColor.needsUpdate = true;
+    writeBlock(slot, ix, iz, true);
+    blockMesh.count = highWater;
+    pushUndo({ type: 'place', ix, iz });
+  }
+
+  function removeBlock(ix, iz) {
+    const k = cellKey(ix, iz);
+    const slot = blockSlot.get(k);
+    if (slot === undefined) return;
+    blockSlot.delete(k);
+    writeBlock(slot, ix, iz, false);
+    freeSlots.push(slot);
+    pushUndo({ type: 'remove', ix, iz });
+  }
+
+  function undoLast() {
+    const e = undoStack.pop();
+    if (!e) return;
+    undoing = true;
+    if (e.type === 'place') removeBlock(e.ix, e.iz);
+    else placeBlock(e.ix, e.iz);
+    undoing = false;
+  }
+
+  function spawnGems() {
+    gems.length = 0;
+    gemIndex.clear();
+    gemsLeft = 0;
+    let tries = 0;
+    while (gems.length < GEM_COUNT && tries < GEM_COUNT * 20) {
+      tries++;
+      const ix = Math.floor(Math.random() * GRID) - HALF;
+      const iz = Math.floor(Math.random() * GRID) - HALF;
+      const k = cellKey(ix, iz);
+      if (blockSlot.has(k) || gemIndex.has(k) || (ix === player.ix && iz === player.iz)) continue;
+      gemIndex.set(k, gems.length);
+      gems.push({ ix, iz, alive: true, phase: Math.random() * 6.28 });
+      gemsLeft++;
+    }
+    gemMesh.count = gems.length;
+  }
+
+  function resetGame() {
+    for (const slot of blockSlot.values()) freeSlots.push(slot);
+    blockSlot.forEach((slot, k) => {
+      const [ix, iz] = k.split(',').map(Number);
+      writeBlock(slot, ix, iz, false);
+    });
+    blockSlot.clear();
+    undoStack.length = 0;
+    player.ix = 0; player.iz = 0;
+    player.pos.set(0.5, 0, 0.5);
+    won = false; elapsed = 0; score = 0;
+    startTime = performance.now();
+    document.getElementById('msg').style.display = 'none';
+    spawnGems();
+  }
+
+  // ---------- Input: keyboard ----------
+  const keyBinds = { up: ['KeyW', 'ArrowUp'], down: ['KeyS', 'ArrowDown'], left: ['KeyA', 'ArrowLeft'], right: ['KeyD', 'ArrowRight'] };
+  const DIRS = { up: [0, -1], down: [0, 1], left: [-1, 0], right: [1, 0] };
+  const held = new Set();
+  let moveQueue = null;
+  let moveTimer = 0;
+
+  function dirFromCode(code) {
+    for (const d in keyBinds) if (keyBinds[d].includes(code)) return d;
+    return null;
+  }
+  function heldDirection() {
+    for (const d in keyBinds) if (keyBinds[d].some(c => held.has(c))) return d;
+    if (gpDir) return gpDir;
+    return null;
+  }
+
+  window.addEventListener('keydown', e => {
+    if (e.repeat && e.code !== 'Escape') return;
+    if (e.code === 'Escape' || e.code === 'KeyP') { togglePause(); e.preventDefault(); return; }
+    if (paused) return;
+    if (e.code === 'KeyR') { resetGame(); return; }
+    if (e.code === 'KeyB') { buildMode = !buildMode; return; }
+    if (e.code === 'KeyG') { settings.grid = !settings.grid; saveSettings(); refreshControls(); return; }
+    if (e.code === 'KeyZ' && (e.ctrlKey || e.metaKey)) { undoLast(); e.preventDefault(); return; }
+    const d = dirFromCode(e.code);
+    if (d) { held.add(e.code); moveQueue = d; e.preventDefault(); }
+  });
+  window.addEventListener('keyup', e => held.delete(e.code));
+  window.addEventListener('blur', () => { held.clear(); if (!paused) togglePause(); });
+  window.addEventListener('contextmenu', e => e.preventDefault());
+
+  // ---------- Input: mouse / touch ----------
+  const orbit = { theta: 0.8, phi: 0.9, radius: 22, targetRadius: 22, look: new THREE.Vector3(0.5, 0, 0.5) };
+  let drag = null;
+  let buildMode = true;
+  let hoverCell = null;
+  let paused = false;
+  let won = false;
+  let elapsed = 0, score = 0;
+  let startTime = performance.now();
+  const raycaster = new THREE.Raycaster();
+  const mouse = new THREE.Vector2();
+  const groundPlane = new THREE.Plane(new THREE.Vector3(0, 1, 0), 0);
+  const hit = new THREE.Vector3();
+
+  function pickCell(e) {
+    mouse.x = (e.clientX / window.innerWidth) * 2 - 1;
+    mouse.y = -(e.clientY / window.innerHeight) * 2 + 1;
+    raycaster.setFromCamera(mouse, camera);
+    if (!raycaster.ray.intersectPlane(groundPlane, hit)) return null;
+    const c = worldToCell(hit);
+    return inBounds(c.ix, c.iz) ? c : null;
+  }
+
+  canvas.addEventListener('pointerdown', e => {
+    if (paused) return;
+    drag = { x: e.clientX, y: e.clientY, button: e.button, moved: false, shift: e.shiftKey };
+    canvas.setPointerCapture(e.pointerId);
+  });
+  canvas.addEventListener('pointermove', e => {
+    const c = pickCell(e);
+    hoverCell = c;
+    hoverMesh.visible = !!c && buildMode && !paused;
+    if (c) hoverMesh.position.set(c.ix + 0.5, 0.02, c.iz + 0.5);
+    if (!drag) return;
+    const dx = e.clientX - drag.x, dy = e.clientY - drag.y;
+    if (!drag.moved && Math.hypot(dx, dy) > 4) drag.moved = true;
+    if (drag.moved && (drag.button === 2 || drag.button === 1 || e.buttons & 2)) {
+      const inv = settings.invertY ? -1 : 1;
+      orbit.theta -= dx * 0.006 * settings.sens;
+      orbit.phi = Math.min(1.5, Math.max(0.15, orbit.phi - dy * 0.006 * settings.sens * inv));
+      drag.x = e.clientX; drag.y = e.clientY;
+    }
+  });
+  canvas.addEventListener('pointerup', () => {
+    if (!drag) return;
+    if (!drag.moved && !paused && hoverCell) {
+      const removing = drag.button === 2 || (drag.button === 0 && drag.shift);
+      if (removing) removeBlock(hoverCell.ix, hoverCell.iz);
+      else if (drag.button === 0 && buildMode) placeBlock(hoverCell.ix, hoverCell.iz);
+    }
+    drag = null;
+  });
+  canvas.addEventListener('wheel', e => {
+    if (paused) return;
+    e.preventDefault();
+    orbit.targetRadius = Math.min(60, Math.max(8, orbit.targetRadius + e.deltaY * 0.02));
+  }, { passive: false });
+
+  // ---------- Gamepad ----------
+  let gpDir = null, gpConnected = false, prevGpStart = false, prevGpA = false;
+  function pollGamepad(dt) {
+    const pads = navigator.getGamepads ? navigator.getGamepads() : [];
+    let pad = null;
+    for (const p of pads) if (p && p.connected) { pad = p; break; }
+    gpConnected = !!pad;
+    gpDir = null;
+    if (!pad) return;
+    const dz = settings.deadzone;
+    const btn = i => !!(pad.buttons[i] && pad.buttons[i].pressed);
+    const val = i => (pad.buttons[i] ? pad.buttons[i].value : 0);
+    const ax = pad.axes[0] || 0, ay = pad.axes[1] || 0;
+    const rx = pad.axes[2] || 0, ry = pad.axes[3] || 0;
+    if (btn(9) && !prevGpStart) togglePause();
+    prevGpStart = btn(9);
+    if (paused) return;
+    if (btn(0) && !prevGpA) buildMode = !buildMode;
+    prevGpA = btn(0);
+    if (Math.abs(ax) > dz || Math.abs(ay) > dz) {
+      gpDir = Math.abs(ax) > Math.abs(ay) ? (ax < 0 ? 'left' : 'right') : (ay < 0 ? 'up' : 'down');
+    }
+    if (btn(12)) gpDir = 'up'; else if (btn(13)) gpDir = 'down';
+    else if (btn(14)) gpDir = 'left'; else if (btn(15)) gpDir = 'right';
+    const inv = settings.invertY ? -1 : 1;
+    if (Math.abs(rx) > dz) orbit.theta -= rx * 2.5 * dt * settings.sens;
+    if (Math.abs(ry) > dz) orbit.phi = Math.min(1.5, Math.max(0.15, orbit.phi + ry * 2 * dt * settings.sens * inv));
+    const zoomStep = (val(7) - val(6)) * 12 * dt;
+    if (zoomStep) orbit.targetRadius = Math.min(60, Math.max(8, orbit.targetRadius + zoomStep));
+  }
+
+  // ---------- Pause / debug UI ----------
+  const pauseEl = document.getElementById('pause');
+  const debugEl = document.getElementById('debug');
+  const debugBtn = document.getElementById('debugBtn');
+  const invertBtn = document.getElementById('invertBtn');
+  const gridBtn = document.getElementById('gridBtn');
+  const sensEl = document.getElementById('sens');
+  const spdEl = document.getElementById('spd');
+
+  function togglePause() {
+    paused = !paused;
+    pauseEl.style.display = paused ? 'flex' : 'none';
+    if (paused) { held.clear(); moveQueue = null; }
+  }
+  function refreshControls() {
+    debugBtn.textContent = 'Debug Mode: ' + (settings.debug ? 'ON' : 'OFF');
+    invertBtn.textContent = 'Invert camera Y: ' + (settings.invertY ? 'ON' : 'OFF');
+    gridBtn.textContent = 'Show grid: ' + (settings.grid ? 'ON' : 'OFF');
+    gridHelper.visible = settings.grid;
+    sensEl.value = settings.sens;
+    spdEl.value = settings.moveRate;
+    document.getElementById('sensVal').textContent = settings.sens.toFixed(1) + 'x';
+    document.getElementById('spdVal').textContent = settings.moveRate + ' cells/s';
+    debugEl.style.display = settings.debug ? 'block' : 'none';
+  }
+  debugBtn.onclick = () => { settings.debug = !settings.debug; saveSettings(); refreshControls(); };
+  invertBtn.onclick = () => { settings.invertY = !settings.invertY; saveSettings(); refreshControls(); };
+  gridBtn.onclick = () => { settings.grid = !settings.grid; saveSettings(); refreshControls(); };
+  sensEl.oninput = () => { settings.sens = parseFloat(sensEl.value); saveSettings(); refreshControls(); };
+  spdEl.oninput = () => { settings.moveRate = parseInt(spdEl.value, 10); saveSettings(); refreshControls(); };
+  document.getElementById('resume').onclick = togglePause;
+  document.getElementById('restart').onclick = () => { resetGame(); togglePause(); };
+  window.addEventListener('resize', () => {
+    camera.aspect = window.innerWidth / window.innerHeight;
+    camera.updateProjectionMatrix();
+    renderer.setSize(window.innerWidth, window.innerHeight);
+  });
+  refreshControls();
+
+  // ---------- Update ----------
+  const msgEl = document.getElementById('msg');
+  const hudEl = document.getElementById('hud');
+  let fps = 0, fpsAcc = 0, fpsFrames = 0;
+  let moveAccum = 0;
+
+  function updateSim(dt, t) {
+    // Movement: buffered input, held-key repeat, grid stepping.
+    if (!won) {
+      moveTimer -= dt;
+      if (moveTimer <= 0) {
+        const d = moveQueue || heldDirection();
+        if (d) {
+          const [dx, dz] = DIRS[d];
+          const nx = player.ix + dx, nz = player.iz + dz;
+          if (isWalkable(nx, nz)) { player.ix = nx; player.iz = nz; }
+          moveQueue = null;
+          moveTimer = 1 / settings.moveRate;
+        }
+      }
+    }
+    const target = new THREE.Vector3(player.ix + 0.5, 0, player.iz + 0.5);
+    player.pos.lerp(target, Math.min(1, dt * 14));
+    player.mesh.position.set(player.pos.x, 0.35 + Math.abs(Math.sin(t * 5)) * 0.02, player.pos.z);
+
+    // Collect gems
+    const pk = cellKey(player.ix, player.iz);
+    const gi = gemIndex.get(pk);
+    if (gi !== undefined) {
+      gems[gi].alive = false;
+      gemIndex.delete(pk);
+      gemsLeft--;
+      score += 10;
+    }
+
+    // Camera target and shadow follow the player.
+    orbit.look.lerp(new THREE.Vector3(player.pos.x, 0.5, player.pos.z), Math.min(1, dt * 6));
+    sun.position.set(orbit.look.x + 8, 18, orbit.look.z + 6);
+    sun.target.position.copy(orbit.look);
+    sun.target.updateMatrixWorld();
+
+    // Gems: one instance matrix each, bobbing and spinning.
+    for (let i = 0; i < gems.length; i++) {
+      const g = gems[i];
+      if (g.alive) {
+        dummy.position.set(g.ix + 0.5, 0.45 + Math.sin(t * 3 + g.phase) * 0.06, g.iz + 0.5);
+        dummy.rotation.set(0, t * 2 + g.phase, 0);
+        dummy.scale.set(1, 1, 1);
+      } else {
+        dummy.scale.set(0, 0, 0);
+      }
+      dummy.updateMatrix();
+      gemMesh.setMatrixAt(i, dummy.matrix);
+    }
+    gemMesh.instanceMatrix.needsUpdate = true;
+
+    if (!won && gemsLeft === 0) {
+      won = true;
+      msgEl.textContent = 'All gems collected! Press R';
+      msgEl.style.display = 'block';
+    }
+    if (!won) elapsed = (performance.now() - startTime) / 1000;
+  }
+
+  let moveTimerInit = 0;
+  function frame(now) {
+    const dt = Math.min(0.05, (now - last) / 1000);
+    last = now;
+    pollGamepad(dt);
+
+    // Camera orbit with damped zoom.
+    orbit.radius += (orbit.targetRadius - orbit.radius) * Math.min(1, dt * 10);
+    const r = orbit.radius;
+    camera.position.set(
+      orbit.look.x + r * Math.sin(orbit.phi) * Math.cos(orbit.theta),
+      orbit.look.y + r * Math.cos(orbit.phi),
+      orbit.look.z + r * Math.sin(orbit.phi) * Math.sin(orbit.theta)
+    );
+    camera.lookAt(orbit.look);
+
+    if (!paused) updateSim(dt, now / 1000);
+
+    fpsAcc += dt; fpsFrames++;
+    if (fpsAcc >= 0.5) { fps = Math.round(fpsFrames / fpsAcc); fpsAcc = 0; fpsFrames = 0; }
+    hudEl.textContent = 'Game XI   Score ' + score + '   Time ' + elapsed.toFixed(1) + 's   Gems left ' + gemsLeft +
+      '   Mode ' + (buildMode ? 'BUILD' : 'PLAY');
+    if (settings.debug) {
+      const hc = hoverCell ? hoverCell.ix + ', ' + hoverCell.iz : 'none';
+      debugEl.textContent =
+        'FPS             ' + fps + '\n' +
+        'Player cell     ' + player.ix + ', ' + player.iz + '\n' +
+        'Hover cell      ' + hc + '\n' +
+        'Blocks          ' + blockSlot.size + ' / ' + MAX_BLOCKS + '\n' +
+        'Gems            ' + gemsLeft + ' / ' + GEM_COUNT + '\n' +
+        'Draw calls      ' + renderer.info.render.calls + '\n' +
+        'Triangles       ' + renderer.info.render.triangles + '\n' +
+        'Gamepad         ' + (gpConnected ? 'connected' : 'none') + '\n' +
+        'Undo stack      ' + undoStack.length + '\n' +
+        'Sensitivity     ' + settings.sens + '   InvertY ' + settings.invertY;
+    }
+    renderer.render(scene, camera);
+    requestAnimationFrame(frame);
+  }
+
+  let last = performance.now();
+  resetGame();
+  requestAnimationFrame(frame);
+})();
+</script>
+</body>
+</html>

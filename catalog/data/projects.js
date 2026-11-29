@@ -364,6 +364,19 @@ window.PROJECTS=[
 "poster": null
 },
 {
+"id": "3dshell06",
+"name": "3dShell06",
+"sub": "",
+"group": "local",
+"cat": "The Collection",
+"local": true,
+"url": "../games/3dshell06/index.html",
+"desc": "3D grid game (Game XI): step around a large field collecting gems, and place or remove blocks.",
+"tech": "Single HTML file; three.js r128 from cdnjs (needs a connection); keyboard, mouse and gamepad",
+"accent": "355",
+"poster": null
+},
+{
 "id": "htmlgames",
 "name": "Night Harbor",
 "sub": "",
