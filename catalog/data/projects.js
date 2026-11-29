@@ -306,7 +306,7 @@ window.PROJECTS=[
 "cat": "The Collection",
 "local": true,
 "url": "../games/3dshell01/index.html",
-"desc": "3D arena: collect glowing orbs and dodge blocks in a wide world of random shapes and colours, with adjustable camera and settings.",
+"desc": "3D arena: chain orbs, grab power-ups and dodge blocks in classic, time attack or zen mode.",
 "tech": "Single HTML file; three.js 0.160 from unpkg (needs a connection); keyboard, touch and gamepad",
 "accent": "200",
 "poster": null

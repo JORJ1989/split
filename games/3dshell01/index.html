@@ -2,8 +2,11 @@
 <html lang="en">
 <head>
 <meta charset="utf-8">
-<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
-<title>3D01</title>
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
+<meta name="theme-color" content="#0b1020">
+<meta name="description" content="3dShell01: collect orbs and dodge blocks in a wide 3D world.">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Ccircle cx='16' cy='16' r='10' fill='%2338bdf8'/%3E%3C/svg%3E">
+<title>3dShell01</title>
 <style>
   html,body{margin:0;height:100%;overflow:hidden;background:#0b1020;font-family:system-ui,sans-serif;color:#fff;user-select:none;-webkit-user-select:none;touch-action:none}
   #hud{position:fixed;top:12px;left:12px;font-size:18px;line-height:1.5;text-shadow:0 1px 3px #000;pointer-events:none}
@@ -25,6 +28,40 @@
   #joy{display:none;position:fixed;bottom:24px;left:24px;width:120px;height:120px;border-radius:50%;background:rgba(255,255,255,.1);border:2px solid rgba(255,255,255,.25)}
   body.touch #jump,body.touch #joy{display:block}
   body.touch #help{display:none}
+  #help{background:rgba(0,0,0,.45);padding:4px 8px;border-radius:6px;opacity:.85}
+  #hud{top:max(12px,env(safe-area-inset-top));left:max(12px,env(safe-area-inset-left));background:rgba(0,0,0,.35);padding:6px 10px;border-radius:8px;min-width:150px;font-variant-numeric:tabular-nums}
+  #msg{z-index:5;padding:16px;overflow:auto}
+  #msg button,#msg a{font:16px system-ui,sans-serif;margin:14px 6px 0;padding:10px 18px;border:0;border-radius:8px;background:#38bdf8;color:#04111f;cursor:pointer;text-decoration:none}
+  #btns{z-index:6;top:max(12px,env(safe-area-inset-top));right:max(12px,env(safe-area-inset-right));max-width:60vw}
+  #settings{z-index:7;box-sizing:border-box;max-height:calc(100vh - 140px)}
+  button:focus-visible,input:focus-visible,select:focus-visible{outline:2px solid #fde68a;outline-offset:2px}
+  #settings select{width:100%;padding:5px;background:#1e293b;color:#fff;border:0;border-radius:6px}
+  #settings button{margin-top:6px}
+  #map{position:fixed;right:12px;bottom:12px;width:140px;height:140px;border-radius:50%;background:rgba(0,0,0,.45);border:1px solid rgba(255,255,255,.25);pointer-events:none}
+  #toast{position:fixed;top:22%;left:0;right:0;text-align:center;font-size:24px;text-shadow:0 2px 6px #000;opacity:0;transition:opacity .3s;pointer-events:none}
+  #toast.on{opacity:1}
+  #flash{position:fixed;inset:0;pointer-events:none;background:radial-gradient(transparent 45%,#ef4444);opacity:0;transition:opacity .35s}
+  #stamina{height:6px;margin-top:6px;background:rgba(255,255,255,.2);border-radius:3px;overflow:hidden}
+  #stamina i{display:block;height:100%;background:#4ade80}
+  #knob{position:absolute;left:35px;top:35px;width:50px;height:50px;border-radius:50%;background:rgba(255,255,255,.35)}
+  #joy{touch-action:none;bottom:max(24px,env(safe-area-inset-bottom));left:max(24px,env(safe-area-inset-left))}
+  #jump,#run,#dash{touch-action:none;bottom:max(24px,env(safe-area-inset-bottom))}
+  #run,#dash{display:none;position:fixed;width:68px;height:68px;border-radius:50%;border:0;background:rgba(255,255,255,.18);color:#fff;font-size:14px}
+  #run{right:136px}
+  #dash{right:36px;margin-bottom:112px}
+  #run.on{background:rgba(74,222,128,.55)}
+  body.touch #run,body.touch #dash{display:block}
+  body.touch #debugBtn{display:none}
+  body.menu #joy,body.menu #jump,body.menu #run,body.menu #dash{display:none}
+  body.touch #map{top:150px;bottom:auto;width:100px;height:100px}
+  body.left #jump{right:auto;left:24px}
+  body.left #joy{left:auto;right:24px}
+  body.left #run{right:auto;left:136px}
+  body.left #dash{right:auto;left:36px}
+  body.contrast #hud,body.contrast #help,body.contrast #debug{background:#000;opacity:1}
+  body.big #hud{font-size:24px}
+  @media (max-width:640px){#btns button{padding:7px 9px;font-size:13px}#hud{top:96px;font-size:15px}#help{font-size:11px}#settings{top:96px;width:min(280px,calc(100vw - 24px))}}
+  @media (prefers-reduced-motion:reduce){#splash,#toast,#flash{transition:none}}
 </style>
 <script type="importmap">
 {"imports":{"three":"https://unpkg.com/three@0.160.0/build/three.module.js"}}
@@ -32,13 +69,19 @@
 </head>
 <body>
 <div id="splash"><span>JORJ</span></div>
+<noscript><p style="padding:24px">3dShell01 needs JavaScript.</p></noscript>
+<div id="flash"></div>
+<div id="toast" role="status" aria-live="polite"></div>
+<canvas id="map" width="140" height="140" aria-label="Radar"></canvas>
 <div id="hud"></div>
-<div id="help">Move: WASD / arrows (camera-relative) · Sprint: Shift · Jump: Space · Rotate: Q/E or drag · Zoom: wheel · Pause: P / Esc · Debug: D · Restart: R · Fullscreen: F · Gamepad supported</div>
+<div id="help">Move: WASD / arrows · Sprint: Shift · Jump: Space (twice = double jump) · Dash: X · Camera: Q/E, drag, C reset, V view · Pause: P / Esc · Restart: R · Mute: M · Map: N · Help: H · Debug: B · Fullscreen: F</div>
 <div id="msg"></div>
 <div id="btns">
   <button id="pauseBtn">Pause</button>
   <button id="restartBtn">Restart</button>
   <button id="settingsBtn">Settings</button>
+  <button id="muteBtn" aria-pressed="false">Sound: on</button>
+  <button id="fullBtn">Fullscreen</button>
   <button id="debugBtn">Debug: off</button>
 </div>
 <div id="settings">
@@ -51,15 +94,43 @@
   <label>User object shape <span id="usVal"></span><input type="range" id="userShape" min="0" max="999" step="1"></label>
   <label>User object colour <span id="ucVal"></span><input type="range" id="userColor" min="0" max="999" step="1"></label>
   <button id="randUser">Randomise user object</button>
+  <label>Mode<select id="mode"><option value="classic">Classic (3 lives)</option><option value="timed">Time attack (90 s)</option><option value="zen">Zen (no damage)</option></select></label>
+  <label>Difficulty<select id="difficulty"><option value="easy">Easy (5 lives)</option><option value="normal">Normal (3 lives)</option><option value="hard">Hard (2 lives)</option></select></label>
+  <label>Volume <span id="volVal"></span><input type="range" id="volume" min="0" max="1" step="0.05"></label>
+  <label>Camera distance <span id="distVal"></span><input type="range" id="camDist" min="4" max="24" step="0.5"></label>
+  <label>Touch stick size <span id="joyVal"></span><input type="range" id="joyRange" min="40" max="100" step="5"></label>
   <label style="margin-top:10px"><input type="checkbox" id="shadows" checked>Shadows</label>
+  <label><input type="checkbox" id="invertY">Invert camera drag up/down</label>
+  <label><input type="checkbox" id="showMap">Radar</label>
+  <label><input type="checkbox" id="showFps">Show FPS</label>
+  <label><input type="checkbox" id="autoQuality">Auto quality</label>
+  <label><input type="checkbox" id="vibrate">Vibration</label>
+  <label><input type="checkbox" id="reduceMotion">Reduce motion</label>
+  <label><input type="checkbox" id="contrast">High contrast panels</label>
+  <label><input type="checkbox" id="bigText">Large score text</label>
+  <label><input type="checkbox" id="leftHand">Left-handed touch controls</label>
   <label><input type="checkbox" id="ambiance" checked>Ambiance (sky and fog)</label>
   <label><input type="checkbox" id="hitboxes">Show hitboxes (dev)</label>
+  <button id="newSeed">New world</button>
+  <button id="defaults">Reset settings</button>
+  <button id="clearBest">Clear best scores</button>
+  <button id="closeSettings">Close</button>
 </div>
-<div id="joy"></div>
+<div id="joy"><div id="knob"></div></div>
 <button id="jump">JUMP</button>
+<button id="run" aria-pressed="false">RUN</button>
+<button id="dash">DASH</button>
 <div id="debug"></div>
 <script type="module">
-import * as THREE from 'three';
+let THREE;
+try { THREE = await import('three'); }
+catch (err) {
+  document.getElementById('splash').style.display = 'none';
+  const m = document.getElementById('msg');
+  m.innerHTML = 'Could not load the 3D library<small>Check your connection and try again.</small><button onclick="location.reload()">Retry</button>';
+  m.style.display = 'flex';
+  throw err;
+}
 
 const clamp = THREE.MathUtils.clamp;
 
@@ -71,6 +142,15 @@ const BLOCK_COUNT = 1600;
 const SPARK_COUNT = 400;
 const SHAPE_TOTAL = 1000;   // distinct shapes available
 const COLOR_TOTAL = 1000;   // distinct colours available
+const GOLD_COUNT = 40, POWER_COUNT = 60, DASH_SPEED = 28, DASH_COOLDOWN = 1.5, COMBO_WINDOW = 2.5, TIME_LIMIT = 90;
+const LIVES = { easy: 5, normal: 3, hard: 2 };
+const POWERS = [
+  { name: 'Shield', color: 0x60a5fa, time: 0 },
+  { name: 'Magnet', color: 0xf472b6, time: 10 },
+  { name: 'Double score', color: 0xfacc15, time: 12 },
+  { name: 'Speed', color: 0x4ade80, time: 8 },
+  { name: 'Extra life', color: 0xf87171, time: 0 }
+];
 
 const GRAVITY = 25, JUMP_SPEED = 9, JUMP_CUT_GRAVITY = 60;
 const WALK = 8, SPRINT = 13, COYOTE = 0.1, JUMP_BUFFER = 0.12, INVULN = 1.0;
@@ -80,8 +160,26 @@ const settings = {
   fov: 60, camSpeed: 1, mouseSens: 1, moveSpeed: 1,
   shapeVariety: 1000, colorVariety: 1000,
   userShape: 9, userColor: 0,
-  shadows: true, ambiance: true, hitboxes: false
+  shadows: true, ambiance: true, hitboxes: false,
+  mode: 'classic', difficulty: 'normal', volume: 0.5, muted: false, camDist: 10, joyRange: 60,
+  invertY: false, showMap: true, showFps: false, autoQuality: true, vibrate: true,
+  reduceMotion: matchMedia('(prefers-reduced-motion: reduce)').matches,
+  contrast: false, bigText: false, leftHand: false
 };
+const DEFAULTS = { ...settings };
+const SAVE_KEY = '3dshell01';
+function loadSave() {
+  try { return JSON.parse(localStorage.getItem(SAVE_KEY)) || {}; } catch (e) { return {}; }
+}
+const save = loadSave();
+for (const k in DEFAULTS) if (typeof save.settings?.[k] === typeof DEFAULTS[k]) settings[k] = save.settings[k];
+if (!(settings.difficulty in LIVES)) settings.difficulty = 'normal';
+const best = save.best || {};
+let seen = !!save.seen;
+function persist() {
+  try { localStorage.setItem(SAVE_KEY, JSON.stringify({ settings, best, seen })); } catch (e) {}
+}
+const bestKey = () => settings.mode + ':' + settings.difficulty;
 
 // ---------- Platform ----------
 const isTouch = matchMedia('(pointer: coarse)').matches || 'ontouchstart' in window;
@@ -131,7 +229,15 @@ function paletteColor(i) {
 }
 
 // ---------- Renderer ----------
-const renderer = new THREE.WebGLRenderer({ antialias: true });
+let renderer;
+try { renderer = new THREE.WebGLRenderer({ antialias: true, powerPreference: 'high-performance' }); }
+catch (err) {
+  document.getElementById('splash').style.display = 'none';
+  const m = document.getElementById('msg');
+  m.innerHTML = '3D graphics are not available<small>This browser or device could not start WebGL.</small>';
+  m.style.display = 'flex';
+  throw err;
+}
 renderer.setSize(innerWidth, innerHeight);
 renderer.setPixelRatio(Math.min(devicePixelRatio, 2));
 renderer.shadowMap.enabled = settings.shadows;
@@ -140,6 +246,10 @@ renderer.toneMapping = THREE.ACESFilmicToneMapping;
 renderer.toneMappingExposure = 1.1;
 renderer.outputColorSpace = THREE.SRGBColorSpace;
 renderer.domElement.style.touchAction = 'none';
+renderer.domElement.setAttribute('aria-label', '3D game view');
+renderer.domElement.addEventListener('contextmenu', e => e.preventDefault());
+renderer.domElement.addEventListener('webglcontextlost', e => { e.preventDefault(); if (!paused) togglePause(); toast('Graphics reset, restoring…'); });
+renderer.domElement.addEventListener('webglcontextrestored', () => toast('Graphics restored'));
 document.body.insertBefore(renderer.domElement, document.getElementById('help'));
 
 const scene = new THREE.Scene();
@@ -200,6 +310,24 @@ const grid = new THREE.GridHelper(WORLD, WORLD, 0x3d4f6b, 0x243247);
 grid.position.y = 0.01;
 scene.add(grid);
 
+// ---------- Scenery: stars and boundary wall ----------
+const starPos = new Float32Array(900 * 3);
+for (let i = 0; i < 900; i++) {
+  const a = Math.random() * Math.PI * 2, h = 0.08 + Math.random() * 0.9, r = Math.sqrt(1 - h * h);
+  starPos.set([Math.cos(a) * r * 350, h * 350, Math.sin(a) * r * 350], i * 3);
+}
+const starGeo = new THREE.BufferGeometry();
+starGeo.setAttribute('position', new THREE.BufferAttribute(starPos, 3));
+const stars = new THREE.Points(starGeo, new THREE.PointsMaterial({ color: 0xdbeafe, size: 1.6, sizeAttenuation: false, fog: false }));
+scene.add(stars);
+const wallMat = new THREE.MeshBasicMaterial({ color: 0x38bdf8, transparent: true, opacity: 0.22, side: THREE.DoubleSide });
+for (const [x, z, turn] of [[0, -HALF - 1, 0], [0, HALF + 1, 0], [-HALF - 1, 0, 1], [HALF + 1, 0, 1]]) {
+  const w = new THREE.Mesh(new THREE.PlaneGeometry(HALF * 2 + 2, 3), wallMat);
+  w.position.set(x, 1.5, z);
+  w.rotation.y = turn * Math.PI / 2;
+  scene.add(w);
+}
+
 // ---------- Player (user object) ----------
 const userMat = new THREE.MeshStandardMaterial({ color: 0x38bdf8, emissive: 0x0c4a6e, roughness: 0.3, metalness: 0.1 });
 const player = new THREE.Mesh(shapeGeo(settings.userShape, 0.6), userMat);
@@ -217,6 +345,18 @@ function applyUser() {
   player.geometry = shapeGeo(settings.userShape, 0.6);
   userMat.color.copy(paletteColor(settings.userColor));
 }
+
+// ---------- Shield bubble, gold orbs, power-ups ----------
+const bubble = new THREE.Mesh(new THREE.SphereGeometry(1, 20, 12), new THREE.MeshBasicMaterial({ color: 0x60a5fa, transparent: true, opacity: 0.25, depthWrite: false }));
+bubble.visible = false;
+scene.add(bubble);
+const goldMesh = new THREE.InstancedMesh(new THREE.OctahedronGeometry(0.55), new THREE.MeshStandardMaterial({ color: 0xffd54a, emissive: 0xb7791f, metalness: 0.7, roughness: 0.2 }), GOLD_COUNT);
+const powerMesh = new THREE.InstancedMesh(new THREE.TorusGeometry(0.45, 0.16, 8, 20), new THREE.MeshStandardMaterial({ color: 0xffffff, emissive: 0x333333, roughness: 0.3 }), POWER_COUNT);
+goldMesh.frustumCulled = powerMesh.frustumCulled = false;
+scene.add(goldMesh, powerMesh);
+const goldData = Array.from({ length: GOLD_COUNT }, () => ({ x: 0, z: 0 }));
+const powerData = Array.from({ length: POWER_COUNT }, (_, i) => ({ x: 0, z: 0, kind: i % POWERS.length }));
+powerData.forEach((p, i) => powerMesh.setColorAt(i, new THREE.Color(POWERS[p.kind].color)));
 
 // ---------- World objects (instanced, grouped by shape) ----------
 const dummy = new THREE.Object3D();
@@ -251,6 +391,7 @@ let shapeMeshCount = 0;
 
 // Assign every object a random shape and colour, then build one InstancedMesh per shape in use
 function buildWorld() {
+  for (const m of worldGroup.children) m.dispose();
   worldGroup.clear();
   const SV = settings.shapeVariety, CV = settings.colorVariety;
 
@@ -286,6 +427,17 @@ function buildWorld() {
   shapeMeshCount = a + b;
   builtShapes = SV; builtColors = CV;
   blockData.forEach((_, i) => writeBlock(i));
+  orbData.forEach(o => writeOrb(o, 0));
+  for (const m of worldGroup.children) m.instanceMatrix.needsUpdate = true;
+}
+function writeOrb(o, t) {
+  if (!o.mesh) return;
+  dummy.position.set(o.x, 1 + Math.sin(t * 3 + o.ph) * 0.2, o.z);
+  dummy.rotation.set(0, t * 3 + o.ph, 0);
+  dummy.scale.set(1, 1, 1);
+  dummy.updateMatrix();
+  o.mesh.setMatrixAt(o.slot, dummy.matrix);
+  o.mesh.instanceMatrix.needsUpdate = true;
 }
 
 // ---------- UI refs ----------
@@ -299,14 +451,69 @@ const settingsBtn = document.getElementById('settingsBtn');
 const settingsPanel = document.getElementById('settings');
 const splash = document.getElementById('splash');
 const jumpBtn = document.getElementById('jump');
+const runBtn = document.getElementById('run');
+const dashBtn = document.getElementById('dash');
+const muteBtn = document.getElementById('muteBtn');
+const fullBtn = document.getElementById('fullBtn');
+const toastEl = document.getElementById('toast');
+const flashEl = document.getElementById('flash');
+const knob = document.getElementById('knob');
+const joyEl = document.getElementById('joy');
+const mapEl = document.getElementById('map');
+const mapCtx = mapEl.getContext('2d');
+
+// ---------- Feedback: sound, vibration, messages ----------
+let audio = null;
+function unlockAudio() {
+  try {
+    audio = audio || new (window.AudioContext || window.webkitAudioContext)();
+    if (audio.state === 'suspended') audio.resume();
+  } catch (e) {}
+}
+function tone(freq, dur, type = 'sine', delay = 0) {
+  if (!audio || settings.muted || !settings.volume) return;
+  const o = audio.createOscillator(), g = audio.createGain(), t = audio.currentTime + delay;
+  o.type = type;
+  o.frequency.value = freq;
+  g.gain.setValueAtTime(settings.volume * 0.25, t);
+  g.gain.exponentialRampToValueAtTime(0.001, t + dur);
+  o.connect(g).connect(audio.destination);
+  o.start(t);
+  o.stop(t + dur);
+}
+const sfx = {
+  orb: n => tone(520 + Math.min(n, 12) * 45, 0.09, 'triangle'),
+  gold: () => [880, 1175, 1568].forEach((f, i) => tone(f, 0.12, 'triangle', i * 0.07)),
+  jump: () => tone(300, 0.12, 'square'),
+  land: () => tone(120, 0.07, 'sine'),
+  dash: () => tone(190, 0.18, 'sawtooth'),
+  hit: () => tone(90, 0.3, 'sawtooth'),
+  power: () => [440, 660, 880].forEach((f, i) => tone(f, 0.1, 'sine', i * 0.06)),
+  level: () => [523, 659, 784, 1047].forEach((f, i) => tone(f, 0.14, 'triangle', i * 0.09)),
+  over: () => [392, 330, 262].forEach((f, i) => tone(f, 0.25, 'sine', i * 0.2))
+};
+function buzz(ms) { if (settings.vibrate) try { navigator.vibrate?.(ms); } catch (e) {} }
+let toastTimer = 0;
+function toast(text) {
+  toastEl.textContent = text;
+  toastEl.classList.add('on');
+  clearTimeout(toastTimer);
+  toastTimer = setTimeout(() => toastEl.classList.remove('on'), 1600);
+}
 
 // ---------- State ----------
 let score, lives, over, paused = false, debugOn = false, settingsOn = false, splashUp = true;
 let vel, onGround, coyote, jumpBuffer, invuln, time;
 let yaw = 0, camDist = 10, camHeight = 6, dragging = false;
 let fps = 60, lastInput = { x: 0, y: 0, sprint: false };
-let prevPadA = false, prevPadStart = false, prevPadY = false;
+let prevPadA = false, prevPadStart = false, prevPadY = false, prevPadX = false, prevPadMenu = false;
 let touchMove = { x: 0, y: 0 }, joyId = null, joyOrigin = null, jumpTouch = false;
+let airJumps = 0, dashCool = 0, dashTime = 0, stamina = 1, tired = false, combo = 0, comboLeft = 0, bestCombo = 0;
+let level = 1, orbs = 0, shield = false, magnet = 0, double = 0, boost = 0, timeLeft = TIME_LIMIT, hits = 0, newBest = false;
+let runToggle = false, topDown = false, shake = 0, roundMode = 'classic', roundKey = 'classic:normal';
+let hudText = '', uiClock = 0, slowFor = 0, lowQuality = false, rebuildTimer = 0;
+const pointers = new Map();
+let pinch = 0;
 
 // ---------- Settings UI ----------
 const sliders = {
@@ -317,20 +524,27 @@ const sliders = {
   shapeVariety: { el: document.getElementById('shapeVariety'), out: document.getElementById('svVal'), fmt: v => v + ' shapes' },
   colorVariety: { el: document.getElementById('colorVariety'), out: document.getElementById('cvVal'), fmt: v => v + ' colours' },
   userShape: { el: document.getElementById('userShape'), out: document.getElementById('usVal'), fmt: v => '#' + v },
-  userColor: { el: document.getElementById('userColor'), out: document.getElementById('ucVal'), fmt: v => '#' + v }
+  userColor: { el: document.getElementById('userColor'), out: document.getElementById('ucVal'), fmt: v => '#' + v },
+  volume: { el: document.getElementById('volume'), out: document.getElementById('volVal'), fmt: v => Math.round(v * 100) + '%' },
+  camDist: { el: document.getElementById('camDist'), out: document.getElementById('distVal'), fmt: v => v.toFixed(1) },
+  joyRange: { el: document.getElementById('joyRange'), out: document.getElementById('joyVal'), fmt: v => v + ' px' }
 };
 const checks = {
   shadows: document.getElementById('shadows'),
   ambiance: document.getElementById('ambiance'),
   hitboxes: document.getElementById('hitboxes')
 };
+for (const k of ['invertY', 'showMap', 'showFps', 'autoQuality', 'vibrate', 'reduceMotion', 'contrast', 'bigText', 'leftHand']) checks[k] = document.getElementById(k);
+const selects = { mode: document.getElementById('mode'), difficulty: document.getElementById('difficulty') };
 function syncSettingsUI() {
   for (const k in sliders) {
     sliders[k].el.value = settings[k];
     sliders[k].out.textContent = sliders[k].fmt(settings[k]);
   }
   for (const k in checks) checks[k].checked = settings[k];
+  for (const k in selects) selects[k].value = settings[k];
 }
+for (const k in selects) selects[k].addEventListener('change', () => { settings[k] = selects[k].value; persist(); reset(); toast('New round: ' + selects[k].selectedOptions[0].textContent); });
 for (const k in sliders) {
   sliders[k].el.addEventListener('input', () => {
     settings[k] = parseFloat(sliders[k].el.value);
@@ -346,87 +560,190 @@ document.getElementById('randUser').onclick = () => {
   settings.userColor = Math.floor(Math.random() * COLOR_TOTAL);
   syncSettingsUI();
   applyUser();
+  persist();
 };
 
 function applySettings() {
+  camDist = settings.camDist;
+  document.body.classList.toggle('contrast', settings.contrast);
+  document.body.classList.toggle('big', settings.bigText);
+  document.body.classList.toggle('left', settings.leftHand);
+  mapEl.style.display = settings.showMap ? 'block' : 'none';
+  muteBtn.textContent = 'Sound: ' + (settings.muted ? 'off' : 'on');
+  muteBtn.setAttribute('aria-pressed', settings.muted);
+  stars.visible = settings.ambiance;
+  if (!settings.autoQuality && lowQuality) { lowQuality = false; renderer.setPixelRatio(Math.min(devicePixelRatio, 2)); }
+  persist();
   camera.fov = settings.fov;
   camera.updateProjectionMatrix();
   sun.castShadow = settings.shadows;
-  renderer.shadowMap.enabled = settings.shadows;
+  if (renderer.shadowMap.enabled !== settings.shadows) {
+    renderer.shadowMap.enabled = settings.shadows;
+    scene.traverse(o => { if (o.material) o.material.needsUpdate = true; });
+  }
   scene.fog = settings.ambiance ? fog : null;
   scene.background = settings.ambiance ? skyTex : new THREE.Color(0x0b1020);
   hitbox.visible = settings.hitboxes;
   applyUser();
-  if (settings.shapeVariety !== builtShapes || settings.colorVariety !== builtColors) buildWorld();
+  clearTimeout(rebuildTimer);
+  if (builtShapes < 0) buildWorld();
+  else if (settings.shapeVariety !== builtShapes || settings.colorVariety !== builtColors) rebuildTimer = setTimeout(buildWorld, 200);
 }
+let pausedBySettings = false;
 function toggleSettings() {
   settingsOn = !settingsOn;
   settingsPanel.style.display = settingsOn ? 'block' : 'none';
+  settingsBtn.setAttribute('aria-expanded', settingsOn);
+  if (settingsOn && !paused && !over) { togglePause(); pausedBySettings = true; msg.style.display = 'none'; }
+  else if (!settingsOn && pausedBySettings) { pausedBySettings = false; if (paused) togglePause(); }
 }
 settingsBtn.onclick = toggleSettings;
+document.getElementById('closeSettings').onclick = toggleSettings;
+document.getElementById('newSeed').onclick = () => { buildWorld(); reset(); toast('New world'); };
+document.getElementById('defaults').onclick = () => { Object.assign(settings, DEFAULTS); syncSettingsUI(); applySettings(); reset(); toast('Settings reset'); };
+document.getElementById('clearBest').onclick = () => {
+  if (!confirm('Clear all best scores?')) return;
+  for (const k in best) delete best[k];
+  persist();
+  toast('Best scores cleared');
+};
 
 // ---------- Input ----------
 const keys = {};
+const typing = e => e.target instanceof HTMLInputElement || e.target instanceof HTMLSelectElement;
 addEventListener('keydown', e => {
+  if (e.ctrlKey || e.metaKey || e.altKey) return;          // leave browser shortcuts alone
+  unlockAudio();
+  if (splashUp) { e.preventDefault(); dismissSplash(); return; }
+  if (e.code === 'Escape' && settingsOn) { toggleSettings(); return; }
+  if (typing(e)) return;                                   // arrows adjust the focused setting
   const gameKeys = ['Space', 'ArrowUp', 'ArrowDown', 'ArrowLeft', 'ArrowRight'];
   if (gameKeys.includes(e.code)) e.preventDefault();
   keys[e.code] = true;
-  if (splashUp) { dismissSplash(); return; }
   if (e.repeat) return;
   if (e.code === 'Space') jumpBuffer = JUMP_BUFFER;
+  if (e.code === 'KeyX') dash();
   if (e.code === 'KeyR') reset();
   if (e.code === 'KeyP' || e.code === 'Escape') togglePause();
-  if (e.code === 'KeyD') toggleDebug();
+  if (e.code === 'KeyB') toggleDebug();
   if (e.code === 'KeyF') toggleFullscreen();
+  if (e.code === 'KeyM') toggleMute();
+  if (e.code === 'KeyN') { settings.showMap = !settings.showMap; syncSettingsUI(); applySettings(); }
+  if (e.code === 'KeyC') { yaw = 0; camHeight = 6; camDist = settings.camDist; }
+  if (e.code === 'KeyV') { topDown = !topDown; toast(topDown ? 'Top view' : 'Follow view'); }
+  if (e.code === 'KeyH') showHelp();
 });
+// a clicked button keeps focus, so Space would press it again; drop focus after clicks
+addEventListener('click', e => { if (e.target instanceof HTMLButtonElement && e.detail) e.target.blur(); });
 addEventListener('keyup', e => { keys[e.code] = false; });
 addEventListener('blur', () => {
   for (const k in keys) keys[k] = false;
   dragging = false;
+  pointers.clear();
+  releaseJoy();
+  jumpTouch = false;
   if (!over && !splashUp && !paused) togglePause();
 });
+document.addEventListener('visibilitychange', () => { if (document.hidden && !over && !splashUp && !paused) togglePause(); });
 
+function releaseJoy() {
+  joyId = null; joyOrigin = null; touchMove = { x: 0, y: 0 };
+  knob.style.transform = '';
+}
+function moveJoy(e) {
+  const r = settings.joyRange;
+  let dx = (e.clientX - joyOrigin.x) / r, dy = (e.clientY - joyOrigin.y) / r;
+  const m = Math.hypot(dx, dy);
+  if (m > 1) { dx /= m; dy /= m; }
+  touchMove = m < 0.12 ? { x: 0, y: 0 } : { x: dx, y: -dy };
+  knob.style.transform = `translate(${dx * 35}px, ${dy * 35}px)`;
+}
+function startJoy(e) {
+  e.preventDefault();
+  joyId = e.pointerId;
+  joyOrigin = { x: e.clientX, y: e.clientY };
+}
+joyEl.addEventListener('pointerdown', e => { unlockAudio(); startJoy(e); });
+const joySide = x => (settings.leftHand ? x > innerWidth / 2 : x < innerWidth / 2);
 renderer.domElement.addEventListener('pointerdown', e => {
+  unlockAudio();
   if (splashUp) { dismissSplash(); return; }
-  if (e.pointerType === 'touch' && e.clientX < innerWidth / 2) {
-    joyId = e.pointerId;
-    joyOrigin = { x: e.clientX, y: e.clientY };
-    return;
-  }
+  if (settingsOn) { toggleSettings(); return; }
+  if (e.pointerType === 'touch' && joyId === null && joySide(e.clientX)) { startJoy(e); return; }
+  pointers.set(e.pointerId, { x: e.clientX, y: e.clientY });
   dragging = true;
   renderer.domElement.setPointerCapture(e.pointerId);
 });
 addEventListener('pointermove', e => {
-  if (e.pointerId === joyId && joyOrigin) {
-    const dx = clamp((e.clientX - joyOrigin.x) / 60, -1, 1);
-    const dy = clamp((joyOrigin.y - e.clientY) / 60, -1, 1);
-    touchMove = { x: dx, y: dy };
+  if (e.pointerId === joyId && joyOrigin) { moveJoy(e); return; }
+  const last = pointers.get(e.pointerId);
+  if (!last) return;
+  const dx = e.clientX - last.x, dy = e.clientY - last.y;
+  last.x = e.clientX; last.y = e.clientY;
+  if (pointers.size === 2) {                               // two fingers: pinch to zoom
+    const [a, b] = [...pointers.values()];
+    const d = Math.hypot(a.x - b.x, a.y - b.y);
+    if (pinch) camDist = clamp(camDist * pinch / Math.max(d, 1), 4, 24);
+    pinch = d;
     return;
   }
-  if (!dragging) return;
-  yaw -= e.movementX * 0.006 * settings.mouseSens;
-  camHeight = clamp(camHeight - e.movementY * 0.03, 2, 14);
+  yaw -= dx * 0.006 * settings.mouseSens;
+  camHeight = clamp(camHeight + dy * 0.03 * settings.mouseSens * (settings.invertY ? -1 : 1), 2, 14);
 });
-addEventListener('pointerup', e => {
-  dragging = false;
-  if (e.pointerId === joyId) { joyId = null; joyOrigin = null; touchMove = { x: 0, y: 0 }; }
-});
+function endPointer(e) {
+  pointers.delete(e.pointerId);
+  pinch = 0;
+  dragging = pointers.size > 0;
+  if (e.pointerId === joyId) releaseJoy();
+}
+addEventListener('pointerup', endPointer);
+addEventListener('pointercancel', endPointer);
 renderer.domElement.addEventListener('wheel', e => {
-  camDist = clamp(camDist + e.deltaY * 0.01, 4, 20);
-}, { passive: true });
+  e.preventDefault();
+  camDist = clamp(camDist + e.deltaY * (e.deltaMode ? 0.3 : 0.01), 4, 24);
+}, { passive: false });
+renderer.domElement.addEventListener('dblclick', () => { yaw = 0; camHeight = 6; camDist = settings.camDist; });
 
-jumpBtn.addEventListener('pointerdown', e => { e.preventDefault(); jumpTouch = true; jumpBuffer = JUMP_BUFFER; });
-addEventListener('pointerup', () => { jumpTouch = false; });
+let jumpPointer = null;
+jumpBtn.addEventListener('pointerdown', e => { e.preventDefault(); unlockAudio(); jumpPointer = e.pointerId; jumpTouch = true; jumpBuffer = JUMP_BUFFER; });
+const endJump = e => { if (e.pointerId === jumpPointer) { jumpPointer = null; jumpTouch = false; } };
+addEventListener('pointerup', endJump);
+addEventListener('pointercancel', endJump);
+runBtn.addEventListener('pointerdown', e => {
+  e.preventDefault();
+  runToggle = !runToggle;
+  runBtn.classList.toggle('on', runToggle);
+  runBtn.setAttribute('aria-pressed', runToggle);
+});
+dashBtn.addEventListener('pointerdown', e => { e.preventDefault(); unlockAudio(); dash(); });
 
 addEventListener('resize', () => {
   camera.aspect = innerWidth / innerHeight;
   camera.updateProjectionMatrix();
   renderer.setSize(innerWidth, innerHeight);
 });
+addEventListener('gamepadconnected', () => toast('Gamepad connected'));
+addEventListener('gamepaddisconnected', () => { toast('Gamepad disconnected'); if (!paused && !over && !splashUp) togglePause(); });
 
 function toggleFullscreen() {
-  if (!document.fullscreenElement) document.documentElement.requestFullscreen?.();
-  else document.exitFullscreen?.();
+  const p = !document.fullscreenElement ? document.documentElement.requestFullscreen?.() : document.exitFullscreen?.();
+  p?.catch(() => toast('Fullscreen not available'));
+  if (!document.documentElement.requestFullscreen) toast('Fullscreen not available');
+}
+document.addEventListener('fullscreenchange', () => { fullBtn.textContent = document.fullscreenElement ? 'Exit fullscreen' : 'Fullscreen'; });
+function toggleMute() {
+  settings.muted = !settings.muted;
+  applySettings();
+}
+function dash() {
+  if (paused || over || splashUp || dashCool > 0) return;
+  const ix = lastInput.x, iy = lastInput.y, m = Math.hypot(ix, iy);
+  const mx = m > 0.1 ? ix / m : 0, my = m > 0.1 ? iy / m : 1;
+  vel.x = (Math.cos(yaw) * mx - Math.sin(yaw) * my) * DASH_SPEED;
+  vel.z = (-Math.sin(yaw) * mx - Math.cos(yaw) * my) * DASH_SPEED;
+  dashTime = 0.18; dashCool = DASH_COOLDOWN;
+  burst(player.position.x, player.position.y, player.position.z);
+  sfx.dash();
 }
 
 function readGamepad() {
@@ -440,16 +757,40 @@ const deadzone = v => (Math.abs(v) < 0.15 ? 0 : v);
 function dismissSplash() {
   if (!splashUp) return;
   splashUp = false;
+  if (!seen) showHelp(true);
   splash.style.opacity = '0';
   setTimeout(() => { splash.style.display = 'none'; }, 650);
 }
-setTimeout(dismissSplash, 2200);
+function panel(html) {
+  msg.innerHTML = html;
+  msg.style.display = 'flex';
+  msg.querySelector('button')?.focus();
+}
+function showHelp(first) {
+  if (over) return;
+  if (!paused) togglePause();
+  panel(`How to play<small>Collect orbs, chain them for combos, dodge or jump over blocks.<br>Gold gems are worth more. Rings give power-ups: blue shield, pink magnet,<br>yellow double score, green speed, red extra life.<br>${isTouch ? 'Stick to move, drag the other side to look, pinch to zoom.' : 'WASD to move, Space to jump, X to dash.'}</small><div><button data-act="resume">${first ? 'Play' : 'Resume'}</button></div>`);
+  seen = true;
+  persist();
+}
+msg.addEventListener('click', e => {
+  const act = e.target.dataset?.act;
+  if (act === 'resume' && paused) togglePause();
+  if (act === 'restart') reset();
+  if (act === 'help') showHelp();
+  if (act === 'settings') { if (!settingsOn) toggleSettings(); }
+  if (act === 'share') {
+    const text = `I scored ${score} in 3dShell01 (level ${level}, best combo ${bestCombo}).`;
+    (navigator.clipboard?.writeText(text) || Promise.reject()).then(() => toast('Score copied'), () => toast(text));
+  }
+});
+setTimeout(dismissSplash, 1500);
 
 // ---------- Placement ----------
 function randCell() {
   return {
-    x: Math.floor(Math.random() * 2 * HALF - HALF) + 0.5,
-    z: Math.floor(Math.random() * 2 * HALF - HALF) + 0.5
+    x: Math.floor((Math.random() * 2 - 1) * (HALF - 1)) + 0.5,
+    z: Math.floor((Math.random() * 2 - 1) * (HALF - 1)) + 0.5
   };
 }
 function randCellAwayFromPlayer() {
@@ -461,7 +802,7 @@ function writeBlock(i) {
   const b = blockData[i];
   if (!b.mesh) return;
   dummy.position.set(b.x, 0.6, b.z);
-  dummy.rotation.set(0, Math.random() * 0, 0);
+  dummy.rotation.set(0, (i % 8) * Math.PI / 8, 0);
   dummy.scale.set(1, 1, 1);
   dummy.updateMatrix();
   b.mesh.setMatrixAt(b.slot, dummy.matrix);
@@ -471,44 +812,92 @@ function writeBlock(i) {
 function reset() {
   player.position.set(0.5, 0.6, 0.5);
   player.visible = true;
-  score = 0; lives = 3; over = false;
-  paused = false;
+  roundMode = settings.mode; roundKey = bestKey();
+  score = 0; lives = LIVES[settings.difficulty]; over = false;
+  paused = false; pausedBySettings = false;
   pauseBtn.textContent = 'Pause';
   vel = new THREE.Vector3();
-  onGround = true; coyote = 0; jumpBuffer = 0; invuln = 0;
+  onGround = true; coyote = 0; jumpBuffer = 0; invuln = 2;
   time = 0;
+  airJumps = 1; dashCool = dashTime = 0; stamina = 1; tired = false;
+  combo = comboLeft = bestCombo = 0; level = 1; orbs = 0; hits = 0; newBest = false;
+  shield = false; magnet = double = boost = 0; timeLeft = TIME_LIMIT; shake = 0;
+  yaw = 0; camHeight = 6; camDist = settings.camDist;
   msg.style.display = 'none';
-  orbData.forEach(o => { const p = randCellAwayFromPlayer(); o.x = p.x; o.z = p.z; });
+  orbData.forEach(o => { const p = randCellAwayFromPlayer(); o.x = p.x; o.z = p.z; writeOrb(o, 0); });
   blockData.forEach((b, i) => { const p = randCellAwayFromPlayer(); b.x = p.x; b.z = p.z; writeBlock(i); });
+  goldData.forEach(g => Object.assign(g, randCellAwayFromPlayer()));
+  powerData.forEach(q => Object.assign(q, randCellAwayFromPlayer()));
   sparks.forEach(s => { s.life = 0; });
+  camera.position.set(0.5, 0.6 + camHeight, 0.5 + camDist);
+  if (settingsOn) { paused = true; pausedBySettings = true; }
 }
 
-function gameOver() {
+function gameOver(reason) {
   over = true;
-  msg.innerHTML = `Game over<br>Score: ${score}<small>Press R or Restart to play again</small>`;
-  msg.style.display = 'flex';
+  toastEl.classList.remove('on');
+  const old = best[roundKey] || 0;
+  newBest = score > old;
+  if (newBest) { best[roundKey] = score; persist(); }
+  sfx.over();
+  panel(`${reason || 'Game over'}<br>Score: ${score}${newBest ? ' ★ New best' : ''}<small>Best: ${best[roundKey] || 0} · Level ${level} · Orbs ${orbs} · Best combo ${bestCombo}<br>Hits ${hits} · Time ${Math.floor(time)}s</small><div><button data-act="restart">Play again</button><button data-act="share">Copy score</button><a href="../../catalog/index.html">Catalog</a></div>`);
 }
 
 function togglePause() {
   if (over) return;
   paused = !paused;
   if (paused) {
-    msg.innerHTML = 'Paused<small>Press P / Esc or click Resume to continue</small>';
-    msg.style.display = 'flex';
+    panel(`Paused<small>Score ${score} · Level ${level} · Best ${best[roundKey] || 0}</small><div><button data-act="resume">Resume</button><button data-act="restart">Restart</button><button data-act="settings">Settings</button><button data-act="help">Help</button><a href="../../catalog/index.html">Catalog</a></div>`);
   } else {
     msg.style.display = 'none';
+    document.activeElement?.blur?.();
+    for (const k in keys) keys[k] = false;
+    jumpBuffer = 0;
   }
   pauseBtn.textContent = paused ? 'Resume' : 'Pause';
+}
+
+// ---------- Scoring and pick-ups ----------
+function addScore(base) {
+  combo++;
+  comboLeft = COMBO_WINDOW;
+  bestCombo = Math.max(bestCombo, combo);
+  const mult = 1 + Math.min(Math.floor(combo / 5), 4);
+  score += base * mult * (double > 0 ? 2 : 1);
+}
+function collectOrb() {
+  addScore(10);
+  orbs++;
+  sfx.orb(combo);
+  if (orbs % 25 === 0) {
+    level++;
+    sfx.level();
+    toast('Level ' + level);
+    if (roundMode === 'timed') timeLeft += 10;
+  }
+}
+function applyPower(kind) {
+  const p = POWERS[kind];
+  if (kind === 0) shield = true;
+  if (kind === 1) magnet = p.time;
+  if (kind === 2) double = p.time;
+  if (kind === 3) boost = p.time;
+  if (kind === 4) lives = Math.min(lives + 1, 9);
+  sfx.power();
+  toast(p.name);
 }
 
 function toggleDebug() {
   debugOn = !debugOn;
   debugPanel.style.display = debugOn ? 'block' : 'none';
   debugBtn.textContent = 'Debug: ' + (debugOn ? 'on' : 'off');
+  debugBtn.setAttribute('aria-pressed', debugOn);
 }
 
 pauseBtn.onclick = togglePause;
-restartBtn.onclick = reset;
+restartBtn.onclick = () => { if (!over && score > 0 && !confirm('Restart and lose this round?')) return; reset(); };
+muteBtn.onclick = () => { unlockAudio(); toggleMute(); };
+fullBtn.onclick = toggleFullscreen;
 debugBtn.onclick = toggleDebug;
 
 syncSettingsUI();
@@ -517,7 +906,27 @@ reset();
 
 // ---------- Loop ----------
 let last = performance.now();
-const orbMeshes = () => worldGroup.children;
+const camTarget = new THREE.Vector3(), camOffset = new THREE.Vector3();
+
+function drawMap() {
+  const w = mapEl.width, c = w / 2, range = 30, k = c / range;
+  mapCtx.clearRect(0, 0, w, w);
+  const px = player.position.x, pz = player.position.z, cos = Math.cos(yaw), sin = Math.sin(yaw);
+  const dot = (x, z, color, size) => {
+    const dx = x - px, dz = z - pz;
+    if (dx * dx + dz * dz > range * range) return;
+    mapCtx.fillStyle = color;
+    mapCtx.fillRect(c + (dx * cos - dz * sin) * k - size / 2, c + (dx * sin + dz * cos) * k - size / 2, size, size);
+  };
+  for (const o of orbData) dot(o.x, o.z, '#a3a3a3', 2);
+  for (const b of blockData) dot(b.x, b.z, '#ef4444', 4);
+  for (const g of goldData) dot(g.x, g.z, '#facc15', 5);
+  for (const q of powerData) dot(q.x, q.z, '#' + POWERS[q.kind].color.toString(16).padStart(6, '0'), 5);
+  mapCtx.fillStyle = '#38bdf8';
+  mapCtx.beginPath();
+  mapCtx.moveTo(c, c - 7); mapCtx.lineTo(c + 5, c + 5); mapCtx.lineTo(c - 5, c + 5);
+  mapCtx.fill();
+}
 
 function frame(now) {
   const dt = Math.min((now - last) / 1000, 0.05);
@@ -525,6 +934,11 @@ function frame(now) {
   const gated = paused || splashUp;
   if (!gated) time += dt;
   if (dt > 0) fps = fps * 0.9 + (1 / dt) * 0.1;
+  // drop resolution on devices that stay slow
+  if (settings.autoQuality && !gated && !lowQuality) {
+    slowFor = fps < 35 ? slowFor + dt : 0;
+    if (slowFor > 4) { lowQuality = true; renderer.setPixelRatio(1); toast('Resolution lowered for smoothness'); }
+  }
 
   // Gamepad
   const pad = readGamepad();
@@ -532,9 +946,16 @@ function frame(now) {
   if (pad) {
     padX = deadzone(pad.axes[0]);
     padY = deadzone(-pad.axes[1]);
+    if (!padX) padX = (pad.buttons[15]?.pressed ? 1 : 0) - (pad.buttons[14]?.pressed ? 1 : 0);
+    if (!padY) padY = (pad.buttons[12]?.pressed ? 1 : 0) - (pad.buttons[13]?.pressed ? 1 : 0);
     padSprint = !!pad.buttons[5]?.pressed;
+    camHeight = clamp(camHeight + deadzone(pad.axes[3] || 0) * dt * 8, 2, 14);
+    const padDash = !!pad.buttons[2]?.pressed;
+    if (padDash && !prevPadX) dash();
+    prevPadX = padDash;
+    if (pad.buttons[0]?.pressed || pad.buttons[9]?.pressed) { unlockAudio(); if (splashUp) dismissSplash(); }
     padJump = !!pad.buttons[0]?.pressed;
-    yaw -= deadzone(pad.axes[2]) * dt * 2.5 * settings.camSpeed;
+    yaw -= deadzone(pad.axes[2] || 0) * dt * 2.5 * settings.camSpeed;
     if (padJump && !prevPadA) jumpBuffer = JUMP_BUFFER;
     prevPadA = padJump;
     const start = !!pad.buttons[9]?.pressed;
@@ -542,6 +963,9 @@ function frame(now) {
     prevPadStart = start;
     const y = !!pad.buttons[3]?.pressed;
     if (y && !prevPadY) reset();
+    const a = !!pad.buttons[0]?.pressed;
+    if (a && !prevPadMenu && (over || paused)) { if (over) reset(); else togglePause(); jumpBuffer = 0; }
+    prevPadMenu = a;
     prevPadY = y;
   }
 
@@ -555,20 +979,28 @@ function frame(now) {
     iy = clamp(iy, -1, 1);
     const mag = Math.hypot(ix, iy);
     if (mag > 1) { ix /= mag; iy /= mag; }
-    const sprint = !!(keys.ShiftLeft || keys.ShiftRight || padSprint);
+    const wantSprint = !!(keys.ShiftLeft || keys.ShiftRight || padSprint || runToggle);
+    const sprint = wantSprint && !tired && mag > 0.01;
+    stamina = clamp(stamina + (sprint ? -dt / 6 : dt / 4), 0, 1);
+    if (stamina === 0) tired = true;
+    if (stamina > 0.3) tired = false;
     lastInput = { x: ix, y: iy, sprint };
 
     const fwdX = -Math.sin(yaw), fwdZ = -Math.cos(yaw);
     const rgtX = Math.cos(yaw), rgtZ = -Math.sin(yaw);
-    const speed = (sprint ? SPRINT : WALK) * settings.moveSpeed;
+    const speed = (sprint ? SPRINT : WALK) * settings.moveSpeed * (boost > 0 ? 1.4 : 1);
     const targetX = (rgtX * ix + fwdX * iy) * speed;
     const targetZ = (rgtZ * ix + fwdZ * iy) * speed;
 
     const moving = mag > 0.01;
     const rate = onGround ? (moving ? 14 : 10) : 4;
     const k = 1 - Math.exp(-rate * dt);
-    vel.x += (targetX - vel.x) * k;
-    vel.z += (targetZ - vel.z) * k;
+    dashTime -= dt;
+    dashCool -= dt;
+    if (dashTime <= 0) {
+      vel.x += (targetX - vel.x) * k;
+      vel.z += (targetZ - vel.z) * k;
+    }
 
     player.position.x += vel.x * dt;
     player.position.z += vel.z * dt;
@@ -577,11 +1009,13 @@ function frame(now) {
 
     if (onGround) coyote = COYOTE; else coyote -= dt;
     jumpBuffer -= dt;
-    if (jumpBuffer > 0 && coyote > 0) {
+    if (jumpBuffer > 0 && (coyote > 0 || airJumps > 0)) {
+      if (coyote <= 0) { airJumps--; burst(player.position.x, player.position.y - 0.4, player.position.z); }
       vel.y = JUMP_SPEED;
       onGround = false;
       jumpBuffer = 0;
       coyote = 0;
+      sfx.jump();
     }
     const jumpHeld = !!(keys.Space || padJump || jumpTouch);
     const g = vel.y > 0 && !jumpHeld ? JUMP_CUT_GRAVITY : GRAVITY;
@@ -589,37 +1023,76 @@ function frame(now) {
     player.position.y += vel.y * dt;
     if (player.position.y <= 0.6) {
       player.position.y = 0.6;
+      if (!onGround && vel.y < -6) sfx.land();
       vel.y = 0;
       onGround = true;
+      airJumps = 1;
     } else {
       onGround = false;
     }
 
+    // timers
+    magnet -= dt; double -= dt; boost -= dt; comboLeft -= dt;
+    if (comboLeft <= 0) combo = 0;
+    if (roundMode === 'timed') {
+      timeLeft -= dt;
+      if (timeLeft <= 0) { timeLeft = 0; gameOver('Time up'); }
+    }
+
     const px = player.position.x, py = player.position.y, pz = player.position.z;
-    for (let i = 0; i < ORB_COUNT; i++) {
+    for (let i = 0; i < ORB_COUNT && !over; i++) {
       const o = orbData[i];
-      const dx = px - o.x, dz = pz - o.z;
-      const dy = py - (1 + Math.sin(time * 3 + o.ph) * 0.2);
+      let dx = px - o.x, dz = pz - o.z;
+      if (dx > 8 || dx < -8 || dz > 8 || dz < -8) continue;
+      if (magnet > 0 && dx * dx + dz * dz < 36) {
+        const pull = Math.min(1, dt * 6);
+        o.x += dx * pull; o.z += dz * pull;
+        dx = px - o.x; dz = pz - o.z;
+      }
+      const dy = magnet > 0 ? 0 : py - (1 + Math.sin(time * 3 + o.ph) * 0.2);
       if (dx * dx + dy * dy + dz * dz < 1.0) {
         burst(o.x, 1, o.z);
-        score += 10;
+        collectOrb();
         const p = randCellAwayFromPlayer();
         o.x = p.x; o.z = p.z;
+        writeOrb(o, time);
+      }
+    }
+    for (const g of goldData) {
+      if (!over && Math.hypot(px - g.x, pz - g.z) < 1.1 && py < 2.5) {
+        burst(g.x, 1, g.z);
+        addScore(100);
+        sfx.gold();
+        toast('Gold gem');
+        Object.assign(g, randCellAwayFromPlayer());
+      }
+    }
+    for (const q of powerData) {
+      if (!over && Math.hypot(px - q.x, pz - q.z) < 1.1 && py < 2.5) {
+        applyPower(q.kind);
+        Object.assign(q, randCellAwayFromPlayer());
       }
     }
 
     invuln -= dt;
-    if (invuln <= 0 && py < 1.4) {
+    if (!over && roundMode !== 'zen' && invuln <= 0 && py < 1.4) {
       for (let i = 0; i < BLOCK_COUNT; i++) {
         const b = blockData[i];
         const dx = px - b.x, dz = pz - b.z;
+        if (dx > 1 || dx < -1 || dz > 1 || dz < -1) continue;
         const d = Math.hypot(dx, dz);
         if (d < 0.9) {
-          lives--;
+          if (shield) { shield = false; toast('Shield used'); }
+          else { lives--; hits++; combo = 0; flashEl.style.opacity = '0.8'; setTimeout(() => { flashEl.style.opacity = '0'; }, 120); }
           const nx = d > 0 ? dx / d : 1, nz = d > 0 ? dz / d : 0;
-          vel.x = nx * 6;
-          vel.z = nz * 6;
-          invuln = INVULN;
+          vel.x = nx * 9;
+          vel.z = nz * 9;
+          dashTime = 0.12;
+          invuln = settings.difficulty === 'hard' ? INVULN * 0.7 : INVULN;
+          shake = 0.3;
+          sfx.hit();
+          buzz(80);
+          burst(b.x, 0.8, b.z);
           const p = randCellAwayFromPlayer();
           b.x = p.x; b.z = p.z;
           writeBlock(i);
@@ -630,18 +1103,26 @@ function frame(now) {
     }
   }
 
-  // Orb animation (keeps moving while paused)
-  orbMat.emissiveIntensity = 0.6 + 0.4 * Math.sin(time * 4);
-  for (let i = 0; i < ORB_COUNT; i++) {
-    const o = orbData[i];
-    if (!o.mesh) continue;
-    dummy.position.set(o.x, 1 + Math.sin(time * 3 + o.ph) * 0.2, o.z);
-    dummy.rotation.set(0, time * 3 + o.ph, 0);
-    dummy.scale.set(1, 1, 1);
-    dummy.updateMatrix();
-    o.mesh.setMatrixAt(o.slot, dummy.matrix);
+  // Animate only objects near the player (the rest are hidden by fog)
+  const still = gated || over;
+  if (!still) {
+    orbMat.emissiveIntensity = settings.reduceMotion ? 0.8 : 0.6 + 0.4 * Math.sin(time * 4);
+    for (let i = 0; i < ORB_COUNT; i++) {
+      const o = orbData[i];
+      if (Math.abs(o.x - player.position.x) < 90 && Math.abs(o.z - player.position.z) < 90) writeOrb(o, time);
+    }
   }
-  for (const m of orbMeshes()) m.instanceMatrix.needsUpdate = true;
+  const spin = settings.reduceMotion ? 0 : time;
+  [[goldData, goldMesh], [powerData, powerMesh]].forEach(([list, mesh]) => {
+    list.forEach((item, i) => {
+      dummy.position.set(item.x, 1.1, item.z);
+      dummy.rotation.set(0, spin * 2 + i, 0);
+      dummy.scale.set(1, 1, 1);
+      dummy.updateMatrix();
+      mesh.setMatrixAt(i, dummy.matrix);
+    });
+    mesh.instanceMatrix.needsUpdate = true;
+  });
 
   // Sparks
   let activeSparks = 0;
@@ -649,9 +1130,11 @@ function frame(now) {
     const s = sparks[i];
     if (s.life > 0) {
       activeSparks++;
-      s.life -= dt;
-      s.v.y -= 9 * dt;
-      s.p.addScaledVector(s.v, dt);
+      if (!gated) s.life -= dt;
+      if (!gated) {
+        s.v.y -= 9 * dt;
+        s.p.addScaledVector(s.v, dt);
+      }
       const sc = Math.max(s.life, 0) / 0.6;
       dummy.position.copy(s.p);
       dummy.rotation.set(0, 0, 0);
@@ -665,18 +1148,56 @@ function frame(now) {
   }
   sparkMesh.instanceMatrix.needsUpdate = true;
 
-  player.visible = invuln <= 0 || Math.floor(time * 12) % 2 === 0;
+  player.visible = invuln <= 0 || settings.reduceMotion || Math.floor(time * 12) % 2 === 0;
+  if (!still) {                                            // face travel direction, squash in the air
+    if (Math.hypot(vel.x, vel.z) > 0.5) player.rotation.y = Math.atan2(vel.x, vel.z);
+    const stretch = settings.reduceMotion || onGround ? 1 : 1 + clamp(vel.y * 0.02, -0.15, 0.2);
+    player.scale.set(1 / Math.sqrt(stretch), stretch, 1 / Math.sqrt(stretch));
+  }
   hitbox.position.copy(player.position);
+  bubble.position.copy(player.position);
+  bubble.visible = shield;
+  stars.position.set(player.position.x, 0, player.position.z);
 
   sun.target.position.copy(player.position);
   sun.position.copy(player.position).add(sunOffset);
 
-  const offset = new THREE.Vector3(Math.sin(yaw) * camDist, camHeight, Math.cos(yaw) * camDist);
-  const desired = player.position.clone().add(offset);
-  camera.position.lerp(desired, 1 - Math.exp(-10 * settings.camSpeed * dt));
+  if (topDown) camOffset.set(Math.sin(yaw) * 0.1, camDist * 2, Math.cos(yaw) * 0.1);
+  else camOffset.set(Math.sin(yaw) * camDist, camHeight, Math.cos(yaw) * camDist);
+  camTarget.copy(player.position).add(camOffset);
+  camera.position.lerp(camTarget, 1 - Math.exp(-10 * settings.camSpeed * dt));
+  shake = Math.max(0, shake - dt);
+  if (shake > 0 && !settings.reduceMotion && !gated) {
+    camera.position.x += (Math.random() - 0.5) * shake;
+    camera.position.y += (Math.random() - 0.5) * shake;
+  }
   camera.lookAt(player.position.x, player.position.y + 1, player.position.z);
+  const fov = settings.fov + (!settings.reduceMotion && lastInput.sprint && !still ? 8 : 0);
+  if (Math.abs(camera.fov - fov) > 0.05) {
+    camera.fov += (fov - camera.fov) * Math.min(1, dt * 8);
+    camera.updateProjectionMatrix();
+  }
 
-  hud.innerHTML = `Score: ${score}<br>Lives: ${'❤'.repeat(Math.max(lives, 0))}`;
+  document.body.classList.toggle('menu', paused || over || settingsOn);
+
+  // HUD and radar: refresh about ten times a second, only when changed
+  uiClock -= dt;
+  if (uiClock <= 0) {
+    uiClock = 0.1;
+    const mult = 1 + Math.min(Math.floor(combo / 5), 4);
+    const effects = [shield ? 'Shield' : '', magnet > 0 ? `Magnet ${Math.ceil(magnet)}s` : '', double > 0 ? `x2 ${Math.ceil(double)}s` : '', boost > 0 ? `Speed ${Math.ceil(boost)}s` : ''].filter(Boolean).join(' · ');
+    const clock = roundMode === 'timed' ? `Time left: ${Math.ceil(timeLeft)}s` : `Time: ${Math.floor(time / 60)}:${String(Math.floor(time % 60)).padStart(2, '0')}`;
+    const html = `Score: ${score}<br>Best: ${Math.max(best[roundKey] || 0, score)}<br>` +
+      (roundMode === 'zen' ? 'Zen mode' : `Lives: ${'❤'.repeat(Math.max(lives, 0))}`) +
+      `<br>Level ${level} · next in ${25 - (orbs % 25)}<br>${clock}` +
+      (combo > 1 ? `<br>Combo ${combo} (x${mult})` : '') +
+      (effects ? `<br>${effects}` : '') +
+      `<br>Dash: ${dashCool > 0 ? dashCool.toFixed(1) + 's' : 'ready'}` +
+      (settings.showFps ? `<br>FPS: ${fps.toFixed(0)}` : '') +
+      `<div id="stamina"><i style="width:${Math.round(stamina * 100)}%;${tired ? 'background:#f87171' : ''}"></i></div>`;
+    if (html !== hudText) { hud.innerHTML = html; hudText = html; }
+    if (settings.showMap) drawMap();
+  }
   if (debugOn) {
     debugPanel.innerHTML =
       `Platform: ${platform}${isTouch ? ' (touch)' : ''}<br>` +
