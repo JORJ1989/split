@@ -1,5 +1,18 @@
 window.PROJECTS=[
 {
+"id": "threadbare",
+"name": "Threadbare",
+"sub": "",
+"group": "local",
+"cat": "The Collection",
+"local": true,
+"url": "../games/threadbare/index.html",
+"desc": "Dark storybook platformer: a stuffed rabbit sneaks past thirty toy factions, with stealth, bosses, new abilities and upgrades.",
+"tech": "Single HTML file; Canvas 2D; Web Audio; keyboard and touch",
+"accent": "25",
+"poster": "posters/threadbare.webp"
+},
+{
 "id": "play-something",
 "name": "Play Something",
 "sub": "",
