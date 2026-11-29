@@ -213,6 +213,7 @@ function settingsItems() {
   return [
     { type: 'slider', label: 'Music volume', get: () => s.music, set: v => { s.music = v; sv(); } }, { type: 'slider', label: 'Sound volume', get: () => s.sfx, set: v => { s.sfx = v; sv(); Snd.sfx('pickup'); } },
     tg('Mute (M)', 'mute'), { type: 'head', label: 'COMFORT AND ACCESSIBILITY' },
+    { type: 'choice', label: 'Zoom (Z)', choices: ZOOMS, get: () => zoomNow(), set: v => { s.zoom = v; sv(); }, fmt: v => v + 'x', sub: 'Magnifies the play area. The status bar and controls do not change.' },
     tg('Reduce Intensity', 'reduce', 'Less screen shake, flashing, zoom and tension audio. Nothing is removed.'), tg('Gentle Story', 'gentle', 'Nobody is lost for good. They leave, and return with news. Applies to new runs.'),
     tg('Glowing outlines', 'outlines', 'A soft white glow around enemies, obstacles and hazards, so they read in the dark.'), tg('Unsettling shadows', 'shadows', 'Shapes at the edge of the light. Only scenery: they never hurt or chase you.'), tg('High contrast', 'contrast', 'Starker panels and outlined attention cones.'), tg('Colorblind-safe indicators', 'colorblind', 'Adds tick patterns, outlines and name tags. Nothing relies on color alone.'),
     { type: 'slider', label: 'Text size', min: 0.85, max: 1.3, step: 0.05, get: () => s.text, set: v => { s.text = v; sv(); } }, tg('Subtitles and diary text', 'subtitles', 'Spoken and narrated lines shown as text.'),

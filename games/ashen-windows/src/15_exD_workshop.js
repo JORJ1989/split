@@ -330,7 +330,9 @@ Object.assign(OBJ_DRAW, {
   const draw = WalkScene.prototype.render;
   WalkScene.prototype.render = function (ctx) {
     draw.call(this, ctx); const cx = this.cam.x, cy = this.cam.y;
+    ctx.save(); walkZoom(ctx, this);
     for (const c of this.L.partsCrates || []) if (!c.got) { const x = c.x - cx + W / 2, y = c.y - cy + H / 2 - 40; if (x < -20 || x > W + 20) continue; ctx.fillStyle = grey(150); ctx.fillRect(x - 9, y, 18, 16); ctx.strokeStyle = grey(235); ctx.lineWidth = 1.5; ctx.strokeRect(x - 9, y, 18, 16); marker(ctx, x, y - 12, this.t + c.i); }
+    ctx.restore();
     Jobs2.draw(ctx);
   };
 

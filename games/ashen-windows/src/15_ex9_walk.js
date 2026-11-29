@@ -247,6 +247,7 @@ class WalkScene {
     const L = this.L, P = this.P, t = this.t, C = WALK_CH[L.ch], cx = this.cam.x, cy = this.cam.y, X = x => x - cx + W / 2, Y = y => y - cy + H / 2 - 40;
     const g = ctx.createLinearGradient(0, 0, 0, H); g.addColorStop(0, grey(C.sky[1])); g.addColorStop(0.7, grey(C.sky[0])); g.addColorStop(1, grey(C.sky[0] - 10)); ctx.fillStyle = g; ctx.fillRect(0, 0, W, H);
     const mg = ctx.createRadialGradient(W * 0.7, 90, 4, W * 0.7, 90, 160); mg.addColorStop(0, grey(220, 0.35)); mg.addColorStop(1, grey(200, 0)); ctx.fillStyle = mg; ctx.fillRect(0, 0, W, 300);
+    ctx.save(); walkZoom(ctx, this);
     this.backLayer(ctx, 0.15, grey(C.sky[0] - 14), 0); this.backLayer(ctx, 0.35, grey(C.sky[0] - 26), 1);
     if (calm()) { /* still */ } else for (let k = 0; k < 4; k++) { const fy = Y(WALK_GY - 30 - k * 60), fx = ((t * (8 + k * 4) - cx * 0.4 + k * 300) % (W + 600)) - 300; const fg = ctx.createRadialGradient(fx, fy, 10, fx, fy, 320); fg.addColorStop(0, grey(200, 0.08 * C.fog * 2)); fg.addColorStop(1, grey(200, 0)); ctx.fillStyle = fg; ctx.fillRect(fx - 320, fy - 120, 640, 240); }
     // searchlight beams (behind the black foreground)
@@ -276,6 +277,7 @@ class WalkScene {
     if (C.part === 'rain') { ctx.strokeStyle = grey(200, 0.22); ctx.lineWidth = 1; ctx.beginPath(); for (let k = 0; k < 70; k++) { const p = (t * 1.6 + PH(k, 501)) % 1, x = (PH(k, 502) * (W + 60) - cx * 0.2) % (W + 60), y = p * H; ctx.moveTo(x, y); ctx.lineTo(x - 3, y + 14); } ctx.stroke(); }
     else { ctx.fillStyle = grey(C.part === 'snow' ? 235 : 160, C.part === 'snow' ? 0.8 : 0.5); for (let k = 0; k < 50; k++) { const p = (t * (C.part === 'snow' ? 0.08 : 0.04) + PH(k, 503)) % 1, x = ((PH(k, 504) * (W + 60) + Math.sin(t + k) * 12 - cx * 0.3) % (W + 60) + W + 60) % (W + 60), y = p * H; ctx.fillRect(x, y, 1.8, 1.8); } }
     Parts.draw(ctx, true);
+    ctx.restore();
     const vg = ctx.createRadialGradient(W / 2, H / 2, H * 0.3, W / 2, H / 2, H * 0.95); vg.addColorStop(0, grey(0, 0)); vg.addColorStop(1, grey(0, 0.7)); ctx.fillStyle = vg; ctx.fillRect(0, 0, W, H);
     if (P.dead) { ctx.fillStyle = grey(0, clamp((P.dead - 0.5) / 0.8, 0, 1)); ctx.fillRect(0, 0, W, H); }
     if (this.done) { ctx.fillStyle = grey(255, clamp(this.done / 1.2, 0, 1) * 0.5); ctx.fillRect(0, 0, W, H); }

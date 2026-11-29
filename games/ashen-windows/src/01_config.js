@@ -6,7 +6,8 @@
    SECTION 1: CONSTANTS AND CONFIG
    ========================================================================== */
 const VERSION = '1.5.0';
-const W = 960, H = 540;                       // logical resolution (16:9)
+let W = 960;                                  // logical width: 960 (16:9), wider in mobile full screen
+const H = 540;
 const DEBUG = /[?&]debug\b/.test(location.search);
 
 /* Charcoal-and-paper palette: 15 named greys plus one tiny alert tint. */

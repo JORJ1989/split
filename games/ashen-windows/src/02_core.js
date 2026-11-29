@@ -57,7 +57,7 @@ const Save = {
   defaults() {
     return {
       v: 1,
-      settings: { music: 0.6, sfx: 0.8, mute: false, quality: 'high', lowfx: false, reduce: false, gentle: false, contrast: false,
+      settings: { zoom: 1, music: 0.6, sfx: 0.8, mute: false, quality: 'high', lowfx: false, reduce: false, gentle: false, contrast: false,
         text: 1, colorblind: false, rumble: true, haptics: true, autoInteract: false, btnSize: 1, btnOpacity: 0.7, holdToggle: false,
         diff: 'normal', subtitles: true, shadows: true, outlines: true, fxBW: false, fxGrain: false, fxVHS: false, keys: JSON.parse(JSON.stringify(KEY_DEFAULT)) },
       unlocks: { clothes: [], skins: ['plain'], perks: [], variants: {}, lamp: false },

@@ -134,6 +134,7 @@ const HazSys = {
   WalkScene.prototype.render = function (ctx) {
     _r.call(this, ctx); if (!Glow.on() || this.P.dead > 0.5 || this.done) return;
     const L = this.L, t = this.t, cx = this.cam.x, cy = this.cam.y, X = x => x - cx + W / 2, Y = y => y - cy + H / 2 - 40, vis = (x, w) => X(x + w) > -20 && X(x) < W + 20;
+    ctx.save(); walkZoom(ctx, this);
     const box = (r, ph) => { if (vis(r.x, r.w)) Glow.stroke(ctx, c => c.rect(X(r.x) - 0.5, Y(r.y) - 0.5, r.w + 1, r.h + 1), t, ph); };
     for (const s of L.spikes) if (vis(s.x, s.w)) Glow.stroke(ctx, c => { c.moveTo(X(s.x), Y(WALK_GY)); for (let k = 0; k <= s.w; k += 8) { c.lineTo(X(s.x + k + 4), Y(WALK_GY - 13 - (k % 16 ? 0 : 3))); c.lineTo(X(s.x + k + 8), Y(WALK_GY)); } }, t, s.x * 0.01);
     for (const c of L.crates) box(c, c.x * 0.01);
@@ -144,5 +145,6 @@ const HazSys = {
     for (const w of L.water) if (vis(w.x, w.w)) Glow.stroke(ctx, c => { c.moveTo(X(w.x), Y(WALK_GY + 30)); c.lineTo(X(w.x + w.w), Y(WALK_GY + 30)); }, t, 4);
     for (const p of L.pits) if (!p.water && vis(p.x, p.w)) Glow.stroke(ctx, c => { c.moveTo(X(p.x), Y(WALK_GY)); c.lineTo(X(p.x), Y(WALK_GY) + 40); c.moveTo(X(p.x + p.w), Y(WALK_GY)); c.lineTo(X(p.x + p.w), Y(WALK_GY) + 40); }, t, p.x * 0.01, 1);
     for (const g of L.dogs) if (g.st === 'run' && vis(g.x, 30)) { const n = { type: 'dog', T: NPCT.dog, face: g.face || 1, vx: g.vx, ph: g.ph, st: 'chase', aw: 1, x: g.x }; Glow.sprite(ctx, c => Rig.drawNPC(c, n, 0, 0, 1), X(g.x + 15), Y(WALK_GY), 1, t, 5); }
+    ctx.restore();
   };
 })();
