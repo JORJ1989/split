@@ -114,15 +114,16 @@
           });
         }
       }
-      items.push({ label: `All Unlocked Mode: ${this.store.data.settings.allUnlocked ? 'ON' : 'OFF'}`, sub: 'pick any level from the map' });
+      items.push({ label: `Unlock all levels: ${this.store.data.settings.allUnlocked ? 'ON' : 'OFF'}`, sub: 'pick any level from the map' });
       items.push({ label: 'Export all saves' });
       items.push({ label: 'Import saves' });
       items.push({ label: 'Endless Runner', sub: `25 long maps · 100 monsters + 100 obstacles each · best ${Math.round(this.store.data.settings.runnerBest || 0)} m` });
+      items.push({ label: `Shields: ${this.store.data.settings.noShields ? 'OFF' : 'ON'}`, sub: this.store.data.settings.noShields ? 'no shield orbs anywhere: one hit and you fall' : 'shield orbs soak up hits' });
       return items;
     }
 
     stepTitle() {
-      const inp = this.input, n = H.save.SLOT_COUNT + 4;
+      const inp = this.input, n = H.save.SLOT_COUNT + 5;
       if (inp.pressed('up')) { this.sel = (this.sel + n - 1) % n; this.eraseArm = -1; }
       if (inp.pressed('down')) { this.sel = (this.sel + 1) % n; this.eraseArm = -1; }
       if (inp.pressed('confirm') || inp.pressed('jump')) this.activateTitle(this.sel);
@@ -133,6 +134,7 @@
       if (i === H.save.SLOT_COUNT) return this.toggleAll();
       if (i === H.save.SLOT_COUNT + 1) return this.modal.showExport();
       if (i === H.save.SLOT_COUNT + 3) { this.state = 'rmap'; return; }
+      if (i === H.save.SLOT_COUNT + 4) { this.store.setSettings({ noShields: !this.store.data.settings.noShields }); return; }
       return this.modal.showImport();
     }
 
@@ -195,6 +197,7 @@
       this.levelIndex = idx;
       const lvl = H.levels[H.LEVEL_ORDER[idx]];
       const w = new H.World(lvl);
+      if (this.store.data.settings.noShields) w.pickups = [];
       if (snapshot && w.validSnapshot(snapshot)) w.restore(snapshot);
       w.deaths = deaths || 0;
       this.playBase = playTime || 0;
@@ -248,17 +251,26 @@
         const r = this.run; r.dist = Math.max(r.dist, r.base + w.player.x / 32);
         if (r.dying && w.deathT >= 1.0) { this.saveRunnerBest(); this.state = 'runOver'; this.overSel = 0; return; }
       }
+      if (inp.pressed('zoom')) this.cycleZoom();
       if (inp.pressed('pause')) { this.state = 'pause'; this.pauseSel = 0; this.persist(); return; }
       if (DEBUG && inp.pressed('debugSkip')) w.skipToNextCheckpoint();
       w.step(dt, inp);
       this.camera.update(w, dt);
+      if (!this.run && w.rift && !w.toldRift && w.player.x > w.rift) { w.toldRift = true; const o = H.odd.UNIVERSE[w.level.world]; this.banner = { text: 'You fall through the tear…', sub: o.name, t: 0, dur: 3.6 }; this.audio.play('checkpoint'); }
       this.weather.update(dt, this.camera.x - this.camera.prevX);
     }
 
+    cycleZoom() {
+      const z = H.ZOOMS[(H.ZOOMS.indexOf(this.store.data.settings.zoom || 1) + 1) % H.ZOOMS.length];
+      this.store.setSettings({ zoom: z }); this.zoomNote = { t: performance.now(), z };
+    }
+
     pauseItems() {
+      const zm = { label: `Zoom: ${Math.round((this.store.data.settings.zoom || 1) * 100)}%`, id: 'zoom' };
+      const hint = { label: `Jump hints: ${this.store.data.settings.jumpHints === false ? 'OFF' : 'ON'}`, id: 'hints' };
       const vhs = `Grain + VHS effect: ${this.store.data.settings.vhs ? 'ON' : 'OFF'}`, snd = `Mute all sounds & noises: ${this.store.data.settings.muted ? 'ON' : 'OFF'}`;
-      if (this.run) return [{ label: 'Resume', id: 'resume' }, { label: 'Restart from checkpoint', id: 'restart' }, { label: vhs, id: 'vhs' }, { label: snd, id: 'sound' }, { label: 'Export all saves', id: 'export' }, { label: 'Import saves', id: 'import' }, { label: 'Quit to title', id: 'quit' }];
-      return [{ label: 'Resume', id: 'resume' }, { label: 'Restart from checkpoint', id: 'restart' }, { label: vhs, id: 'vhs' }, { label: 'Export all saves', id: 'export' }, { label: 'Import saves', id: 'import' }, { label: 'Overworld map', id: 'map' }, { label: 'Quit to title', id: 'quit' }, { label: snd, id: 'sound' }];
+      if (this.run) return [{ label: 'Resume', id: 'resume' }, { label: 'Restart from checkpoint', id: 'restart' }, { label: vhs, id: 'vhs' }, { label: snd, id: 'sound' }, zm, hint, { label: 'Export all saves', id: 'export' }, { label: 'Import saves', id: 'import' }, { label: 'Quit to title', id: 'quit' }];
+      return [{ label: 'Resume', id: 'resume' }, { label: 'Restart from checkpoint', id: 'restart' }, { label: vhs, id: 'vhs' }, zm, hint, { label: 'Export all saves', id: 'export' }, { label: 'Import saves', id: 'import' }, { label: 'Overworld map', id: 'map' }, { label: 'Quit to title', id: 'quit' }, { label: snd, id: 'sound' }];
     }
 
     stepPause() {
@@ -276,6 +288,8 @@
         case 'resume': this.state = 'play'; break;
         case 'restart': this.world.respawn(); this.camera.snap(this.world); this.state = 'play'; break;
         case 'vhs': this.store.setSettings({ vhs: !this.store.data.settings.vhs }); break;
+        case 'zoom': this.cycleZoom(); break;
+        case 'hints': this.store.setSettings({ jumpHints: this.store.data.settings.jumpHints === false }); break;
         case 'export': this.persist(); this.modal.showExport(); break;
         case 'import': this.persist(); this.modal.showImport(); break;
         case 'map': this.persist(); this.state = 'map'; this.mapSel = this.levelIndex; this.world = null; break;
@@ -301,6 +315,7 @@
     startRunner(idx, lap, lives, base) {
       this.run = { idx, lap, lives, base, dist: base, dying: false };
       const lvl = H.runner.generate(idx), w = new H.World(lvl);
+      if (this.store.data.settings.noShields) w.pickups = [];
       this.input.autoRun = true;
       w.player.runScale = H.runner.speedScale(idx, lap);
       w.onCheckpoint = () => this.audio.play('checkpoint');
@@ -405,7 +420,7 @@
         ctx.translate(0, y - 300); H.fx.drawAbstract(ctx, th, wi * 400 + now * 8, 0, now); H.fx.drawBackdrop(ctx, th, wi * 400 + now * 8, 0, now);
         ctx.restore();
         ctx.fillStyle = th.ground; ctx.fillRect(60, y + rowH - 24, V.W - 120, 14);
-        R.text(`${wi + 1}. ${wd.name}`, 72, y + 14, 14, 'left', wd.id === 'caves' ? '#ddd' : '#151515', 'system-ui, sans-serif');
+        R.text(`${wi + 1}. ${wd.name}  →  ${H.odd.UNIVERSE[wd.id].name}`, 72, y + 14, 14, 'left', wd.id === 'caves' ? '#ddd' : '#151515', 'system-ui, sans-serif');
         for (let li = 0; li < 10; li++) {
           const idx = wi * 10 + li, x = 160 + li * 72, cy = y + 42;
           const locked = idx > max, sel = idx === this.mapSel;
@@ -413,13 +428,14 @@
           if (sel) { ctx.shadowColor = '#fff'; ctx.shadowBlur = 12 + 6 * Math.sin(now * 4); }
           ctx.fillStyle = locked ? 'rgba(30,30,30,.4)' : (idx < max ? '#111' : '#333');
           ctx.beginPath(); ctx.arc(x, cy, sel ? 15 : 12, 0, Math.PI * 2); ctx.fill();
+          if (!locked) { ctx.fillStyle = H.odd.UNIVERSE[wd.id].sky[1]; ctx.beginPath(); ctx.arc(x, cy, sel ? 15 : 12, -Math.PI / 2, Math.PI / 2); ctx.fill(); }
           if (sel) { ctx.strokeStyle = '#fff'; ctx.lineWidth = 2; ctx.stroke(); }
           ctx.restore();
           R.text(locked ? '·' : String(li + 1), x, cy + 1, 12, 'center', locked ? '#888' : '#eee', 'system-ui, sans-serif');
         }
       });
       const lvl = H.levels[H.LEVEL_ORDER[this.mapSel]];
-      R.text(`${lvl.name}  ·  ${lvl.stats.interactiveTotal} items to use  ·  ${lvl.stats.obstacleTotal} obstacles`, V.W / 2, V.H - 30, 14, 'center', '#bbb', 'system-ui, sans-serif');
+      R.text(`${lvl.name}  ·  ${lvl.stats.interactiveTotal} items to use  ·  ${lvl.stats.obstacleTotal} obstacles  ·  two halves, two worlds`, V.W / 2, V.H - 30, 14, 'center', '#bbb', 'system-ui, sans-serif');
       R.text(this.store.data.settings.allUnlocked ? 'ALL UNLOCKED MODE · R to turn off · Arrows choose · Space/Enter play · Esc back' : 'Arrows choose · Space/Enter play · Esc back · R: All Unlocked Mode', V.W / 2, V.H - 11, 11.5, 'center', '#666', 'system-ui, sans-serif');
     }
 
@@ -453,17 +469,19 @@
       if (this.state === 'rmap') return this.drawRMap();
       if (this.state === 'title') {
         this.menuRects = R.drawMenu('Hollow Woods II', 'v2.0', this.titleItems(), this.sel, {
-          solid: true, top: 100,
+          solid: true, top: 76, titleSize: 40, bottom: 92,
           footer: 'Arrows / W S to choose · Space or Enter to start · Delete erases a slot · M mutes · Esc pauses',
           message: this.message,
         });
-        R.text('Move A/D · Jump Space/W · Grab, push, pull & levers Shift/E · Climb W/S · Crouch S', V.W / 2, V.H - 80, 12.5, 'center', '#555', 'system-ui, sans-serif');
+        R.text('Sneak A/D · Run: double-tap or hold X · Jump Space/W · Grab, push, pull & levers Shift/E · Climb W/S · Crouch S', V.W / 2, V.H - 80, 12.5, 'center', '#555', 'system-ui, sans-serif');
         return;
       }
       const w = this.world;
       R.drawWorld(w, this.camera, alpha, DEBUG, this.weather, this.store.data.settings);
+      if (this.state === 'play') H.odd.hud(R, w, this.camera, this.store.data.settings, !!this.run);
       if (this.store.data.settings.vhs) H.fx.vhs(R.ctx, performance.now() / 1000);
       if (this.run) this.drawRunHud(w);
+      if (this.zoomNote && performance.now() - this.zoomNote.t < 1200) R.text(`Zoom ${Math.round(this.zoomNote.z * 100)}%`, V.W / 2, 24, 14, 'center', '#fff', 'system-ui, sans-serif');
       if (this.banner) {
         const b = this.banner, k = Math.min(1, b.t / 0.6, (b.dur - b.t) / 0.8);
         R.text(b.text, V.W / 2, V.H * 0.32, 15, 'center', `rgba(20,20,20,${0.75 * k})`, 'system-ui, sans-serif');

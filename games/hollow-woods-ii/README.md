@@ -111,3 +111,12 @@ A cloth scarf with its own physics, spring-driven hair and tunic, belt and folds
 - Grab (Shift/E) now pulls boulders as well as crates.
 - A second layer of slowly animated abstract art behind every map.
 - Everything that can hurt you has the pulsing white outline.
+
+## v2.1: sneak, tears and two halves
+- You now **sneak** by default. Run by pushing the stick all the way (touch or gamepad), double-tapping a direction and holding, or holding **X**. The Endless Runner always runs.
+- Vines have leaves, a glowing grab knot, on-screen help and a dotted line showing where letting go will carry you.
+- Jump hints appear over spikes, traps, ledges and gaps (toggle in the pause menu).
+- Title menu: **Shields ON/OFF** and **Unlock all levels**.
+- **Zoom**: press Z, use the pause menu, or the ZOOM button on the phone controller (100 to 175%).
+- Every level now has a **second half** in an odd universe past a tear (The Upside Orchard, The Paper Deep, The Clockwork Sky, The Static Sea, The Glass Dream), with wandering lights, sleeping things and marked rune stones. Optional fireflies are scattered through each level.
+- `node tests/run-node.js` plays all 50 two-part levels to the end with no deaths.

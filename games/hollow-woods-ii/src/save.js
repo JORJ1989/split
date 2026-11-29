@@ -27,7 +27,7 @@
     return {
       slots: Array.from({ length: SLOT_COUNT }, () => null),
       activeSlot: 0,
-      settings: { master: 0.8, sfx: 1, ambience: 0.8, grain: 0.6, brightness: 1, reducedFlashing: false, allUnlocked: false, muted: false, vhs: false, runnerBest: 0 },
+      settings: { master: 0.8, sfx: 1, ambience: 0.8, grain: 0.6, brightness: 1, reducedFlashing: false, allUnlocked: false, muted: false, vhs: false, runnerBest: 0, noShields: false, jumpHints: true, zoom: 1 },
       bindings: null,
     };
   }

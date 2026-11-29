@@ -168,7 +168,8 @@
 
   function setDirs(d) {
     var map = (cfg.pad && cfg.pad.stick) || {}, menu = !isPlaying();
-    ['left', 'right', 'up', 'down'].forEach(function (k) {
+    ['left', 'right', 'up', 'down', 'run'].forEach(function (k) {
+      if (!map[k]) return;
       if (d[k] && !stickState.dirs[k]) down(map[k], menu);
       if (!d[k] && stickState.dirs[k]) up(map[k]);
     });
@@ -185,6 +186,7 @@
       if (dm) { if (ax >= ay) d[dx < 0 ? 'left' : 'right'] = 1; else d[dy < 0 ? 'up' : 'down'] = 1; }
       else { if (ax > dz * 0.9 && ax > ay * 0.42) d[dx < 0 ? 'left' : 'right'] = 1; if (ay > dz * 0.9 && ay > ax * 0.42) d[dy < 0 ? 'up' : 'down'] = 1; }
     }
+    if (Math.abs(dx) >= lim * 1.08) d.run = 1;   // pushed all the way (or further) to the side
     setDirs(d);
   }
 

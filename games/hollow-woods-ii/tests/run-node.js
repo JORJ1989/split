@@ -9,7 +9,7 @@ const root = path.join(__dirname, '..');
 const ctx = { console, Math, JSON, Date, Object, Array, Number, String, Set, Map, Uint8Array, Error, isFinite };
 ctx.globalThis = ctx;
 vm.createContext(ctx);
-const files = ['src/input.js', 'src/physics.js', 'src/hazards.js', 'src/monsters.js', 'src/pickups.js', 'src/player.js', 'src/world.js', 'src/levels.js', 'src/save.js', 'src/runner.js', 'tests/bot.js'];
+const files = ['src/input.js', 'src/physics.js', 'src/hazards.js', 'src/monsters.js', 'src/pickups.js', 'src/player.js', 'src/world.js', 'src/odd.js', 'src/levels.js', 'src/save.js', 'src/runner.js', 'tests/bot.js'];
 for (const f of files) vm.runInContext(fs.readFileSync(path.join(root, f), 'utf8'), ctx, { filename: f });
 for (const f of fs.readdirSync(path.join(root, 'levels')).filter((n) => n.endsWith('.js'))) {
   vm.runInContext(fs.readFileSync(path.join(root, 'levels', f), 'utf8'), ctx, { filename: 'levels/' + f });
@@ -53,6 +53,9 @@ for (const id of H.LEVEL_ORDER) {
   });
   const ropesUsed = new Set(lvl.solution.filter((st) => st[0] === 'rope').map((st) => st[1]));
   world.ropes.forEach((r, i) => { if (!ropesUsed.has(i)) problems.push(`rope ${i} unused`); });
+  world.motes.forEach((m, i) => { if (!m.got) problems.push(`mote ${i} never collected`); });
+  world.runes.forEach((r, i) => { if (!r.lit) problems.push(`rune ${i} never lit`); });
+  if (!lvl.rift) problems.push('no second half');
   if (problems.length) { bot.status = 'fail'; bot.reason = 'items not used: ' + problems.join('; '); }
   console.log(`${id.padEnd(8)} ${bot.status === 'done' ? 'PASS' : 'FAIL'}  game time ${(steps * dt).toFixed(1)}s  deaths ${world.deaths}  ` +
     `interactive ${st.interactiveTotal}  obstacles ${st.obstacleTotal}  (${Date.now() - t0} ms)`);

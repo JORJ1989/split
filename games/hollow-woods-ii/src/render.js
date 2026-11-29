@@ -62,6 +62,7 @@
     }
 
     drawWorld(world, cam, a, debug, weather, opts = {}) {
+      world.odd = !!(world.rift && cam.x + H.VIEW.W / 2 > world.rift);
       const ctx = this.ctx;
       const cx = Math.round(lerp(cam.prevX, cam.x, a)), cy = Math.round(lerp(cam.prevY, cam.y, a));
 
@@ -76,6 +77,11 @@
       const spikes = [];
 
       ctx.save();
+      // zoom: magnify around the player, never showing anything outside the normal view
+      const z = H.ZOOMS.includes(opts.zoom) ? opts.zoom : 1, pl = world.player, half = (v) => v / (2 * z);
+      const fx = Math.max(half(VIEW_W), Math.min(VIEW_W - half(VIEW_W), pl.x + pl.w / 2 - cx)), fy = Math.max(half(VIEW_H), Math.min(VIEW_H - half(VIEW_H), pl.y + pl.h / 2 - cy));
+      this.view = { z, fx, fy, cx, cy };
+      ctx.translate(VIEW_W / 2, VIEW_H / 2); ctx.scale(z, z); ctx.translate(-fx, -fy);
       ctx.translate(-cx, -cy);
       const c0 = Math.max(0, Math.floor(cx / TS)), c1 = Math.min(world.cols - 1, Math.floor((cx + VIEW_W) / TS));
       const r0 = Math.max(0, Math.floor(cy / TS)), r1 = Math.min(world.rows - 1, Math.floor((cy + VIEW_H) / TS));
@@ -200,13 +206,7 @@
       }
 
       // ropes (+ beam hooks)
-      for (const rp of world.ropes) {
-        const th = lerp(rp.prevTheta, rp.theta, a);
-        ctx.strokeStyle = '#151515'; ctx.lineWidth = 2;
-        ctx.beginPath(); ctx.moveTo(rp.ax, rp.ay);
-        ctx.lineTo(rp.ax + Math.sin(th) * rp.len, rp.ay + Math.cos(th) * rp.len);
-        ctx.stroke();
-      }
+      H.odd.drawWorld(ctx, world, a);
 
       // crates & boulders
       for (const k of world.bodies) {
@@ -532,15 +532,19 @@
       if (subtitle) { this.text(subtitle, VIEW_W / 2, y, 15, 'center', '#888', 'system-ui, sans-serif'); }
       y += 44;
       const rects = [];
-      items.forEach((it, i) => {
-        const h = it.sub ? 46 : 34;
+      // long menus tighten up, and only the highlighted row keeps its second line
+      const room = VIEW_H - y - (opts.bottom || 44), tight = items.reduce((n, it) => n + (it.sub ? 52 : 40), 0) > room;
+      const gap = tight ? 2 : 6, plain = tight ? Math.min(34, Math.floor((room - 16) / items.length) - gap) : 34;
+      items.forEach((it0, i) => {
+        const it = tight && i !== sel ? Object.assign({}, it0, { sub: null }) : it0;
+        const h = it.sub ? (tight ? plain + 13 : 46) : plain;
         const r = { x: VIEW_W / 2 - 220, y, w: 440, h };
         if (i === sel) { ctx.fillStyle = 'rgba(255,255,255,.08)'; ctx.fillRect(r.x, r.y, r.w, r.h); }
         const col = it.disabled ? '#555' : (i === sel ? '#fff' : '#aaa');
-        this.text((i === sel ? '›  ' : '') + it.label, VIEW_W / 2, y + (it.sub ? 15 : h / 2), 20, 'center', col);
-        if (it.sub) this.text(it.sub, VIEW_W / 2, y + 34, 12.5, 'center', '#777', 'system-ui, sans-serif');
+        this.text((i === sel ? '›  ' : '') + it.label, VIEW_W / 2, y + (it.sub ? (tight ? 11 : 15) : h / 2), tight ? 17 : 20, 'center', col);
+        if (it.sub) this.text(it.sub, VIEW_W / 2, y + (tight ? h - 8 : 34), tight ? 11 : 12.5, 'center', '#777', 'system-ui, sans-serif');
         rects.push(r);
-        y += h + 6;
+        y += h + gap;
       });
       if (opts.footer) this.text(opts.footer, VIEW_W / 2, VIEW_H - 28, 12.5, 'center', '#666', 'system-ui, sans-serif');
       if (opts.message) this.text(opts.message, VIEW_W / 2, VIEW_H - 54, 14, 'center', opts.messageColor || '#bbb', 'system-ui, sans-serif');
@@ -558,5 +562,6 @@
   }
 
   H.Camera = Camera;
+  H.ZOOMS = [1, 1.25, 1.5, 1.75];
   H.Renderer = Renderer;
 })(globalThis.Hollow = globalThis.Hollow || {});

@@ -69,6 +69,7 @@
       this.player = new H.Player(this.start.x, this.start.y);
       this.player.shield = 0;
       if (H.pickups) H.pickups.init(this, level);
+      if (H.odd) H.odd.init(this, level);
       this.cpIndex = 0;
       this.deaths = 0;
       this.time = 0;
@@ -233,6 +234,7 @@
     snapshot() {
       const p = this.player;
       return {
+        odd: H.odd ? H.odd.snapshot(this) : undefined,
         player: { x: p.x, y: p.y, facing: p.facing },
         bodies: this.bodies.map((b) => ({ x: b.x, y: b.y, held: b.held, caught: b.caught })),
         levers: this.levers.map((l) => l.on),
@@ -245,6 +247,7 @@
     }
 
     restore(s) {
+      if (H.odd) H.odd.restore(this, s.odd);
       this.player.reset(s.player.x, s.player.y, s.player.facing);
       s.bodies.forEach((v, i) => {
         const b = this.bodies[i]; if (!b) return;
@@ -327,6 +330,7 @@
       H.hazards.step(this, dt);
       if (this.monsters.length) H.monsters.step(this, dt);
       if (H.pickups) H.pickups.step(this, dt);
+      if (H.odd) H.odd.step(this, dt);
       if (this.player.shieldFlash > 0) this.player.shieldFlash -= dt;
       if (this.invuln > 0) this.invuln = Math.max(0, this.invuln - dt);
       if (this.runner) this.checkStall(dt);
@@ -404,6 +408,7 @@
       for (const k of Object.keys(s)) s[k] = false;
       for (const l of this.levers) s[l.id] = s[l.id] || l.on;
       for (const p of this.plates) s[p.id] = s[p.id] || p.pressed;
+      if (H.odd) H.odd.signals(this, s);
     }
     isWeighted(m) {
       const p = this.player;

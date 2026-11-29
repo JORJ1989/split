@@ -20,7 +20,7 @@
 
     // Called before each world.step(): sets this.input.virtual.
     tick(dt) {
-      const v = this.v = { left: false, right: false, up: false, down: false, jump: false, grab: false };
+      const v = this.v = { left: false, right: false, up: false, down: false, jump: false, grab: false, run: true };
       this.input.virtual = v;
       const w = this.w, p = w.player;
       if (p.grounded) this.lastFeet = p.y + p.h;
@@ -52,6 +52,15 @@
       const d = Math.abs(x - cx);
       if (d < s.best - 0.5) { s.best = d; s.stuck = 0; } else s.stuck += 1 / 60;
       if (s.stuck > 0.8 && p.grounded) { s.hopping = true; s.stuck = 0; s.hops = (s.hops || 0) + 1; if (s.hops > 4) this.fail('stuck walking'); }
+    }
+
+    do_sneak(x) { this.v.run = false; this.do_walk(x); }
+
+    do_rune(i) {
+      const s = this.s, w = this.w, r = w.runes[i], cx = this.cx();
+      if (r.lit) { this.next(); return; }
+      if (Math.abs(cx - r.x) > 5) { this.v.run = false; this.hold(Math.sign(r.x - cx)); return; }
+      if (w.player.grounded && !s.pressedLast) { this.v.grab = true; s.pressedLast = true; } else s.pressedLast = false;
     }
 
     do_jump(x, dir) {

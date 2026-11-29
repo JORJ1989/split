@@ -8,7 +8,7 @@
 
   const C = {
     W: 18, H: 34, CROUCH_H: 22,
-    RUN: 118, AIR: 140, CROUCH_RUN: 56, PUSH: 68, PULL: 54,
+    RUN: 118, SNEAK: 56, AIR: 140, CROUCH_RUN: 56, PUSH: 68, PULL: 54,
     ACC_GROUND: 1200, DEC_GROUND: 2000, ACC_AIR: 1000,
     JUMP_HEIGHT: 80, JUMP_CUT: 0.45,
     COYOTE: 0.1, BUFFER: 0.12,
@@ -94,8 +94,8 @@
       // footsteps: dust, sound, snow prints
       const step = Math.floor(an.stride / Math.PI);
       if (onGround && speed > 20 && step !== an.lastStep) {
-        this.puff(an, 1, 6, 0.6, 0.7);
-        emit('step', cx, feet, Math.min(1, speed / 110));
+        if (speed > 75) this.puff(an, 1, 6, 0.6, 0.7);
+        emit('step', cx, feet, speed > 75 ? Math.min(1, speed / 110) : 0.15);
         if (world.level && world.level.world === 'peaks') { an.prints.push({ x: cx + f * 2, y: feet, t: 0 }); if (an.prints.length > 26) an.prints.shift(); }
       }
       an.lastStep = step;
@@ -185,6 +185,7 @@
       if (this.grounded && input.pressed('grab')) {
         const l = world.leverAt(this);
         if (l) { world.toggleLever(l); this.leverT = 0.25; }
+        else if (H.odd) H.odd.press(world);
       }
       if (this.leverT > 0) this.leverT -= dt;
 
@@ -220,7 +221,8 @@
       }
 
       // ---- horizontal ----
-      let max = (this.grounded ? C.RUN : C.AIR) * this.runScale;
+      this.running = !!(world.runner || input.isHeld('run'));
+      let max = (this.grounded ? (this.running ? C.RUN : C.SNEAK) : C.AIR) * this.runScale;
       if (this.crouch) max = world.runner ? C.RUN * this.runScale * 0.9 : C.CROUCH_RUN;
       if (this.grab) max = dir === this.facing ? C.PUSH : C.PULL;
       else if (this.pushing) max = C.PUSH;
@@ -248,7 +250,7 @@
       this.moveX(world, dt, dir);
       this.moveY(world, dt, jumped);
 
-      if (!this.grounded && !this.grab && this.ropeCD <= 0) this.tryCatchRope(world);
+      if (!this.grounded && !this.grab && this.ropeCD <= 0) this.tryCatchRope(world, jumpHeld ? 20 : 14);
     }
 
     uncrouch(world) {
@@ -357,13 +359,13 @@
     }
 
     // ---------------- rope ----------------
-    tryCatchRope(world) {
+    tryCatchRope(world, reach = 14) {
       const hx = this.cx, hy = this.y + 6;
       for (const r of world.ropes) {
         const vx = Math.sin(r.theta) * r.len, vy = Math.cos(r.theta) * r.len;
         let t = ((hx - r.ax) * vx + (hy - r.ay) * vy) / (r.len * r.len);
         t = Math.max(0, Math.min(1, t));
-        if (Math.hypot(hx - (r.ax + vx * t), hy - (r.ay + vy * t)) < 14 && t * r.len > 28) {
+        if (Math.hypot(hx - (r.ax + vx * t), hy - (r.ay + vy * t)) < reach && t * r.len > 28) {
           this.state = 'rope'; this.rope = r; this.ropeLen = t * r.len;
           const th = r.theta;
           r.omega = r.omega * 0.2 + 0.8 * (this.vx * Math.cos(th) - this.vy * Math.sin(th)) / this.ropeLen;

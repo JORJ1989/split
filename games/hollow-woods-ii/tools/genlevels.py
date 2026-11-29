@@ -16,7 +16,7 @@ class L:
         s.id, s.name, s.chapter, s.R, s.top, s.c = lid, name, chapter, R, top, 0
         s.g = {}
         s.rng = random.Random(seed)
-        s.ent = {k: [] for k in ['crates', 'boulders', 'plates', 'levers', 'movers', 'crushers', 'planks', 'traps', 'saws', 'ropes']}
+        s.ent = {k: [] for k in ['crates', 'boulders', 'plates', 'levers', 'movers', 'crushers', 'planks', 'traps', 'saws', 'ropes', 'motes', 'runes', 'sleepers']}
         s.sol = []
         s.inter = {}
         s.obst = {}
@@ -322,6 +322,59 @@ class L:
         s.step('hop', 1); s.step('hop', 1); s.step('walk', s.X(p0 + 6))
         s.I('crate'); s.O('pit trap')
 
+    # ---------- the odd half ----------
+    def rift(s):
+        s.toward(13, 20); s.checkpoint(); s.flat(3); s.riftAt = s.c; s.flat(4); s.step('walk', s.X(s.c - 1))
+
+    def gate_on(s, sig):
+        g = s.c; s.fill(g, g, 0, s.top - 5)
+        s.add('movers', kind='gate', x=g + 6 / 32, y=s.top - 4, w=20 / 32, h=4, dx=0, dy=-4, needs=[sig], speed=4)
+        gi = len(s.ent['movers']) - 1
+        s.flat(3)
+        s.step('waitMover', gi, 0.99); s.step('walk', s.X(g + 2))
+        s.O('gate')
+
+    def mote_gate(s):
+        """Three wandering lights open the gate: one up a ladder, one over spikes, one past it."""
+        s.toward(13, 20); s.checkpoint(); T = s.top; g = s.nid('m')
+        s.flat(3); lad = s.c
+        s.fill(lad, lad, T - 5, T - 1, 'H'); s.solid_col(lad, T); s.c += 1
+        s.add('motes', x=lad + 0.5, y=T - 6, g=g)
+        s.step('climb', 'up', s.X(lad)); s.step('wait', 0.2); s.step('climb', 'down', s.X(lad)); s.step('waitLand')
+        s.flat(4)
+        s.step('jump', s.X(s.c, -0.3), 1)
+        sp = s.c
+        for _ in range(2): s.set(s.c, T, '^'); s.solid_col(s.c, T + 1); s.c += 1
+        s.add('motes', x=sp + 1.0, y=T - 2, g=g); s.O('spikes')
+        s.flat(4); s.add('motes', x=s.c + 0.5, y=T - 0.6, g=g); s.flat(4); s.step('walk', s.X(s.c - 2))
+        s.gate_on(g)
+        s.I('wandering light', 3)
+
+    def sleeper_hall(s):
+        """Sleeping things: creep past, or they wake."""
+        s.toward(12, 20); s.checkpoint(); T = s.top
+        s.flat(2); c0 = s.c
+        n = 2 + s.rng.randint(0, 1)
+        for _ in range(n):
+            s.flat(4); s.add('sleepers', x=s.c + 0.5, y=T); s.flat(4); s.O('sleeper')
+        s.fill(c0, s.c - 1, 0, T - 4)
+        s.flat(3)
+        s.step('walk', s.X(c0 - 1)); s.step('sneak', s.X(s.c - 1))
+
+    def rune_gate(s):
+        """Wake the stones in the order of their marks."""
+        s.toward(12, 20); s.checkpoint(); T = s.top; g = s.nid('r')
+        order = [1, 2, 3]
+        while order == [1, 2, 3]: s.rng.shuffle(order)
+        s.flat(2); cols = []
+        base = len(s.ent['runes'])
+        for i, n in enumerate(order):
+            cols.append(s.c); s.add('runes', x=s.c + 0.5, y=T, n=n, g=g); s.flat(4)
+        for n in (1, 2, 3): s.step('rune', base + order.index(n))
+        s.step('walk', s.X(s.c - 1))
+        s.flat(2); s.gate_on(g)
+        s.I('rune stone', 3)
+
     # ---------- output ----------
     def finish(s):
         s.flat(3); s.set(s.c - 2, s.top - 1, 'E'); s.step('walk', s.X(s.c - 1)); s.flat(4)
@@ -330,6 +383,7 @@ class L:
         rows = [''.join(s.g.get((c, r), '.') for c in range(W)) for r in range(s.R)]
         inter = {k: v for k, v in s.inter.items() if v}
         lvl = {'id': s.id, 'name': s.name, 'chapter': s.chapter, 'rows': rows}
+        if getattr(s, 'riftAt', None): lvl['rift'] = s.riftAt
         for k, v in s.ent.items():
             if v: lvl[k] = v
         lvl['stats'] = {'interactive': inter, 'obstacles': s.obst,
@@ -360,6 +414,10 @@ WORLDS = [
     ('peaks',  'The Frozen Peaks', (11, 21), ['rope_pit', 'boulder_valley', 'ambush', 'crushers', 'plank_drop', 'saw_timing', 'double_plate', 'crate_wall']),
 ]
 
+# Second-half set pieces borrowed from other worlds, so each odd universe plays differently.
+ODD = [['saw_timing', 'lever_lift', 'plank_drop'], ['rope_pit', 'bridge', 'boulder_valley'], ['crushers', 'saw_lever', 'trap_tunnel'],
+       ['rope_pit', 'crate_pit', 'ambush'], ['lever_lift', 'saw_lever', 'bridge']]
+
 if __name__ == '__main__':
     out = sys.argv[1]
     for f in os.listdir(out):
@@ -378,6 +436,20 @@ if __name__ == '__main__':
             lv.start()
             for seg in plan:
                 lv.connector(lv.rng.randint(2, 3 + li // 4), lo=lo, hi=hi)
+                fn, _, arg = seg.partition(':')
+                getattr(lv, fn)(arg) if arg else getattr(lv, fn)()
+            lv.connector(2, lo=lo, hi=hi)
+            # everything above is the first half; the rest happens somewhere else
+            lv.rng = random.Random(5000 + 100 * wi + li)
+            lv.rift()
+            fresh = ['mote_gate', 'sleeper_hall', 'rune_gate']
+            lv.rng.shuffle(fresh)
+            others = ODD[wi]
+            second = []
+            for k in range(max(n, 4)):
+                second.append(fresh[(k // 2) % 3] if k % 2 == 0 else others[(li + k // 2) % len(others)])
+            for seg in second:
+                lv.connector(lv.rng.randint(1, 2), lo=lo, hi=hi)
                 fn, _, arg = seg.partition(':')
                 getattr(lv, fn)(arg) if arg else getattr(lv, fn)()
             lv.connector(2, lo=lo, hi=hi)

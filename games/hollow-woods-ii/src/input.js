@@ -9,6 +9,8 @@
     up:      ['ArrowUp', 'KeyW'],
     down:    ['ArrowDown', 'KeyS'],
     jump:    ['Space'],
+    run:     ['KeyX'],
+    zoom:    ['KeyZ'],
     grab:    ['ShiftLeft', 'ShiftRight', 'KeyE'],
     pause:   ['Escape', 'KeyP'],
     restart: ['KeyR'],
@@ -72,6 +74,7 @@
         if (ax > 0.4 || b(15)) cur.right = true;
         if (ay < -0.5 || b(12)) cur.up = true;
         if (ay > 0.5 || b(13)) cur.down = true;
+        if (Math.abs(ax) > 0.9 || b(1) || b(7)) cur.run = true;
         if (b(0)) { cur.jump = true; cur.confirm = true; }
         if (b(2) || b(5)) cur.grab = true;
         if (b(9)) cur.pause = true;
@@ -89,7 +92,16 @@
         for (const a of ACTIONS) for (const k of this.bindings[a]) if (this.keys.has(k)) cur[a] = true;
         this.pollGamepad(cur);
       }
-      if (this.autoRun) { cur.right = true; cur.left = false; }
+      // tap a direction twice and hold it to run
+      this.tick = (this.tick || 0) + 1; this.tapAt = this.tapAt || {};
+      for (const d of ['left', 'right']) {
+        if (!this.virtual && ((cur[d] && !this.prev[d]) || this.latch.has(d))) {
+          if (this.tick - (this.tapAt[d] || -999) < 36) this.dash = d;
+          this.tapAt[d] = this.tick;
+        }
+        if (this.dash === d) { if (cur[d]) cur.run = true; else if (this.tick - this.tapAt[d] > 36) this.dash = null; }
+      }
+      if (this.autoRun) { cur.right = true; cur.left = false; cur.run = true; }
       for (const a of ACTIONS) {
         this.edge[a] = (cur[a] && !this.prev[a]) || this.latch.has(a);
         this.held[a] = cur[a];
