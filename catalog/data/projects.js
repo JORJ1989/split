@@ -377,6 +377,19 @@ window.PROJECTS=[
 "poster": null
 },
 {
+"id": "3dshell07",
+"name": "3dShell07",
+"sub": "",
+"group": "local",
+"cat": "The Collection",
+"local": true,
+"url": "../games/3dshell07/index.html",
+"desc": "3D arena (Game X): collect orbs, dodge drifting blocks, jump, sprint and crouch with three hearts.",
+"tech": "Single HTML file; three.js 0.160 from unpkg (needs a connection); keyboard, mouse and gamepad; rebindable keys",
+"accent": "265",
+"poster": null
+},
+{
 "id": "htmlgames",
 "name": "Night Harbor",
 "sub": "",
