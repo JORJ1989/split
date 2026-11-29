@@ -1,0 +1,766 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>JORJ</title>
+<style>
+html,body{margin:0;height:100%;background:#000;color:#eee;font-family:system-ui,-apple-system,sans-serif;overflow:hidden;user-select:none;-webkit-user-select:none;touch-action:none}
+canvas#c{display:block;width:100vw;height:100vh;image-rendering:pixelated}
+#splash{position:fixed;inset:0;background:#000;display:flex;align-items:center;justify-content:center;z-index:50;transition:opacity .8s}
+#splash span{font-size:14px;letter-spacing:8px;opacity:.7;color:#ddd}
+#splash.fade{opacity:0;pointer-events:none}
+#hud{position:fixed;top:12px;left:14px;font-weight:600;font-size:clamp(12px,2.2vmin,16px);text-shadow:0 1px 3px #000;pointer-events:none}
+#mini{position:fixed;top:12px;right:12px;border:1px solid #444;opacity:.9;width:clamp(90px,20vmin,150px);height:clamp(90px,20vmin,150px)}
+#help{position:fixed;bottom:12px;left:14px;font-size:clamp(10px,1.8vmin,13px);opacity:.6;pointer-events:none;text-shadow:0 1px 3px #000;max-width:90vw}
+#overlay,#settings{position:fixed;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;background:rgba(0,0,0,.65);text-align:center;padding:20px;box-sizing:border-box;overflow:auto}
+#overlay h1{font-size:clamp(40px,10vmin,72px);margin:0 0 10px;letter-spacing:8px;color:#ffd23a;text-shadow:0 0 18px #ff9f1a}
+#overlay p{opacity:.9;max-width:460px;line-height:1.6;margin:0}
+button{margin:8px;padding:12px 28px;font-size:18px;background:#ffd23a;border:0;border-radius:6px;cursor:pointer;color:#111;font-weight:700}
+button.alt{background:#333;color:#eee}
+#settings h2{color:#ffd23a;margin:0 0 12px;letter-spacing:4px}
+.row{display:flex;justify-content:space-between;align-items:center;gap:16px;width:min(520px,90vw);margin:6px 0;font-size:15px}
+.row input[type=range]{width:200px}
+#info{font-size:13px;opacity:.7;margin-top:14px;line-height:1.6}
+.hidden{display:none!important}
+#dev{position:fixed;left:12px;top:50%;transform:translateY(-50%);background:rgba(0,0,0,.8);padding:10px;border-radius:8px;display:flex;flex-direction:column;gap:6px;z-index:40}
+#dev button{margin:0;padding:8px 12px;font-size:13px}
+#debug{position:fixed;bottom:12px;right:12px;margin:0;background:rgba(0,0,0,.75);color:#7f7;font:12px/1.5 ui-monospace,Menlo,monospace;padding:8px 10px;border-radius:6px;pointer-events:none;white-space:pre}
+@media (max-width:600px){#help{display:none}#overlay h1{letter-spacing:4px}.row{font-size:13px}.row input[type=range]{width:140px}}
+</style>
+</head>
+<body>
+<div id="splash"><span>JORJ</span></div>
+<canvas id="c"></canvas>
+<div id="hud"></div>
+<canvas id="mini" width="150" height="150"></canvas>
+<div id="help">WASD/arrows move &amp; turn · Shift sprint · Q/E strafe · Drag mouse or touch to look · [ ] sensitivity · M map · G graphics · R restart · ` dev tools · Esc/P pause</div>
+<div id="overlay">
+  <h1>JORJ</h1>
+  <p id="msg">Explore the labyrinth and collect all four golden crystals. Avoid the wraiths. You have three lives.</p>
+  <button id="start">Start</button>
+  <button id="settingsBtn" class="alt">Settings</button>
+  <button id="debugBtn" class="hidden alt">Debug Mode: OFF</button>
+</div>
+<div id="settings" class="hidden">
+  <h2>SETTINGS</h2>
+  <div id="rows"></div>
+  <div class="row"><label for="minimapChk">Show minimap</label><input type="checkbox" id="minimapChk"></div>
+  <div class="row"><label for="invertChk">Invert look</label><input type="checkbox" id="invertChk"></div>
+  <div class="row"><button id="resetBtn" class="alt">Reset defaults</button></div>
+  <div id="info"></div>
+  <button id="backBtn">Back</button>
+</div>
+<div id="dev" class="hidden">
+  <button id="devMaze">New maze</button>
+  <button id="devKill">Remove wraiths</button>
+  <button id="devGem">Grant crystal</button>
+  <button id="devHeal">Full health</button>
+  <button id="devMap">Toggle minimap</button>
+</div>
+<pre id="debug" class="hidden"></pre>
+<script>
+(() => {
+'use strict';
+const GEMS = 4, N = 21, PROP_COUNT = 600;
+const DEFAULTS = { fov: 60, viewDist: 14, sens: 1, speed: 3, bright: 1, quality: 1, minimap: true, invert: false };
+const S = Object.assign({}, DEFAULTS);
+try { Object.assign(S, JSON.parse(localStorage.getItem('jorj-settings') || '{}')); } catch (e) {}
+let FOV = S.fov * Math.PI / 180;
+
+const cv = document.getElementById('c'), ctx = cv.getContext('2d');
+const mini = document.getElementById('mini'), mctx = mini.getContext('2d');
+const hud = document.getElementById('hud');
+const overlay = document.getElementById('overlay');
+const settingsEl = document.getElementById('settings');
+const msgEl = document.getElementById('msg');
+const btn = document.getElementById('start');
+const settingsBtn = document.getElementById('settingsBtn');
+const debugBtn = document.getElementById('debugBtn');
+const debugEl = document.getElementById('debug');
+const devEl = document.getElementById('dev');
+const helpEl = document.getElementById('help');
+
+let W = 0, H = 0, vignette = null;
+let map, gems, enemies, props, torches, P;
+let time = 0, note = '', noteT = 0, state = 'menu', lastSprites = 0, nearLights = [];
+let velF = 0, velS = 0, velT = 0, bobT = 0, bobY = 0, mouseDown = false;
+let gpState = null, prevBtn = [], touchL = null, touchR = null, gpConnected = false;
+let debugOn = false, devOn = false, fpsVal = 0;
+const keys = {};
+const clamp = v => Math.max(-1, Math.min(1, v));
+const mk = (w, h) => { const c = document.createElement('canvas'); c.width = w; c.height = h; return c; };
+const paint = (w, h, fn) => { const c = mk(w, h); fn(c.getContext('2d'), w, h); return c; };
+function save() { try { localStorage.setItem('jorj-settings', JSON.stringify(S)); } catch (e) {} }
+
+// ---------- Procedural textures and sprites ----------
+function makeWall(base) {
+  const c = mk(64, 64), x = c.getContext('2d');
+  x.fillStyle = '#2a2a30'; x.fillRect(0, 0, 64, 64);
+  for (let row = 0; row < 4; row++) {
+    const off = row % 2 ? 16 : 0;
+    for (let col = -1; col < 3; col++) {
+      const v = 0.82 + Math.random() * 0.3;
+      x.fillStyle = `rgb(${(base[0] * v) | 0},${(base[1] * v) | 0},${(base[2] * v) | 0})`;
+      x.fillRect(col * 32 + off + 1, row * 16 + 1, 30, 14);
+    }
+  }
+  return c;
+}
+const WALLS = [[150, 104, 78], [84, 112, 150], [108, 150, 88], [150, 96, 150]].map(makeWall);
+
+function makeGem() {
+  return paint(64, 64, x => {
+    const gr = x.createRadialGradient(32, 32, 4, 32, 32, 32);
+    gr.addColorStop(0, 'rgba(255,240,160,.9)'); gr.addColorStop(1, 'rgba(255,200,40,0)');
+    x.fillStyle = gr; x.fillRect(0, 0, 64, 64);
+    x.beginPath(); x.moveTo(32, 6); x.lineTo(52, 32); x.lineTo(32, 58); x.lineTo(12, 32); x.closePath();
+    x.fillStyle = '#ffd23a'; x.fill();
+    x.strokeStyle = '#fff7c2'; x.lineWidth = 3; x.stroke();
+    x.beginPath(); x.moveTo(12, 32); x.lineTo(52, 32);
+    x.strokeStyle = 'rgba(255,255,255,.5)'; x.lineWidth = 2; x.stroke();
+  });
+}
+function makeWraith() {
+  return paint(64, 64, x => {
+    const bg = x.createLinearGradient(0, 0, 0, 64);
+    bg.addColorStop(0, '#8a3cc0'); bg.addColorStop(1, '#2a0d3a');
+    x.fillStyle = bg;
+    x.beginPath(); x.arc(32, 28, 18, Math.PI, 0);
+    x.lineTo(50, 56); x.quadraticCurveTo(41, 48, 32, 58);
+    x.quadraticCurveTo(23, 48, 14, 56); x.closePath(); x.fill();
+    x.shadowColor = '#ff3355'; x.shadowBlur = 10; x.fillStyle = '#ff3355';
+    x.beginPath(); x.arc(25, 28, 3.5, 0, Math.PI * 2); x.arc(39, 28, 3.5, 0, Math.PI * 2); x.fill();
+  });
+}
+const SPR = {
+  pillar: paint(64, 64, x => {
+    x.fillStyle = '#8c8479'; x.fillRect(18, 8, 28, 48);
+    x.fillStyle = '#b5ad9f'; x.fillRect(12, 2, 40, 8); x.fillRect(12, 54, 40, 8);
+    x.fillStyle = 'rgba(0,0,0,.25)';
+    for (let i = 0; i < 4; i++) x.fillRect(22 + i * 7, 10, 2, 44);
+  }),
+  crate: paint(64, 64, x => {
+    x.fillStyle = '#8a5a2b'; x.fillRect(6, 6, 52, 52);
+    x.strokeStyle = '#4a2d12'; x.lineWidth = 3; x.strokeRect(6, 6, 52, 52);
+    x.beginPath(); x.moveTo(6, 6); x.lineTo(58, 58); x.moveTo(58, 6); x.lineTo(6, 58); x.stroke();
+  }),
+  barrel: paint(64, 64, x => {
+    const g = x.createLinearGradient(16, 0, 48, 0);
+    g.addColorStop(0, '#5a3418'); g.addColorStop(0.5, '#9a6a3a'); g.addColorStop(1, '#5a3418');
+    x.fillStyle = g; x.fillRect(16, 6, 32, 52);
+    x.fillStyle = '#333'; x.fillRect(16, 14, 32, 4); x.fillRect(16, 44, 32, 4);
+  }),
+  plant: paint(64, 64, x => {
+    x.fillStyle = '#2f7a3a';
+    for (let i = 0; i < 7; i++) { x.beginPath(); x.ellipse(32 + Math.cos(i * 0.9) * 14, 40 - i * 2, 9, 4, i * 0.9 - 0.4, 0, Math.PI * 2); x.fill(); }
+    x.fillStyle = '#6b3f1f'; x.fillRect(26, 48, 12, 14);
+  }),
+  skull: paint(64, 64, x => {
+    x.fillStyle = '#e8e2d0';
+    x.beginPath(); x.arc(32, 28, 20, Math.PI, 0); x.lineTo(50, 44); x.lineTo(14, 44); x.closePath(); x.fill();
+    x.fillStyle = '#111';
+    x.beginPath(); x.arc(24, 30, 6, 0, Math.PI * 2); x.arc(40, 30, 6, 0, Math.PI * 2); x.fill();
+    x.fillRect(29, 42, 6, 8);
+  }),
+  torch: paint(64, 64, x => {
+    x.fillStyle = '#5a3418'; x.fillRect(29, 24, 6, 38);
+    const g = x.createRadialGradient(32, 20, 2, 32, 20, 14);
+    g.addColorStop(0, '#fff3b0'); g.addColorStop(0.4, '#ffa030'); g.addColorStop(1, 'rgba(255,80,0,0)');
+    x.fillStyle = g; x.beginPath(); x.arc(32, 20, 14, 0, Math.PI * 2); x.fill();
+  }),
+  shard: paint(64, 64, x => {
+    x.fillStyle = '#55e6ff';
+    x.beginPath(); x.moveTo(32, 4); x.lineTo(44, 40); x.lineTo(32, 60); x.lineTo(20, 40); x.closePath(); x.fill();
+    x.strokeStyle = '#d8fbff'; x.lineWidth = 2; x.stroke();
+  }),
+  rubble: paint(64, 64, x => {
+    x.fillStyle = '#6d6a66';
+    [[10, 40, 18, 14], [30, 44, 20, 14], [44, 30, 14, 12], [22, 22, 12, 10]].forEach(([a, b, c, d]) => {
+      x.beginPath(); x.ellipse(a + c / 2, b + d / 2, c / 2, d / 2, 0, 0, Math.PI * 2); x.fill();
+    });
+  }),
+  dust: paint(16, 16, x => {
+    const g = x.createRadialGradient(8, 8, 0, 8, 8, 8);
+    g.addColorStop(0, 'rgba(255,255,255,.9)'); g.addColorStop(1, 'rgba(255,255,255,0)');
+    x.fillStyle = g; x.fillRect(0, 0, 16, 16);
+  }),
+};
+const TYPES = [
+  { key: 'pillar', k: 1.0, lift: 0 }, { key: 'crate', k: 0.35, lift: 0 }, { key: 'barrel', k: 0.4, lift: 0 },
+  { key: 'plant', k: 0.6, lift: 0 }, { key: 'skull', k: 0.2, lift: 0 }, { key: 'torch', k: 0.7, lift: 0 },
+  { key: 'shard', k: 0.3, lift: 0.4 }, { key: 'rubble', k: 0.22, lift: 0 }, { key: 'dust', k: 0.05, lift: 0.6 },
+];
+// Pre-darkened copies for distance fog (11 levels per sprite)
+function shadeSet(src) {
+  const out = [];
+  for (let i = 0; i <= 10; i++) {
+    const c = mk(src.width, src.height), x = c.getContext('2d');
+    x.drawImage(src, 0, 0);
+    x.globalCompositeOperation = 'source-atop';
+    x.fillStyle = `rgba(6,6,16,${(i / 10) * 0.9})`;
+    x.fillRect(0, 0, c.width, c.height);
+    out.push(c);
+  }
+  return out;
+}
+const V = {};
+for (const t of TYPES) V[t.key] = shadeSet(SPR[t.key]);
+V.gem = shadeSet(makeGem());
+V.wraith = shadeSet(makeWraith());
+
+// ---------- Maze and world ----------
+function genMaze() {
+  map = [];
+  for (let y = 0; y < N; y++) map.push(new Array(N).fill(1));
+  const stack = [[1, 1]];
+  map[1][1] = 0;
+  while (stack.length) {
+    const [x, y] = stack[stack.length - 1];
+    const dirs = [[2, 0], [-2, 0], [0, 2], [0, -2]].filter(([dx, dy]) => {
+      const nx = x + dx, ny = y + dy;
+      return nx > 0 && ny > 0 && nx < N - 1 && ny < N - 1 && map[ny][nx] === 1;
+    });
+    if (!dirs.length) { stack.pop(); continue; }
+    const [dx, dy] = dirs[Math.floor(Math.random() * dirs.length)];
+    map[y + dy / 2][x + dx / 2] = 0;
+    map[y + dy][x + dx] = 0;
+    stack.push([x + dx, y + dy]);
+  }
+}
+function openCells() {
+  const r = [];
+  for (let y = 1; y < N - 1; y++) for (let x = 1; x < N - 1; x++) if (!map[y][x]) r.push([x, y]);
+  return r;
+}
+function shuffle(a) {
+  for (let i = a.length - 1; i > 0; i--) {
+    const j = Math.floor(Math.random() * (i + 1));
+    [a[i], a[j]] = [a[j], a[i]];
+  }
+  return a;
+}
+function newGame() {
+  genMaze();
+  const cells = openCells();
+  const far = shuffle(cells.filter(([x, y]) => Math.abs(x - 1) + Math.abs(y - 1) >= 14));
+  gems = far.slice(0, GEMS).map(([x, y]) => ({ x: x + 0.5, y: y + 0.5, taken: false }));
+  const eCells = shuffle(cells.filter(([x, y]) =>
+    Math.abs(x - 1) + Math.abs(y - 1) >= 10 &&
+    gems.every(g => Math.hypot(g.x - x - 0.5, g.y - y - 0.5) > 4)));
+  enemies = eCells.slice(0, 2).map(([x, y]) => ({ x: x + 0.5, y: y + 0.5, t: 0, dir: 0 }));
+  // Placement: props keep clear of the spawn point
+  const propCells = cells.filter(([x, y]) => Math.hypot(x - 1.5, y - 1.5) > 2);
+  props = [];
+  torches = [];
+  for (let i = 0; i < PROP_COUNT; i++) {
+    const [cx, cy] = propCells[Math.floor(Math.random() * propCells.length)];
+    const t = TYPES[Math.floor(Math.random() * TYPES.length)];
+    const p = { x: cx + 0.15 + Math.random() * 0.7, y: cy + 0.15 + Math.random() * 0.7, t, ph: Math.random() * 6.28 };
+    props.push(p);
+    if (t.key === 'torch') torches.push({ x: p.x, y: p.y, ph: p.ph });
+  }
+  P = { x: 1.5, y: 1.5, a: 0, hp: 3, got: 0, inv: 0 };
+  time = 0; note = ''; noteT = 0;
+  velF = velS = velT = 0;
+}
+
+// ---------- Resolution ----------
+function resize() {
+  W = cv.width = Math.max(120, Math.floor((innerWidth / 2) * S.quality));
+  H = cv.height = Math.max(90, Math.floor((innerHeight / 2) * S.quality));
+  vignette = mk(W, H);
+  const vx = vignette.getContext('2d');
+  const g = vx.createRadialGradient(W / 2, H / 2, Math.min(W, H) * 0.35, W / 2, H / 2, Math.max(W, H) * 0.75);
+  g.addColorStop(0, 'rgba(0,0,0,0)'); g.addColorStop(1, 'rgba(0,0,0,0.75)');
+  vx.fillStyle = g; vx.fillRect(0, 0, W, H);
+}
+addEventListener('resize', resize);
+
+function free(x, y, r = 0.2) {
+  const pts = [[x - r, y - r], [x + r, y - r], [x - r, y + r], [x + r, y + r]];
+  return !pts.some(([px, py]) => map[Math.floor(py)][Math.floor(px)]);
+}
+function move(o, dx, dy) {
+  if (free(o.x + dx, o.y)) o.x += dx;
+  if (free(o.x, o.y + dy)) o.y += dy;
+}
+function cast(ang) {
+  const dx = Math.cos(ang), dy = Math.sin(ang);
+  let mx = Math.floor(P.x), my = Math.floor(P.y);
+  const ddx = Math.abs(1 / dx), ddy = Math.abs(1 / dy);
+  let sx, sy, sdx, sdy;
+  if (dx < 0) { sx = -1; sdx = (P.x - mx) * ddx; } else { sx = 1; sdx = (mx + 1 - P.x) * ddx; }
+  if (dy < 0) { sy = -1; sdy = (P.y - my) * ddy; } else { sy = 1; sdy = (my + 1 - P.y) * ddy; }
+  let side = 0, hit = 0, guard = 0;
+  while (!hit && guard++ < 300) {
+    if (sdx < sdy) { sdx += ddx; mx += sx; side = 0; }
+    else { sdy += ddy; my += sy; side = 1; }
+    if (map[my] && map[my][mx]) hit = 1;
+  }
+  const dist = side === 0 ? (mx - P.x + (1 - sx) / 2) / dx : (my - P.y + (1 - sy) / 2) / dy;
+  return { dist: Math.abs(dist), side, mx, my, dx, dy };
+}
+
+// ---------- Rendering ----------
+function render(t) {
+  const fogD = S.viewDist;
+  nearLights = torches.filter(l => Math.hypot(l.x - P.x, l.y - P.y) < 9).map(l => ({
+    x: l.x, y: l.y, str: 1.3 * (0.85 + 0.15 * Math.sin(t * 11 + l.ph))
+  }));
+
+  // Roof: plank rows that recede toward the horizon
+  for (let y = 0; y < H / 2; y += 2) {
+    const rd = (0.5 * H) / (H / 2 - y + 0.5);
+    const f = Math.min(1, rd / fogD);
+    const band = Math.floor(rd * 2) % 2 ? 0.8 : 0.62;
+    const k = band * (1 - f * 0.9) * S.bright;
+    ctx.fillStyle = `rgb(${(22 * k) | 0},${(24 * k) | 0},${(40 * k) | 0})`;
+    ctx.fillRect(0, y, W, 2);
+  }
+  // Floor: banded rows receding toward the horizon
+  for (let y = Math.floor(H / 2); y < H; y += 2) {
+    const rd = (0.5 * H) / (y - H / 2 + 0.5);
+    const f = Math.min(1, rd / fogD);
+    const band = Math.floor(rd * 1.5) % 2 ? 0.9 : 0.72;
+    const k = band * (1 - f * 0.9) * S.bright;
+    ctx.fillStyle = `rgb(${(40 * k) | 0},${(34 * k) | 0},${(30 * k) | 0})`;
+    ctx.fillRect(0, y, W, 2);
+  }
+
+  // Walls: textured columns with torch lighting and fog
+  const zb = new Float32Array(W);
+  for (let x = 0; x < W; x++) {
+    const ang = P.a - FOV / 2 + (x / W) * FOV;
+    const r = cast(ang);
+    const dist = Math.max(0.0001, r.dist * Math.cos(ang - P.a));
+    zb[x] = dist;
+    const lh = Math.min(H * 6, H / dist);
+    const top = (H - lh) / 2 + bobY;
+    const hx = P.x + r.dist * r.dx, hy = P.y + r.dist * r.dy;
+    const wallX = r.side === 0 ? hy : hx;
+    const frac = wallX - Math.floor(wallX);
+    const tex = WALLS[(((r.mx * 31 + r.my * 17) % 4) + 4) % 4];
+    ctx.drawImage(tex, Math.min(63, Math.floor(frac * 64)), 0, 1, 64, x, top, 1, lh);
+
+    const fog = Math.min(1, dist / fogD);
+    let L = 0.55 * S.bright, T = 0;
+    for (const l of nearLights) {
+      const d2 = (l.x - hx) ** 2 + (l.y - hy) ** 2;
+      const c = l.str / (1 + d2 * 1.5);
+      L += c; T += c;
+    }
+    const lit = Math.min(1, L) * (1 - fog) * (r.side ? 0.7 : 1);
+    const darkA = Math.min(0.95, 1 - lit);
+    if (darkA > 0.01) { ctx.fillStyle = `rgba(4,4,12,${darkA})`; ctx.fillRect(x, top, 1, lh); }
+    const warmA = Math.min(0.28, T * 0.22 * (1 - fog));
+    if (warmA > 0.01) { ctx.fillStyle = `rgba(255,150,60,${warmA})`; ctx.fillRect(x, top, 1, lh); }
+  }
+
+  drawSprites(zb, t);
+
+  if (P.inv > 0 && state === 'play') {
+    ctx.fillStyle = `rgba(255,0,0,${Math.min(0.35, P.inv * 0.25)})`;
+    ctx.fillRect(0, 0, W, H);
+  }
+  if (vignette) ctx.drawImage(vignette, 0, 0);
+}
+
+function drawSprites(zb, t) {
+  const list = [];
+  const cull = S.viewDist + 2;
+  for (const p of props) {
+    const d = Math.hypot(p.x - P.x, p.y - P.y);
+    if (d < cull && d > 0.25) list.push({ x: p.x, y: p.y, d, v: V[p.t.key], k: p.t.k, lift: p.t.lift, bob: 0 });
+  }
+  for (const gm of gems) if (!gm.taken) list.push({ x: gm.x, y: gm.y, d: Math.hypot(gm.x - P.x, gm.y - P.y), v: V.gem, k: 0.45, lift: 0.25, bob: 1 });
+  for (const e of enemies) list.push({ x: e.x, y: e.y, d: Math.hypot(e.x - P.x, e.y - P.y), v: V.wraith, k: 0.9, lift: 0, bob: 0 });
+  list.sort((a, b) => b.d - a.d);
+  lastSprites = 0;
+
+  for (const s of list) {
+    const dx = s.x - P.x, dy = s.y - P.y;
+    let ang = Math.atan2(dy, dx) - P.a;
+    while (ang > Math.PI) ang -= 2 * Math.PI;
+    while (ang < -Math.PI) ang += 2 * Math.PI;
+    if (Math.abs(ang) > FOV / 2 + 0.2) continue;
+    const dist = s.d * Math.cos(ang);
+    if (dist < 0.3) continue;
+    lastSprites++;
+
+    const size = (H / dist) * s.k;
+    const cx = (ang / FOV + 0.5) * W;
+    const floorY = H / 2 + (H / dist) / 2 + bobY;
+    const bob = s.bob ? Math.sin(t * 3 + s.x) * size * 0.08 : 0;
+    const top = floorY - s.lift * (H / dist) - size + bob;
+    const x0 = Math.floor(cx - size / 2), x1 = Math.floor(cx + size / 2);
+    const lvl = Math.min(10, Math.floor(Math.min(1, dist / fogD_()) * 10));
+    const img = s.v[lvl];
+    for (let x = Math.max(0, x0); x <= Math.min(W - 1, x1); x++) {
+      if (zb[x] < dist) continue;
+      const u = Math.floor(((x - x0) / size) * img.width);
+      if (u < 0 || u >= img.width) continue;
+      ctx.drawImage(img, u, 0, 1, img.height, x, top, 1, size);
+    }
+  }
+}
+function fogD_() { return S.viewDist; }
+
+function drawMini() {
+  const cs = 150 / N;
+  mctx.fillStyle = '#000'; mctx.fillRect(0, 0, 150, 150);
+  for (let y = 0; y < N; y++) for (let x = 0; x < N; x++) {
+    mctx.fillStyle = map[y][x] ? '#555' : '#1e1e2a';
+    mctx.fillRect(x * cs, y * cs, cs, cs);
+  }
+  mctx.fillStyle = '#ffd23a';
+  for (const gm of gems) if (!gm.taken) { mctx.beginPath(); mctx.arc(gm.x * cs, gm.y * cs, 3, 0, 7); mctx.fill(); }
+  mctx.fillStyle = '#ff3355';
+  for (const e of enemies) { mctx.beginPath(); mctx.arc(e.x * cs, e.y * cs, 3, 0, 7); mctx.fill(); }
+  mctx.fillStyle = '#4cf';
+  mctx.beginPath(); mctx.arc(P.x * cs, P.y * cs, 3.5, 0, 7); mctx.fill();
+  mctx.strokeStyle = '#4cf'; mctx.beginPath();
+  mctx.moveTo(P.x * cs, P.y * cs);
+  mctx.lineTo((P.x + Math.cos(P.a) * 0.8) * cs, (P.y + Math.sin(P.a) * 0.8) * cs);
+  mctx.stroke();
+}
+
+// ---------- Game logic ----------
+function updateEnemies(dt) {
+  for (const e of enemies) {
+    const dx = P.x - e.x, dy = P.y - e.y, d = Math.hypot(dx, dy);
+    if (d < 8 && d > 0.001) {
+      const sp = 1.1 * dt;
+      move(e, (dx / d) * sp, (dy / d) * sp);
+    } else {
+      e.t -= dt;
+      if (e.t <= 0) { e.dir = Math.random() * Math.PI * 2; e.t = 1 + Math.random() * 2; }
+      move(e, Math.cos(e.dir) * 0.6 * dt, Math.sin(e.dir) * 0.6 * dt);
+    }
+  }
+}
+function checkHits() {
+  for (const gm of gems) {
+    if (!gm.taken && Math.hypot(gm.x - P.x, gm.y - P.y) < 0.55) {
+      gm.taken = true; P.got++;
+      note = `Crystal ${P.got} of ${GEMS} collected!`; noteT = 2;
+      if (P.got === GEMS) { endGame(true); return; }
+    }
+  }
+  if (P.inv <= 0 && !debugOn) {
+    for (const e of enemies) {
+      if (Math.hypot(e.x - P.x, e.y - P.y) < 0.6) {
+        P.hp--; P.inv = 1.5;
+        note = 'A wraith hit you!'; noteT = 1.5;
+        if (P.hp <= 0) { endGame(false); return; }
+        break;
+      }
+    }
+  }
+}
+function endGame(won) {
+  state = won ? 'win' : 'over';
+  showOverlay(won ? 'YOU WIN' : 'GAME OVER',
+    won ? `All four crystals recovered in ${time.toFixed(1)} seconds.`
+        : `The wraiths got you. You collected ${P.got} of ${GEMS} crystals.`,
+    won ? 'Play again' : 'Try again');
+}
+function showOverlay(title, text, label, showDebug = false) {
+  overlay.querySelector('h1').textContent = title;
+  msgEl.textContent = text;
+  btn.textContent = label;
+  debugBtn.classList.toggle('hidden', !showDebug);
+  settingsEl.classList.add('hidden');
+  overlay.classList.remove('hidden');
+}
+function pauseGame() {
+  if (state !== 'play') return;
+  state = 'paused';
+  showOverlay('PAUSED', 'Press Esc or P to resume.', 'Resume', true);
+}
+function resumeGame() {
+  if (state !== 'paused') return;
+  state = 'play';
+  overlay.classList.add('hidden');
+  btn.blur();
+}
+function startGame() {
+  newGame();
+  state = 'play';
+  overlay.classList.add('hidden');
+  btn.blur();
+}
+function toggleDebug() {
+  debugOn = !debugOn;
+  debugBtn.textContent = 'Debug Mode: ' + (debugOn ? 'ON' : 'OFF');
+}
+
+// ---------- Settings ----------
+const SET_DEFS = [
+  { key: 'fov', label: 'Field of view', min: 40, max: 100, step: 1 },
+  { key: 'viewDist', label: 'Area of view (draw distance)', min: 8, max: 20, step: 1 },
+  { key: 'sens', label: 'Camera speed (mouse / touch)', min: 0.2, max: 3, step: 0.1 },
+  { key: 'speed', label: 'Movement speed', min: 1, max: 6, step: 0.5 },
+  { key: 'bright', label: 'Ambient brightness', min: 0.3, max: 1.5, step: 0.05 },
+  { key: 'quality', label: 'Resolution scale', min: 0.25, max: 1, step: 0.25 },
+];
+const rowsEl = document.getElementById('rows');
+const SLIDERS = {};
+for (const d of SET_DEFS) {
+  const row = document.createElement('div');
+  row.className = 'row';
+  const lab = document.createElement('label');
+  lab.textContent = d.label;
+  const input = document.createElement('input');
+  input.type = 'range'; input.min = d.min; input.max = d.max; input.step = d.step;
+  const val = document.createElement('span');
+  input.value = S[d.key];
+  val.textContent = Number(S[d.key]).toFixed(d.step < 1 ? 2 : 0);
+  input.addEventListener('input', () => {
+    S[d.key] = Number(input.value);
+    val.textContent = Number(input.value).toFixed(d.step < 1 ? 2 : 0);
+    applySettings();
+  });
+  SLIDERS[d.key] = { input, val };
+  row.append(lab, input, val);
+  rowsEl.appendChild(row);
+}
+const minimapChk = document.getElementById('minimapChk');
+const invertChk = document.getElementById('invertChk');
+function syncSettingsUI() {
+  for (const d of SET_DEFS) { SLIDERS[d.key].input.value = S[d.key]; SLIDERS[d.key].val.textContent = Number(S[d.key]).toFixed(d.step < 1 ? 2 : 0); }
+  minimapChk.checked = S.minimap; invertChk.checked = S.invert;
+  const platform = detectPlatform();
+  document.getElementById('info').textContent =
+    `Platform: ${platform}\nTouch: ${navigator.maxTouchPoints > 0 ? 'yes' : 'no'}   Controller: ${gpConnected ? 'connected' : 'none detected'}`;
+}
+function applySettings() {
+  FOV = S.fov * Math.PI / 180;
+  resize();
+  save();
+}
+minimapChk.addEventListener('change', () => { S.minimap = minimapChk.checked; save(); });
+invertChk.addEventListener('change', () => { S.invert = invertChk.checked; save(); });
+document.getElementById('resetBtn').addEventListener('click', () => {
+  Object.assign(S, DEFAULTS); applySettings(); syncSettingsUI();
+});
+settingsBtn.addEventListener('click', () => {
+  syncSettingsUI();
+  overlay.classList.add('hidden');
+  settingsEl.classList.remove('hidden');
+});
+document.getElementById('backBtn').addEventListener('click', () => {
+  settingsEl.classList.add('hidden');
+  overlay.classList.remove('hidden');
+});
+function detectPlatform() {
+  const u = navigator.userAgent;
+  if (/Android/i.test(u)) return 'Android';
+  if (/iPhone|iPad|iPod/i.test(u)) return 'iPhone / iPad';
+  if (/Windows/i.test(u)) return 'Windows';
+  if (/Mac/i.test(u)) return 'macOS';
+  if (/Linux/i.test(u)) return 'Linux';
+  return 'Unknown';
+}
+window.addEventListener('gamepadconnected', () => { gpConnected = true; });
+window.addEventListener('gamepaddisconnected', () => { gpConnected = false; });
+if (window.matchMedia && matchMedia('(pointer:coarse)').matches) {
+  helpEl.textContent = 'Left thumb: move · Right thumb: look · Tap Start to play';
+}
+
+// ---------- Controls ----------
+btn.addEventListener('click', () => { if (state === 'paused') resumeGame(); else startGame(); });
+debugBtn.addEventListener('click', toggleDebug);
+
+function releaseAll() {
+  for (const k in keys) keys[k] = false;
+  mouseDown = false;
+  touchL = touchR = null;
+  if (state === 'play') pauseGame();
+}
+addEventListener('blur', releaseAll);
+document.addEventListener('visibilitychange', () => { if (document.hidden) releaseAll(); });
+
+// Dev tools
+document.getElementById('devMaze').addEventListener('click', () => { startGame(); });
+document.getElementById('devKill').addEventListener('click', () => { enemies = []; });
+document.getElementById('devGem').addEventListener('click', () => {
+  const g = gems.find(x => !x.taken);
+  if (g) { g.taken = true; P.got++; if (P.got === GEMS) endGame(true); }
+});
+document.getElementById('devHeal').addEventListener('click', () => { P.hp = 3; });
+document.getElementById('devMap').addEventListener('click', () => { S.minimap = !S.minimap; minimapChk.checked = S.minimap; save(); });
+
+addEventListener('keydown', e => {
+  const k = e.key.toLowerCase();
+  if (['arrowup', 'arrowdown', 'arrowleft', 'arrowright', ' '].includes(k)) e.preventDefault();
+  keys[k] = true;
+  if (k === '`') { devOn = !devOn; devEl.classList.toggle('hidden', !devOn); return; }
+  if (k === 'escape' || k === 'p') {
+    if (!settingsEl.classList.contains('hidden')) { settingsEl.classList.add('hidden'); overlay.classList.remove('hidden'); return; }
+    if (state === 'play') pauseGame();
+    else if (state === 'paused') resumeGame();
+    return;
+  }
+  if ((k === 'enter' || k === ' ') && state !== 'play' && state !== 'paused' && settingsEl.classList.contains('hidden')) startGame();
+  if (k === 'm') { S.minimap = !S.minimap; minimapChk.checked = S.minimap; save(); }
+  if (k === '[') { S.sens = Math.max(0.2, +(S.sens - 0.1).toFixed(2)); applySettings(); }
+  if (k === ']') { S.sens = Math.min(3, +(S.sens + 0.1).toFixed(2)); applySettings(); }
+  if (k === 'g') { S.quality = S.quality === 1 ? 0.5 : 1; applySettings(); }
+  if (k === 'r' && state !== 'menu') { startGame(); }
+});
+addEventListener('keyup', e => { keys[e.key.toLowerCase()] = false; });
+
+function readKeys() {
+  const k = keys;
+  return {
+    fwd: (k.w || k.arrowup ? 1 : 0) - (k.s || k.arrowdown ? 1 : 0),
+    strafe: (k.e ? 1 : 0) - (k.q ? 1 : 0),
+    turn: (k.d || k.arrowright ? 1 : 0) - (k.a || k.arrowleft ? 1 : 0),
+    sprint: !!k.shift
+  };
+}
+function currentInput() {
+  const r = readKeys();
+  if (touchL) { r.fwd += -touchL.dy; r.strafe += touchL.dx; }
+  if (gpState) {
+    r.fwd += gpState.fwd; r.strafe += gpState.strafe; r.turn += gpState.turn;
+    r.sprint = r.sprint || gpState.sprint;
+  }
+  r.fwd = clamp(r.fwd); r.strafe = clamp(r.strafe); r.turn = clamp(r.turn);
+  const m = Math.hypot(r.fwd, r.strafe);
+  if (m > 1) { r.fwd /= m; r.strafe /= m; }
+  return r;
+}
+function pollGamepad() {
+  const pads = navigator.getGamepads ? navigator.getGamepads() : [];
+  let gp = null;
+  for (const p of pads) if (p && p.connected) { gp = p; break; }
+  gpState = null;
+  if (!gp) { prevBtn = []; return; }
+  const dz = 0.15, ax = v => (Math.abs(v) < dz ? 0 : v);
+  const pressed = i => !!(gp.buttons[i] && gp.buttons[i].pressed);
+  gpState = { fwd: -ax(gp.axes[1] || 0), strafe: ax(gp.axes[0] || 0), turn: ax(gp.axes[2] || 0), sprint: pressed(4) || pressed(5) };
+  const edge = i => pressed(i) && !prevBtn[i];
+  if (edge(0)) { if (state === 'paused') resumeGame(); else if (state !== 'play') startGame(); }
+  if (edge(9)) { if (state === 'play') pauseGame(); else if (state === 'paused') resumeGame(); }
+  prevBtn = gp.buttons.map(b => b.pressed);
+}
+
+cv.addEventListener('mousedown', () => { mouseDown = true; });
+addEventListener('mouseup', () => { mouseDown = false; });
+addEventListener('mousemove', e => {
+  if (mouseDown && state === 'play') P.a += (e.movementX || 0) * 0.004 * S.sens * (S.invert ? -1 : 1);
+});
+cv.addEventListener('touchstart', e => {
+  for (const t of e.changedTouches) {
+    if (t.clientX < innerWidth / 2 && !touchL) touchL = { id: t.identifier, x: t.clientX, y: t.clientY, dx: 0, dy: 0 };
+    else if (!touchR) touchR = { id: t.identifier, x: t.clientX, y: t.clientY };
+  }
+  e.preventDefault();
+}, { passive: false });
+cv.addEventListener('touchmove', e => {
+  for (const t of e.changedTouches) {
+    if (touchL && t.identifier === touchL.id) {
+      touchL.dx = clamp((t.clientX - touchL.x) / 50);
+      touchL.dy = clamp((t.clientY - touchL.y) / 50);
+    } else if (touchR && t.identifier === touchR.id) {
+      if (state === 'play') P.a += (t.clientX - touchR.x) * 0.006 * S.sens * (S.invert ? -1 : 1);
+      touchR.x = t.clientX; touchR.y = t.clientY;
+    }
+  }
+  e.preventDefault();
+}, { passive: false });
+function endTouch(e) {
+  for (const t of e.changedTouches) {
+    if (touchL && t.identifier === touchL.id) touchL = null;
+    if (touchR && t.identifier === touchR.id) touchR = null;
+  }
+}
+cv.addEventListener('touchend', endTouch);
+cv.addEventListener('touchcancel', endTouch);
+
+function update(dt) {
+  const inp = currentInput();
+  const speed = S.speed * (inp.sprint ? 1.8 : 1);
+  const kv = 1 - Math.exp(-12 * dt), kt = 1 - Math.exp(-14 * dt);
+  velF += (inp.fwd * speed - velF) * kv;
+  velS += (inp.strafe * speed * 0.85 - velS) * kv;
+  velT += (inp.turn * 2.4 - velT) * kt;
+  P.a += velT * dt;
+  move(P, (Math.cos(P.a) * velF - Math.sin(P.a) * velS) * dt,
+          (Math.sin(P.a) * velF + Math.cos(P.a) * velS) * dt);
+  const moving = Math.hypot(velF, velS);
+  bobT += dt * moving * 1.6;
+  bobY = Math.sin(bobT) * Math.min(1, moving / 3) * 3;
+  // Animation: dust motes drift
+  for (const p of props) if (p.t.key === 'dust') {
+    p.x += Math.sin(time * 0.7 + p.ph) * 0.1 * dt;
+    p.y += Math.cos(time * 0.5 + p.ph) * 0.1 * dt;
+  }
+}
+
+// ---------- HUD ----------
+function hudText() {
+  if (state !== 'play') return '';
+  let txt = `Crystals ${P.got}/${GEMS}   Lives ${'♥'.repeat(P.hp)}   Time ${time.toFixed(1)}s`;
+  if (noteT > 0) txt += `   — ${note}`;
+  return txt;
+}
+function debugText() {
+  const left = gems.filter(g => !g.taken).length;
+  const wr = enemies.map(e => `(${e.x.toFixed(1)},${e.y.toFixed(1)})`).join(' ');
+  return `DEBUG (god mode on)\n` +
+    `state    ${state}\n` +
+    `fps      ${fpsVal}\n` +
+    `pos      ${P.x.toFixed(2)}, ${P.y.toFixed(2)}\n` +
+    `angle    ${(((P.a * 180 / Math.PI) % 360 + 360) % 360).toFixed(1)}°\n` +
+    `hp ${P.hp}  inv ${Math.max(0, P.inv).toFixed(2)}\n` +
+    `crystals left ${left}\n` +
+    `wraiths ${wr}\n` +
+    `props   ${lastSprites} drawn / ${props.length} total\n` +
+    `torches ${torches.length}  lights near ${nearLights.length}\n` +
+    `fov ${S.fov}  area ${S.viewDist}  speed ${S.speed}  res ${S.quality}`;
+}
+
+// ---------- Loop ----------
+let last = performance.now();
+function loop(now) {
+  pollGamepad();
+  const raw = (now - last) / 1000;
+  const dt = Math.min(0.05, raw);
+  fpsVal = raw > 0 ? Math.round(1 / raw) : 0;
+  last = now;
+  if (state === 'play') {
+    time += dt;
+    P.inv -= dt;
+    noteT = Math.max(0, noteT - dt);
+    update(dt);
+    updateEnemies(dt);
+    checkHits();
+  } else if (state === 'menu') {
+    P.a += dt * 0.15;
+  }
+  render(now / 1000);
+  mini.style.display = S.minimap ? 'block' : 'none';
+  if (S.minimap) drawMini();
+  hud.textContent = hudText();
+  debugEl.classList.toggle('hidden', !debugOn);
+  if (debugOn) debugEl.textContent = debugText();
+  requestAnimationFrame(loop);
+}
+
+// Splash: JORJ in small text, then fade into the menu
+setTimeout(() => document.getElementById('splash').classList.add('fade'), 1800);
+setTimeout(() => document.getElementById('splash').classList.add('hidden'), 2700);
+
+FOV = S.fov * Math.PI / 180;
+newGame();
+state = 'menu';
+resize();
+syncSettingsUI();
+requestAnimationFrame(t => { last = t; loop(t); });
+})();
+</script>
+</body>
+</html>

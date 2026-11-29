@@ -312,6 +312,19 @@ window.PROJECTS=[
 "poster": null
 },
 {
+"id": "3dshell02",
+"name": "3dShell02 (Maze)",
+"sub": "",
+"group": "local",
+"cat": "The Collection",
+"local": true,
+"url": "../games/3dshell02/index.html",
+"desc": "First-person labyrinth: collect four golden crystals and avoid the wraiths with three lives.",
+"tech": "Single HTML file; Canvas 2D raycaster; keyboard, mouse, touch and gamepad",
+"accent": "45",
+"poster": "posters/3dshell02.webp"
+},
+{
 "id": "htmlgames",
 "name": "Night Harbor",
 "sub": "",
