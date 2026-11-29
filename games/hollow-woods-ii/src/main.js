@@ -197,7 +197,7 @@
       this.levelIndex = idx;
       const lvl = H.levels[H.LEVEL_ORDER[idx]];
       const w = new H.World(lvl);
-      if (this.store.data.settings.noShields) w.pickups = [];
+      if (this.store.data.settings.noShields) { w.pickups = []; w.noShields = true; }
       if (snapshot && w.validSnapshot(snapshot)) w.restore(snapshot);
       w.deaths = deaths || 0;
       this.playBase = playTime || 0;
@@ -315,7 +315,7 @@
     startRunner(idx, lap, lives, base) {
       this.run = { idx, lap, lives, base, dist: base, dying: false };
       const lvl = H.runner.generate(idx), w = new H.World(lvl);
-      if (this.store.data.settings.noShields) w.pickups = [];
+      if (this.store.data.settings.noShields) { w.pickups = []; w.noShields = true; }
       this.input.autoRun = true;
       w.player.runScale = H.runner.speedScale(idx, lap);
       w.onCheckpoint = () => this.audio.play('checkpoint');

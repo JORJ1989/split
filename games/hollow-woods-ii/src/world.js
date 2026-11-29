@@ -70,6 +70,7 @@
       this.player.shield = 0;
       if (H.pickups) H.pickups.init(this, level);
       if (H.odd) H.odd.init(this, level);
+      if (H.extras) H.extras.init(this, level);
       this.cpIndex = 0;
       this.deaths = 0;
       this.time = 0;
@@ -286,7 +287,16 @@
       this.restore(JSON.parse(JSON.stringify(this.snap)));
       this.deathT = -1;
       this.fadeInT = FADE_IN;
-      if (this.runner) { this.invuln = 1.6; this.stallT = 0; }
+      if (this.runner) {
+        this.invuln = 1.6; this.stallT = 0;
+        // Push the player through: falling twice in the same stretch carries them to the next checkpoint.
+        this.stuck = this.stuckAt === this.cpIndex ? this.stuck + 1 : 1; this.stuckAt = this.cpIndex;
+        if (this.stuck >= 2) {
+          this.stuck = 0;
+          if (this.cpIndex + 1 < this.checkpoints.length) this.skipToNextCheckpoint();
+          else { this.finished = true; if (this.onFinish) this.onFinish(this); }
+        }
+      }
     }
 
     skipToNextCheckpoint() {
@@ -331,6 +341,7 @@
       if (this.monsters.length) H.monsters.step(this, dt);
       if (H.pickups) H.pickups.step(this, dt);
       if (H.odd) H.odd.step(this, dt);
+      if (this.extras) this.extras.step(dt, input);
       if (this.player.shieldFlash > 0) this.player.shieldFlash -= dt;
       if (this.invuln > 0) this.invuln = Math.max(0, this.invuln - dt);
       if (this.runner) this.checkStall(dt);

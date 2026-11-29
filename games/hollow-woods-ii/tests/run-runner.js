@@ -5,13 +5,14 @@ const fs = require('fs'), path = require('path'), vm = require('vm');
 const root = path.join(__dirname, '..');
 const ctx = { console, Math, JSON, Date, Object, Array, Number, String, Set, Map, Uint8Array, Int16Array, Error, isFinite };
 ctx.globalThis = ctx; vm.createContext(ctx);
-for (const f of ['src/input.js', 'src/physics.js', 'src/hazards.js', 'src/monsters.js', 'src/pickups.js', 'src/player.js', 'src/world.js', 'src/levels.js', 'src/save.js', 'src/runner.js', 'tests/runner-bot.js']) vm.runInContext(fs.readFileSync(path.join(root, f), 'utf8'), ctx, { filename: f });
+for (const f of ['src/input.js', 'src/physics.js', 'src/hazards.js', 'src/monsters.js', 'src/pickups.js', 'src/extras.js', 'src/player.js', 'src/world.js', 'src/levels.js', 'src/save.js', 'src/runner.js', 'tests/runner-bot.js']) vm.runInContext(fs.readFileSync(path.join(root, f), 'utf8'), ctx, { filename: f });
 const H = ctx.Hollow;
 const arg = process.argv[2] || 'all', lap = +(process.argv[3] || 0);
 const maps = arg === 'all' ? [...Array(25).keys()] : [+arg - 1];
 let tot = 0, fin = 0; const causes = {};
 for (const idx of maps) {
   const L = H.runner.generate(idx), world = new H.World(L), input = new H.Input();
+  if (!process.env.EXTRAS) world.extras = null;
   input.autoRun = true; world.player.runScale = H.runner.speedScale(idx, lap);
   const bot = new H.RunnerBot(world, input, L);
   let steps = 0; const dt = H.PHYS.STEP, local = {}; let lastDead = false;

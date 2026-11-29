@@ -9,7 +9,7 @@ const root = path.join(__dirname, '..');
 const ctx = { console, Math, JSON, Date, Object, Array, Number, String, Set, Map, Uint8Array, Error, isFinite };
 ctx.globalThis = ctx;
 vm.createContext(ctx);
-const files = ['src/input.js', 'src/physics.js', 'src/hazards.js', 'src/monsters.js', 'src/pickups.js', 'src/player.js', 'src/world.js', 'src/odd.js', 'src/levels.js', 'src/save.js', 'src/runner.js', 'tests/bot.js'];
+const files = ['src/input.js', 'src/physics.js', 'src/hazards.js', 'src/monsters.js', 'src/pickups.js', 'src/extras.js', 'src/player.js', 'src/world.js', 'src/odd.js', 'src/levels.js', 'src/save.js', 'src/runner.js', 'tests/bot.js'];
 for (const f of files) vm.runInContext(fs.readFileSync(path.join(root, f), 'utf8'), ctx, { filename: f });
 for (const f of fs.readdirSync(path.join(root, 'levels')).filter((n) => n.endsWith('.js'))) {
   vm.runInContext(fs.readFileSync(path.join(root, 'levels', f), 'utf8'), ctx, { filename: 'levels/' + f });
@@ -22,6 +22,7 @@ for (const id of H.LEVEL_ORDER) {
   if (only && id !== only) continue;
   const lvl = H.levels[id];
   const world = new H.World(lvl);
+  world.extras = null;   // the scripted routes check the level itself; extras are checked by extras-check.js
   const input = new H.Input();
   const bot = new H.Bot(world, input);
   let steps = 0;

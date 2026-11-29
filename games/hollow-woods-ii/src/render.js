@@ -238,6 +238,7 @@
       this.drawGlow(world, a, spikes, glowK);
 
       const p = world.player;
+      if (world.extras) world.extras.api.draw(ctx, cx, cx + VIEW_W);
       if (H.pickups) H.pickups.draw(ctx, world, world.time);
       if (world.invuln > 0 && Math.floor(world.time * 14) % 2) ctx.globalAlpha = 0.35;
       if (!p.dead || world.fade < 1) this.drawPlayer(p, a, world.time, world);
