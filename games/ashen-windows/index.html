@@ -62,7 +62,7 @@ const CFG = {
   light: { cone: 240, half: 0.36, batteryDrain: 0.55 },   // battery % per second while lit
   expo: { dark: 0.5, torch: 0.8, lit: 0.45, crouch: 0.6, run: 1.2 },
   iframe: 1.0, hitStop: 0.045, closeCall: 0.85,
-  needs: { hungerDay: 38, fatigueDay: 20, mealFull: 44, mealRaw: 22, critical: 18 },
+  needs: { thirstDay: 34, hungerDay: 38, fatigueDay: 20, mealFull: 44, mealRaw: 22, critical: 18 },
   pack: 10, cartBonus: 4,
   replaySecs: 6, replayHz: 15,
   particles: { high: 600, medium: 340, low: 140 },
@@ -597,7 +597,7 @@ const KONAMI = ['up', 'up', 'down', 'down', 'left', 'right', 'left', 'right'];
 
 const Input = {
   dev: {}, keys: {}, last: 'kb', lastDev: 'main', touch: false,
-  ptr: { x: 0, y: 0, down: false, click: false, clickBuf: false, moved: false },
+  ptr: { x: 0, y: 0, down: false, click: false, clickBuf: false, moved: false, tap: false, tapBuf: false, drag: false, sx: 0, sy: 0, wheel: 0, wheelBuf: 0 },
   menu: { up: false, down: false, left: false, right: false, ok: false, back: false, any: false }, menuBuf: {},
   numBuf: 0, num: 0, capture: null, seq: [], konami: false,
   joy: { id: -1, ox: 0, oy: 0, x: 0, y: 0, on: false }, tbtn: [], tHeld: {}, tPtr: {}, tAnim: {},
@@ -612,6 +612,7 @@ const Input = {
     window.addEventListener('keydown', e => this.onKey(e, true));
     window.addEventListener('keyup', e => this.onKey(e, false));
     window.addEventListener('blur', () => this.clearAll());
+    canvas.addEventListener('wheel', e => { if (e.cancelable) e.preventDefault(); this.ptr.wheelBuf += Math.sign(e.deltaY); }, { passive: false });
     canvas.addEventListener('pointerdown', e => this.onPtr(e, 0));
     canvas.addEventListener('pointermove', e => this.onPtr(e, 1));
     canvas.addEventListener('pointerup', e => this.onPtr(e, 2));
@@ -697,7 +698,7 @@ const Input = {
         }
         if (isTouch && p.x < W * 0.45 && p.y > 70 && this.joy.id < 0) { this.joy.id = e.pointerId; this.joy.on = true; this.joy.ox = p.x; this.joy.oy = p.y; this.joy.x = this.joy.y = 0; return; }
       }
-      this.ptr.x = p.x; this.ptr.y = p.y; this.ptr.down = true; this.ptr.clickBuf = true;
+      this.ptr.x = p.x; this.ptr.y = p.y; this.ptr.down = true; this.ptr.clickBuf = true; this.ptr.sx = p.x; this.ptr.sy = p.y; this.ptr.drag = false;
     } else if (phase === 1) {
       if (e.pointerId === this.joy.id) {
         let dx = p.x - this.joy.ox, dy = p.y - this.joy.oy; const m = Math.hypot(dx, dy), R = 46;
@@ -706,10 +707,12 @@ const Input = {
       }
       if (this.tPtr[e.pointerId]) return;
       this.ptr.x = p.x; this.ptr.y = p.y; this.ptr.moved = true;
+      if (this.ptr.down && Math.hypot(p.x - this.ptr.sx, p.y - this.ptr.sy) > 14) this.ptr.drag = true;
     } else {
       if (e.pointerId === this.joy.id) { this.joy.id = -1; this.joy.on = false; this.joy.x = this.joy.y = 0; return; }
       const b = this.tPtr[e.pointerId];
       if (b) { delete this.tPtr[e.pointerId]; let still = false; for (const k in this.tPtr) if (this.tPtr[k] === b) still = true; if (!still) this.tHeld[b] = false; return; }
+      if (this.ptr.down && !this.ptr.drag && e.type !== 'pointercancel') this.ptr.tapBuf = true;
       this.ptr.down = false;
     }
   },
@@ -759,7 +762,7 @@ const Input = {
     const ju = this.joy.on && this.joy.y < -0.6; if (ju && !this.joyUp) m.buf.up = true; this.joyUp = ju;   // stick-up edge (jump / climb)
     for (const k in this.dev) { const d = this.dev[k]; d.press = d.buf; d.buf = {}; }
     this.menu = this.menuBuf; this.menuBuf = {};
-    this.ptr.click = this.ptr.clickBuf; this.ptr.clickBuf = false;
+    this.ptr.click = this.ptr.clickBuf; this.ptr.clickBuf = false; this.ptr.tap = this.ptr.tapBuf; this.ptr.tapBuf = false; this.ptr.wheel = this.ptr.wheelBuf; this.ptr.wheelBuf = 0;
     this.num = this.numBuf; this.numBuf = 0;
     for (const k in this.tAnim) this.tAnim[k] = Math.max(0, this.tAnim[k] - 0.08);
   },
@@ -1165,12 +1168,12 @@ function rrect(ctx, x, y, w, h, r) {
    SECTION 8: ENTITIES - Survivor (data + state) and the skeletal-lite Rig
    ========================================================================== */
 const COLORED_TORSO = { cardigan: 1, wind: 1, jacket: 1, sweater: 1, coat: 1, cloak: 1 };
-const SURV_KEYS = ['id', 'hunger', 'fatigue', 'cold', 'health', 'morale', 'sick', 'wound', 'guilt', 'coat', 'job', 'away', 'gone', 'crit', 'low', 'trust', 'variant', 'odd', 'mem', 'coldRes', 'taken'];
+const SURV_KEYS = ['id', 'thirst', 'hunger', 'fatigue', 'cold', 'health', 'morale', 'sick', 'wound', 'guilt', 'coat', 'job', 'away', 'gone', 'crit', 'low', 'trust', 'variant', 'odd', 'mem', 'coldRes', 'taken'];
 
 class Survivor {
   constructor(id, saved) {
     this.id = id; this.d = SURVIVORS[id];
-    this.hunger = 78; this.fatigue = 80; this.cold = 80; this.health = 92; this.morale = 62;
+    this.hunger = 78; this.thirst = 80; this.fatigue = 80; this.cold = 80; this.health = 92; this.morale = 62;
     this.sick = false; this.wound = false; this.guilt = 0; this.coat = false; this.job = 'rest';
     this.away = 0; this.gone = false; this.crit = 0; this.low = 0; this.trust = {}; this.variant = 0; this.odd = null; this.mem = 0; this.coldRes = 0; this.taken = false;
     if (saved) for (const k of SURV_KEYS) if (saved[k] !== undefined) this[k] = saved[k];
@@ -1197,13 +1200,13 @@ class Survivor {
   wears(fx) { const e = Save.data.equip.clothes[this.id]; return !!(e && CLOTHES[e] && CLOTHES[e].fx === fx); }
   statuses() {
     const o = [];
-    if (this.hunger < 25) o.push('Hungry'); if (this.cold < 25) o.push('Cold'); if (this.sick) o.push('Sick'); if (this.wound) o.push('Wounded');
+    if (this.hunger < 25) o.push('Hungry'); if (this.thirst < 25) o.push('Thirsty'); if (this.cold < 25) o.push('Cold'); if (this.sick) o.push('Sick'); if (this.wound) o.push('Wounded');
     if (this.fatigue < 20) o.push('Exhausted'); if (this.morale < 15) o.push('Withdrawn'); else if (this.morale > 80) o.push('Hopeful'); if (this.guilt > 25) o.push('Guilty');
     return o;
   }
   speedMul() {
     let m = 0.7 + this.st.spd * 0.1;
-    if (this.hunger < 25) m *= 0.82; if (this.wound) m *= 0.78; if (this.fatigue < 20) m *= 0.86; if (this.carry) m *= 0.55; if (this.waterIn) m *= 0.62;
+    if (this.hunger < 25) m *= 0.82; if (this.thirst < 25) m *= 0.85; if (this.wound) m *= 0.78; if (this.fatigue < 20) m *= 0.86; if (this.carry) m *= 0.55; if (this.waterIn) m *= 0.62;
     return m;
   }
   noiseMul() { let m = 0.64 + this.st.noise * 0.12; if (this.id === 'ines') m *= 0.7; if (this.wears('quiet')) m *= 0.85; return m; }
@@ -2017,6 +2020,13 @@ function treat(w, healer, p, need) {
   p.crit = 0; p.addMorale(5); if (p !== healer) { Run.trust(run, healer, p, 6); healer.addMorale(2, true); }
   Snd.sfx('chime'); Bus.emit('itemUsed', { item: need, s: healer, on: p });
 }
+function drinkBest(w, s) {
+  const run = w.run, src = !w.L.home ? w.pack.items : run.stock;
+  for (const [id, v] of [['water', 55], ['tea', 35], ['dirty', 40]]) {
+    if ((src[id] || 0) > 0) { src[id]--; s.thirst = clamp(s.thirst + v, 0, 100); s.act('eat', 1.2); Snd.sfx('sip'); if (id === 'dirty') { s.health = clamp(s.health - 4, 0, 100); s.addMorale(-1, true); } Bus.emit('itemUsed', { item: id, s }); return id; }
+  }
+  return null;
+}
 function eatBest(w, s) {
   const run = w.run, inPack = !w.L.home, src = inPack ? w.pack.items : run.stock;
   const order = [['soup', 46], ['can', 42], ['bread', 34], ['jam', 18], ['egg', 30], ['raw', CFG.needs.mealRaw]];
@@ -2063,7 +2073,7 @@ const OBJDEF = {
   buttons: { r: 20, act() { return { label: 'Examine the jar of buttons', fn() { note('Four hundred and six buttons. Legal tender at the card table.'); } }; } },
   fridge: { r: 22, act(w, s, o) { return { label: 'Open the fridge', fn() { Snd.sfx('door', {}); o.n = (o.n || 0) + 1; if (o.n >= 2) { o.dance = 3.5; note('Inside, a very small sandwich is dancing. You close the door politely.'); Bus.emit('easter', { id: 'sandwich' }); } else note('Dark, warm, and empty. The light has not worked since autumn.'); } }; } },
   stove: { r: 26, act(w, s) { const run = w.run; if (run.gas) return { label: 'Fix the gas leak', dis: (s.id === 'dov' || s.id === 'ravi' || Run.count(run, 'parts') > 0) ? null : 'Needs parts.', hold: s.id === 'dov' || s.id === 'ravi' ? 1.8 : 3, sfx: 'tick', fn() { if (!(s.id === 'dov' || s.id === 'ravi')) Run.add(run, 'parts', -1); run.gas = null; Snd.sfx('unlock'); note('The hiss stops. Everyone breathes out, carefully.'); Bus.emit('hazardFixed', { type: 'gas', s }); } }; return { label: 'Use the stove', fn() { Bus.emit('openCraft', { at: 'stove', s }); } }; } },
-  pantry: { r: 24, act(w, s) { if (w.o.stash) return stashAct(w, s, 'pantry'); if (s.hunger > 82) return { label: 'Check the shelves', fn() { Bus.emit('openJournal', { tab: 0 }); } }; return { label: 'Eat something', fn() { const got = eatBest(w, s); if (!got) note('The shelf is bare. ' + s.name + ' closes the cupboard gently.'); } }; } },
+  pantry: { r: 24, act(w, s) { if (w.o.stash) return stashAct(w, s, 'pantry'); if (s.thirst < 85 && s.thirst <= s.hunger && ['water', 'tea', 'dirty'].some(k => Run.count(w.run, k) > 0)) return { label: 'Drink something', fn() { const got = drinkBest(w, s); if (got) note(s.name + (got === 'dirty' ? ' drinks rain water. It could be cleaner.' : ' drinks ' + (got === 'tea' ? 'some tea.' : 'clean water.'))); } }; if (s.hunger > 82) return { label: 'Check the shelves', fn() { Bus.emit('openJournal', { tab: 0 }); } }; return { label: 'Eat something', fn() { const got = eatBest(w, s); if (!got) note('The shelf is bare. ' + s.name + ' closes the cupboard gently.'); } }; } },
   workbench: { r: 26, act(w, s) { return { label: 'Use the workbench', fn() { Bus.emit('openCraft', { at: 'workbench', s }); } }; } },
   heater: { r: 24, act(w, s) { const run = w.run; if (w.o.heaterAct) return w.o.heaterAct(w, s); if (run.heaterOn) return { label: 'Bank the heater', fn() { run.heaterOn = false; Snd.sfx('tick'); } }; return { label: 'Light the heater', dis: Run.count(run, 'fuel') > 0 || Run.count(run, 'wood') > 1 ? null : 'No fuel or wood.', fn() { run.heaterOn = true; Snd.sfx('match'); note('The heater ticks awake. It will eat fuel (or wood) each night.'); } }; } },
   door: { r: 26, always: true, act(w, s) { if (w.o.doorAct) return w.o.doorAct(w, s); return null; } },
@@ -2327,6 +2337,7 @@ function homeAI(w, s, dt) {
   let job = s.job || 'rest';
   if (s.health < 25 || s.fatigue < 16 || (s.sick && s.fatigue < 55)) job = 'rest';
   else if (s.hunger < 14 && ['soup', 'can', 'egg', 'raw'].some(k => Run.count(run, k) > 0) && w.t - (ai.ateT || -99) > 30) job = 'snack';
+  if (job !== 'rest' && s.thirst < 22 && ['water', 'tea', 'dirty'].some(k => Run.count(run, k) > 0)) drinkBest(w, s);
   if (job !== 'rest' && s.sleeping) w.wake(s);
   ai.work += dt * rate;
   switch (job) {
@@ -2470,21 +2481,21 @@ const Run = {
     const pres = this.present(run), toby = pres.some(s => s.id === 'toby'), warmth = this.warmth(run);
     const suffering = pres.filter(s => s.sick || s.wound || s.hunger < 25).length;
     for (const s of pres) {
-      const before = { hunger: s.hunger, fatigue: s.fatigue, cold: s.cold, health: s.health, morale: s.morale };
-      s.hunger -= CFG.needs.hungerDay * frac;
+      const before = { thirst: s.thirst, hunger: s.hunger, fatigue: s.fatigue, cold: s.cold, health: s.health, morale: s.morale };
+      s.hunger -= CFG.needs.hungerDay * frac; s.thirst -= CFG.needs.thirstDay * frac;
       if (s.sleeping) s.fatigue += 95 * frac * (s.bed ? 1.25 : 0.9); else s.fatigue -= CFG.needs.fatigueDay * frac * (s.id === 'bea' ? 1.5 : 1) * (s.working ? 1.3 : 1);
       const eff = run.temp + warmth + (s.coat ? 6 : 0) + s.coldRes * 0.5 + (s.wears('cold') ? 2 : 0) - (world && s.f === 0 ? 6 : 0) + (run.barrelLit && world && s.f === 0 ? 12 : 0);
       if (eff >= 8) s.cold += 50 * frac; else s.cold -= (8 - eff) * 4.2 * frac * run.opt.winter;
       let dh = 0;
-      if (s.hunger <= 0) dh -= 14; if (s.cold <= 0) dh -= 12; if (s.sick) dh -= 10 * (pres.some(p => p.job === 'tend' && p !== s) ? 0.6 : 1); if (s.wound) dh -= 7;
-      if (dh === 0 && s.hunger > 40 && s.cold > 35) dh = s.sleeping ? 11 : 7;
+      if (s.hunger <= 0) dh -= 14; if (s.thirst <= 0) dh -= 16; if (s.cold <= 0) dh -= 12; if (s.sick) dh -= 10 * (pres.some(p => p.job === 'tend' && p !== s) ? 0.6 : 1); if (s.wound) dh -= 7;
+      if (dh === 0 && s.hunger > 40 && s.thirst > 30 && s.cold > 35) dh = s.sleeping ? 11 : 7;
       s.health += dh * frac;
       let target = 22 + 0.3 * (s.hunger + s.cold + s.fatigue) / 3 + (toby && s.id !== 'toby' ? 7 : 0) + (run.plant >= 1 ? 4 : 0) + (run.cat ? 4 : 0) + (run.candleLit ? 2 : 0)
         - s.guilt * 0.25 - run.lossCount * 6 - (s.id === 'ines' && run.inesIdle >= 2 ? 10 : 0) - (s.id === 'marta' ? Math.max(0, suffering - (s.sick || s.wound ? 1 : 0)) * 4 : 0) - (s.sick ? 6 : 0);
       let dm = (clamp(target, 0, 100) - s.morale) * 0.5 * frac; if (dm < 0) dm *= (1.3 - s.st.res * 0.1);
       s.morale += dm;
       s.guilt = Math.max(0, s.guilt - (pres.some(p => p.id === 'bea' && p !== s) ? 10 : 6) * frac);
-      for (const k of ['hunger', 'fatigue', 'cold', 'health', 'morale']) {
+      for (const k of ['thirst', 'hunger', 'fatigue', 'cold', 'health', 'morale']) {
         s[k] = clamp(num(s[k], 50), 0, 100);
         if (before[k] >= CFG.needs.critical && s[k] < CFG.needs.critical) Bus.emit('needCritical', { s, need: k });
       }
@@ -2506,8 +2517,8 @@ const Run = {
       else { missed++; s.addMorale(-5, true); }
       s.hunger = clamp(s.hunger, 0, 100);
       // water with the meal: clean if possible, rain water at a risk
-      if (this.count(run, 'water') > 0) this.add(run, 'water', -1);
-      else if (this.count(run, 'dirty') > 0) { this.add(run, 'dirty', -1); s.badWater = true; }
+      if (this.count(run, 'water') > 0) { this.add(run, 'water', -1); s.thirst = clamp(s.thirst + 55, 0, 100); }
+      else if (this.count(run, 'dirty') > 0) { this.add(run, 'dirty', -1); s.badWater = true; s.thirst = clamp(s.thirst + 45, 0, 100); }
       else { s.health = clamp(s.health - 6, 0, 100); s.addMorale(-3, true); }
     }
     if (this.count(run, 'tea') > 0 && fed) { this.add(run, 'tea', -1); for (const s of pres) s.addMorale(3, true); }
@@ -2528,7 +2539,7 @@ const Run = {
       run.stats.loot += n; run.stats.spotted += sortie.spotted || 0; run.stats.close += sortie.close || 0; run.stats.distract += sortie.distract || 0;
       if (!sortie.spotted) { run.stats.quiet++; run.points.push('QUIET NIGHT'); }
       if (sortie.distract) run.points.push('CLEVER DISTRACTION');
-      for (const s of pres) if (scouts.indexOf(s.id) >= 0) { s.fatigue = clamp(s.fatigue - 30, 0, 100); s.hunger = clamp(s.hunger - 6, 0, 100); if (!s.coat) s.cold = clamp(s.cold - Math.max(0, 8 - run.temp) * 1.3, 0, 100); if (sortie.down.indexOf(s.id) >= 0) { s.wound = true; s.health = Math.max(s.health, 12); } }
+      for (const s of pres) if (scouts.indexOf(s.id) >= 0) { s.fatigue = clamp(s.fatigue - 30, 0, 100); s.hunger = clamp(s.hunger - 6, 0, 100); s.thirst = clamp(s.thirst - 8, 0, 100); if (!s.coat) s.cold = clamp(s.cold - Math.max(0, 8 - run.temp) * 1.3, 0, 100); if (sortie.down.indexOf(s.id) >= 0) { s.wound = true; s.health = Math.max(s.health, 12); } }
       rep.lines.push(n ? 'The pack came home with ' + n + ' thing' + (n === 1 ? '' : 's') + ' from ' + LOCS[sortie.loc].n + '.' : 'The pack came home empty from ' + LOCS[sortie.loc].n + '.');
       if (sortie.late) rep.lines.push('Dawn caught the road home. Some of the load was dropped in the hurry.');
       run.inesIdle = scouts.indexOf('ines') >= 0 ? 0 : run.inesIdle + 1;
@@ -2582,7 +2593,7 @@ const Run = {
       } else s.low = 0;
     }
     for (const s of run.surv) if (s.away && run.day + 1 >= s.away && !s.gone) {
-      s.away = 0; s.hunger = 55; s.health = Math.max(s.health, 50); s.morale = Math.max(s.morale, 46); s.sick = false; s.fatigue = 50; s.cold = 60; this.add(run, 'can', 1);
+      s.away = 0; s.hunger = 55; s.thirst = 60; s.health = Math.max(s.health, 50); s.morale = Math.max(s.morale, 46); s.sick = false; s.fatigue = 50; s.cold = 60; this.add(run, 'can', 1);
       rep.back.push(s); rep.lines.push(s.name + ' is back, with a tin and news: "' + r.pick(['The east bridge is quiet.', 'They are queuing for bread on Mill Street.', 'I heard a date. An actual date.', 'Someone asked after us. By name.']) + '"'); this.tag(run, 'ret'); Bus.emit('survivorReturns', { s });
     }
     // slow producers
@@ -2889,21 +2900,42 @@ class Menu {
     else { if (M.up) this.moveSel(-1); if (M.down) this.moveSel(1); if (it && M.left) this.adjust(it, -1); if (it && M.right) this.adjust(it, 1); }
     if (M.ok) this.activate(this.cur(), this.rects[this.sel]);
     if (M.back && this.onBack) { Snd.sfx('back'); this.onBack(); return; }
-    const p = Input.ptr;
-    for (let i = 0; i < this.rects.length; i++) {
+    const p = Input.ptr, rowsAll = Math.ceil(v.length / this.cols), maxS = Math.max(0, rowsAll - this.maxRows);
+    // scrolling: mouse wheel, finger drag, or a tap on the "more" arrows
+    const rh = this.rowH * textScale(), top = this.y + (this.title ? 40 : 14), shown = Math.min(this.maxRows, rowsAll) * rh;
+    const over = (x, y) => x >= this.x && x <= this.x + this.w && y >= this.y - 4 && y <= top + shown + 22;
+    let scrolled = false;
+    const scrollTo = n => { n = clamp(n, 0, maxS); if (n !== this.scroll) { this.scroll = n; scrolled = true; } };
+    if (p.click) { this.armed = null; this.dragFrom = over(p.x, p.y) ? { y: p.y, scroll: this.scroll } : null; }
+    if (maxS) {
+      if (p.wheel && (over(p.x, p.y) || !p.moved)) scrollTo(this.scroll + p.wheel);
+      if (this.dragFrom && p.down && p.drag && !(v[this.armed] && v[this.armed].type === 'slider')) scrollTo(this.dragFrom.scroll + Math.round((this.dragFrom.y - p.y) / rh));
+      if (p.tap && over(p.x, p.y)) {
+        if (this.scroll > 0 && p.y < top) scrollTo(this.scroll - this.maxRows + 1);
+        else if (this.scroll < maxS && p.y > top + shown) scrollTo(this.scroll + this.maxRows - 1);
+      }
+    }
+    for (let i = 0; i < this.rects.length && !scrolled; i++) {
       const r = this.rects[i]; if (!r || !this.selectable(v[i])) continue;
       if (p.x >= r.x && p.x <= r.x + r.w && p.y >= r.y && p.y <= r.y + r.h) {
-        if ((p.moved || p.click) && this.sel !== i) { this.sel = i; if (this.key) Save.data.last[this.key] = i; }
-        if (p.click || (p.down && v[i].type === 'slider')) {
-          if (v[i].type === 'slider') { const k = clamp((p.x - (r.x + r.w * 0.55)) / (r.w * 0.4), 0, 1), mn = v[i].min == null ? 0 : v[i].min, mx = v[i].max == null ? 1 : v[i].max, st = v[i].step || 0.1; v[i].set(clamp(Math.round((mn + k * (mx - mn)) / st) * st, mn, mx)); }
-          else if (p.click) this.activate(v[i], r);
-        }
+        if (p.click) this.armed = i;                       // act on release, so a drag can scroll instead
+        if ((p.moved || p.click) && !(p.down && p.drag) && this.sel !== i) { this.sel = i; if (this.key) Save.data.last[this.key] = i; }
+        if (v[i].type === 'slider') { if (p.click || (p.down && this.armed === i)) { const k = clamp((p.x - (r.x + r.w * 0.55)) / (r.w * 0.4), 0, 1), mn = v[i].min == null ? 0 : v[i].min, mx = v[i].max == null ? 1 : v[i].max, st = v[i].step || 0.1; v[i].set(clamp(Math.round((mn + k * (mx - mn)) / st) * st, mn, mx)); } }
+        else if (p.tap && this.armed === i) { this.armed = null; this.activate(v[i], r); }
       }
     }
     p.moved = false;
-    const rows = Math.ceil(v.length / this.cols), selRow = Math.floor(this.sel / this.cols);
-    if (selRow < this.scroll) this.scroll = selRow; if (selRow >= this.scroll + this.maxRows) this.scroll = selRow - this.maxRows + 1;
-    this.scroll = clamp(this.scroll, 0, Math.max(0, rows - this.maxRows));
+    // keep the selection in view when it moves; after a scroll, keep it on a visible row instead
+    const selRow = Math.floor(this.sel / this.cols);
+    if (scrolled) {
+      const row = clamp(selRow, this.scroll, this.scroll + this.maxRows - 1);
+      if (row !== selRow) { this.sel = clamp(row * this.cols, 0, v.length - 1); this.fix(row > selRow ? 1 : -1); }
+      this.lastSel = this.sel;
+    } else if (this.sel !== this.lastSel) {
+      this.lastSel = this.sel;
+      if (selRow < this.scroll) this.scroll = selRow; if (selRow >= this.scroll + this.maxRows) this.scroll = selRow - this.maxRows + 1;
+    }
+    this.scroll = clamp(this.scroll, 0, maxS);
   }
   height() { const rows = Math.min(this.maxRows, Math.ceil(this.vis().length / this.cols)); return (this.title ? 40 : 14) + rows * this.rowH * textScale() + 14; }
   render(ctx) {
@@ -2942,6 +2974,10 @@ class Menu {
       ctx.globalAlpha = 1;
     }
     const rows = Math.ceil(v.length / this.cols);
+    if (rows > this.maxRows) {
+      if (this.scroll > 0) txt(ctx, '\u25B2 more', x + w - 20, y + (this.title ? 26 : 11), 10, G.bone, 'right', { fixed: true });
+      if (this.scroll + this.maxRows < rows) txt(ctx, '\u25BC more', x + w - 20, y + h - 2, 10, G.bone, 'right', { fixed: true });
+    }
     if (rows > this.maxRows) { const sh = h - 60, k0 = this.scroll / rows, k1 = this.maxRows / rows; ctx.fillStyle = G.iron; rrect(ctx, x + w - 8, y + 44, 4, sh, 2); ctx.fill(); ctx.fillStyle = G.chalk; rrect(ctx, x + w - 8, y + 44 + sh * k0, 4, Math.max(8, sh * k1), 2); ctx.fill();
       if (this.scroll > 0) { const g = ctx.createLinearGradient(0, y0, 0, y0 + 14); g.addColorStop(0, 'rgba(35,35,35,0.9)'); g.addColorStop(1, 'rgba(35,35,35,0)'); ctx.fillStyle = g; ctx.fillRect(x + 8, y0, w - 18, 14); }
       if (this.scroll + this.maxRows < rows) { const yb = y0 + this.maxRows * rh, g = ctx.createLinearGradient(0, yb - 14, 0, yb); g.addColorStop(0, 'rgba(35,35,35,0)'); g.addColorStop(1, 'rgba(35,35,35,0.9)'); ctx.fillStyle = g; ctx.fillRect(x + 8, yb - 14, w - 18, 14); } }
@@ -3603,6 +3639,22 @@ class PlayScene {
     Game.push(menuOverlay({ title: 'Backpack  ' + w.packCount() + '/' + w.pack.cap, key: '', w: 380, y: 110, items: mk(), onBack: () => Game.pop(), backLabel: 'Close' }));
   }
   /* --- HUD: quiet, diegetic, readable --- */
+  /* Large labelled meters for whoever you are controlling. */
+  renderMeters(ctx) {
+    const who = Game.players.map((p, i) => this.activeS(i)).filter(Boolean);
+    // in mobile full screen the system buttons run down the left edge, so step clear of them
+    const html = document.documentElement.classList, x0 = html.contains('mm-on') ? 78 : 8;
+    who.slice(0, 2).forEach((s, n) => {
+      const x = x0 + n * 154, y = 74, rows = [['HEALTH', s.health], ['FOOD', s.hunger], ['WATER', s.thirst], ['REST', s.fatigue]];
+      ctx.fillStyle = grey(0, 0.6); rrect(ctx, x, y, 148, 66, 6); ctx.fill();
+      rows.forEach(([label, v], i) => {
+        const ry = y + 7 + i * 14.5, low = v < 25;
+        txt(ctx, label, x + 7, ry + 7, 9, low ? G.white : G.paper, 'left', { outline: false, fixed: true });
+        UI.bar(ctx, x + 52, ry + 1, 66, 7, v, { col: low ? '#e0674f' : G.chalk });
+        txt(ctx, String(Math.round(v)), x + 141, ry + 7, 9, low ? G.white : G.paper, 'right', { outline: false, fixed: true });
+      });
+    });
+  }
   renderHUD(ctx, o) {
     o = o || {}; const w = this.w, run = this.run, t = Game.time;
     // roster chips: portrait dot, name tag, five shape-coded need bars
@@ -3622,12 +3674,13 @@ class PlayScene {
         ctx.fillStyle = hsl(C, sat); ctx.fillRect(x + 6, y + 25, 18, 7); ctx.strokeStyle = hsl(C, Math.max(sat, 0.6), 14); ctx.lineWidth = 1; ctx.strokeRect(x + 6, y + 25, 18, 7);
       }
       txt(ctx, (i + 1) + ' ' + s.name, x + 28, y + 12, 10, G.bone, 'left', { outline: false });
-      const needs = ['hunger', 'fatigue', 'cold', 'health', 'morale'];
-      needs.forEach((k, j) => { const crit = s[k] < CFG.needs.critical && !Save.s.reduce, bx = x + 30 + (j % 3) * 27 + (crit ? Math.sin(t * 40 + j) * 0.8 : 0), by = y + 18 + Math.floor(j / 3) * 11; UI.icon(ctx, k, bx + 3, by + 3, 6, s[k] < CFG.needs.critical ? G.white : G.pewter); UI.bar(ctx, bx + 8, by + 1, 16, 4, s[k]); });
+      const needs = ['hunger', 'fatigue', 'cold', 'health', 'morale', 'thirst'];
+      needs.forEach((k, j) => { const crit = s[k] < CFG.needs.critical && !Save.s.reduce, bx = x + 30 + (j % 3) * 27 + (crit ? Math.sin(t * 40 + j) * 0.8 : 0), by = y + 18 + Math.floor(j / 3) * 11; UI.icon(ctx, k === 'thirst' ? 'water' : k, bx + 3, by + 3, 6, s[k] < CFG.needs.critical ? G.white : G.pewter); UI.bar(ctx, bx + 8, by + 1, 16, 4, s[k]); });
       const st = s.statuses(); if (st.length) txt(ctx, st[0], x + 6, y + 43, 8, G.paper, 'left', { outline: false, normal: true });
       if (s.pl > 0) { ctx.fillStyle = hsl(C, 1); rrect(ctx, x + cw - 22, y + 33, 20, 11, 3); ctx.fill(); txt(ctx, 'P' + (s.pl + 1), x + cw - 12, y + 42, 8, G.ink, 'center', { outline: false, fixed: true }); }
       ctx.globalAlpha = 1;
     });
+    this.renderMeters(ctx);
     if (this.maxPlayers > Game.players.length && w.surv.some(s => s.pl < 0 && !s.down)) { let pads = 0; for (let k = 0; k < 4; k++) if (Input.dev['pad' + k].conn && Game.padOwner['pad' + k] == null && Game.p1Dev !== 'pad' + k) pads++; if (pads) txt(ctx, 'Press A to join!', 10, 68, 10, G.bone, 'left'); }
     // calendar (flips), pocket watch, temperature
     const rx = W - 12 - (Input.touch ? 46 : 0);
@@ -3715,8 +3768,8 @@ function stockPanel(ctx, run, x, y) {
   });
 }
 function diaryOverlay(run) {
-  let scroll = Math.max(0, run.journal.length - 7);
-  return { update() { const M = Input.menu; if (M.up) scroll = Math.max(0, scroll - 1); if (M.down) scroll = Math.min(Math.max(0, run.journal.length - 7), scroll + 1); if (M.back || M.ok || Input.ptr.click) Game.pop(); },
+  let scroll = Math.max(0, run.journal.length - 7), from = null;
+  return { update() { const M = Input.menu, p = Input.ptr, max = Math.max(0, run.journal.length - 7); if (p.click) from = { y: p.y, s: scroll }; if (M.up || p.wheel < 0) scroll = Math.max(0, scroll - 1); if (M.down || p.wheel > 0) scroll = Math.min(max, scroll + 1); if (from && p.down && p.drag) scroll = clamp(from.s + Math.round((from.y - p.y) / 36), 0, max); if (M.back || M.ok || (p.tap && from)) Game.pop(); },
     render(ctx) { ctx.fillStyle = 'rgba(0,0,0,0.6)'; ctx.fillRect(0, 0, W, H); UI.paper(ctx, 160, 50, 640, 440, { seed: 6, rot: 0.004 }); txt(ctx, 'The diary', 190, 86, 18, G.ink, 'left', { outline: false, serif: true });
       let y = 112; if (!run.journal.length) txt(ctx, 'Nothing written yet.', 190, y, 11, G.iron, 'left', { outline: false });
       for (let i = scroll; i < run.journal.length && y < 460; i++) { const e = run.journal[i]; txt(ctx, 'Day ' + e.day, 190, y, 9, G.iron, 'left', { outline: false }); y += 4 + txtWrap(ctx, e.text, 250, y, 520, 11, G.coal, { outline: false, normal: true }) + 6; }
@@ -3891,7 +3944,7 @@ class HomeScene extends PlayScene {
       Snd.sfx('chime'); if (this.mouse) { this.mouse.mood = 'good'; this.mouse.moodT = 20; }
       if (n > 1) Floaters.add('a shared cup of tea', s0.x, w.entY(s0) - 70, { life: 2.4 });
     }
-    else if (ev === 'needCritical') { const names = { hunger: 'is very hungry', fatigue: 'is exhausted', cold: 'is dangerously cold', health: 'is in a bad way', morale: 'is losing heart' }; Game.banner(d.s.name + ' ' + names[d.need] + '.', 'warn', 5); d.s.say(CHAT[{ hunger: 'hungry', fatigue: 'tired', cold: 'cold', health: 'sick', morale: 'low' }[d.need]][0]); }
+    else if (ev === 'needCritical') { const names = { thirst: 'is parched', hunger: 'is very hungry', fatigue: 'is exhausted', cold: 'is dangerously cold', health: 'is in a bad way', morale: 'is losing heart' }; Game.banner(d.s.name + ' ' + names[d.need] + '.', 'warn', 5); d.s.say(CHAT[{ hunger: 'hungry', fatigue: 'tired', cold: 'cold', health: 'sick', morale: 'low' }[d.need]][0]); }
   }
   rumor() { const run = this.run; if (run.flags.rumor) return; run.flags.rumor = true; run.flags.rumorToday = true; Run.allMorale(run, 6); Run.log(run, 'A rumor with a date: ceasefire on Day ' + run.ceasefire + '.'); Bus.emit('ceasefireRumor', { day: run.ceasefire }); Game.banner('A rumor: ceasefire on Day ' + run.ceasefire + '.', 'star', 6); }
   fire(ev) {
@@ -5134,16 +5187,16 @@ Object.assign(START_STOCK, { flour: 1, salt: 1 });
 /* What an item does when someone uses it. hunger/fatigue/cold/health/morale are added; cure clears a status;
    group affects everyone nearby; keep means the item is not used up (once per day instead). */
 const ITEM_USE = {
-  soup: { hunger: 46, morale: 2, cold: 6, sfx: 'sip', anim: 'eat', d: 'Hot, and nearly a meal.' },
+  soup: { thirst: 18, hunger: 46, morale: 2, cold: 6, sfx: 'sip', anim: 'eat', d: 'Hot, and nearly a meal.' },
   can: { hunger: 42, sfx: 'can', anim: 'eat', d: 'Cold beans. Calories are calories.' },
   bread: { hunger: 34, morale: 2, sfx: 'sip', anim: 'eat', d: 'Real bread. People go quiet over it.' },
   jam: { hunger: 18, morale: 4, sfx: 'can', anim: 'eat', d: 'A spoonful of somebody else\'s summer.' },
   egg: { hunger: 30, sfx: 'sip', anim: 'eat', d: 'A pigeon egg, boiled.' },
   raw: { hunger: 20, morale: -2, sfx: 'sip', anim: 'eat', d: 'Raw. Crunchy. Not a meal.' },
-  tea: { morale: 5, cold: 8, sfx: 'sip', anim: 'eat', d: 'Warm hands, lighter hearts.' },
-  coffee: { morale: 4, fatigue: 18, cold: 6, sfx: 'sip', anim: 'eat', d: 'Bitter, and wonderful, and gone too fast.' },
+  tea: { thirst: 35, morale: 5, cold: 8, sfx: 'sip', anim: 'eat', d: 'Warm hands, lighter hearts.' },
+  coffee: { thirst: 20, morale: 4, fatigue: 18, cold: 6, sfx: 'sip', anim: 'eat', d: 'Bitter, and wonderful, and gone too fast.' },
   choc: { morale: 14, hunger: 6, sfx: 'page', anim: 'eat', flare: true, d: 'A whole square. Their color comes back all at once.' },
-  water: { morale: 1, sfx: 'sip', anim: 'eat', d: 'Clean water. Small luxury.' },
+  water: { thirst: 55, morale: 1, sfx: 'sip', anim: 'eat', d: 'Clean water. Small luxury.' },
   bandage: { health: 18, cure: 'wound', sfx: 'snip', anim: 'use', d: 'Closes a wound so it can heal.' },
   meds: { health: 14, cure: 'sick', sfx: 'sip', anim: 'use', d: 'Breaks a fever.' },
   antibio: { health: 22, cure: 'both', sfx: 'sip', anim: 'use', d: 'Clears fever and infection.' },
@@ -5162,6 +5215,7 @@ function useItem(run, s, id, src, w) {
   const targets = U.group && w ? w.surv.filter(p => p.present && !p.down && p.f === s.f && Math.abs(p.x - s.x) < 260) : [s];
   if (targets.indexOf(s) < 0) targets.push(s);
   for (const p of targets) {
+    if (U.thirst) p.thirst = clamp(p.thirst + U.thirst, 0, 100);
     if (U.hunger) p.hunger = clamp(p.hunger + U.hunger, 0, 100); if (U.fatigue) p.fatigue = clamp(p.fatigue + U.fatigue, 0, 100);
     if (U.cold) p.cold = clamp(p.cold + U.cold, 0, 100); if (U.health) p.health = clamp(p.health + U.health, 0, 100);
     const m = (U.toby && p.id === 'toby' ? U.toby : U.morale) || 0; if (m) p.addMorale(m, p !== s);
@@ -5182,7 +5236,7 @@ function supplyOverlay(scene) {
     items.push({ label: () => ITEMS[id].n + (U.keep ? '' : ' x' + Run.count(run, id)), hidden: () => Run.count(run, id) <= 0, right: () => (U.keep && run.daily['use_' + id] ? 'tomorrow' : U.group ? 'everyone' : 'give'), sub: U.d,
       dis: () => (U.keep && run.daily['use_' + id] ? 'Once a day.' : false),
       act: () => {
-        const who = Run.present(run).map(p => ({ label: p.name + '  ' + (p.statuses().join(', ') || 'well'), sub: 'Hunger ' + Math.round(p.hunger) + '  Cold ' + Math.round(p.cold) + '  Health ' + Math.round(p.health) + '  Morale ' + Math.round(p.morale),
+        const who = Run.present(run).map(p => ({ label: p.name + '  ' + (p.statuses().join(', ') || 'well'), sub: 'Water ' + Math.round(p.thirst) + '  Food ' + Math.round(p.hunger) + '  Cold ' + Math.round(p.cold) + '  Health ' + Math.round(p.health) + '  Morale ' + Math.round(p.morale),
           act: () => { const line = useItem(run, p, id, run.stock, w); Game.pop(); if (line) note(line, 4); } }));
         if (U.group) { const s = scene.activeS ? scene.activeS(0) : Run.present(run)[0]; const line = useItem(run, s, id, run.stock, w); if (line) note(line, 4); return; }
         Game.push(menuOverlay({ title: 'Give ' + ITEMS[id].n + ' to', key: '', x: 60, y: 90, w: 420, maxRows: 7, items: who, onBack: () => Game.pop(), backLabel: 'Back' }));
@@ -5672,6 +5726,7 @@ function adviceFor(run) {
   for (const s of P) {
     if (s.sick) add(10, has('antibio') || has('meds') || has('syrup') ? s.name + ' has a fever. Give medicine: Journal > Hand out supplies.' : s.name + ' has a fever and there is no medicine. Herb broth at the stove helps; the pharmacy and hospital have the real thing.');
     if (s.wound) add(9, has('bandage') ? s.name + ' is wounded. A bandage closes it: Hand out supplies, or the first-aid shelf.' : has('cloth') ? s.name + ' is wounded. Cut bandages from cloth at the workbench.' : s.name + ' is wounded and there is nothing to dress it with. Find cloth or bandages tonight.');
+    if (s.thirst < 30) add(9, s.name + ' is thirsty. Drink at the pantry, or hand them water.');
     if (s.hunger < 30) add(8, s.name + ' is hungry. Let them eat at the pantry, or hand them something.');
     if (s.cold < 30) add(8, s.name + ' is cold. ' + (run.up.heater ? (run.heaterOn ? 'Coffee or tea warms; a blanket keeps it.' : 'Light the heater in the kitchen.') : 'Build a heater at the workbench, or sew a quilt.'));
     if (s.fatigue < 22) add(6, s.name + ' is exhausted. Set their job to Rest, and do not send them out tonight.');
@@ -10284,7 +10339,7 @@ MobileMode.init({
     ],
     sys: [{ label: 'ZOOM', key: 'KeyZ' }, { label: 'II', key: 'Escape' }, { label: 'OK', key: 'Enter' }]
   },
-  gestures: { hold: { left: 'ArrowLeft', right: 'ArrowRight', down: 'KeyC' }, flick: { up: 'Space' }, tap: 'KeyE', twoFinger: 'KeyF' }
+  gestures: { menuSwipe: false, hold: { left: 'ArrowLeft', right: 'ArrowRight', down: 'KeyC' }, flick: { up: 'Space' }, tap: 'KeyE', twoFinger: 'KeyF' }
 });
 
 </script>

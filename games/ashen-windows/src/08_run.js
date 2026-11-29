@@ -63,21 +63,21 @@ const Run = {
     const pres = this.present(run), toby = pres.some(s => s.id === 'toby'), warmth = this.warmth(run);
     const suffering = pres.filter(s => s.sick || s.wound || s.hunger < 25).length;
     for (const s of pres) {
-      const before = { hunger: s.hunger, fatigue: s.fatigue, cold: s.cold, health: s.health, morale: s.morale };
-      s.hunger -= CFG.needs.hungerDay * frac;
+      const before = { thirst: s.thirst, hunger: s.hunger, fatigue: s.fatigue, cold: s.cold, health: s.health, morale: s.morale };
+      s.hunger -= CFG.needs.hungerDay * frac; s.thirst -= CFG.needs.thirstDay * frac;
       if (s.sleeping) s.fatigue += 95 * frac * (s.bed ? 1.25 : 0.9); else s.fatigue -= CFG.needs.fatigueDay * frac * (s.id === 'bea' ? 1.5 : 1) * (s.working ? 1.3 : 1);
       const eff = run.temp + warmth + (s.coat ? 6 : 0) + s.coldRes * 0.5 + (s.wears('cold') ? 2 : 0) - (world && s.f === 0 ? 6 : 0) + (run.barrelLit && world && s.f === 0 ? 12 : 0);
       if (eff >= 8) s.cold += 50 * frac; else s.cold -= (8 - eff) * 4.2 * frac * run.opt.winter;
       let dh = 0;
-      if (s.hunger <= 0) dh -= 14; if (s.cold <= 0) dh -= 12; if (s.sick) dh -= 10 * (pres.some(p => p.job === 'tend' && p !== s) ? 0.6 : 1); if (s.wound) dh -= 7;
-      if (dh === 0 && s.hunger > 40 && s.cold > 35) dh = s.sleeping ? 11 : 7;
+      if (s.hunger <= 0) dh -= 14; if (s.thirst <= 0) dh -= 16; if (s.cold <= 0) dh -= 12; if (s.sick) dh -= 10 * (pres.some(p => p.job === 'tend' && p !== s) ? 0.6 : 1); if (s.wound) dh -= 7;
+      if (dh === 0 && s.hunger > 40 && s.thirst > 30 && s.cold > 35) dh = s.sleeping ? 11 : 7;
       s.health += dh * frac;
       let target = 22 + 0.3 * (s.hunger + s.cold + s.fatigue) / 3 + (toby && s.id !== 'toby' ? 7 : 0) + (run.plant >= 1 ? 4 : 0) + (run.cat ? 4 : 0) + (run.candleLit ? 2 : 0)
         - s.guilt * 0.25 - run.lossCount * 6 - (s.id === 'ines' && run.inesIdle >= 2 ? 10 : 0) - (s.id === 'marta' ? Math.max(0, suffering - (s.sick || s.wound ? 1 : 0)) * 4 : 0) - (s.sick ? 6 : 0);
       let dm = (clamp(target, 0, 100) - s.morale) * 0.5 * frac; if (dm < 0) dm *= (1.3 - s.st.res * 0.1);
       s.morale += dm;
       s.guilt = Math.max(0, s.guilt - (pres.some(p => p.id === 'bea' && p !== s) ? 10 : 6) * frac);
-      for (const k of ['hunger', 'fatigue', 'cold', 'health', 'morale']) {
+      for (const k of ['thirst', 'hunger', 'fatigue', 'cold', 'health', 'morale']) {
         s[k] = clamp(num(s[k], 50), 0, 100);
         if (before[k] >= CFG.needs.critical && s[k] < CFG.needs.critical) Bus.emit('needCritical', { s, need: k });
       }
@@ -99,8 +99,8 @@ const Run = {
       else { missed++; s.addMorale(-5, true); }
       s.hunger = clamp(s.hunger, 0, 100);
       // water with the meal: clean if possible, rain water at a risk
-      if (this.count(run, 'water') > 0) this.add(run, 'water', -1);
-      else if (this.count(run, 'dirty') > 0) { this.add(run, 'dirty', -1); s.badWater = true; }
+      if (this.count(run, 'water') > 0) { this.add(run, 'water', -1); s.thirst = clamp(s.thirst + 55, 0, 100); }
+      else if (this.count(run, 'dirty') > 0) { this.add(run, 'dirty', -1); s.badWater = true; s.thirst = clamp(s.thirst + 45, 0, 100); }
       else { s.health = clamp(s.health - 6, 0, 100); s.addMorale(-3, true); }
     }
     if (this.count(run, 'tea') > 0 && fed) { this.add(run, 'tea', -1); for (const s of pres) s.addMorale(3, true); }
@@ -121,7 +121,7 @@ const Run = {
       run.stats.loot += n; run.stats.spotted += sortie.spotted || 0; run.stats.close += sortie.close || 0; run.stats.distract += sortie.distract || 0;
       if (!sortie.spotted) { run.stats.quiet++; run.points.push('QUIET NIGHT'); }
       if (sortie.distract) run.points.push('CLEVER DISTRACTION');
-      for (const s of pres) if (scouts.indexOf(s.id) >= 0) { s.fatigue = clamp(s.fatigue - 30, 0, 100); s.hunger = clamp(s.hunger - 6, 0, 100); if (!s.coat) s.cold = clamp(s.cold - Math.max(0, 8 - run.temp) * 1.3, 0, 100); if (sortie.down.indexOf(s.id) >= 0) { s.wound = true; s.health = Math.max(s.health, 12); } }
+      for (const s of pres) if (scouts.indexOf(s.id) >= 0) { s.fatigue = clamp(s.fatigue - 30, 0, 100); s.hunger = clamp(s.hunger - 6, 0, 100); s.thirst = clamp(s.thirst - 8, 0, 100); if (!s.coat) s.cold = clamp(s.cold - Math.max(0, 8 - run.temp) * 1.3, 0, 100); if (sortie.down.indexOf(s.id) >= 0) { s.wound = true; s.health = Math.max(s.health, 12); } }
       rep.lines.push(n ? 'The pack came home with ' + n + ' thing' + (n === 1 ? '' : 's') + ' from ' + LOCS[sortie.loc].n + '.' : 'The pack came home empty from ' + LOCS[sortie.loc].n + '.');
       if (sortie.late) rep.lines.push('Dawn caught the road home. Some of the load was dropped in the hurry.');
       run.inesIdle = scouts.indexOf('ines') >= 0 ? 0 : run.inesIdle + 1;
@@ -175,7 +175,7 @@ const Run = {
       } else s.low = 0;
     }
     for (const s of run.surv) if (s.away && run.day + 1 >= s.away && !s.gone) {
-      s.away = 0; s.hunger = 55; s.health = Math.max(s.health, 50); s.morale = Math.max(s.morale, 46); s.sick = false; s.fatigue = 50; s.cold = 60; this.add(run, 'can', 1);
+      s.away = 0; s.hunger = 55; s.thirst = 60; s.health = Math.max(s.health, 50); s.morale = Math.max(s.morale, 46); s.sick = false; s.fatigue = 50; s.cold = 60; this.add(run, 'can', 1);
       rep.back.push(s); rep.lines.push(s.name + ' is back, with a tin and news: "' + r.pick(['The east bridge is quiet.', 'They are queuing for bread on Mill Street.', 'I heard a date. An actual date.', 'Someone asked after us. By name.']) + '"'); this.tag(run, 'ret'); Bus.emit('survivorReturns', { s });
     }
     // slow producers

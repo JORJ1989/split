@@ -231,6 +231,7 @@ function homeAI(w, s, dt) {
   let job = s.job || 'rest';
   if (s.health < 25 || s.fatigue < 16 || (s.sick && s.fatigue < 55)) job = 'rest';
   else if (s.hunger < 14 && ['soup', 'can', 'egg', 'raw'].some(k => Run.count(run, k) > 0) && w.t - (ai.ateT || -99) > 30) job = 'snack';
+  if (job !== 'rest' && s.thirst < 22 && ['water', 'tea', 'dirty'].some(k => Run.count(run, k) > 0)) drinkBest(w, s);
   if (job !== 'rest' && s.sleeping) w.wake(s);
   ai.work += dt * rate;
   switch (job) {

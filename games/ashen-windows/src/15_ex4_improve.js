@@ -45,6 +45,7 @@ function adviceFor(run) {
   for (const s of P) {
     if (s.sick) add(10, has('antibio') || has('meds') || has('syrup') ? s.name + ' has a fever. Give medicine: Journal > Hand out supplies.' : s.name + ' has a fever and there is no medicine. Herb broth at the stove helps; the pharmacy and hospital have the real thing.');
     if (s.wound) add(9, has('bandage') ? s.name + ' is wounded. A bandage closes it: Hand out supplies, or the first-aid shelf.' : has('cloth') ? s.name + ' is wounded. Cut bandages from cloth at the workbench.' : s.name + ' is wounded and there is nothing to dress it with. Find cloth or bandages tonight.');
+    if (s.thirst < 30) add(9, s.name + ' is thirsty. Drink at the pantry, or hand them water.');
     if (s.hunger < 30) add(8, s.name + ' is hungry. Let them eat at the pantry, or hand them something.');
     if (s.cold < 30) add(8, s.name + ' is cold. ' + (run.up.heater ? (run.heaterOn ? 'Coffee or tea warms; a blanket keeps it.' : 'Light the heater in the kitchen.') : 'Build a heater at the workbench, or sew a quilt.'));
     if (s.fatigue < 22) add(6, s.name + ' is exhausted. Set their job to Rest, and do not send them out tonight.');

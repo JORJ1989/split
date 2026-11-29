@@ -152,21 +152,42 @@ class Menu {
     else { if (M.up) this.moveSel(-1); if (M.down) this.moveSel(1); if (it && M.left) this.adjust(it, -1); if (it && M.right) this.adjust(it, 1); }
     if (M.ok) this.activate(this.cur(), this.rects[this.sel]);
     if (M.back && this.onBack) { Snd.sfx('back'); this.onBack(); return; }
-    const p = Input.ptr;
-    for (let i = 0; i < this.rects.length; i++) {
+    const p = Input.ptr, rowsAll = Math.ceil(v.length / this.cols), maxS = Math.max(0, rowsAll - this.maxRows);
+    // scrolling: mouse wheel, finger drag, or a tap on the "more" arrows
+    const rh = this.rowH * textScale(), top = this.y + (this.title ? 40 : 14), shown = Math.min(this.maxRows, rowsAll) * rh;
+    const over = (x, y) => x >= this.x && x <= this.x + this.w && y >= this.y - 4 && y <= top + shown + 22;
+    let scrolled = false;
+    const scrollTo = n => { n = clamp(n, 0, maxS); if (n !== this.scroll) { this.scroll = n; scrolled = true; } };
+    if (p.click) { this.armed = null; this.dragFrom = over(p.x, p.y) ? { y: p.y, scroll: this.scroll } : null; }
+    if (maxS) {
+      if (p.wheel && (over(p.x, p.y) || !p.moved)) scrollTo(this.scroll + p.wheel);
+      if (this.dragFrom && p.down && p.drag && !(v[this.armed] && v[this.armed].type === 'slider')) scrollTo(this.dragFrom.scroll + Math.round((this.dragFrom.y - p.y) / rh));
+      if (p.tap && over(p.x, p.y)) {
+        if (this.scroll > 0 && p.y < top) scrollTo(this.scroll - this.maxRows + 1);
+        else if (this.scroll < maxS && p.y > top + shown) scrollTo(this.scroll + this.maxRows - 1);
+      }
+    }
+    for (let i = 0; i < this.rects.length && !scrolled; i++) {
       const r = this.rects[i]; if (!r || !this.selectable(v[i])) continue;
       if (p.x >= r.x && p.x <= r.x + r.w && p.y >= r.y && p.y <= r.y + r.h) {
-        if ((p.moved || p.click) && this.sel !== i) { this.sel = i; if (this.key) Save.data.last[this.key] = i; }
-        if (p.click || (p.down && v[i].type === 'slider')) {
-          if (v[i].type === 'slider') { const k = clamp((p.x - (r.x + r.w * 0.55)) / (r.w * 0.4), 0, 1), mn = v[i].min == null ? 0 : v[i].min, mx = v[i].max == null ? 1 : v[i].max, st = v[i].step || 0.1; v[i].set(clamp(Math.round((mn + k * (mx - mn)) / st) * st, mn, mx)); }
-          else if (p.click) this.activate(v[i], r);
-        }
+        if (p.click) this.armed = i;                       // act on release, so a drag can scroll instead
+        if ((p.moved || p.click) && !(p.down && p.drag) && this.sel !== i) { this.sel = i; if (this.key) Save.data.last[this.key] = i; }
+        if (v[i].type === 'slider') { if (p.click || (p.down && this.armed === i)) { const k = clamp((p.x - (r.x + r.w * 0.55)) / (r.w * 0.4), 0, 1), mn = v[i].min == null ? 0 : v[i].min, mx = v[i].max == null ? 1 : v[i].max, st = v[i].step || 0.1; v[i].set(clamp(Math.round((mn + k * (mx - mn)) / st) * st, mn, mx)); } }
+        else if (p.tap && this.armed === i) { this.armed = null; this.activate(v[i], r); }
       }
     }
     p.moved = false;
-    const rows = Math.ceil(v.length / this.cols), selRow = Math.floor(this.sel / this.cols);
-    if (selRow < this.scroll) this.scroll = selRow; if (selRow >= this.scroll + this.maxRows) this.scroll = selRow - this.maxRows + 1;
-    this.scroll = clamp(this.scroll, 0, Math.max(0, rows - this.maxRows));
+    // keep the selection in view when it moves; after a scroll, keep it on a visible row instead
+    const selRow = Math.floor(this.sel / this.cols);
+    if (scrolled) {
+      const row = clamp(selRow, this.scroll, this.scroll + this.maxRows - 1);
+      if (row !== selRow) { this.sel = clamp(row * this.cols, 0, v.length - 1); this.fix(row > selRow ? 1 : -1); }
+      this.lastSel = this.sel;
+    } else if (this.sel !== this.lastSel) {
+      this.lastSel = this.sel;
+      if (selRow < this.scroll) this.scroll = selRow; if (selRow >= this.scroll + this.maxRows) this.scroll = selRow - this.maxRows + 1;
+    }
+    this.scroll = clamp(this.scroll, 0, maxS);
   }
   height() { const rows = Math.min(this.maxRows, Math.ceil(this.vis().length / this.cols)); return (this.title ? 40 : 14) + rows * this.rowH * textScale() + 14; }
   render(ctx) {
@@ -205,6 +226,10 @@ class Menu {
       ctx.globalAlpha = 1;
     }
     const rows = Math.ceil(v.length / this.cols);
+    if (rows > this.maxRows) {
+      if (this.scroll > 0) txt(ctx, '\u25B2 more', x + w - 20, y + (this.title ? 26 : 11), 10, G.bone, 'right', { fixed: true });
+      if (this.scroll + this.maxRows < rows) txt(ctx, '\u25BC more', x + w - 20, y + h - 2, 10, G.bone, 'right', { fixed: true });
+    }
     if (rows > this.maxRows) { const sh = h - 60, k0 = this.scroll / rows, k1 = this.maxRows / rows; ctx.fillStyle = G.iron; rrect(ctx, x + w - 8, y + 44, 4, sh, 2); ctx.fill(); ctx.fillStyle = G.chalk; rrect(ctx, x + w - 8, y + 44 + sh * k0, 4, Math.max(8, sh * k1), 2); ctx.fill();
       if (this.scroll > 0) { const g = ctx.createLinearGradient(0, y0, 0, y0 + 14); g.addColorStop(0, 'rgba(35,35,35,0.9)'); g.addColorStop(1, 'rgba(35,35,35,0)'); ctx.fillStyle = g; ctx.fillRect(x + 8, y0, w - 18, 14); }
       if (this.scroll + this.maxRows < rows) { const yb = y0 + this.maxRows * rh, g = ctx.createLinearGradient(0, yb - 14, 0, yb); g.addColorStop(0, 'rgba(35,35,35,0)'); g.addColorStop(1, 'rgba(35,35,35,0.9)'); ctx.fillStyle = g; ctx.fillRect(x + 8, yb - 14, w - 18, 14); } }

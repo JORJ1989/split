@@ -28,7 +28,7 @@ const CFG = {
   light: { cone: 240, half: 0.36, batteryDrain: 0.55 },   // battery % per second while lit
   expo: { dark: 0.5, torch: 0.8, lit: 0.45, crouch: 0.6, run: 1.2 },
   iframe: 1.0, hitStop: 0.045, closeCall: 0.85,
-  needs: { hungerDay: 38, fatigueDay: 20, mealFull: 44, mealRaw: 22, critical: 18 },
+  needs: { thirstDay: 34, hungerDay: 38, fatigueDay: 20, mealFull: 44, mealRaw: 22, critical: 18 },
   pack: 10, cartBonus: 4,
   replaySecs: 6, replayHz: 15,
   particles: { high: 600, medium: 340, low: 140 },

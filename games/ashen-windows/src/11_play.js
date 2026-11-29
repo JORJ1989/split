@@ -101,6 +101,22 @@ class PlayScene {
     Game.push(menuOverlay({ title: 'Backpack  ' + w.packCount() + '/' + w.pack.cap, key: '', w: 380, y: 110, items: mk(), onBack: () => Game.pop(), backLabel: 'Close' }));
   }
   /* --- HUD: quiet, diegetic, readable --- */
+  /* Large labelled meters for whoever you are controlling. */
+  renderMeters(ctx) {
+    const who = Game.players.map((p, i) => this.activeS(i)).filter(Boolean);
+    // in mobile full screen the system buttons run down the left edge, so step clear of them
+    const html = document.documentElement.classList, x0 = html.contains('mm-on') ? 78 : 8;
+    who.slice(0, 2).forEach((s, n) => {
+      const x = x0 + n * 154, y = 74, rows = [['HEALTH', s.health], ['FOOD', s.hunger], ['WATER', s.thirst], ['REST', s.fatigue]];
+      ctx.fillStyle = grey(0, 0.6); rrect(ctx, x, y, 148, 66, 6); ctx.fill();
+      rows.forEach(([label, v], i) => {
+        const ry = y + 7 + i * 14.5, low = v < 25;
+        txt(ctx, label, x + 7, ry + 7, 9, low ? G.white : G.paper, 'left', { outline: false, fixed: true });
+        UI.bar(ctx, x + 52, ry + 1, 66, 7, v, { col: low ? '#e0674f' : G.chalk });
+        txt(ctx, String(Math.round(v)), x + 141, ry + 7, 9, low ? G.white : G.paper, 'right', { outline: false, fixed: true });
+      });
+    });
+  }
   renderHUD(ctx, o) {
     o = o || {}; const w = this.w, run = this.run, t = Game.time;
     // roster chips: portrait dot, name tag, five shape-coded need bars
@@ -120,12 +136,13 @@ class PlayScene {
         ctx.fillStyle = hsl(C, sat); ctx.fillRect(x + 6, y + 25, 18, 7); ctx.strokeStyle = hsl(C, Math.max(sat, 0.6), 14); ctx.lineWidth = 1; ctx.strokeRect(x + 6, y + 25, 18, 7);
       }
       txt(ctx, (i + 1) + ' ' + s.name, x + 28, y + 12, 10, G.bone, 'left', { outline: false });
-      const needs = ['hunger', 'fatigue', 'cold', 'health', 'morale'];
-      needs.forEach((k, j) => { const crit = s[k] < CFG.needs.critical && !Save.s.reduce, bx = x + 30 + (j % 3) * 27 + (crit ? Math.sin(t * 40 + j) * 0.8 : 0), by = y + 18 + Math.floor(j / 3) * 11; UI.icon(ctx, k, bx + 3, by + 3, 6, s[k] < CFG.needs.critical ? G.white : G.pewter); UI.bar(ctx, bx + 8, by + 1, 16, 4, s[k]); });
+      const needs = ['hunger', 'fatigue', 'cold', 'health', 'morale', 'thirst'];
+      needs.forEach((k, j) => { const crit = s[k] < CFG.needs.critical && !Save.s.reduce, bx = x + 30 + (j % 3) * 27 + (crit ? Math.sin(t * 40 + j) * 0.8 : 0), by = y + 18 + Math.floor(j / 3) * 11; UI.icon(ctx, k === 'thirst' ? 'water' : k, bx + 3, by + 3, 6, s[k] < CFG.needs.critical ? G.white : G.pewter); UI.bar(ctx, bx + 8, by + 1, 16, 4, s[k]); });
       const st = s.statuses(); if (st.length) txt(ctx, st[0], x + 6, y + 43, 8, G.paper, 'left', { outline: false, normal: true });
       if (s.pl > 0) { ctx.fillStyle = hsl(C, 1); rrect(ctx, x + cw - 22, y + 33, 20, 11, 3); ctx.fill(); txt(ctx, 'P' + (s.pl + 1), x + cw - 12, y + 42, 8, G.ink, 'center', { outline: false, fixed: true }); }
       ctx.globalAlpha = 1;
     });
+    this.renderMeters(ctx);
     if (this.maxPlayers > Game.players.length && w.surv.some(s => s.pl < 0 && !s.down)) { let pads = 0; for (let k = 0; k < 4; k++) if (Input.dev['pad' + k].conn && Game.padOwner['pad' + k] == null && Game.p1Dev !== 'pad' + k) pads++; if (pads) txt(ctx, 'Press A to join!', 10, 68, 10, G.bone, 'left'); }
     // calendar (flips), pocket watch, temperature
     const rx = W - 12 - (Input.touch ? 46 : 0);
@@ -213,8 +230,8 @@ function stockPanel(ctx, run, x, y) {
   });
 }
 function diaryOverlay(run) {
-  let scroll = Math.max(0, run.journal.length - 7);
-  return { update() { const M = Input.menu; if (M.up) scroll = Math.max(0, scroll - 1); if (M.down) scroll = Math.min(Math.max(0, run.journal.length - 7), scroll + 1); if (M.back || M.ok || Input.ptr.click) Game.pop(); },
+  let scroll = Math.max(0, run.journal.length - 7), from = null;
+  return { update() { const M = Input.menu, p = Input.ptr, max = Math.max(0, run.journal.length - 7); if (p.click) from = { y: p.y, s: scroll }; if (M.up || p.wheel < 0) scroll = Math.max(0, scroll - 1); if (M.down || p.wheel > 0) scroll = Math.min(max, scroll + 1); if (from && p.down && p.drag) scroll = clamp(from.s + Math.round((from.y - p.y) / 36), 0, max); if (M.back || M.ok || (p.tap && from)) Game.pop(); },
     render(ctx) { ctx.fillStyle = 'rgba(0,0,0,0.6)'; ctx.fillRect(0, 0, W, H); UI.paper(ctx, 160, 50, 640, 440, { seed: 6, rot: 0.004 }); txt(ctx, 'The diary', 190, 86, 18, G.ink, 'left', { outline: false, serif: true });
       let y = 112; if (!run.journal.length) txt(ctx, 'Nothing written yet.', 190, y, 11, G.iron, 'left', { outline: false });
       for (let i = scroll; i < run.journal.length && y < 460; i++) { const e = run.journal[i]; txt(ctx, 'Day ' + e.day, 190, y, 9, G.iron, 'left', { outline: false }); y += 4 + txtWrap(ctx, e.text, 250, y, 520, 11, G.coal, { outline: false, normal: true }) + 6; }

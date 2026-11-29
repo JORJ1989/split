@@ -16,16 +16,16 @@ Object.assign(START_STOCK, { flour: 1, salt: 1 });
 /* What an item does when someone uses it. hunger/fatigue/cold/health/morale are added; cure clears a status;
    group affects everyone nearby; keep means the item is not used up (once per day instead). */
 const ITEM_USE = {
-  soup: { hunger: 46, morale: 2, cold: 6, sfx: 'sip', anim: 'eat', d: 'Hot, and nearly a meal.' },
+  soup: { thirst: 18, hunger: 46, morale: 2, cold: 6, sfx: 'sip', anim: 'eat', d: 'Hot, and nearly a meal.' },
   can: { hunger: 42, sfx: 'can', anim: 'eat', d: 'Cold beans. Calories are calories.' },
   bread: { hunger: 34, morale: 2, sfx: 'sip', anim: 'eat', d: 'Real bread. People go quiet over it.' },
   jam: { hunger: 18, morale: 4, sfx: 'can', anim: 'eat', d: 'A spoonful of somebody else\'s summer.' },
   egg: { hunger: 30, sfx: 'sip', anim: 'eat', d: 'A pigeon egg, boiled.' },
   raw: { hunger: 20, morale: -2, sfx: 'sip', anim: 'eat', d: 'Raw. Crunchy. Not a meal.' },
-  tea: { morale: 5, cold: 8, sfx: 'sip', anim: 'eat', d: 'Warm hands, lighter hearts.' },
-  coffee: { morale: 4, fatigue: 18, cold: 6, sfx: 'sip', anim: 'eat', d: 'Bitter, and wonderful, and gone too fast.' },
+  tea: { thirst: 35, morale: 5, cold: 8, sfx: 'sip', anim: 'eat', d: 'Warm hands, lighter hearts.' },
+  coffee: { thirst: 20, morale: 4, fatigue: 18, cold: 6, sfx: 'sip', anim: 'eat', d: 'Bitter, and wonderful, and gone too fast.' },
   choc: { morale: 14, hunger: 6, sfx: 'page', anim: 'eat', flare: true, d: 'A whole square. Their color comes back all at once.' },
-  water: { morale: 1, sfx: 'sip', anim: 'eat', d: 'Clean water. Small luxury.' },
+  water: { thirst: 55, morale: 1, sfx: 'sip', anim: 'eat', d: 'Clean water. Small luxury.' },
   bandage: { health: 18, cure: 'wound', sfx: 'snip', anim: 'use', d: 'Closes a wound so it can heal.' },
   meds: { health: 14, cure: 'sick', sfx: 'sip', anim: 'use', d: 'Breaks a fever.' },
   antibio: { health: 22, cure: 'both', sfx: 'sip', anim: 'use', d: 'Clears fever and infection.' },
@@ -44,6 +44,7 @@ function useItem(run, s, id, src, w) {
   const targets = U.group && w ? w.surv.filter(p => p.present && !p.down && p.f === s.f && Math.abs(p.x - s.x) < 260) : [s];
   if (targets.indexOf(s) < 0) targets.push(s);
   for (const p of targets) {
+    if (U.thirst) p.thirst = clamp(p.thirst + U.thirst, 0, 100);
     if (U.hunger) p.hunger = clamp(p.hunger + U.hunger, 0, 100); if (U.fatigue) p.fatigue = clamp(p.fatigue + U.fatigue, 0, 100);
     if (U.cold) p.cold = clamp(p.cold + U.cold, 0, 100); if (U.health) p.health = clamp(p.health + U.health, 0, 100);
     const m = (U.toby && p.id === 'toby' ? U.toby : U.morale) || 0; if (m) p.addMorale(m, p !== s);
@@ -64,7 +65,7 @@ function supplyOverlay(scene) {
     items.push({ label: () => ITEMS[id].n + (U.keep ? '' : ' x' + Run.count(run, id)), hidden: () => Run.count(run, id) <= 0, right: () => (U.keep && run.daily['use_' + id] ? 'tomorrow' : U.group ? 'everyone' : 'give'), sub: U.d,
       dis: () => (U.keep && run.daily['use_' + id] ? 'Once a day.' : false),
       act: () => {
-        const who = Run.present(run).map(p => ({ label: p.name + '  ' + (p.statuses().join(', ') || 'well'), sub: 'Hunger ' + Math.round(p.hunger) + '  Cold ' + Math.round(p.cold) + '  Health ' + Math.round(p.health) + '  Morale ' + Math.round(p.morale),
+        const who = Run.present(run).map(p => ({ label: p.name + '  ' + (p.statuses().join(', ') || 'well'), sub: 'Water ' + Math.round(p.thirst) + '  Food ' + Math.round(p.hunger) + '  Cold ' + Math.round(p.cold) + '  Health ' + Math.round(p.health) + '  Morale ' + Math.round(p.morale),
           act: () => { const line = useItem(run, p, id, run.stock, w); Game.pop(); if (line) note(line, 4); } }));
         if (U.group) { const s = scene.activeS ? scene.activeS(0) : Run.present(run)[0]; const line = useItem(run, s, id, run.stock, w); if (line) note(line, 4); return; }
         Game.push(menuOverlay({ title: 'Give ' + ITEMS[id].n + ' to', key: '', x: 60, y: 90, w: 420, maxRows: 7, items: who, onBack: () => Game.pop(), backLabel: 'Back' }));

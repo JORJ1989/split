@@ -128,7 +128,7 @@ const KONAMI = ['up', 'up', 'down', 'down', 'left', 'right', 'left', 'right'];
 
 const Input = {
   dev: {}, keys: {}, last: 'kb', lastDev: 'main', touch: false,
-  ptr: { x: 0, y: 0, down: false, click: false, clickBuf: false, moved: false },
+  ptr: { x: 0, y: 0, down: false, click: false, clickBuf: false, moved: false, tap: false, tapBuf: false, drag: false, sx: 0, sy: 0, wheel: 0, wheelBuf: 0 },
   menu: { up: false, down: false, left: false, right: false, ok: false, back: false, any: false }, menuBuf: {},
   numBuf: 0, num: 0, capture: null, seq: [], konami: false,
   joy: { id: -1, ox: 0, oy: 0, x: 0, y: 0, on: false }, tbtn: [], tHeld: {}, tPtr: {}, tAnim: {},
@@ -143,6 +143,7 @@ const Input = {
     window.addEventListener('keydown', e => this.onKey(e, true));
     window.addEventListener('keyup', e => this.onKey(e, false));
     window.addEventListener('blur', () => this.clearAll());
+    canvas.addEventListener('wheel', e => { if (e.cancelable) e.preventDefault(); this.ptr.wheelBuf += Math.sign(e.deltaY); }, { passive: false });
     canvas.addEventListener('pointerdown', e => this.onPtr(e, 0));
     canvas.addEventListener('pointermove', e => this.onPtr(e, 1));
     canvas.addEventListener('pointerup', e => this.onPtr(e, 2));
@@ -228,7 +229,7 @@ const Input = {
         }
         if (isTouch && p.x < W * 0.45 && p.y > 70 && this.joy.id < 0) { this.joy.id = e.pointerId; this.joy.on = true; this.joy.ox = p.x; this.joy.oy = p.y; this.joy.x = this.joy.y = 0; return; }
       }
-      this.ptr.x = p.x; this.ptr.y = p.y; this.ptr.down = true; this.ptr.clickBuf = true;
+      this.ptr.x = p.x; this.ptr.y = p.y; this.ptr.down = true; this.ptr.clickBuf = true; this.ptr.sx = p.x; this.ptr.sy = p.y; this.ptr.drag = false;
     } else if (phase === 1) {
       if (e.pointerId === this.joy.id) {
         let dx = p.x - this.joy.ox, dy = p.y - this.joy.oy; const m = Math.hypot(dx, dy), R = 46;
@@ -237,10 +238,12 @@ const Input = {
       }
       if (this.tPtr[e.pointerId]) return;
       this.ptr.x = p.x; this.ptr.y = p.y; this.ptr.moved = true;
+      if (this.ptr.down && Math.hypot(p.x - this.ptr.sx, p.y - this.ptr.sy) > 14) this.ptr.drag = true;
     } else {
       if (e.pointerId === this.joy.id) { this.joy.id = -1; this.joy.on = false; this.joy.x = this.joy.y = 0; return; }
       const b = this.tPtr[e.pointerId];
       if (b) { delete this.tPtr[e.pointerId]; let still = false; for (const k in this.tPtr) if (this.tPtr[k] === b) still = true; if (!still) this.tHeld[b] = false; return; }
+      if (this.ptr.down && !this.ptr.drag && e.type !== 'pointercancel') this.ptr.tapBuf = true;
       this.ptr.down = false;
     }
   },
@@ -290,7 +293,7 @@ const Input = {
     const ju = this.joy.on && this.joy.y < -0.6; if (ju && !this.joyUp) m.buf.up = true; this.joyUp = ju;   // stick-up edge (jump / climb)
     for (const k in this.dev) { const d = this.dev[k]; d.press = d.buf; d.buf = {}; }
     this.menu = this.menuBuf; this.menuBuf = {};
-    this.ptr.click = this.ptr.clickBuf; this.ptr.clickBuf = false;
+    this.ptr.click = this.ptr.clickBuf; this.ptr.clickBuf = false; this.ptr.tap = this.ptr.tapBuf; this.ptr.tapBuf = false; this.ptr.wheel = this.ptr.wheelBuf; this.ptr.wheelBuf = 0;
     this.num = this.numBuf; this.numBuf = 0;
     for (const k in this.tAnim) this.tAnim[k] = Math.max(0, this.tAnim[k] - 0.08);
   },

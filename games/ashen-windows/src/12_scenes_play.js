@@ -96,7 +96,7 @@ class HomeScene extends PlayScene {
       Snd.sfx('chime'); if (this.mouse) { this.mouse.mood = 'good'; this.mouse.moodT = 20; }
       if (n > 1) Floaters.add('a shared cup of tea', s0.x, w.entY(s0) - 70, { life: 2.4 });
     }
-    else if (ev === 'needCritical') { const names = { hunger: 'is very hungry', fatigue: 'is exhausted', cold: 'is dangerously cold', health: 'is in a bad way', morale: 'is losing heart' }; Game.banner(d.s.name + ' ' + names[d.need] + '.', 'warn', 5); d.s.say(CHAT[{ hunger: 'hungry', fatigue: 'tired', cold: 'cold', health: 'sick', morale: 'low' }[d.need]][0]); }
+    else if (ev === 'needCritical') { const names = { thirst: 'is parched', hunger: 'is very hungry', fatigue: 'is exhausted', cold: 'is dangerously cold', health: 'is in a bad way', morale: 'is losing heart' }; Game.banner(d.s.name + ' ' + names[d.need] + '.', 'warn', 5); d.s.say(CHAT[{ hunger: 'hungry', fatigue: 'tired', cold: 'cold', health: 'sick', morale: 'low' }[d.need]][0]); }
   }
   rumor() { const run = this.run; if (run.flags.rumor) return; run.flags.rumor = true; run.flags.rumorToday = true; Run.allMorale(run, 6); Run.log(run, 'A rumor with a date: ceasefire on Day ' + run.ceasefire + '.'); Bus.emit('ceasefireRumor', { day: run.ceasefire }); Game.banner('A rumor: ceasefire on Day ' + run.ceasefire + '.', 'star', 6); }
   fire(ev) {

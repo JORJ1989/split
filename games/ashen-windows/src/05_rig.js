@@ -3,12 +3,12 @@
    SECTION 8: ENTITIES - Survivor (data + state) and the skeletal-lite Rig
    ========================================================================== */
 const COLORED_TORSO = { cardigan: 1, wind: 1, jacket: 1, sweater: 1, coat: 1, cloak: 1 };
-const SURV_KEYS = ['id', 'hunger', 'fatigue', 'cold', 'health', 'morale', 'sick', 'wound', 'guilt', 'coat', 'job', 'away', 'gone', 'crit', 'low', 'trust', 'variant', 'odd', 'mem', 'coldRes', 'taken'];
+const SURV_KEYS = ['id', 'thirst', 'hunger', 'fatigue', 'cold', 'health', 'morale', 'sick', 'wound', 'guilt', 'coat', 'job', 'away', 'gone', 'crit', 'low', 'trust', 'variant', 'odd', 'mem', 'coldRes', 'taken'];
 
 class Survivor {
   constructor(id, saved) {
     this.id = id; this.d = SURVIVORS[id];
-    this.hunger = 78; this.fatigue = 80; this.cold = 80; this.health = 92; this.morale = 62;
+    this.hunger = 78; this.thirst = 80; this.fatigue = 80; this.cold = 80; this.health = 92; this.morale = 62;
     this.sick = false; this.wound = false; this.guilt = 0; this.coat = false; this.job = 'rest';
     this.away = 0; this.gone = false; this.crit = 0; this.low = 0; this.trust = {}; this.variant = 0; this.odd = null; this.mem = 0; this.coldRes = 0; this.taken = false;
     if (saved) for (const k of SURV_KEYS) if (saved[k] !== undefined) this[k] = saved[k];
@@ -35,13 +35,13 @@ class Survivor {
   wears(fx) { const e = Save.data.equip.clothes[this.id]; return !!(e && CLOTHES[e] && CLOTHES[e].fx === fx); }
   statuses() {
     const o = [];
-    if (this.hunger < 25) o.push('Hungry'); if (this.cold < 25) o.push('Cold'); if (this.sick) o.push('Sick'); if (this.wound) o.push('Wounded');
+    if (this.hunger < 25) o.push('Hungry'); if (this.thirst < 25) o.push('Thirsty'); if (this.cold < 25) o.push('Cold'); if (this.sick) o.push('Sick'); if (this.wound) o.push('Wounded');
     if (this.fatigue < 20) o.push('Exhausted'); if (this.morale < 15) o.push('Withdrawn'); else if (this.morale > 80) o.push('Hopeful'); if (this.guilt > 25) o.push('Guilty');
     return o;
   }
   speedMul() {
     let m = 0.7 + this.st.spd * 0.1;
-    if (this.hunger < 25) m *= 0.82; if (this.wound) m *= 0.78; if (this.fatigue < 20) m *= 0.86; if (this.carry) m *= 0.55; if (this.waterIn) m *= 0.62;
+    if (this.hunger < 25) m *= 0.82; if (this.thirst < 25) m *= 0.85; if (this.wound) m *= 0.78; if (this.fatigue < 20) m *= 0.86; if (this.carry) m *= 0.55; if (this.waterIn) m *= 0.62;
     return m;
   }
   noiseMul() { let m = 0.64 + this.st.noise * 0.12; if (this.id === 'ines') m *= 0.7; if (this.wears('quiet')) m *= 0.85; return m; }

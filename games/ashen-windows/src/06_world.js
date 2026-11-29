@@ -544,6 +544,13 @@ function treat(w, healer, p, need) {
   p.crit = 0; p.addMorale(5); if (p !== healer) { Run.trust(run, healer, p, 6); healer.addMorale(2, true); }
   Snd.sfx('chime'); Bus.emit('itemUsed', { item: need, s: healer, on: p });
 }
+function drinkBest(w, s) {
+  const run = w.run, src = !w.L.home ? w.pack.items : run.stock;
+  for (const [id, v] of [['water', 55], ['tea', 35], ['dirty', 40]]) {
+    if ((src[id] || 0) > 0) { src[id]--; s.thirst = clamp(s.thirst + v, 0, 100); s.act('eat', 1.2); Snd.sfx('sip'); if (id === 'dirty') { s.health = clamp(s.health - 4, 0, 100); s.addMorale(-1, true); } Bus.emit('itemUsed', { item: id, s }); return id; }
+  }
+  return null;
+}
 function eatBest(w, s) {
   const run = w.run, inPack = !w.L.home, src = inPack ? w.pack.items : run.stock;
   const order = [['soup', 46], ['can', 42], ['bread', 34], ['jam', 18], ['egg', 30], ['raw', CFG.needs.mealRaw]];
@@ -590,7 +597,7 @@ const OBJDEF = {
   buttons: { r: 20, act() { return { label: 'Examine the jar of buttons', fn() { note('Four hundred and six buttons. Legal tender at the card table.'); } }; } },
   fridge: { r: 22, act(w, s, o) { return { label: 'Open the fridge', fn() { Snd.sfx('door', {}); o.n = (o.n || 0) + 1; if (o.n >= 2) { o.dance = 3.5; note('Inside, a very small sandwich is dancing. You close the door politely.'); Bus.emit('easter', { id: 'sandwich' }); } else note('Dark, warm, and empty. The light has not worked since autumn.'); } }; } },
   stove: { r: 26, act(w, s) { const run = w.run; if (run.gas) return { label: 'Fix the gas leak', dis: (s.id === 'dov' || s.id === 'ravi' || Run.count(run, 'parts') > 0) ? null : 'Needs parts.', hold: s.id === 'dov' || s.id === 'ravi' ? 1.8 : 3, sfx: 'tick', fn() { if (!(s.id === 'dov' || s.id === 'ravi')) Run.add(run, 'parts', -1); run.gas = null; Snd.sfx('unlock'); note('The hiss stops. Everyone breathes out, carefully.'); Bus.emit('hazardFixed', { type: 'gas', s }); } }; return { label: 'Use the stove', fn() { Bus.emit('openCraft', { at: 'stove', s }); } }; } },
-  pantry: { r: 24, act(w, s) { if (w.o.stash) return stashAct(w, s, 'pantry'); if (s.hunger > 82) return { label: 'Check the shelves', fn() { Bus.emit('openJournal', { tab: 0 }); } }; return { label: 'Eat something', fn() { const got = eatBest(w, s); if (!got) note('The shelf is bare. ' + s.name + ' closes the cupboard gently.'); } }; } },
+  pantry: { r: 24, act(w, s) { if (w.o.stash) return stashAct(w, s, 'pantry'); if (s.thirst < 85 && s.thirst <= s.hunger && ['water', 'tea', 'dirty'].some(k => Run.count(w.run, k) > 0)) return { label: 'Drink something', fn() { const got = drinkBest(w, s); if (got) note(s.name + (got === 'dirty' ? ' drinks rain water. It could be cleaner.' : ' drinks ' + (got === 'tea' ? 'some tea.' : 'clean water.'))); } }; if (s.hunger > 82) return { label: 'Check the shelves', fn() { Bus.emit('openJournal', { tab: 0 }); } }; return { label: 'Eat something', fn() { const got = eatBest(w, s); if (!got) note('The shelf is bare. ' + s.name + ' closes the cupboard gently.'); } }; } },
   workbench: { r: 26, act(w, s) { return { label: 'Use the workbench', fn() { Bus.emit('openCraft', { at: 'workbench', s }); } }; } },
   heater: { r: 24, act(w, s) { const run = w.run; if (w.o.heaterAct) return w.o.heaterAct(w, s); if (run.heaterOn) return { label: 'Bank the heater', fn() { run.heaterOn = false; Snd.sfx('tick'); } }; return { label: 'Light the heater', dis: Run.count(run, 'fuel') > 0 || Run.count(run, 'wood') > 1 ? null : 'No fuel or wood.', fn() { run.heaterOn = true; Snd.sfx('match'); note('The heater ticks awake. It will eat fuel (or wood) each night.'); } }; } },
   door: { r: 26, always: true, act(w, s) { if (w.o.doorAct) return w.o.doorAct(w, s); return null; } },
