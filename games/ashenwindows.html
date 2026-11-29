@@ -5768,7 +5768,7 @@ if (document.readyState === 'loading') document.addEventListener('DOMContentLoad
     var dt = Math.min(0.05, (now - last) / 1000 || 0.016); last = now;
     var r = game.getBoundingClientRect(), d = Math.min(2, window.devicePixelRatio || 1);
     if (r.width !== W || r.height !== H || cv.width !== Math.round(r.width * d)) { W = r.width; H = r.height; cv.width = Math.round(W * d); cv.height = Math.round(H * d); }
-    cv.style.cssText = 'position:fixed;pointer-events:none;z-index:2147482000;left:' + r.left + 'px;top:' + r.top + 'px;width:' + W + 'px;height:' + H + 'px';
+    cv.style.cssText = 'position:fixed;pointer-events:none;background:transparent;box-shadow:none;border:0;margin:0;max-width:none;max-height:none;aspect-ratio:auto;display:block;z-index:2147482000;left:' + r.left + 'px;top:' + r.top + 'px;width:' + W + 'px;height:' + H + 'px';
     g.setTransform(d, 0, 0, d, 0, 0); g.clearRect(0, 0, W, H); g.globalCompositeOperation = 'lighter';
     var k = Math.max(0.7, H / 540), t = now / 1000;
     for (var i = 0; i < N; i++) {
