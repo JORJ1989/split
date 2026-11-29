@@ -1,4 +1,4 @@
-# Games Hub
+# Play Something!
 
 260+ free card, casino, puzzle, word and arcade games in a single offline app. No sign-up, no ads, no tracking — data stays on the device.
 
