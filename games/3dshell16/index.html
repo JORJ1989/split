@@ -1588,6 +1588,9 @@ AI.prototype.update=function(dt){if(!this.pers)this.setPersona();const P=this.pe
   if(blocked(ns,nd,tn,S))mustStop=true;/*A:Cars stop when blocked ahead*/
   const sr=aiSirenNear(tn,S);if(sr&&sr!==S){const sdx=Math.sin(sr.h),sdz=Math.cos(sr.h);const par=Math.abs(sdx*dx+sdz*dz)>0.7;if(!par&&dStop<30){mustStop=true;this.sirenWait=3;/*A:Cars stop for sirens*/}}
   if(this.sirenWait>0){this.sirenWait-=dt;if(sr)mustStop=mustStop||dStop<30;/*A:Cars wait while an emergency vehicle passes*/}}
+ if(vabs<0.3&&!lightStop&&!this.hold&&!(this.pullT>0)&&!(this.launchT>0))this.jamT=(this.jamT||0)+dt;else if(vabs>1.5)this.jamT=0;/*A:Time spent stationary without a legal reason*/
+ if(this.jamT>14&&!lightStop&&this.mode==='cruise'){mustStop=false;this.stopDone=true;this.sirenWait=0;/*A:Gridlock breaker: a car held for 14 s without a light goes*/}
+ if(this.jamT>40&&this.mode==='cruise')this.respawn=true;/*A:Cars jammed for 40 s are replaced once out of view*/
  if(this.lastMust&&!lightStop&&this.mode==='cruise'){this.launchT=this.react*rr(0.6,1.4);/*A:Launch delay after stopping*/}this.lastMust=lightStop;if(this.launchT>0){this.launchT-=dt;vt=Math.min(vt,0.5);}
  if(mustStop)vt=Math.min(vt,Math.sqrt(Math.max(0,2*(P.comf+1.3)*(dStop-0.3))));/*A:Comfortable deceleration profile*//*A:Brake curve ends at the stop line*/
  // ---- car following: Intelligent Driver Model
@@ -2290,10 +2293,37 @@ function keepRobo(){if(raceMode)return;if(!robo||!traffic.includes(robo)){initRo
 
 // ================= RACE =================
 let race=null;let rivals=[];
+// ---- rival AI: racing line, braking profile, traffic awareness
+function trackAI(){if(TRK.line)return;const N=TRK.N,sc=new Float32Array(N);
+ for(let i=0;i<N;i++){const a=TRK.tan[(i+N-3)%N],b=TRK.tan[(i+3)%N];const cr=a[0]*b[1]-a[1]*b[0];sc[i]=Math.sign(cr)*Math.min(1,TRK.curv[i]/0.012);}
+ const sm=new Float32Array(N),W=25;for(let i=0;i<N;i++){let t=0,w=0;for(let k=-W;k<=W;k++){const g=1-Math.abs(k)/(W+1);t+=sc[(i+k+N)%N]*g;w+=g;}sm[i]=t/w;}
+ TRK.line=new Float32Array(N);for(let i=0;i<N;i++)TRK.line[i]=clamp(5*sm[i]-1.5*sm[(i+35)%N],-5,5);}
+function buildProfile(aLat,aBrk,vcap){const N=TRK.N,v=new Float32Array(N);
+ for(let i=0;i<N;i++){let c=0;for(let k=0;k<8;k++)c=Math.max(c,TRK.curv[(i+k)%N]);v[i]=Math.min(vcap,Math.sqrt(aLat/Math.max(c*1.05,1e-4)));}
+ for(let pass=0;pass<2*N;pass++){const j=(2*N-1-pass)%N,nx=(j+1)%N;v[j]=Math.min(v[j],Math.sqrt(v[nx]*v[nx]+2*aBrk*TRK.ds));}
+ return v;}
+function latOff(S,i){const p=TRK.pts[i],n=TRK.nrm[i];return (S.x-p[0])*n[0]+(S.z-p[1])*n[1];}
+function rivalDrive(S,inp,dt,r){const N=TRK.N,ds=TRK.ds;
+ const me=latOff(S,S.idx);let vt=r.count>0?0:S.vp[(S.idx+2)%N];
+ const rb=clamp((PS.prog-S.prog)/600,-1,1);vt*=1+(rb>0?0.07*rb:0.04*rb);
+ let want=0,nearest=1e9,drafting=false;
+ for(const O of rivals.concat([PS])){if(O===S||O.idx===undefined)continue;
+  const gap=((O.idx-S.idx+N+N/2)%N)-N/2,dist=gap*ds;const dl=latOff(O,O.idx)-me;
+  const corner=TRK.curv[S.idx]>0.0018;if(dist>-9&&dist<38&&Math.abs(dl)<3.4){
+   if(Math.abs(dist)<nearest){nearest=Math.abs(dist);let dir=dl>0?-1:1;if(Math.abs(dl)<0.4)dir=S.lane<0?1:-1;if(Math.abs(me+dir*3.6)>5.8)dir=-dir;want=dir*(corner?1.8:dist>0?3.6:2.4);}
+   if(dist>0&&dist<14&&Math.abs(dl)<2.2&&Math.abs(S.avoid)<2.2)vt=Math.min(vt,Math.max(O.vF,0)+3);
+   if(dist>6&&dist<30&&Math.abs(dl)<2)drafting=true;}}
+ if(drafting)vt*=1.03;
+ S.avoid+=(want-S.avoid)*Math.min(1,dt*(want?3:1.2));
+ const ld=7+0.45*Math.abs(S.vF);const la=Math.max(5,Math.round(ld/ds));const ti=(S.idx+la)%N;const tp=TRK.pts[ti],tn=TRK.nrm[ti];
+ const lane=clamp(TRK.line[ti]+S.lane*0.25+S.avoid,-6,6);const tx=tp[0]+tn[0]*lane,tz=tp[1]+tn[1]*lane;
+ const st=clamp(wrapA(Math.atan2(tx-S.x,tz-S.z)-S.h)*2.5,-1,1);inp.steer+=(st-inp.steer)*Math.min(1,dt*12);
+ const err=vt-S.vF;inp.thr=clamp(err*0.6,0,1);inp.brk=clamp(-err*0.35,0,1);
+ if(Math.abs(S.vL)>4)inp.thr*=0.5;if(r.count>0){inp.thr=0;inp.brk=1;}}
 function startRace(laps){raceMode=true;for(const a of traffic.slice())despawnAI(a);robo=null;let v=curV;if(v.kind!=='car'&&v.kind!=='bike'){v=vByName('Corvette Z06');}
  const p0=TRK.pts[4],t0=TRK.tan[4],n0=TRK.nrm[4];spawnPlayer(v,p0[0]+n0[0]*3,p0[1]+n0[1]*3,Math.atan2(t0[0],t0[1]));
  rivals=[];const rv=['McLaren 720S','Ferrari F8','Lamborghini Huracan'];for(let i=0;i<3;i++){const idx=(i<1?4:1);const lat=i===0?-3:(i===1?3:-3);const k=i===0?4:i===1?0:0;const pi=(TRK.N+idx-(i===2?3:0))%TRK.N;const p=TRK.pts[pi],t=TRK.tan[pi],n=TRK.nrm[pi];
-  const R=getVehMesh(vByName(rv[i]));const S=makeVState(vByName(rv[i]),p[0]+n[0]*lat,p[1]+n[1]*lat,Math.atan2(t[0],t[1]));S.R=R;S.idx=pi;S.lap=0;S.half=false;S.skill=[0.93,0.97,0.9][i];S.lane=lat;S.stuck=0;S.prog=0;void k;rivals.push(S);}
+  const R=getVehMesh(vByName(rv[i]));const S=makeVState(vByName(rv[i]),p[0]+n[0]*lat,p[1]+n[1]*lat,Math.atan2(t[0],t[1]));S.R=R;S.idx=pi;S.lap=0;S.half=false;S.skill=[0.93,0.97,0.9][i];S.lane=lat;S.stuck=0;S.prog=0;void k;trackAI();S.avoid=0;S.vp=buildProfile(9.81*1.1*S.skill,9.81*0.85*S.skill,S.v.cal.vmax*S.skill*0.88);rivals.push(S);}
  race={laps,count:4,t:0,lap:0,idx:4,half:false,done:false,lapT:0,best:1e9};show('raceSet',false);setState('play');setMission('');}
 function trackWalls(S){if(!race)return;S.idx=trackNearest(S.x,S.z,S.idx??0);const p=TRK.pts[S.idx],n=TRK.nrm[S.idx];const off=(S.x-p[0])*n[0]+(S.z-p[1])*n[1];const lim=12.4;
  if(Math.abs(off)>lim){const sg=Math.sign(off);S.x-=n[0]*(off-sg*lim);S.z-=n[1]*(off-sg*lim);const vxn=n[0]*sg,vzn=n[1]*sg;const vx=Math.sin(S.h)*S.vF+Math.cos(S.h)*S.vL,vz=Math.cos(S.h)*S.vF-Math.sin(S.h)*S.vL;const vn=vx*vxn+vz*vzn;
@@ -2302,10 +2332,7 @@ function lapLogic(S,isP){const N=TRK.N;const prev=S._pi??S.idx;const i=S.idx;if(
 function updateRace(dt){if(!race)return;const r=race;if(r.count>0){r.count-=dt;const k=Math.ceil(r.count);setTxt('count',r.count>0?(k>3?'':String(k)):'GO!');gantryLights.forEach((m,i)=>m.material.color.set(r.count<=0?0x00ff40:(4-r.count)>i*0.7?0xff0000:0x330000));if(r.count<=0){setTimeout(()=>setTxt('count',''),800);blip('square',880,0.4,0.2);}else if(Math.abs(r.count%1)<dt)blip('square',440,0.15,0.15);}
  r.t+=r.count>0?0:dt;r.lapT+=r.count>0?0:dt;PS.lap=r.lap;
  if(PS.lap===undefined)PS.lap=0;if(PS.half===undefined)PS.half=false;lapLogic(PS,true);r.lap=PS.lap;
- for(const S of rivals){const inp=S.inp||(S.inp={thr:0,brk:0,steer:0,hb:0});S.idx=trackNearest(S.x,S.z,S.idx);let maxC=0;for(let k=4;k<45;k+=3)maxC=Math.max(maxC,TRK.curv[(S.idx+k)%TRK.N]);
-  const vt=r.count>0?0:Math.min(S.v.cal.vmax*S.skill*0.82,Math.sqrt(9.81*1.15/Math.max(maxC,1e-4)))*(1+(PS.prog-S.prog>200?0.06:0));
-  const la=Math.round(8+Math.abs(S.vF)*0.35);const ti=(S.idx+la)%TRK.N;const tp=TRK.pts[ti],tnn=TRK.nrm[ti];const lane=S.lane*0.6;const tx=tp[0]+tnn[0]*lane,tz=tp[1]+tnn[1]*lane;
-  inp.steer=clamp(wrapA(Math.atan2(tx-S.x,tz-S.z)-S.h)*2.5,-1,1);const err=vt-S.vF;inp.thr=clamp(err*0.5,0,1);inp.brk=clamp(-err*0.3,0,1);if(r.count>0){inp.thr=0;inp.brk=1;}
+ for(const S of rivals){const inp=S.inp||(S.inp={thr:0,brk:0,steer:0,hb:0});S.idx=trackNearest(S.x,S.z,S.idx);rivalDrive(S,inp,dt,r);
   stepPhysics(S,dt,inp);integrate(S,dt,false);trackWalls(S);lapLogic(S,false);
   if(Math.abs(S.vF)<2&&r.count<=0){S.stuck+=dt;if(S.stuck>3){const p=TRK.pts[S.idx],t=TRK.tan[S.idx];S.x=p[0];S.z=p[1];S.h=Math.atan2(t[0],t[1]);S.vF=5;S.stuck=0;}}else S.stuck=0;syncMesh(S,dt);}
  vehicleCollisions([PS,...rivals]);
