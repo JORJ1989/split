@@ -12,3 +12,7 @@
 | Fifteen cameras, on-foot play, combat, missions, campaign, economy, inventory, OPPS, factions, interiors, properties, character creator, world/mission editors, save slots, audio engine, mobile controls | Not verified or not started | Do not assume present. Each needs its own pass. |
 
 Not yet checked in region maps: Race Track mode, Rideshare and other job modes (job generators may rely on Clendenin landmarks), and frame rate on the busiest city maps (Charleston has about 12,700 road segments).\n\nNext steps: lakes and ponds, terrain elevation from peaks/ele tags, POIs without a building, then the doctrine systems one at a time.
+
+## Menu rebuild (Nov 29)
+All old menu screens (setup, title, map select, location select, race setup, pause, pages) were deleted and replaced by one hub: Play, Garage, World, Camera, Controls, Driving, Gameplay, Graphics, Audio, HUD, Accessibility, Progress & Data, Help. One layout for start, main menu and pause. Global search ( / ), keyboard, gamepad and touch navigation, phone layout under 760 px, settings saved to localStorage and importable/exportable.
+Tested headless (desktop and 390 px phone): all pages render, launch, pause and resume work, zero page errors. Not tested: gamepad navigation, real-device touch, every individual setting's in-game effect.
