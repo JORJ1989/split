@@ -51,13 +51,22 @@
   #jump,#run,#dash{touch-action:none;bottom:max(24px,env(safe-area-inset-bottom))}
   #run,#dash{display:none;position:fixed;width:68px;height:68px;border-radius:50%;border:0;background:rgba(255,255,255,.18);color:#fff;font-size:14px}
   #run{right:136px}
-  #dash{right:36px;margin-bottom:112px}
+  #dash{right:max(216px,calc(env(safe-area-inset-right) + 192px));margin-bottom:0}
   #run.on{background:rgba(74,222,128,.55)}
   body.touch #run,body.touch #dash{display:block}
   body.touch #debugBtn{display:none}
   body.menu #joy,body.menu #jump,body.menu #run,body.menu #dash{display:none}
   body.touch #map{top:150px;bottom:auto;width:100px;height:100px}
-  body.left #jump{right:auto;left:24px}
+  body.left #jump{right:auto;left:max(24px,env(safe-area-inset-left))}
+  body.left #run{right:auto;left:max(136px,calc(env(safe-area-inset-left) + 112px))}
+  body.left #dash{right:auto;left:max(216px,calc(env(safe-area-inset-left) + 192px))}
+  body.left #joy{left:auto;right:max(24px,env(safe-area-inset-right))}
+  #jump:active,#run:active,#dash:active{background:rgba(255,255,255,.4);transform:scale(.94)}
+  #msg,#settings{touch-action:pan-y;-webkit-overflow-scrolling:touch;overscroll-behavior:contain}
+  html,body{overscroll-behavior:none;-webkit-touch-callout:none;-webkit-tap-highlight-color:transparent}
+  #msg{background:rgba(4,8,20,.84)}
+  @media (max-height:480px){#msg{font-size:22px;padding:10px}#msg small{font-size:14px;margin-top:6px}#msg button,#msg a{margin-top:8px}}
+  @media (pointer:coarse){#msg button,#msg a,#settings button,#btns button{min-height:46px}#settings input[type=range]{height:32px}}
   body.left #joy{left:auto;right:24px}
   body.left #run{right:auto;left:136px}
   body.left #dash{right:auto;left:36px}
@@ -680,7 +689,7 @@ let vel, onGround, coyote, jumpBuffer, invuln, time;
 let yaw = 0, camDist = 10, camHeight = 6, dragging = false;
 let fps = 60, lastInput = { x: 0, y: 0, sprint: false };
 let prevPadA = false, prevPadStart = false, prevPadY = false, prevPadX = false, prevPadMenu = false;
-let touchMove = { x: 0, y: 0 }, joyId = null, joyOrigin = null, jumpTouch = false;
+let touchSprint = false, touchMove = { x: 0, y: 0 }, joyId = null, joyOrigin = null, jumpTouch = false;
 let airJumps = 0, dashCool = 0, dashTime = 0, stamina = 1, tired = false, combo = 0, comboLeft = 0, bestCombo = 0;
 let level = 1, orbs = 0, shield = false, magnet = 0, double = 0, boost = 0, timeLeft = TIME_LIMIT, hits = 0, newBest = false;
 const VIEW_NAMES = ['Follow view', 'Top view', 'Low view', 'Orbit view', 'First-person view'];
@@ -822,15 +831,20 @@ addEventListener('blur', () => {
 document.addEventListener('visibilitychange', () => { if (document.hidden && !over && !splashUp && !paused) togglePause(); });
 
 function releaseJoy() {
-  joyId = null; joyOrigin = null; touchMove = { x: 0, y: 0 };
+  joyId = null; joyOrigin = null; touchMove = { x: 0, y: 0 }; touchSprint = false;
   knob.style.transform = '';
 }
 function moveJoy(e) {
   const r = settings.joyRange;
-  let dx = (e.clientX - joyOrigin.x) / r, dy = (e.clientY - joyOrigin.y) / r;
+  let ddx = e.clientX - joyOrigin.x, ddy = e.clientY - joyOrigin.y;
+  const l0 = Math.hypot(ddx, ddy);
+  if (l0 > r * 1.3) { const k = (l0 - r * 1.3) / l0; joyOrigin.x += ddx * k; joyOrigin.y += ddy * k; ddx = e.clientX - joyOrigin.x; ddy = e.clientY - joyOrigin.y; }  // the stick follows a drifting thumb
+  let dx = ddx / r, dy = ddy / r;
   const m = Math.hypot(dx, dy);
   if (m > 1) { dx /= m; dy /= m; }
-  touchMove = m < 0.12 ? { x: 0, y: 0 } : { x: dx, y: -dy };
+  const mm = Math.min(m, 1);
+  if (mm < 0.12) { touchMove = { x: 0, y: 0 }; touchSprint = false; }
+  else { const k = (mm - 0.12) / 0.88 / (mm || 1); touchMove = { x: dx * k, y: -dy * k }; touchSprint = mm > 0.97; }
   knob.style.transform = `translate(${dx * 35}px, ${dy * 35}px)`;
 }
 function startJoy(e) {
@@ -862,8 +876,9 @@ addEventListener('pointermove', e => {
     pinch = d;
     return;
   }
-  yaw -= dx * 0.006 * settings.mouseSens;
-  camHeight = clamp(camHeight + dy * 0.03 * settings.mouseSens * (settings.invertY ? -1 : 1), 2, 14);
+  const acc = e.pointerType === 'touch' ? 1 + Math.min(1, Math.hypot(dx, dy) / 30) * 0.6 : 1;  // fast swipes turn further, slow ones stay precise
+  yaw -= dx * 0.006 * settings.mouseSens * acc;
+  camHeight = clamp(camHeight + dy * 0.03 * settings.mouseSens * acc * (settings.invertY ? -1 : 1), 2, 14);
 });
 function endPointer(e) {
   pointers.delete(e.pointerId);
@@ -1199,7 +1214,7 @@ function frame(now) {
     iy = clamp(iy, -1, 1);
     const mag = Math.hypot(ix, iy);
     if (mag > 1) { ix /= mag; iy /= mag; }
-    const wantSprint = !!(keys.ShiftLeft || keys.ShiftRight || padSprint || runToggle);
+    const wantSprint = !!(keys.ShiftLeft || keys.ShiftRight || padSprint || runToggle || touchSprint);
     const sprint = wantSprint && !tired && mag > 0.01;
     stamina = clamp(stamina + (sprint ? -dt / 6 : dt / 4), 0, 1);
     if (stamina === 0) tired = true;

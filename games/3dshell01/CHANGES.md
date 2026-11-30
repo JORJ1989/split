@@ -130,3 +130,11 @@
 111. Radar icons differ by kind: orbs, red blocks, gold diamonds and coloured power-up rings
 112. Gold and power-ups have soft additive glow sprites that pulse
 113. The player casts a contact shadow that shrinks as the character jumps
+
+## Touch pass
+- Stick follows a drifting thumb, edge of the stick sprints
+- Touch look acceleration
+- Left-handed mode mirrors all buttons and the stick
+- DASH moved out from under the minimap
+- Menus scroll on touch, bigger tap targets, press feedback
+- Opaque overlay backdrop on short screens
