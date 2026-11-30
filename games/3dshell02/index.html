@@ -302,6 +302,61 @@ function cast(ang) {
   return { dist: Math.abs(dist), side, mx, my, dx, dy };
 }
 
+
+// ---------- Environment: floor flagstones and roof planks, projected per pixel ----------
+function makeFlags() {
+  return paint(64, 64, (x, w, h) => {
+    for (let r = 0; r < 4; r++) for (let c = 0; c < 4; c++) {
+      const v = 0.75 + Math.random() * 0.35, ox = c * 16 + (r % 2 ? 8 : 0);
+      x.fillStyle = `rgb(${(92 * v) | 0},${(84 * v) | 0},${(74 * v) | 0})`;
+      x.fillRect(ox % 64, r * 16, 15, 15);
+    }
+    x.fillStyle = 'rgba(20,18,14,.85)';
+    for (let i = 0; i < 64; i += 16) x.fillRect(0, i, 64, 1);
+    for (let i = 0; i < 260; i++) { x.fillStyle = Math.random() < .5 ? 'rgba(0,0,0,.25)' : 'rgba(255,240,200,.12)'; x.fillRect(Math.random() * 64, Math.random() * 64, 1, 1); }
+    for (let i = 0; i < 10; i++) { x.fillStyle = 'rgba(60,110,50,.45)'; x.fillRect(Math.random() * 60, Math.random() * 60, 3, 2); }
+  });
+}
+function makePlanks() {
+  return paint(64, 64, (x) => {
+    for (let c = 0; c < 8; c++) {
+      const v = 0.7 + Math.random() * 0.4;
+      x.fillStyle = `rgb(${(70 * v) | 0},${(52 * v) | 0},${(38 * v) | 0})`;
+      x.fillRect(c * 8, 0, 8, 64);
+      x.fillStyle = 'rgba(0,0,0,.6)'; x.fillRect(c * 8, 0, 1, 64);
+    }
+    for (let i = 0; i < 120; i++) { x.fillStyle = 'rgba(0,0,0,.2)'; x.fillRect(Math.random() * 64, Math.random() * 64, 6, 1); }
+  });
+}
+const FLOOR_TEX = makeFlags().getContext('2d').getImageData(0, 0, 64, 64).data;
+const ROOF_TEX = makePlanks().getContext('2d').getImageData(0, 0, 64, 64).data;
+let envImg = null;
+function drawEnvironment(fogD) {
+  if (!envImg || envImg.width !== W || envImg.height !== H) envImg = ctx.createImageData(W, H);
+  const out = envImg.data, half = H / 2;
+  for (let y = 0; y < H; y++) {
+    const floor = y >= half;
+    const rowDist = floor ? (0.5 * H) / (y - half + 0.5) : (0.5 * H) / (half - y + 0.5);
+    const tex = floor ? FLOOR_TEX : ROOF_TEX;
+    const fog = Math.min(1, rowDist / fogD);
+    const shade = (1 - fog * 0.9) * S.bright * (floor ? 1 : 0.55);
+    for (let x = 0; x < W; x++) {
+      const ang = P.a - FOV / 2 + (x / W) * FOV;
+      const pd = rowDist / Math.cos(ang - P.a);
+      const wx = P.x + Math.cos(ang) * pd, wy = P.y + Math.sin(ang) * pd;
+      const tx = ((wx - Math.floor(wx)) * 64) | 0, ty = ((wy - Math.floor(wy)) * 64) | 0;
+      const ti = (ty * 64 + tx) * 4;
+      let r = tex[ti] * shade, g = tex[ti + 1] * shade, b = tex[ti + 2] * shade;
+      for (const l of nearLights) {
+        const d = Math.hypot(wx - l.x, wy - l.y);
+        if (d < 6) { const k = l.str * (1 - d / 6) * 0.55 * (floor ? 1 : 0.5); r += 255 * k; g += 150 * k; b += 60 * k; }
+      }
+      const oi = (y * W + x) * 4;
+      out[oi] = r > 255 ? 255 : r; out[oi + 1] = g > 255 ? 255 : g; out[oi + 2] = b > 255 ? 255 : b; out[oi + 3] = 255;
+    }
+  }
+}
+
 // ---------- Rendering ----------
 function render(t) {
   const fogD = S.viewDist;
@@ -309,24 +364,9 @@ function render(t) {
     x: l.x, y: l.y, str: 1.3 * (0.85 + 0.15 * Math.sin(t * 11 + l.ph))
   }));
 
-  // Roof: plank rows that recede toward the horizon
-  for (let y = 0; y < H / 2; y += 2) {
-    const rd = (0.5 * H) / (H / 2 - y + 0.5);
-    const f = Math.min(1, rd / fogD);
-    const band = Math.floor(rd * 2) % 2 ? 0.8 : 0.62;
-    const k = band * (1 - f * 0.9) * S.bright;
-    ctx.fillStyle = `rgb(${(22 * k) | 0},${(24 * k) | 0},${(40 * k) | 0})`;
-    ctx.fillRect(0, y, W, 2);
-  }
-  // Floor: banded rows receding toward the horizon
-  for (let y = Math.floor(H / 2); y < H; y += 2) {
-    const rd = (0.5 * H) / (y - H / 2 + 0.5);
-    const f = Math.min(1, rd / fogD);
-    const band = Math.floor(rd * 1.5) % 2 ? 0.9 : 0.72;
-    const k = band * (1 - f * 0.9) * S.bright;
-    ctx.fillStyle = `rgb(${(40 * k) | 0},${(34 * k) | 0},${(30 * k) | 0})`;
-    ctx.fillRect(0, y, W, 2);
-  }
+  // Roof and floor: textured surfaces projected per pixel (flagstones below, planks above), lit by torches and fogged
+  drawEnvironment(fogD);
+  ctx.putImageData(envImg, 0, 0);
 
   // Walls: textured columns with torch lighting and fog
   const zb = new Float32Array(W);
