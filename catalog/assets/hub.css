@@ -56,3 +56,9 @@ td a.repo{margin-left:8px;font-weight:400;font-size:12px;color:var(--mute)}
 .pick{max-width:1360px;margin:0 auto;padding:12px 32px 18px;display:flex;align-items:center;gap:12px;flex-wrap:wrap}
 .pick label{font:600 11px/1 system-ui;letter-spacing:.2em;text-transform:uppercase;color:var(--mute)}
 .pick select{flex:1;min-width:200px;max-width:420px;padding:10px 12px;border-radius:10px;border:1px solid #2a2c33;background:var(--card);color:var(--fg);font:16px system-ui,sans-serif}
+
+.sharebtn{position:absolute;top:10px;right:10px;z-index:3;width:34px;height:34px;display:grid;place-items:center;border-radius:50%;border:1px solid #ffffff22;background:#0b0c10b8;color:#e8d9a8;cursor:pointer;opacity:0;transition:opacity .2s,background .2s;padding:0}
+.card:hover .sharebtn,.card:focus-within .sharebtn,.sharebtn:focus-visible{opacity:1}
+.sharebtn:hover{background:#1d1f24}
+@media(hover:none){.sharebtn{opacity:.85}}
+.sharebtn.inline{position:static;display:inline-grid;width:26px;height:26px;margin-left:8px;vertical-align:middle;opacity:.8}

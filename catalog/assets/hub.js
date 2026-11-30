@@ -3,6 +3,22 @@ const P=window.PROJECTS,$=(s,r=document)=>r.querySelector(s);
 const SECTIONS=[['local','The Collection'],['linked','On GitHub']];
 const hue=id=>{let h=0;for(const c of id)h=(h*31+c.charCodeAt(0))%360;return h};
 
+/* share links: catalog/?p=<id> opens that project directly */
+const shareUrl=p=>new URL('./?p='+encodeURIComponent(p.id),location.href).href;
+const byId=id=>P.find(p=>p.id.toLowerCase()===String(id).toLowerCase());
+{const q=new URLSearchParams(location.search).get('p');if(q){const t=byId(q);if(t){location.replace(new URL(t.url,location.href).href);return}}}
+let toastEl,toastT;
+function toast(msg){if(!toastEl){toastEl=document.createElement('div');toastEl.setAttribute('role','status');toastEl.style.cssText='position:fixed;left:50%;bottom:24px;transform:translateX(-50%);background:#1d1f24;color:#e8d9a8;border:1px solid #3a3d45;padding:10px 16px;border-radius:10px;font:500 14px system-ui;z-index:99;box-shadow:0 8px 30px #000a;transition:opacity .25s';document.body.appendChild(toastEl)}
+ toastEl.textContent=msg;toastEl.style.opacity=1;clearTimeout(toastT);toastT=setTimeout(()=>{toastEl.style.opacity=0},2200)}
+function copyText(t){if(navigator.clipboard&&window.isSecureContext)return navigator.clipboard.writeText(t);
+ return new Promise((ok,no)=>{const a=document.createElement('textarea');a.value=t;a.style.cssText='position:fixed;opacity:0';document.body.appendChild(a);a.select();try{document.execCommand('copy')?ok():no()}catch(e){no()}a.remove()})}
+function share(p){const url=shareUrl(p);
+ if(navigator.share){navigator.share({title:p.name,text:p.desc||p.name,url}).catch(e=>{if(e&&e.name!=='AbortError')copyText(url).then(()=>toast('Link copied'),()=>prompt('Copy this link',url))});return}
+ copyText(url).then(()=>toast('Link copied: '+p.name),()=>prompt('Copy this link',url))}
+function shareBtn(p,cls){const b=document.createElement('button');b.type='button';b.className=cls;b.setAttribute('aria-label','Share a link to '+p.name);b.title='Share link';
+ b.innerHTML='<svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="18" cy="5" r="3"/><circle cx="6" cy="12" r="3"/><circle cx="18" cy="19" r="3"/><path d="M8.6 10.6l6.8-4.2M8.6 13.4l6.8 4.2"/></svg>';
+ b.addEventListener('click',e=>{e.preventDefault();e.stopPropagation();share(p)});return b}
+
 /* "Updated 3 days ago" from an ISO date */
 function ago(iso){const d=new Date(iso);if(isNaN(d))return'';const s=(Date.now()-d)/1000;
  const u=[[31536000,'year'],[2592000,'month'],[604800,'week'],[86400,'day'],[3600,'hour'],[60,'minute']];
@@ -31,6 +47,7 @@ function card(p){const a=document.createElement('a');a.className='card'+(p.local
  $('b',a).textContent=p.name;if(p.sub)$('i',a).textContent=p.sub;
  const ini=$('.ini',a);if(ini)ini.textContent=p.name[0];
  const t=$('time',a);if(t){t.dataset.id=p.id;times.push([t,p])}
+ a.appendChild(shareBtn(p,'sharebtn'));
  const sh=$('.shot',a);ro.observe(sh);if(!reduce)io.observe(sh);return a}
 function stamp(){for(const[t,p]of times){t.dateTime=p.updated;t.textContent=ago(p.updated);t.title=fmt(p.updated)}}
 
@@ -64,6 +81,7 @@ if($('#rows')){const tb=$('#rows');
    const r=document.createElement('tr');r.className='sec';r.innerHTML='<td colspan="5"></td>';r.firstChild.textContent=gl===c?gl:gl+' · '+c;tb.appendChild(r);
    for(const p of P.filter(p=>p.group===g&&p.cat===c)){const tr=document.createElement('tr');tr.innerHTML='<td></td><td class="ty"></td><td></td><td class="te"></td><td class="ty"></td>';
     const n=tr.children[0];const a=document.createElement('a');a.href=p.url;a.textContent=p.name;n.appendChild(a);
+    n.appendChild(shareBtn(p,'sharebtn inline'));
     if(p.sub){const s=document.createElement('small');s.textContent=p.sub;n.appendChild(s)}
     if(p.repo){const s=document.createElement('a');s.href=p.repo;s.textContent='repo';s.className='repo';s.target='_blank';s.rel='noopener';n.appendChild(s)}
     tr.children[1].textContent=p.local?'bundled':'live site';tr.children[2].textContent=p.desc;tr.children[3].textContent=p.tech;tr.children[4].textContent=p.updated?fmt(p.updated):'';tb.appendChild(tr)}}};
