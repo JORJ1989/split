@@ -499,6 +499,34 @@ const goldMesh = new THREE.InstancedMesh(new THREE.OctahedronGeometry(0.55), new
 const powerMesh = new THREE.InstancedMesh(new THREE.TorusGeometry(0.45, 0.16, 8, 20), new THREE.MeshStandardMaterial({ color: 0xffffff, emissive: 0x333333, roughness: 0.3 }), POWER_COUNT);
 goldMesh.frustumCulled = powerMesh.frustumCulled = false;
 scene.add(goldMesh, powerMesh);
+
+// Glow sprites: soft additive halos that follow each pickup and pulse
+const glowTex = (() => {
+  const c = document.createElement('canvas'); c.width = c.height = 64;
+  const g = c.getContext('2d'), gr = g.createRadialGradient(32, 32, 0, 32, 32, 32);
+  gr.addColorStop(0, 'rgba(255,255,255,1)'); gr.addColorStop(0.35, 'rgba(255,255,255,0.45)'); gr.addColorStop(1, 'rgba(255,255,255,0)');
+  g.fillStyle = gr; g.fillRect(0, 0, 64, 64);
+  return new THREE.CanvasTexture(c);
+})();
+const glowMat = (color, vc) => new THREE.PointsMaterial({ map: glowTex, color, vertexColors: vc, size: 3.2, transparent: true, depthWrite: false, blending: THREE.AdditiveBlending, sizeAttenuation: true });
+const goldGlow = new THREE.Points(new THREE.BufferGeometry(), glowMat(0xffd54a, false));
+const powerGlow = new THREE.Points(new THREE.BufferGeometry(), glowMat(0xffffff, true));
+goldGlow.frustumCulled = powerGlow.frustumCulled = false;
+scene.add(goldGlow, powerGlow);
+function syncGlow(list, pts, colorOf) {
+  const arr = new Float32Array(list.length * 3), cols = colorOf ? new Float32Array(list.length * 3) : null;
+  list.forEach((it, i) => {
+    arr[i * 3] = it.x; arr[i * 3 + 1] = terrainH(it.x, it.z) + 1.1; arr[i * 3 + 2] = it.z;
+    if (cols) { const c = colorOf(it); cols[i * 3] = c.r; cols[i * 3 + 1] = c.g; cols[i * 3 + 2] = c.b; }
+  });
+  pts.geometry.setAttribute('position', new THREE.BufferAttribute(arr, 3));
+  if (cols) pts.geometry.setAttribute('color', new THREE.BufferAttribute(cols, 3));
+}
+// Soft contact shadow under the player; shrinks as the character rises
+const playerShadow = new THREE.Mesh(new THREE.CircleGeometry(1, 28),
+  new THREE.MeshBasicMaterial({ color: 0x000000, transparent: true, opacity: 0.35, depthWrite: false }));
+playerShadow.rotation.x = -Math.PI / 2;
+scene.add(playerShadow);
 const goldData = Array.from({ length: GOLD_COUNT }, () => ({ x: 0, z: 0 }));
 const powerData = Array.from({ length: POWER_COUNT }, (_, i) => ({ x: 0, z: 0, kind: i % POWERS.length }));
 powerData.forEach((p, i) => powerMesh.setColorAt(i, new THREE.Color(POWERS[p.kind].color)));
@@ -1056,23 +1084,68 @@ let last = performance.now();
 const camTarget = new THREE.Vector3(), camOffset = new THREE.Vector3();
 
 function drawMap() {
-  const w = mapEl.width, c = w / 2, range = 30, k = c / range;
-  mapCtx.clearRect(0, 0, w, w);
+  const w = mapEl.width, c = w / 2, range = 30, R = c - 2, k = R / range;
   const px = player.position.x, pz = player.position.z, cos = Math.cos(yaw), sin = Math.sin(yaw);
-  const dot = (x, z, color, size) => {
+  const place = (x, z) => {
     const dx = x - px, dz = z - pz;
-    if (dx * dx + dz * dz > range * range) return;
-    mapCtx.fillStyle = color;
-    mapCtx.fillRect(c + (dx * cos - dz * sin) * k - size / 2, c + (dx * sin + dz * cos) * k - size / 2, size, size);
+    if (dx * dx + dz * dz > range * range) return null;
+    return [c + (dx * cos - dz * sin) * k, c + (dx * sin + dz * cos) * k];
   };
-  for (const o of orbData) dot(o.x, o.z, '#a3a3a3', 2);
-  for (const b of blockData) dot(b.x, b.z, '#ef4444', 4);
-  for (const g of goldData) dot(g.x, g.z, '#facc15', 5);
-  for (const q of powerData) dot(q.x, q.z, '#' + POWERS[q.kind].color.toString(16).padStart(6, '0'), 5);
+  mapCtx.clearRect(0, 0, w, w);
+  mapCtx.save();
+  mapCtx.beginPath(); mapCtx.arc(c, c, R, 0, Math.PI * 2);
+  mapCtx.fillStyle = 'rgba(6,14,26,0.78)'; mapCtx.fill();
+  mapCtx.clip();
+
+  // range rings and cross hairs
+  mapCtx.strokeStyle = 'rgba(125,211,252,0.22)'; mapCtx.lineWidth = 1;
+  for (const r of [10, 20, 30]) { mapCtx.beginPath(); mapCtx.arc(c, c, r * k, 0, Math.PI * 2); mapCtx.stroke(); }
+  mapCtx.beginPath(); mapCtx.moveTo(c - R, c); mapCtx.lineTo(c + R, c); mapCtx.moveTo(c, c - R); mapCtx.lineTo(c, c + R); mapCtx.stroke();
+
+  // rotating sweep
+  const sweep = (performance.now() / 1400) % (Math.PI * 2);
+  const grad = mapCtx.createConicGradient ? mapCtx.createConicGradient(sweep - 0.9, c, c) : null;
+  if (grad) {
+    grad.addColorStop(0, 'rgba(56,189,248,0)');
+    grad.addColorStop(0.2, 'rgba(56,189,248,0.22)');
+    grad.addColorStop(0.25, 'rgba(56,189,248,0)');
+    grad.addColorStop(1, 'rgba(56,189,248,0)');
+    mapCtx.fillStyle = grad; mapCtx.fillRect(0, 0, w, w);
+  }
+
+  // items: each kind has its own icon
+  for (const o of orbData) { const p = place(o.x, o.z); if (p) { mapCtx.fillStyle = '#cbd5e1'; mapCtx.beginPath(); mapCtx.arc(p[0], p[1], 1.2, 0, Math.PI * 2); mapCtx.fill(); } }
+  for (const b of blockData) {
+    const p = place(b.x, b.z); if (!p) continue;
+    mapCtx.fillStyle = '#f87171'; mapCtx.beginPath();
+    mapCtx.moveTo(p[0], p[1] - 3); mapCtx.lineTo(p[0] + 3, p[1]); mapCtx.lineTo(p[0], p[1] + 3); mapCtx.lineTo(p[0] - 3, p[1]); mapCtx.closePath(); mapCtx.fill();
+  }
+  for (const g of goldData) {
+    const p = place(g.x, g.z); if (!p) continue;
+    mapCtx.fillStyle = 'rgba(250,204,21,0.25)'; mapCtx.beginPath(); mapCtx.arc(p[0], p[1], 6, 0, Math.PI * 2); mapCtx.fill();
+    mapCtx.fillStyle = '#facc15'; mapCtx.beginPath();
+    mapCtx.moveTo(p[0], p[1] - 4); mapCtx.lineTo(p[0] + 4, p[1]); mapCtx.lineTo(p[0], p[1] + 4); mapCtx.lineTo(p[0] - 4, p[1]); mapCtx.closePath(); mapCtx.fill();
+  }
+  for (const q of powerData) {
+    const p = place(q.x, q.z); if (!p) continue;
+    mapCtx.strokeStyle = '#' + POWERS[q.kind].color.toString(16).padStart(6, '0'); mapCtx.lineWidth = 2;
+    mapCtx.beginPath(); mapCtx.arc(p[0], p[1], 3.5, 0, Math.PI * 2); mapCtx.stroke();
+  }
+  mapCtx.restore();
+
+  // rim and north marker (north is world -z, rotated with the view)
+  mapCtx.strokeStyle = '#38bdf8'; mapCtx.lineWidth = 2;
+  mapCtx.beginPath(); mapCtx.arc(c, c, R, 0, Math.PI * 2); mapCtx.stroke();
+  const nx = c + sin * (R - 7), ny = c - cos * (R - 7);
+  mapCtx.fillStyle = '#f8fafc'; mapCtx.font = 'bold 10px system-ui, sans-serif';
+  mapCtx.textAlign = 'center'; mapCtx.textBaseline = 'middle';
+  mapCtx.fillText('N', nx, ny);
+
+  // player chevron at the centre
   mapCtx.fillStyle = '#38bdf8';
   mapCtx.beginPath();
-  mapCtx.moveTo(c, c - 7); mapCtx.lineTo(c + 5, c + 5); mapCtx.lineTo(c - 5, c + 5);
-  mapCtx.fill();
+  mapCtx.moveTo(c, c - 7); mapCtx.lineTo(c + 5, c + 5); mapCtx.lineTo(c, c + 2); mapCtx.lineTo(c - 5, c + 5);
+  mapCtx.closePath(); mapCtx.fill();
 }
 
 function frame(now) {
@@ -1169,6 +1242,13 @@ function frame(now) {
     vel.y -= g * dt;
     player.position.y += vel.y * dt;
     const gy = groundY(player.position.x, player.position.z);
+    {
+      const lift = Math.max(0, player.position.y - gy);
+      const sc = 0.9 * Math.max(0.45, 1 - lift * 0.12);
+      playerShadow.position.set(player.position.x, terrainH(player.position.x, player.position.z) + 0.05, player.position.z);
+      playerShadow.scale.set(sc, sc, 1);
+      playerShadow.material.opacity = 0.35 * Math.max(0.3, 1 - lift * 0.15);
+    }
     if (player.position.y <= gy) {
       player.position.y = gy;
       if (!onGround && vel.y < -6) sfx.land();
@@ -1261,6 +1341,9 @@ function frame(now) {
     }
   }
   const spin = settings.reduceMotion ? 0 : time;
+  syncGlow(goldData, goldGlow, null);
+  syncGlow(powerData, powerGlow, q => new THREE.Color(POWERS[q.kind].color));
+  goldGlow.material.size = powerGlow.material.size = 3.0 + (settings.reduceMotion ? 0 : 0.6 * Math.sin(performance.now() / 260));
   [[goldData, goldMesh], [powerData, powerMesh]].forEach(([list, mesh]) => {
     list.forEach((item, i) => {
       dummy.position.set(item.x, terrainH(item.x, item.z) + 1.1, item.z);
