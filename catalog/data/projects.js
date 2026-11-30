@@ -501,8 +501,21 @@ window.PROJECTS=[
 "cat": "The Collection",
 "local": true,
 "url": "../games/3dshell16/index.html",
-"desc": "Clone of 3dShell15 (Car) with a new, larger Clendenin, WV map built from five OpenStreetMap exports.",
+"desc": "Open-world driving sim with the Clendenin, WV map from OpenStreetMap, plus Haunted House X: 15 scary rooms joined by a hallway, VR ready.",
 "tech": "Single HTML file, three.js 0.160 (local vendor); keyboard controls",
+"accent": "200",
+"poster": null
+},
+{
+"id": "3dshell17",
+"name": "3dShell17 (OSM City)",
+"sub": "",
+"group": "local",
+"cat": "The Collection",
+"local": true,
+"url": "../games/3dshell17/index.html",
+"desc": "Drive or walk a real OpenStreetMap city, fully offline in one file. Touch stick and buttons, keyboard and gamepad.",
+"tech": "Single HTML file with baked world data, works offline; touch stick and buttons, keyboard, mouse and gamepad",
 "accent": "200",
 "poster": null
 },
