@@ -123,3 +123,4 @@
 106. Palette colour tints the white body parts; dark accents keep their colour
 107. Boundary wall is built in pieces that follow the terrain
 108. Labels say "characters" and "player character" instead of "shapes"
+109. V cycles five views: Follow, Top, Low (near the ground), Orbit (slowly circles the character) and First-person
