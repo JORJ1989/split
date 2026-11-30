@@ -170,20 +170,79 @@ composer.addPass(bloom);
 composer.addPass(new OutputPass());
 
 const ARENA = 380;                                     // half-size of the playable area (100x area at the same density)
-const ground = new THREE.Mesh(
-  new THREE.PlaneGeometry(ARENA * 2 + 40, ARENA * 2 + 40),
-  new THREE.MeshStandardMaterial({ color: 0x1f2d3d, roughness: 0.95 })
-);
-ground.rotation.x = -Math.PI / 2;
-ground.position.y = -0.02;                             // just below the grid
-ground.receiveShadow = true;
-scene.add(ground);
+// Painted terrain: flat inside the playable area (objects rest on y = 0), hills beyond it.
+const ENV_HALF = ARENA + 300;
+const envH = (x, z) => {
+  const e = Math.max(Math.abs(x), Math.abs(z)) - ARENA;
+  if (e <= 0) return 0;
+  const t = Math.min(1, e / 120), f = t * t * (3 - 2 * t);
+  return f * (Math.sin(x * 0.012 + 0.6) * Math.cos(z * 0.009 - 0.2) * 22 + Math.sin((x - z) * 0.02) * 8 + 10);
+};
+{
+  const geo = new THREE.PlaneGeometry(ENV_HALF * 2, ENV_HALF * 2, 170, 170);
+  geo.rotateX(-Math.PI / 2);
+  const pos = geo.attributes.position, cols = new Float32Array(pos.count * 3), c = new THREE.Color();
+  const grassA = new THREE.Color(0x27452c), grassB = new THREE.Color(0x3a5a36), dirt = new THREE.Color(0x4f4534), rock = new THREE.Color(0x4c5462);
+  for (let i = 0; i < pos.count; i++) {
+    const x = pos.getX(i), z = pos.getZ(i), h = envH(x, z);
+    pos.setY(i, h - 0.02);
+    const n = 0.5 + 0.5 * Math.sin(x * 0.11 + Math.cos(z * 0.09) * 2) * Math.cos(z * 0.13 + Math.sin(x * 0.07) * 2);
+    c.copy(grassA).lerp(grassB, n);
+    if (Math.max(Math.abs(x), Math.abs(z)) > ARENA) c.lerp(dirt, 0.25).lerp(rock, Math.min(1, h / 30) * 0.7);
+    cols.set([c.r, c.g, c.b], i * 3);
+  }
+  geo.setAttribute('color', new THREE.Float32BufferAttribute(cols, 3));
+  geo.computeVertexNormals();
+  const ground = new THREE.Mesh(geo, new THREE.MeshStandardMaterial({ vertexColors: true, roughness: 0.95 }));
+  ground.receiveShadow = true;
+  scene.add(ground);
+}
 
-const grid = new THREE.GridHelper(ARENA * 2, (ARENA * 2) / 10, 0x3a6df0, 0x2a3a55);
-grid.position.y = 0;                                   // objects rest on y = 0
-grid.material.transparent = true;
-grid.material.opacity = 0.8;
-scene.add(grid);
+// Characters: unit-height figures centred on the origin (feet at -0.5), so the existing
+// position and crouch maths still put the feet on the ground.
+function figure(parts, scale = 1) {
+  const pos = [], nor = [], col = [];
+  const m = new THREE.Matrix4(), nm = new THREE.Matrix3(), v = new THREE.Vector3(), c = new THREE.Color();
+  for (const p of parts) {
+    const g = p.g.toNonIndexed();
+    m.compose(new THREE.Vector3(p.x, p.y, p.z), new THREE.Quaternion(), new THREE.Vector3(1, 1, 1));
+    nm.getNormalMatrix(m);
+    const P = g.attributes.position, N = g.attributes.normal;
+    c.setHex(p.c);
+    for (let i = 0; i < P.count; i++) {
+      v.fromBufferAttribute(P, i).applyMatrix4(m); pos.push(v.x, v.y, v.z);
+      v.fromBufferAttribute(N, i).applyMatrix3(nm).normalize(); nor.push(v.x, v.y, v.z);
+      col.push(c.r, c.g, c.b);
+    }
+    g.dispose();
+  }
+  const geo = new THREE.BufferGeometry();
+  geo.setAttribute('position', new THREE.Float32BufferAttribute(pos, 3));
+  geo.setAttribute('normal', new THREE.Float32BufferAttribute(nor, 3));
+  geo.setAttribute('color', new THREE.Float32BufferAttribute(col, 3));
+  geo.computeBoundingBox();
+  const bb = geo.boundingBox, k = 1 / (bb.max.y - bb.min.y);
+  geo.translate(-(bb.min.x + bb.max.x) / 2, -(bb.min.y + bb.max.y) / 2, -(bb.min.z + bb.max.z) / 2);  // centre on origin
+  geo.scale(k * scale, k * scale, k * scale);
+  geo.computeBoundingSphere();
+  return geo;
+}
+const FB = (w, h, d, x, y, z, c = 0xffffff) => ({ g: new THREE.BoxGeometry(w, h, d), x, y, z, c });
+const FS = (r, x, y, z, c = 0xffffff) => ({ g: new THREE.SphereGeometry(r, 12, 8), x, y, z, c });
+const FC = (r, h, x, y, z, c = 0xffffff) => ({ g: new THREE.CylinderGeometry(r, r, h, 10), x, y, z, c });
+const EXPLORER_GEO = figure([
+  FC(0.11, 0.6, -0.13, -0.2, 0, 0x2b3445), FC(0.11, 0.6, 0.13, -0.2, 0, 0x2b3445),
+  FB(0.46, 0.45, 0.28, 0, 0.0, 0, 0xffffff), FC(0.08, 0.45, -0.31, 0.0, 0, 0xffffff), FC(0.08, 0.45, 0.31, 0.0, 0, 0xffffff),
+  FS(0.19, 0, 0.38, 0, 0xf2c9a0), FB(0.42, 0.12, 0.38, 0, 0.5, 0, 0x3a2a1e), FB(0.18, 0.06, 0.06, 0, 0.42, 0.2, 0x6aa8ff),
+  FS(0.03, -0.07, 0.4, 0.17, 0x111111), FS(0.03, 0.07, 0.4, 0.17, 0x111111),
+]);
+// Obstacles: robot characters, tinted by their palette colour (white parts take the tint).
+const ROBOT_GEO = figure([
+  FB(0.7, 0.7, 0.5, 0, -0.15, 0), FB(0.5, 0.42, 0.42, 0, 0.3, 0),
+  FB(0.36, 0.1, 0.02, 0, 0.33, 0.22, 0x7ff7ff), FC(0.02, 0.25, 0, 0.65, 0, 0x333333), FS(0.05, 0, 0.79, 0, 0xff3344),
+  FB(0.14, 0.4, 0.14, -0.28, -0.65, 0, 0x444444), FB(0.14, 0.4, 0.14, 0.28, -0.65, 0, 0x444444),
+], 1.5);   // same 1.5 size as the old obstacle cubes
+
 
 const OBS_HALF = 0.75;
 const ORB_RADIUS = 0.35;
@@ -197,8 +256,8 @@ const LOD_DISTANCE_SQ = 150 * 150;                     // distant orbs stop bobb
 // Player
 // =====================================================================
 const player = new THREE.Mesh(
-  new THREE.BoxGeometry(1, 1, 1),
-  new THREE.MeshStandardMaterial({ color: 0x4ee38a, roughness: 0.4, metalness: 0.1 })
+  EXPLORER_GEO,
+  new THREE.MeshStandardMaterial({ vertexColors: true, roughness: 0.4, metalness: 0.1 })
 );
 player.castShadow = true;
 scene.add(player);
@@ -232,8 +291,8 @@ orbMesh.castShadow = false;
 scene.add(orbMesh);
 
 const obsGeo = new THREE.BoxGeometry(1.5, 1.5, 1.5);
-const obsMat = new THREE.MeshStandardMaterial({ color: 0xffffff, roughness: 0.6 });
-const obsMesh = new THREE.InstancedMesh(obsGeo, obsMat, OBS_COUNT);
+const obsMat = new THREE.MeshStandardMaterial({ vertexColors: true, color: 0xffffff, roughness: 0.6 });
+const obsMesh = new THREE.InstancedMesh(ROBOT_GEO, obsMat, OBS_COUNT);
 obsMesh.instanceMatrix.setUsage(THREE.DynamicDrawUsage);
 obsMesh.castShadow = true;
 obsMesh.receiveShadow = true;
