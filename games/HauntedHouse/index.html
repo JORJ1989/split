@@ -228,7 +228,7 @@ class Area{
  trig(x,z,r,n,rep){this.trigs.push({x,z,r,n,rep:!!rep,done:false})}
  int(o,label,fn,o2){const r={o,label,fn,on:true,once:o2&&o2.once!==false};o.userData.int=r;this.ints.push(r);return r}
  tick(fn){this.ups.push(fn)}
- relic(name,mesh,x,y,z,after,note){const g=new THREE.Group();g.add(mesh);const gl=glow(0xffe0a0,.7,.55);g.add(gl);g.position.set(x,y,z);this.g.add(g);const a=this,by=y,ph=R()*6;
+ relic(name,mesh,x,y,z,after,note){const g=new THREE.Group();g.add(mesh);const halo=mesh.clone(true);halo.position.set(0,0,0);halo.rotation.set(0,0,0);halo.scale.set(1.28,1.28,1.28);halo.traverse(n=>{if(n.isMesh)n.material=HALO_M});mesh.add(halo);const gl=glow(0xffffff,.9,.5);g.add(gl);g.position.set(x,y,z);this.g.add(g);const a=this,by=y,ph=R()*6;
   this.tick((dt,t)=>{if(!g.parent)return;g.position.y=by+Math.sin(t*1.6+ph)*.03;mesh.rotation.y+=dt*.8;gl.material.opacity=.45+.2*Math.sin(t*3+ph)});
   const r=this.int(g,()=>'Take the '+name,()=>{if(r.taken)return;r.taken=true;r.on=false;this.g.remove(g);this.items++;snd('pick',null);say('Relic found: '+name+(note?' — '+note:''),3.6);topHud();G.hudDirty=true;if(after)this.fire(after);
    if(this.items>=this.need)after2(this)});return r}
@@ -281,8 +281,34 @@ function applyEnv(c,fog,ambI,ambC){scene.background.setHex(c);scene.fog.color.se
 function enterHall(from){G.busy=true;fadeTo(1,.5,()=>{const prev=G.area;if(prev&&prev!==HALL)prev.dispose();setCtx(HALL);G.mode='hall';showOnly(HALL);applyEnv(0x040304,.09,.5,0x302830);HALL.lm=1;AU.drone(44);
   if(from!==undefined&&from>=0){const z=HALL.doorZ(from),side=HALL.doorSide(from);teleport(0,z,side<0?-PI/2:PI/2)}else teleport(0,3.2,0);HALL.refresh();G.cur=-1;G.fear*=.4;topHud();
   fadeTo(0,1.2,()=>{G.busy=false;if(from===undefined||from<0)say('Fifteen doors. Each one opens only after the one before it.',4.5);if(nDone()===15&&G.mode==='hall')showWin()})})}
+/* ---------- room dressing (added to every level) and collectible outlines ---------- */
+const COBM=new THREE.MeshBasicMaterial({map:T(128,128,(x,w,h)=>{x.strokeStyle='rgba(225,225,215,.55)';x.lineWidth=1.2;const N=9;for(let i=0;i<N;i++){const a=i/N*PI/2;x.beginPath();x.moveTo(0,0);x.lineTo(Math.cos(a)*w,Math.sin(a)*h);x.stroke()}for(let r=20;r<130;r+=22){x.beginPath();x.arc(0,0,r,0,PI/2);x.stroke()}}),transparent:true,depthWrite:false,side:THREE.DoubleSide});
+const HALO_M=new THREE.MeshBasicMaterial({color:0xffffff,side:THREE.BackSide,transparent:true,opacity:.92,fog:false,depthWrite:false});
+function dress(a){
+ const W=a.W,D=a.D,H=a.H,N=130;
+ const ok=(x,z)=>Math.abs(x)<W/2-.5&&Math.abs(z)<D/2-.5&&Math.hypot(x-a.spawn[0],z-a.spawn[2])>2.4;
+ const spot=()=>{for(let t=0;t<12;t++){const x=rr(-W/2,W/2),z=rr(-D/2,D/2);if(ok(x,z))return [x,z]}return null};
+ const add=(m,x,y,z)=>{m.position.set(x,y,z);a.g.add(m);return m};
+ const CL=[LM(0x2a2018),LM(0x1a1410),LM(0x3a3024),LM(0x4a3828),LM(0x2b2630)];
+ const BONE=LM(0x8a7a62),PAPER=LM(0xd8d0b8),GREEN=BM(0x203020,.8),AMBER=BM(0x7a4a20,.7),WET=BM(0x000000,.35),DUST=BM(0xd8d0c0,.35);
+ for(let i=0;i<N;i++){const p=spot();if(!p)continue;const [x,z]=p,r=R(),ry=rr(0,PI);
+  if(r<.30){const m=bx(rr(.08,.3),rr(.03,.12),rr(.08,.3),pick(CL),0,0,0);m.rotation.y=ry;add(m,x,0,z)}
+  else if(r<.42){const b=cy(.012,rr(.2,.5),BONE,0,0,0);b.rotation.set(0,ry,PI/2);add(b,x,.012,z)}
+  else if(r<.62){const pm=pl(rr(.1,.2),rr(.08,.16),PAPER);pm.rotation.set(-PI/2,0,ry);add(pm,x,.004,z)}
+  else if(r<.72){const w=pl(rr(.5,1.2),rr(.5,1.2),WET);w.rotation.set(-PI/2,0,0);add(w,x,.002,z)}
+  else if(r<.82){const h=rr(.1,.22);add(cy(rr(.03,.05),h,R()<.5?GREEN:AMBER,0,0,0),x,h/2,z)}
+  else if(r<.92){add(sp(rr(.05,.12),CL[1],0,0,0,1,.5,1),x,.03,z)}
+  else {const g=new THREE.Group();g.add(bx(.25,.02,.2,CL[2],0,0,0));g.add(bx(.04,.1,.04,CL[0],.1,.06,.05));g.rotation.y=ry;add(g,x,0,z)}
+ }
+ // cobwebs in the upper corners
+ for(const sx of [-1,1])for(const sz of [-1,1]){if(R()<.75)continue;const c=pl(1.4,1.4,COBM);c.position.set(sx*(W/2-.02),H-.7,sz*(D/2-.7));c.rotation.y=sx>0?-PI/2:PI/2;a.g.add(c)}
+ // hanging cords with a weight at the end
+ for(let k=0;k<4;k++){const p=spot();if(!p)continue;const L=rr(.3,Math.max(.4,H-2.2));add(cy(.004,L,LM(0x1a1a18),0,0,0),p[0],H-L/2,p[1]);add(sp(.05,CL[1],0,0,0),p[0],H-L-.05,p[1])}
+ // drifting dust motes
+ for(let k=0;k<26;k++){const p=spot();if(!p)continue;add(sp(.015,DUST,0,0,0),p[0],rr(.4,H-.4),p[1])}
+}
 function enterLevel(i){if(!unlocked(i)||G.busy)return;G.busy=true;AU.init();snd('creak');fadeTo(1,.7,()=>{const a=new Area(LV[i],i);const prev=G.area;if(prev&&prev!==HALL)prev.dispose();CTX=a;G.cur=i;SAVE.cur=i;saveP();
-  const def=LV[i];a.need=def.need||3;def.b(a);a.setDoorOnce&&0;if(!a.door)a.setDoor();setCtx(a);G.mode='level';showOnly(a);applyEnv(def.bg||0x020202,def.fog||.1,def.amb===undefined?.3:def.amb,def.ambC);for(const l of a.lt)LP[l.i].visible=true;
+  const def=LV[i];a.need=def.need||3;def.b(a);dress(a);a.setDoorOnce&&0;if(!a.door)a.setDoor();setCtx(a);G.mode='level';showOnly(a);applyEnv(def.bg||0x020202,def.fog||.1,def.amb===undefined?.3:def.amb,def.ambC);for(const l of a.lt)LP[l.i].visible=true;
   if(a.lt.length){for(const l of a.lt){LP[l.i].position.set(l.x,l.y,l.z)}}for(let k=0;k<4;k++)if(!a.lt.some(l=>l.i===k))LP[k].intensity=0;
   teleport(a.spawn[0],a.spawn[2],0);AU.drone(def.drone||50);topHud();G.hudDirty=true;
   fadeTo(0,1.4,()=>{G.busy=false;say(def.n+' — '+(def.obj||'Find the relics.'),4.5);after(1.8,()=>{if(a.door){slamDoor(a)}})})})}
