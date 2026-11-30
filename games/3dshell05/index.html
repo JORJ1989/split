@@ -62,7 +62,7 @@
     <p class="hint">
       Move: WASD / arrows / left stick · Jump: Space / A · Sprint: Shift / L3 · Crouch: Ctrl or C / B<br>
       Orbit: right-drag / right stick · Zoom: wheel · Place: left-click (drag to lay a line) / RT · Remove: right-click<br>
-      Shape: 1–4 / RB · Rotate: Q, E, R / LB · Undo: Z / Y · Recenter camera: F · Pause: Esc, P / Start
+      Character: 1–4 / RB · Rotate: Q, E, R / LB · Undo: Z / Y · Recenter camera: F · Pause: Esc, P / Start
     </p>
   </div>
 </div>
@@ -82,7 +82,7 @@ const DEFAULT_KEYS = {
 const S = {
   sens: 2.2, invert: false, invertX: false, dead: 0.15, smooth: 0.15, sprint: 1.8, fov: 70,
   toggleCrouch: false, pauseOnBlur: true, debug: false,
-  pr: Math.min(devicePixelRatio, 2), shadowSize: 2048, exposure: 1, showGrid: true, fog: true,
+  pr: Math.min(devicePixelRatio, 2), shadowSize: 2048, exposure: 1, showGrid: false, fog: true,
   keys: null,
 };
 try { Object.assign(S, JSON.parse(localStorage.getItem('xii-settings') || '{}')); } catch (e) {}
@@ -120,19 +120,40 @@ sun.shadow.camera.updateProjectionMatrix();
 scene.add(sun, sun.target);
 
 // ---------- grid & ground (rebuilt when the grid grows) ----------
-let GRID = 40;             // half-size in cells; each cell is 1 unit
-const groundMat = new THREE.MeshStandardMaterial({ color: 0x161b26 });
+let GRID = 40;             // half-size of the build area in cells; each cell is 1 unit
+const ENV_MARGIN = 220;    // land beyond the build area: flat inside, hills outside
+const groundMat = new THREE.MeshStandardMaterial({ vertexColors: true, roughness: 1 });
 let ground = null, gridHelper = null;
+function envH(x, z) {
+  const e = Math.max(Math.abs(x), Math.abs(z)) - GRID;
+  if (e <= 0) return 0;
+  const t = Math.min(1, e / 90), f = t * t * (3 - 2 * t);
+  return f * (Math.sin(x * 0.02 + 0.6) * Math.cos(z * 0.017 - 0.2) * 14 + Math.sin((x - z) * 0.03) * 5 + 6);
+}
 function buildGround() {
   if (ground) { scene.remove(ground); ground.geometry.dispose(); }
   if (gridHelper) { scene.remove(gridHelper); gridHelper.geometry.dispose(); gridHelper.material.dispose(); }
-  ground = new THREE.Mesh(new THREE.PlaneGeometry(GRID * 2, GRID * 2), groundMat);
-  ground.rotation.x = -Math.PI / 2;
-  ground.position.y = -0.01;          // ground sits just below the grid
+  // One painted terrain covers the build area and the land around it. Inside the build area it is flat,
+  // so placement and the ray march are unchanged; outside, it rises into hills.
+  const half = GRID + ENV_MARGIN, segs = Math.min(180, Math.ceil(half * 2 / 3));
+  const geo = new THREE.PlaneGeometry(half * 2, half * 2, segs, segs);
+  geo.rotateX(-Math.PI / 2);
+  const pos = geo.attributes.position, cols = new Float32Array(pos.count * 3), c = new THREE.Color();
+  const grassA = new THREE.Color(0x3e6a3c), grassB = new THREE.Color(0x56803e), dirt = new THREE.Color(0x6e5c40), rock = new THREE.Color(0x626a76);
+  for (let i = 0; i < pos.count; i++) {
+    const x = pos.getX(i), z = pos.getZ(i), h = envH(x, z);
+    pos.setY(i, h - 0.01);
+    const n = 0.5 + 0.5 * Math.sin(x * 0.11 + Math.cos(z * 0.09) * 2) * Math.cos(z * 0.13 + Math.sin(x * 0.07) * 2);
+    c.copy(grassA).lerp(grassB, n);
+    if (Math.max(Math.abs(x), Math.abs(z)) > GRID) c.lerp(dirt, 0.25).lerp(rock, Math.min(1, h / 18) * 0.7);
+    cols.set([c.r, c.g, c.b], i * 3);
+  }
+  geo.setAttribute('color', new THREE.Float32BufferAttribute(cols, 3));
+  geo.computeVertexNormals();
+  ground = new THREE.Mesh(geo, groundMat);
   ground.receiveShadow = true;
   scene.add(ground);
-  // Grid lines sit slightly above the ground and do not write depth,
-  // so they never hide or cut into objects standing on it.
+  // Optional grid lines over the build area (off by default; the checkbox turns them on)
   gridHelper = new THREE.GridHelper(GRID * 2, GRID * 2, 0x5a6785, 0x2a3346);
   gridHelper.position.y = 0.005;
   gridHelper.material.transparent = true;
@@ -143,21 +164,77 @@ function buildGround() {
 buildGround();
 
 // ---------- shapes & instanced rendering ----------
-// Shapes are unit-height and centred on their origin, so a scale of 1 and a
-// position of base + 0.5 put the bottom exactly on the block's base.
-const SHAPES = ['box', 'sphere', 'cylinder', 'cone'];
-const GEOS = {
-  box: new THREE.BoxGeometry(1, 1, 1),
-  sphere: new THREE.SphereGeometry(0.5, 20, 14),
-  cylinder: new THREE.CylinderGeometry(0.5, 0.5, 1, 20),
-  cone: new THREE.ConeGeometry(0.5, 1, 20),
+// Characters are unit-height figures with feet on y = -0.5 (so position base + 0.5 puts the feet on the
+// block's base, as before) and a footprint of about one cell. Built from merged primitives, vertex-coloured.
+const SHAPES = ['person', 'robot', 'owl', 'cat'];
+function figure(parts) {
+  const pos = [], nor = [], col = [];
+  const m = new THREE.Matrix4(), nm = new THREE.Matrix3(), v = new THREE.Vector3(), c = new THREE.Color();
+  for (const p of parts) {
+    const g = p.g.toNonIndexed();
+    m.compose(new THREE.Vector3(p.x, p.y, p.z), new THREE.Quaternion(), new THREE.Vector3(p.sx ?? 1, p.sy ?? 1, p.sz ?? 1));
+    nm.getNormalMatrix(m);
+    const P = g.attributes.position, N = g.attributes.normal;
+    c.setHex(p.c);
+    for (let i = 0; i < P.count; i++) {
+      v.fromBufferAttribute(P, i).applyMatrix4(m); pos.push(v.x, v.y, v.z);
+      v.fromBufferAttribute(N, i).applyMatrix3(nm).normalize(); nor.push(v.x, v.y, v.z);
+      col.push(c.r, c.g, c.b);
+    }
+    g.dispose();
+  }
+  const geo = new THREE.BufferGeometry();
+  geo.setAttribute('position', new THREE.Float32BufferAttribute(pos, 3));
+  geo.setAttribute('normal', new THREE.Float32BufferAttribute(nor, 3));
+  geo.setAttribute('color', new THREE.Float32BufferAttribute(col, 3));
+  geo.computeBoundingBox();
+  const bb = geo.boundingBox, h = bb.max.y - bb.min.y;
+  const k = 1 / h;                                             // unit height
+  geo.translate(-(bb.min.x + bb.max.x) / 2, -bb.min.y, -(bb.min.z + bb.max.z) / 2);
+  geo.scale(k, k, k);
+  geo.translate(0, -0.5, 0);
+  geo.computeBoundingSphere();
+  return geo;
+}
+const FP = {
+  box: (w, h, d, x, y, z, c = 0xffffff) => ({ g: new THREE.BoxGeometry(w, h, d), x, y, z, c }),
+  sph: (r, x, y, z, c = 0xffffff, sx = 1, sy = 1, sz = 1) => ({ g: new THREE.SphereGeometry(r, 12, 8), x, y, z, c, sx, sy, sz }),
+  cyl: (r, h, x, y, z, c = 0xffffff) => ({ g: new THREE.CylinderGeometry(r, r, h, 10), x, y, z, c }),
+  cone: (r, h, x, y, z, c = 0xffffff) => ({ g: new THREE.ConeGeometry(r, h, 10), x, y, z, c }),
 };
-const instMat = new THREE.MeshStandardMaterial({ roughness: 0.6 });
+const GEOS = {
+  person: figure([
+    FP.cyl(0.11, 0.7, -0.14, -0.45, 0, 0x2b3445), FP.cyl(0.11, 0.7, 0.14, -0.45, 0, 0x2b3445),
+    FP.box(0.44, 0.5, 0.26, 0, 0.15, 0, 0xffb347), FP.cyl(0.07, 0.5, -0.3, 0.15, 0, 0xffb347), FP.cyl(0.07, 0.5, 0.3, 0.15, 0, 0xffb347),
+    FP.sph(0.18, 0, 0.58, 0, 0xf2c9a0), FP.box(0.4, 0.1, 0.36, 0, 0.7, 0, 0x3a2a1e),
+    FP.sph(0.03, -0.07, 0.6, 0.16, 0x111111), FP.sph(0.03, 0.07, 0.6, 0.16, 0x111111),
+  ]),
+  robot: figure([
+    FP.box(0.7, 0.7, 0.5, 0, 0.0, 0, 0xffffff), FP.box(0.5, 0.42, 0.42, 0, 0.55, 0, 0xffffff),
+    FP.box(0.36, 0.1, 0.02, 0, 0.58, 0.22, 0x7ff7ff), FP.cyl(0.02, 0.25, 0, 0.9, 0, 0x333333), FP.sph(0.05, 0, 1.04, 0, 0xff3344),
+    FP.box(0.14, 0.4, 0.14, -0.28, -0.4, 0, 0x444444), FP.box(0.14, 0.4, 0.14, 0.28, -0.4, 0, 0x444444),
+  ]),
+  owl: figure([
+    FP.sph(0.42, 0, 0.0, 0, 0xffffff, 1, 1.2, 0.95), FP.sph(0.3, 0, 0.45, 0.1, 0xffffff),
+    FP.sph(0.14, -0.14, 0.48, 0.26, 0xffffff, 1, 1, 0.5), FP.sph(0.14, 0.14, 0.48, 0.26, 0xffffff, 1, 1, 0.5),
+    FP.sph(0.07, -0.14, 0.48, 0.32, 0x101010), FP.sph(0.07, 0.14, 0.48, 0.32, 0x101010),
+    FP.cone(0.06, 0.14, 0, 0.4, 0.34, 0xe0b040), FP.box(0.1, 0.36, 0.42, -0.4, -0.05, 0, 0xffffff), FP.box(0.1, 0.36, 0.42, 0.4, -0.05, 0, 0xffffff),
+  ]),
+  cat: figure([
+    FP.box(0.5, 0.45, 0.85, 0, -0.1, 0, 0xffffff), FP.sph(0.3, 0, 0.2, 0.45, 0xffffff),
+    FP.cone(0.1, 0.24, -0.14, 0.44, 0.45, 0xffffff), FP.cone(0.1, 0.24, 0.14, 0.44, 0.45, 0xffffff),
+    FP.sph(0.05, -0.1, 0.24, 0.72, 0x7ff7ff), FP.sph(0.05, 0.1, 0.24, 0.72, 0x7ff7ff),
+    FP.cyl(0.05, 0.8, 0, -0.1, -0.6, 0xffffff),
+    FP.box(0.14, 0.34, 0.14, -0.15, -0.5, 0.28, 0x222222), FP.box(0.14, 0.34, 0.14, 0.15, -0.5, 0.28, 0x222222),
+    FP.box(0.14, 0.34, 0.14, -0.15, -0.5, -0.28, 0x222222), FP.box(0.14, 0.34, 0.14, 0.15, -0.5, -0.28, 0x222222),
+  ]),
+};
+const instMat = new THREE.MeshStandardMaterial({ vertexColors: true, roughness: 0.6 });
 const inst = SHAPES.map(() => null);   // one InstancedMesh per shape = one draw call per shape
 let shapeIdx = 0;
 let rot = 0;
 
-const ghost = new THREE.Mesh(GEOS.box, new THREE.MeshBasicMaterial({ color: 0x44ff88, transparent: true, opacity: 0.35, depthWrite: false }));
+const ghost = new THREE.Mesh(GEOS.person, new THREE.MeshBasicMaterial({ color: 0x44ff88, transparent: true, opacity: 0.35, depthWrite: false }));
 ghost.visible = false;
 scene.add(ghost);
 
@@ -661,7 +738,7 @@ let frames = 0, fpsAcc = 0, fps = 0, hudAcc = 0;
 function updateText() {
   const deg = ((Math.round(rot * 180 / Math.PI) % 360) + 360) % 360;
   $('hud').innerHTML =
-    `XIi · Shape: <b>${SHAPES[shapeIdx]}</b> · Rotation: ${deg}° · Objects: ${blockSet.size.toLocaleString()}<br>` +
+    `XIi · Character: <b>${SHAPES[shapeIdx]}</b> · Rotation: ${deg}° · Objects: ${blockSet.size.toLocaleString()}<br>` +
     (target ? `Cell: ${target.ix}, ${target.iz} · ${target.valid ? 'valid' : 'blocked'}<br>` : '') +
     `Esc/P pause · Left-click place · Right-click remove · Z undo`;
   if (S.debug) {
