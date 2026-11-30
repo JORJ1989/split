@@ -111,7 +111,7 @@
 <div id="stick"><div></div></div>
 <div id="tbuttons">
   <button data-key="Space" data-mode="drive">Brake</button><button data-key="KeyH" data-mode="drive">Horn</button>
-  <button data-tap="action" data-mode="drive walk">Door</button><button data-tap="reset" data-mode="drive walk">Reset</button>
+  <button data-tap="action" data-mode="drive walk">Door</button><button data-tap="reset" data-mode="drive walk">Reset</button><button data-tap="job" data-mode="drive walk">Job</button>
   <button data-key="ShiftLeft" data-mode="walk">Run</button>
   <button data-key="KeyE" data-mode="fly">Up</button><button data-key="KeyQ" data-mode="fly">Down</button>
 </div>
@@ -2184,7 +2184,7 @@ async function startViewer(host, ui) {
       b.addEventListener('pointerdown', (e) => { e.preventDefault(); b.setPointerCapture(e.pointerId); keys.add(code); b.classList.add('on'); });
       for (const type of ['pointerup', 'pointercancel', 'lostpointercapture']) b.addEventListener(type, () => { keys.delete(code); b.classList.remove('on'); });
     } else {
-      b.addEventListener('click', () => { if (b.dataset.tap === 'action') enterExit(); else if (b.dataset.tap === 'reset') game.reset(); });
+      b.addEventListener('click', () => { if (b.dataset.tap === 'action') enterExit(); else if (b.dataset.tap === 'reset') game.reset(); else if (b.dataset.tap === 'job') game.takeJob(); });
     }
   }
   const pad = new PadReader();
