@@ -530,7 +530,20 @@ window.PROJECTS=[
 "tech": "Single HTML file, three.js r128 (local vendor); keyboard, mouse and touch",
 "accent": "200",
 "poster": null
+},{
+"id": "3dshell19",
+"name": "3dShell19 (OSM City 2)",
+"sub": "",
+"group": "local",
+"cat": "The Collection",
+"local": true,
+"url": "../games/3dshell19/index.html",
+"desc": "Drive or walk a second real OpenStreetMap town (Elk River Road area), fully offline in one file. Touch stick and buttons, keyboard and gamepad.",
+"tech": "Single HTML file with baked world data, no external dependencies; works offline; touch, keyboard, mouse and gamepad",
+"accent": "200",
+"poster": null
 },
+
 
 {
 "id": "htmlgames",
