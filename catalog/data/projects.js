@@ -501,7 +501,7 @@ window.PROJECTS=[
 "cat": "The Collection",
 "local": true,
 "url": "../games/3dshell16/index.html",
-"desc": "Blank-map clone of 3dShell15 (Car): the vehicles, objects and systems are kept, with the Clendenin map data cleared for a rebuild.",
+"desc": "Clone of 3dShell15 (Car) with a new, larger Clendenin, WV map built from five OpenStreetMap exports.",
 "tech": "Single HTML file, three.js 0.160 (local vendor); keyboard controls",
 "accent": "200",
 "poster": null
