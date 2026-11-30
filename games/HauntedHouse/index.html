@@ -63,7 +63,7 @@ button[disabled]{opacity:.4;pointer-events:none}
 <div class="row"><label>Pause</label><span>Esc / Start</span></div>
 <div class="row"><label>VR</label><span>Left stick move, right stick turn, trigger use, grip flashlight</span></div>
 <p class="hint">In every room, find three relics to unlock the door you came in by, then walk the hallway to the next.</p><button id="bHelpB">Back</button></div></div>
-<div class="scr" id="sPause"><div class="pn"><h2>Paused</h2><button id="bRes">Resume</button><button id="bHall">Return to hallway</button><button id="bKeysP">All keys: On</button><button id="bPset">Settings</button><button id="bQuit">Quit to title</button></div></div>
+<div class="scr" id="sPause"><div class="pn"><h2>Paused</h2><button id="bRes">Resume</button><button id="bHall">Return to hallway</button><button id="bKeysP">All keys: On</button><button id="bSelP">Choose a room</button><button id="bPset">Settings</button><button id="bQuit">Quit to title</button></div></div>
 <div class="scr" id="sWin"><div class="pn"><h1>YOU <i>ESCAPED</i></h1><p class="sub" id="winTxt"></p><button id="bWinB">Back to title</button></div></div>
 <button id="vrb">Enter VR</button>
 <script src="../vendor/three.min.js"></script>
@@ -1748,7 +1748,8 @@ LV.push({n:'The Pharmacy',sub:'Every bottle is labelled with a name',obj:'Find t
 }});
 function start(fresh){if(fresh){SAVE={done:[],best:{},cur:0};saveP()}hideAll();startPlay(()=>enterHall(-1))}
 $('bCont').onclick=()=>start(false);$('bNew').onclick=()=>{if(nDone()===0||confirm('Erase progress and start over?'))start(true)};
-$('bSel').onclick=()=>{buildSelect();show('sSel')};$('bSelB').onclick=()=>show('sTitle');$('bSet').onclick=()=>{buildSettings();G.from='sTitle';show('sSet')};
+$('bSelP').onclick=()=>{buildSelect();G.from='sPause';show('sSel')};
+$('bSel').onclick=()=>{buildSelect();G.from='sTitle';show('sSel')};$('bSelB').onclick=()=>show(G.from==='sPause'?'sPause':'sTitle');$('bSet').onclick=()=>{buildSettings();G.from='sTitle';show('sSet')};
 $('bSetB').onclick=()=>show(G.from||'sTitle');$('bHelp').onclick=()=>show('sHelp');$('bHelpB').onclick=()=>show('sTitle');
 keysLabel();$('bKeys').onclick=tglKeys;$('bKeysP').onclick=tglKeys;
 $('bRes').onclick=()=>togglePause();$('bPset').onclick=()=>{buildSettings();G.from='sPause';show('sSet')};$('bHall').onclick=()=>{hideAll();G.paused=false;if(G.mode==='level'&&G.area){G.area.open=true;SAVE.cur=G.cur;enterHall(G.cur)}};
