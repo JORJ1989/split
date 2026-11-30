@@ -222,36 +222,42 @@ scene.add(sky);
   scene.add(new THREE.Points(g, new THREE.PointsMaterial({ color: 0xffffff, size: 1.6, sizeAttenuation: false, fog: false })));
 }
 
-// Ground with a tiling texture
-const tileCanvas = document.createElement('canvas');
-tileCanvas.width = tileCanvas.height = 128;
-{
-  const cx = tileCanvas.getContext('2d');
-  cx.fillStyle = '#1d2b3a';
-  cx.fillRect(0, 0, 128, 128);
-  cx.strokeStyle = '#2a4057';
-  cx.lineWidth = 3;
-  cx.strokeRect(1.5, 1.5, 125, 125);
+// ================= Environment: painted ground, hills and scenery =================
+// The playable floor (inside ARENA) stays flat so collisions are unchanged. Beyond the arena the
+// land rises into hills, with trees and rocks on them. Colours come from vertex colours, not a grid.
+function edgeDist(x, z) { return Math.max(Math.abs(x), Math.abs(z)); }
+function outsideH(x, z) {
+  const t = Math.min(1, Math.max(0, (edgeDist(x, z) - ARENA) / 70));
+  const f = t * t * (3 - 2 * t);
+  return f * (Math.sin(x * 0.012 + 0.7) * Math.cos(z * 0.010 - 0.3) * 16 + Math.sin((x - z) * 0.02) * 6 + 8);
 }
-const tileTex = new THREE.CanvasTexture(tileCanvas);
-tileTex.wrapS = tileTex.wrapT = THREE.RepeatWrapping;
-tileTex.repeat.set(ARENA * 2 / 4, ARENA * 2 / 4);          // one tile every 4 units
-tileTex.colorSpace = THREE.SRGBColorSpace;
-tileTex.anisotropy = MAX_ANISO;
-
-const ground = new THREE.Mesh(
-  new THREE.PlaneGeometry(ARENA * 2, ARENA * 2),
-  new THREE.MeshStandardMaterial({ map: tileTex, roughness: 1 })
-);
-ground.rotation.x = -Math.PI / 2;
-ground.position.y = -0.02;
-ground.receiveShadow = true;
-scene.add(ground);
-
-const grid = new THREE.GridHelper(ARENA * 2, ARENA / 2, 0x3a5a7a, 0x26384d);
-grid.position.y = 0.01;
-scene.add(grid);
-
+function groundNoise(x, z) { return 0.5 + 0.5 * Math.sin(x * 0.13 + Math.cos(z * 0.09) * 2) * Math.cos(z * 0.11 + Math.sin(x * 0.07) * 2); }
+{
+  const HALF_WORLD = ARENA + 500, SEG = 220;
+  const geo = new THREE.PlaneGeometry(HALF_WORLD * 2, HALF_WORLD * 2, SEG, SEG);
+  geo.rotateX(-Math.PI / 2);
+  const pos = geo.attributes.position, cols = new Float32Array(pos.count * 3), c = new THREE.Color();
+  const grassA = new THREE.Color(0x3d6b3a), grassB = new THREE.Color(0x58803f), dirt = new THREE.Color(0x6b5a3e);
+  const stone = new THREE.Color(0x5f6672), moss = new THREE.Color(0x3a4a3a);
+  for (let i = 0; i < pos.count; i++) {
+    const x = pos.getX(i), z = pos.getZ(i);
+    const h = edgeDist(x, z) > ARENA ? outsideH(x, z) : 0;
+    pos.setY(i, h - 0.02);
+    const n = groundNoise(x, z);
+    c.copy(grassA).lerp(grassB, n);
+    if (n > 0.82) c.lerp(dirt, 0.6);                              // worn dirt patches
+    if (edgeDist(x, z) > ARENA) {                                  // outside: rock and moss on the hills
+      const t = Math.min(1, (edgeDist(x, z) - ARENA) / 60);
+      c.lerp(stone, t * 0.75).lerp(moss, t * 0.3 * n);
+    }
+    cols.set([c.r, c.g, c.b], i * 3);
+  }
+  geo.setAttribute('color', new THREE.Float32BufferAttribute(cols, 3));
+  geo.computeVertexNormals();
+  const ground = new THREE.Mesh(geo, new THREE.MeshStandardMaterial({ vertexColors: true, roughness: 1 }));
+  ground.receiveShadow = true;
+  scene.add(ground);
+}
 // ================= Seeded random (same layout every load) =================
 let seed = 1337;
 function rand() { seed = (seed * 16807) % 2147483647; return seed / 2147483647; }
@@ -372,6 +378,33 @@ const obsItems = obstacles.map(o => ({
 buildInstanced(obsItems, new THREE.BoxGeometry(1, 1, 1),
   new THREE.MeshStandardMaterial({ roughness: 0.8 }), true);
 
+const mrange = (a, b) => a + (b - a) * Math.random();
+// Scenery on the hills (outside the playable arena, so nothing blocks movement).
+{
+  const trunkG = new THREE.CylinderGeometry(0.25, 0.35, 2.4, 6); trunkG.translate(0, 1.2, 0);
+  const crownG = new THREE.ConeGeometry(1.8, 5, 7); crownG.translate(0, 4.2, 0);
+  const rockG = new THREE.DodecahedronGeometry(1, 0);
+  const trees = [], rocks = [];
+  for (let i = 0, tries = 0; trees.length < 500 && tries < 6000; tries++) {
+    const x = mrange(-ARENA - 260, ARENA + 260), z = mrange(-ARENA - 260, ARENA + 260);
+    if (edgeDist(x, z) < ARENA + 4) continue;
+    const sc = mrange(0.8, 1.8);
+    trees.push({ x, y: outsideH(x, z) - 0.02, z, sx: sc, sy: sc * mrange(0.9, 1.2), sz: sc, rot: Math.random() * 6.28,
+      color: new THREE.Color().setHSL(0.25 + Math.random() * 0.08, 0.5, 0.25 + Math.random() * 0.1) });
+  }
+  for (let i = 0, tries = 0; rocks.length < 400 && tries < 4000; tries++) {
+    const x = mrange(-ARENA - 260, ARENA + 260), z = mrange(-ARENA - 260, ARENA + 260);
+    if (edgeDist(x, z) < ARENA + 2) continue;
+    const sc = mrange(0.6, 2.6);
+    rocks.push({ x, y: outsideH(x, z) + sc * 0.1, z, sx: sc * mrange(0.8, 1.3), sy: sc * 0.7, sz: sc * mrange(0.8, 1.3), rot: Math.random() * 6.28,
+      color: new THREE.Color().setHSL(0.6, 0.08, 0.3 + Math.random() * 0.2) });
+  }
+  buildInstanced(trees.map(({ color, ...t }) => t), trunkG, new THREE.MeshStandardMaterial({ color: 0x5a3e24, roughness: 1 }), true);
+  buildInstanced(trees.map(t => ({ ...t, color: t.color })), crownG, new THREE.MeshStandardMaterial({ roughness: 0.9, flatShading: true }), true);
+  buildInstanced(rocks, rockG, new THREE.MeshStandardMaterial({ roughness: 1, flatShading: true }), true);
+}
+
+
 // Debug wireframes for all obstacles (one LineSegments object)
 const debugLines = (() => {
   const pts = [];
@@ -443,11 +476,64 @@ for (let i = 0; gems.length < GEM_TARGET && i < 2000; i++) {
 }
 const GEMS = gems.length;
 
+// ================= Character figures (merged primitives, vertex-coloured) =================
+function buildFigure(parts) {
+  const pos = [], nor = [], col = [];
+  const m = new THREE.Matrix4(), nm = new THREE.Matrix3(), v = new THREE.Vector3(), c = new THREE.Color();
+  for (const p of parts) {
+    const g = p.g.toNonIndexed();
+    m.compose(new THREE.Vector3(p.x, p.y, p.z), new THREE.Quaternion(), new THREE.Vector3(p.sx ?? 1, p.sy ?? 1, p.sz ?? 1));
+    nm.getNormalMatrix(m);
+    const P = g.attributes.position, N = g.attributes.normal;
+    c.setHex(p.c);
+    for (let i = 0; i < P.count; i++) {
+      v.fromBufferAttribute(P, i).applyMatrix4(m); pos.push(v.x, v.y, v.z);
+      v.fromBufferAttribute(N, i).applyMatrix3(nm).normalize(); nor.push(v.x, v.y, v.z);
+      col.push(c.r, c.g, c.b);
+    }
+    g.dispose();
+  }
+  const geo = new THREE.BufferGeometry();
+  geo.setAttribute('position', new THREE.Float32BufferAttribute(pos, 3));
+  geo.setAttribute('normal', new THREE.Float32BufferAttribute(nor, 3));
+  geo.setAttribute('color', new THREE.Float32BufferAttribute(col, 3));
+  geo.computeBoundingSphere();
+  return geo;
+}
+const PART = {
+  box: (w, h, d, x, y, z, c = 0xffffff) => ({ g: new THREE.BoxGeometry(w, h, d), x, y, z, c }),
+  sph: (r, x, y, z, c = 0xffffff, sx = 1, sy = 1, sz = 1) => ({ g: new THREE.SphereGeometry(r, 12, 8), x, y, z, c, sx, sy, sz }),
+  cyl: (r, h, x, y, z, c = 0xffffff) => ({ g: new THREE.CylinderGeometry(r, r, h, 10), x, y, z, c }),
+};
+// Player: a 1.6 unit tall explorer whose feet sit at y = -0.8, matching the old capsule's footprint.
+const PLAYER_FIGURE = buildFigure([
+  PART.cyl(0.11, 0.7, -0.14, -0.45, 0, 0x2b3445), PART.cyl(0.11, 0.7, 0.14, -0.45, 0, 0x2b3445),    // legs
+  PART.box(0.12, 0.08, 0.2, -0.14, -0.8, 0.03, 0x221a14), PART.box(0.12, 0.08, 0.2, 0.14, -0.8, 0.03, 0x221a14), // boots
+  PART.box(0.44, 0.5, 0.26, 0, 0.15, 0, 0xffb347),                                                      // shirt
+  PART.box(0.42, 0.1, 0.28, 0, -0.12, 0, 0x7a4a24),                                                     // belt
+  PART.cyl(0.07, 0.5, -0.3, 0.15, 0, 0xffb347), PART.cyl(0.07, 0.5, 0.3, 0.15, 0, 0xffb347),           // arms
+  PART.sph(0.07, -0.3, -0.12, 0, 0xf2c9a0), PART.sph(0.07, 0.3, -0.12, 0, 0xf2c9a0),                    // hands
+  PART.sph(0.18, 0, 0.58, 0, 0xf2c9a0),                                                                 // head
+  PART.box(0.4, 0.1, 0.36, 0, 0.7, 0, 0x3a2a1e), PART.box(0.16, 0.05, 0.06, 0, 0.72, 0.2, 0x6aa8ff),  // hair, visor
+  PART.sph(0.03, -0.07, 0.6, 0.16, 0x111111), PART.sph(0.03, 0.07, 0.6, 0.16, 0x111111),                // eyes
+]);
+// Drone: a hovering robot with a red visor and rotors.
+const DRONE_FIGURE = buildFigure([
+  PART.sph(0.42, 0, 0, 0, 0xffffff, 1, 0.85, 1),
+  PART.box(0.5, 0.12, 0.12, 0, 0.05, 0.36, 0x222222),                                                   // visor band
+  PART.box(0.24, 0.1, 0.02, 0, 0.05, 0.42, 0xff3344),
+  PART.cyl(0.03, 0.4, 0, 0.45, 0, 0x333333), PART.sph(0.06, 0, 0.7, 0, 0xffffff),                       // antenna
+  PART.box(0.9, 0.08, 0.14, 0, -0.05, 0, 0x444444),
+  PART.cyl(0.36, 0.05, -0.5, 0.15, 0, 0x222222), PART.cyl(0.36, 0.05, 0.5, 0.15, 0, 0x222222),         // rotor discs
+  PART.cyl(0.04, 0.1, -0.5, 0.05, 0, 0x444444), PART.cyl(0.04, 0.1, 0.5, 0.05, 0, 0x444444),
+]);
+
 // ================= Drones =================
 const drones = [];
-const droneMat = new THREE.MeshStandardMaterial({ color: 0xff4d6d, emissive: 0x550011, roughness: 0.4 });
+const droneMat = new THREE.MeshStandardMaterial({ vertexColors: true, color: 0xff4d6d, emissive: 0x550011, roughness: 0.4 });
 for (let i = 0; i < DRONE_COUNT; i++) {
-  const mesh = new THREE.Mesh(new THREE.IcosahedronGeometry(0.6, 0), droneMat);
+  const mesh = new THREE.Mesh(DRONE_FIGURE, droneMat);
+  mesh.scale.setScalar(1.1);
   mesh.castShadow = true;
   scene.add(mesh);
   drones.push({ mesh, r: 20 + i * 15, speed: 0.6 + i * 0.25, a: i * 2.1, ph: i * 2 });
@@ -455,8 +541,8 @@ for (let i = 0; i < DRONE_COUNT; i++) {
 
 // ================= Player =================
 const body = new THREE.Mesh(
-  new THREE.CapsuleGeometry(PLAYER_R, 0.8, 4, 12),
-  new THREE.MeshStandardMaterial({ color: 0xffb347, roughness: 0.5 })
+  PLAYER_FIGURE,
+  new THREE.MeshStandardMaterial({ vertexColors: true, color: 0xffffff, roughness: 0.5 })
 );
 body.castShadow = true;
 scene.add(body);
