@@ -14,15 +14,9 @@
   #vignette { transition: opacity .3s; position: fixed; inset: 0; pointer-events: none; background: radial-gradient(ellipse at center, transparent 55%, rgba(0,0,0,.6) 100%); }
   #hud { position: fixed; top: 12px; left: 12px; color: #fff; background: rgba(0,0,0,.45);
     padding: 8px 14px; border-radius: 10px; font-size: 15px; border: 1px solid rgba(255,255,255,.15); pointer-events: none; line-height: 1.5; }
-  #overlay { position: fixed; inset: 0; display: none; flex-direction: column; align-items: center;
-    justify-content: center; background: rgba(0,0,0,.6); color: #fff; text-align: center; overflow: auto; justify-content: safe center; }
   #grain { position: fixed; inset: 0; pointer-events: none; opacity: .07; mix-blend-mode: overlay; background-image: url('data:image/svg+xml;utf8,<svg xmlns="http://www.w3.org/2000/svg" width="200" height="200"><filter id="n"><feTurbulence type="fractalNoise" baseFrequency="0.9" numOctaves="2"/></filter><rect width="100%" height="100%" filter="url(%23n)" opacity="0.5"/></svg>'); }
   #cross { position: fixed; left: 50%; top: 50%; width: 6px; height: 6px; margin: -3px 0 0 -3px; border-radius: 50%; background: rgba(255,255,255,.7); box-shadow: 0 0 6px rgba(255,255,255,.5); pointer-events: none; }
   #flash { position: fixed; inset: 0; pointer-events: none; background: #aaffdd; opacity: 0; transition: opacity .25s; }
-  #overlay h1 { font-weight: 300; font-size: 42px; margin: 0 0 12px; }
-  #overlay p { opacity: .8; line-height: 1.7; margin: 4px 4px 14px; }
-  #overlay button { width: min(300px, 80vw); margin: 4px; padding: 11px; font: inherit; color: #fff; background: #1d1b24; border: 1px solid #454052; border-radius: 8px; cursor: pointer; }
-  #overlay button:hover, #overlay button:focus-visible { border-color: #ffd08a; outline: none; }
   #tip { position: fixed; display: none; transform: translate(-50%, -150%); color: #fff; background: rgba(0,0,0,.8); border: 1px solid #ffd08a; border-radius: 6px; padding: 4px 10px; font-size: 14px; pointer-events: none; width: max-content; max-width: 250px; text-align: center; }
   #tip b, #tip span { display: block; }
   #tip span { font-size: 12px; opacity: .85; white-space: normal; }
@@ -54,6 +48,37 @@
   #look { font-size: 12px; opacity: .75; display: block; }
   #cross { display: none; }
   #debug { position: fixed; left: 12px; bottom: 12px; max-width: calc(100% - 24px); box-sizing: border-box; display: none; color: #66ffcc; background: rgba(0,0,0,.65); padding: 8px 12px; border-radius: 8px; font: 13px ui-monospace, monospace; pointer-events: none; }
+  #overlay { position: fixed; inset: 0; display: none; align-items: center; justify-content: center; background: rgba(5,4,10,.78); color: #fff; z-index: 40; padding: 10px; box-sizing: border-box; font-size: calc(15px * var(--ui, 1)); backdrop-filter: blur(6px); -webkit-backdrop-filter: blur(6px); }
+  #overlay .mpanel { width: min(820px, 100%); max-height: 100%; display: flex; flex-direction: column; background: #14121b; border: 1px solid #3a3548; border-radius: 16px; box-shadow: 0 20px 70px #000a; overflow: hidden; }
+  #overlay .mhead { padding: 18px 22px 6px; text-align: center; }
+  #overlay h1 { font-weight: 300; font-size: 2.6em; margin: 0; letter-spacing: .04em; }
+  #overlay #msg { opacity: .75; margin: 4px 0 6px; min-height: 1.3em; line-height: 1.4; }
+  #mtabs { display: flex; gap: 4px; padding: 6px 12px; overflow-x: auto; border-bottom: 1px solid #2c2838; }
+  #mtabs button { flex: 0 0 auto; padding: 8px 14px; font: inherit; color: #c8c2d8; background: transparent; border: 0; border-bottom: 2px solid transparent; cursor: pointer; }
+  #mtabs button.on { color: #fff; border-bottom-color: #ffd08a; }
+  #mbody { flex: 1; overflow: auto; padding: 14px 22px; }
+  #mbody section { display: none; } #mbody section.on { display: block; }
+  .mrow { display: flex; align-items: center; justify-content: space-between; gap: 14px; padding: 9px 0; border-bottom: 1px solid #25222f; }
+  .mrow label { flex: 1 1 45%; } .mrow label small { display: block; opacity: .6; font-size: .8em; margin-top: 2px; }
+  .mrow select, .mrow input[type=text], .mrow textarea { flex: 1 1 50%; min-width: 0; padding: 8px; font: inherit; color: #fff; background: #1d1b26; border: 1px solid #454052; border-radius: 8px; }
+  .mrow input[type=range] { flex: 1 1 40%; min-width: 0; accent-color: #ffd08a; } .mrow output { min-width: 3.4em; text-align: right; opacity: .85; font-variant-numeric: tabular-nums; }
+  .mrow input[type=checkbox] { width: 1.4em; height: 1.4em; accent-color: #ffd08a; }
+  .mgroup { margin: 14px 0 2px; font-size: .78em; letter-spacing: .12em; text-transform: uppercase; color: #ffd08a; }
+  .mnote { opacity: .65; font-size: .88em; line-height: 1.5; margin: 10px 0; }
+  .mbtns { display: flex; flex-wrap: wrap; gap: 8px; margin: 14px 0 4px; }
+  #overlay button { padding: 10px 16px; font: inherit; color: #fff; background: #1d1b26; border: 1px solid #454052; border-radius: 10px; cursor: pointer; }
+  #overlay button:hover, #overlay button:focus-visible, #overlay select:focus-visible { border-color: #ffd08a; outline: none; }
+  #overlay button.big { flex: 1 1 100%; padding: 15px; font-size: 1.2em; background: #3a2c14; border-color: #ffd08a; }
+  #overlay button.warn { border-color: #8a4040; }
+  .mfoot { padding: 8px 22px; text-align: center; opacity: .5; font-size: .8em; border-top: 1px solid #25222f; }
+  body.start #mtabs button[data-t="gameplay"] .x { display: none; }
+  body.start #mRestart, body.start #mFps { display: none; }
+  body.hc #overlay .mpanel { background: #000; border-color: #fff; } body.hc #overlay { background: #000d; } body.hc .mrow { border-color: #888; } body.hc #overlay button, body.hc .mrow select { background: #000; border-color: #fff; }
+  body.nograin #grain { display: none; } body.novig #vignette { display: none; }
+  #mtabs, #overlay .mhead { flex: 0 0 auto; }
+  @media (max-height: 480px) { #overlay h1 { font-size: 1.5em; } #overlay .mhead { padding: 8px 16px 0; } #overlay #msg { margin: 2px 0 4px; font-size: .85em; } #mtabs button { padding: 6px 12px; } .mfoot { display: none; } .mrow { padding: 6px 0; } }
+  body.menu-open #tc-root { display: none !important; }
+  @media (max-width: 560px) { .mrow { flex-wrap: wrap; } .mrow label { flex-basis: 100%; } #mbody { padding: 10px 14px; } }
 </style>
 </head>
 <body>
@@ -62,20 +87,26 @@
 <div id="cross"></div>
 <div id="flash"></div>
 <div id="hud">Time: <span id="time">0.0</span>s<span id="count" style="display:none">0</span><span id="look">Arrow keys look. Click for mouse look.</span></div>
-<div id="overlay">
-  <h1 id="title">Paused</h1>
-  <p id="msg">Press Esc or Resume to continue.</p>
-  <button id="mResume">Resume</button>
-  <button id="mObjects">Remove all room objects</button>
-  <button id="mDebug">Debug mode: Off</button>
-  <button id="mDev">Dev mode: Off</button>
-  <button id="mDetail">Detail: High</button>
-  <label id="mapRow" style="display:flex;flex-direction:column;gap:4px;font-size:13px;opacity:.9">Go to map<select id="mMap"><option value="3">Jail cell (start)</option><option value="0">The 20' Room</option><option value="1">Storeroom</option><option value="2">Household room</option><option value="4">FPS arena</option><option value="5">Scary Room</option><option value="6">Flooded Basement</option><option value="7">Haunted Attic</option><option value="8">Carnival Tent</option><option value="9">Christmas Lights</option><option value="10">Gingerbread House</option><option value="11">Ice Palace</option><option value="12">Toy Workshop</option><option value="13">Snowy Village</option><option value="14">Reindeer Stable</option><option value="15">Candy Cane Forest</option><option value="16">Advent Calendar Hall</option><option value="17">Frozen Lake Chalet</option><option value="18">Santa's Sleigh Hangar</option><option value="19">Northern Lights Cabin</option><option value="20">Outdoor: Candy Hollow</option><option value="21">Outdoor: Evergreen Ridge</option><option value="22">Outdoor: Frostbite Lake</option><option value="23">Outdoor: Snowman Valley</option><option value="24">Outdoor: Aurora Heights</option><option value="25">Outdoor: Gingerbread Hill</option><option value="26">Outdoor: Reindeer Meadow</option><option value="27">Outdoor: Lantern Canyon</option><option value="28">Outdoor: Tinsel Town Square</option><option value="29">Outdoor: North Pole Summit</option><option value="30">Inside: Santa's Workshop</option><option value="31">Inside: Reindeer Barn</option><option value="32">Inside: Elf Bakery</option><option value="33">Inside: Post Office</option><option value="34">Inside: Gift Wrapping Hall</option><option value="35">Inside: Log Cabin</option><option value="36">Inside: Snow Chapel</option><option value="37">Inside: Toy Shop</option><option value="38">Inside: Cocoa Cafe</option><option value="39">Inside: Star Observatory</option></select></label>
-  <button id="mFps">FPS mode</button>
-  <button id="mSnap">Snap and line up: On</button>
-  <button id="mReset">Reset layout</button>
-  <button id="mRestart">Restart</button>
-  <button id="mMenu" hidden>Main menu</button>
+<div id="overlay" role="dialog" aria-label="Menu">
+  <div class="mpanel">
+    <header class="mhead"><h1 id="title">3D</h1><p id="msg"></p></header>
+    <nav id="mtabs" role="tablist"></nav>
+    <div id="mbody">
+      <section data-tab="play">
+        <div class="mrow"><label for="mMode">Mode</label><select id="mMode"></select></div>
+        <div class="mrow"><label for="mMap">Map</label><select id="mMap"></select></div>
+        <p class="mnote" id="modeNote"></p>
+        <div class="mbtns"><button id="mResume" class="big">Play</button><button id="mRestart">Restart</button><button id="mFps">FPS mode</button><button id="mMenu" hidden>Main menu</button></div>
+      </section>
+      <section data-tab="controls" id="sec-controls"></section>
+      <section data-tab="graphics" id="sec-graphics"><div class="mbtns"><button id="mDetail">Detail: High</button></div></section>
+      <section data-tab="audio" id="sec-audio"></section>
+      <section data-tab="gameplay" id="sec-gameplay"><div class="mbtns"><button id="mSnap">Snap and line up: On</button><button id="mObjects">Remove all room objects</button><button id="mDebug">Debug mode: Off</button><button id="mDev">Dev mode: Off</button><button id="mReset">Reset layout</button></div></section>
+      <section data-tab="access" id="sec-access"></section>
+      <section data-tab="data" id="sec-data"></section>
+    </div>
+    <footer class="mfoot">Esc closes the menu. Settings save on this device.</footer>
+  </div>
 </div>
 <div id="fps" hidden style="position:fixed;top:12px;left:50%;transform:translateX(-50%);color:#fff;background:rgba(0,0,0,.5);border:1px solid rgba(255,255,255,.2);border-radius:10px;padding:6px 14px;font:15px system-ui,sans-serif;pointer-events:none;z-index:2"></div>
 <div id="debug"></div>
@@ -105,6 +136,9 @@ if (!window.THREE) document.body.innerHTML = '<p style="color:#fff;padding:24px"
 </script>
 <script>
 const W = 20, H = 8, PLAYER_R = 0.35, EYE = 5.5, SPEED = 6;
+var cfgBob = 1, cfgShake = 1, resMul = 1;
+var AUD = { vol: 0.8, music: true, drone: true, nodes: new Map() };
+function audOut(ac) { let g = AUD.nodes.get(ac); if (!g) { g = ac.createGain(); g.gain.value = AUD.vol; g.connect(ac.destination); AUD.nodes.set(ac, g); } return g; }
 
 const scene = new THREE.Scene();
 scene.background = new THREE.Color(0x0b0b0f);
@@ -2235,6 +2269,7 @@ function setPaused(on) {
     cam.crouch = cam.zoomHeld = false; cam.dx = cam.dy = 0;
     document.getElementById('title').textContent = 'Paused';
     document.getElementById('msg').textContent = 'Press Esc or Resume to continue.';
+    if (window.menuText) menuText();
     if (document.pointerLockElement) document.exitPointerLock();
   } else if (mouseLook) lockPointer();
 }
@@ -2491,7 +2526,7 @@ function restart() {
   document.getElementById('count').textContent = '0';
   document.getElementById('time').textContent = '0.0';
   running = true;
-  setZoom(75);
+  setZoom(window.cfgFov || 75);
   room = 3;
   lamps.forEach(l => { if (l.userData.back) l.position.x = ROOM_X[3]; });
   setPaused(false);
@@ -2561,11 +2596,11 @@ function frame(now) {
   cam.lean += (cam.leanTarget - cam.lean) * Math.min(1, dt * 8);
   const moving = len > 0;
   cam.bobT += dt * (moving ? (cam.sprint ? 14 : (cam.crouch ? 6 : 9)) : 0);
-  cam.bobAmt += ((moving ? (cam.sprint ? 0.09 : 0.05) : 0) - cam.bobAmt) * Math.min(1, dt * 6);
+  cam.bobAmt += ((moving ? (cam.sprint ? 0.09 : 0.05) * cfgBob : 0) - cam.bobAmt) * Math.min(1, dt * 6);
   const bobY = Math.sin(cam.bobT * 2) * cam.bobAmt;
   const bobX = Math.cos(cam.bobT) * cam.bobAmt * 0.6;
   cam.trauma = Math.max(0, cam.trauma - dt * 1.5);
-  const sh = cam.trauma * cam.trauma;
+  const sh = cam.trauma * cam.trauma * cfgShake;
   const shX = (Math.random() - 0.5) * sh * 0.2;
   const shY = (Math.random() - 0.5) * sh * 0.2;
   const sideX = Math.cos(cam.smoothYaw), sideZ = -Math.sin(cam.smoothYaw);
@@ -3173,9 +3208,9 @@ function scaryUpdate(dt, now) {
 let drone = null;
 function startDrone() {
   try {
-    if (drone) return;
+    if (drone || !AUD.drone) return;
     const ac = new (window.AudioContext || window.webkitAudioContext)();
-    const out = ac.createGain(); out.gain.value = 0.0001; out.connect(ac.destination);
+    const out = ac.createGain(); out.gain.value = 0.0001; out.connect(audOut(ac));
     out.gain.exponentialRampToValueAtTime(0.08, ac.currentTime + 3);
     const lp = ac.createBiquadFilter(); lp.type = 'lowpass'; lp.frequency.value = 220; lp.connect(out);
     (startDrone.alt ? [49, 49.5, 73.4, 98] : [55, 55.7, 82.4]).forEach(f => { const o = ac.createOscillator(); o.type = 'sawtooth'; o.frequency.value = f; o.connect(lp); o.start(); });
@@ -3318,7 +3353,7 @@ function baseUpdate(dt, now) {
       const t = drone.ac.currentTime, o = drone.ac.createOscillator(), g = drone.ac.createGain();
       o.type = 'sine'; o.frequency.value = 800 + Math.random() * 600;
       g.gain.setValueAtTime(0.05, t); g.gain.exponentialRampToValueAtTime(0.0001, t + 0.15);
-      o.connect(g); g.connect(drone.ac.destination); o.start(t); o.stop(t + 0.2);
+      o.connect(g); g.connect(audOut(drone.ac)); o.start(t); o.stop(t + 0.2);
     } catch (err) {}
   }
 }
@@ -3465,7 +3500,7 @@ function atticUpdate(dt, now) {
         const t = drone.ac.currentTime, o = drone.ac.createOscillator(), g = drone.ac.createGain();
         o.type = 'triangle'; o.frequency.value = noteFreqs[noteIdx++ % noteFreqs.length];
         g.gain.setValueAtTime(0.04, t); g.gain.exponentialRampToValueAtTime(0.0001, t + 0.9);
-        o.connect(g); g.connect(drone.ac.destination); o.start(t); o.stop(t + 1);
+        o.connect(g); g.connect(audOut(drone.ac)); o.start(t); o.stop(t + 1);
       } catch (err) {}
     }
   }
@@ -3651,7 +3686,7 @@ function carnivalUpdate(dt, now) {
           const t = drone.ac.currentTime, o = drone.ac.createOscillator(), g = drone.ac.createGain();
           o.type = 'square'; o.frequency.value = f; o.detune.value = rnd(-35, -5);
           g.gain.setValueAtTime(0.015, t); g.gain.exponentialRampToValueAtTime(0.0001, t + 0.4);
-          o.connect(g); g.connect(drone.ac.destination); o.start(t); o.stop(t + 0.5);
+          o.connect(g); g.connect(audOut(drone.ac)); o.start(t); o.stop(t + 0.5);
         } catch (err) {}
       }
     }
@@ -4494,12 +4529,13 @@ Object.keys(XLEVELS).forEach(k => { const X = XLEVELS[k]; X.L.cfg0 = X.cfg.color
 let xAudio = null;
 function xStartMusic(k) {
   try {
-    if (xAudio) return;
-    const ac = new (window.AudioContext || window.webkitAudioContext)(), out = ac.createGain(); out.gain.value = 0.6; out.connect(ac.destination);
+    if (xAudio || !AUD.music) return;
+    const ac = new (window.AudioContext || window.webkitAudioContext)(), out = ac.createGain(); out.gain.value = 0.6; out.connect(audOut(ac));
     xAudio = { ac, out, t: 0, i: 3, root: [262, 294, 330, 349, 392, 440, 247, 277, 311, 370, 415][(k - 9) % 11] };
   } catch (e) {}
 }
 function xStopMusic() { if (!xAudio) return; const a = xAudio; xAudio = null; try { setTimeout(() => a.ac.close(), 300); } catch (e) {} }
+window.xStopMusic = xStopMusic; window.xStartMusic = xStartMusic; window.startDrone = startDrone; window.stopDrone = stopDrone; window.__audioState = () => ({ music: !!xAudio, drone: !!drone });
 function xMusicTick(dt) {
   if (!xAudio) return;
   xAudio.t -= dt; if (xAudio.t > 0) return; xAudio.t = 0.42;
@@ -4880,19 +4916,8 @@ function enter(i, at) {
   cam.smoothYaw = sp.yaw; cam.smoothPitch = m.pitch; cam.dx = cam.dy = 0;
   m.reset();
 }
-return { enter, leave, update(dt, now) { if (cur) { if (!HOR.paused) cur.upd(dt, now); if (cur.xmas) xMusicTick(dt); } }, maps: MAPS, active: () => cur, paused: false };
+return { enter, leave, update(dt, now) { if (cur) { if (!HOR.paused) cur.upd(dt, now); if (cur.xmas) xMusicTick(dt); if (HOR.__tick) HOR.__tick(now); } }, maps: MAPS, active: () => cur, paused: false };
 })();
-
-document.getElementById('mMap').onchange = e => {
-  const i = +e.target.value;
-  if (fps.on) exitFps();
-  HOR.leave();
-  if (i >= 5) HOR.enter(i);
-  else if (i === 4) { startFps(); e.target.blur(); return; }
-  else travel(i);
-  e.target.blur();
-  setPaused(false);
-};
 
 // ---- dev mode: an on-screen editor for visibility, interaction, animation and model settings ----
 let dev = false, devSel = null, devWhole = true, devHit = null, devBoxesOn = false;
@@ -5146,7 +5171,7 @@ function setDetail(on) {
   shadows.forEach(m => { m.visible = on; });
   arch.visible = on;
   envMats.forEach(([m]) => { m.envMap = on ? envTexture : null; m.needsUpdate = true; });
-  renderer.setPixelRatio(PREVIEW ? 1 : Math.min(devicePixelRatio, on ? 1.75 : 1));
+  renderer.setPixelRatio(PREVIEW ? 1 : Math.min(devicePixelRatio, on ? 1.75 : 1) * resMul);
   renderer.setSize(innerWidth, innerHeight);
   document.getElementById('mDetail').textContent = 'Detail: ' + (on ? 'High' : 'Fast');
 }
@@ -5167,6 +5192,238 @@ window.addEventListener('resize', () => {
   camera.updateProjectionMatrix();
   renderer.setSize(innerWidth, innerHeight);
 });
+</script>
+<script>
+// ===== Rebuilt menu system: start screen, modes, settings =====
+(() => {
+const $ = id => document.getElementById(id);
+const MODES = {
+  rooms: { label: 'Rooms', note: 'The jail cell, the 20-foot room, the storeroom, the household room and the FPS arena.', maps: [3, 0, 1, 2, 4] },
+  christmas: { label: 'Christmas', note: 'All 31 Christmas maps: festive rooms, outdoor scenes and buildings with music.', maps: Array.from({ length: 31 }, (_, i) => 9 + i) },
+  scary: { label: 'Scary', note: 'The Scary Room, Flooded Basement, Haunted Attic and Carnival Tent. Dark, with things that move when you look away.', maps: [5, 6, 7, 8] },
+  halloween: { label: 'Halloween', note: 'The same four haunted places dressed for Halloween: jack-o-lanterns, string lights, bats, cobwebs and an orange glow. The things in them are still there.', maps: [5, 6, 7, 8] }
+};
+const MAPNAME = id => id === 4 ? 'FPS arena' : id === 3 ? 'Jail cell (start)' : (HOR.maps[id] && HOR.maps[id].name) || (({0: "The 20' Room", 1: 'Storeroom', 2: 'Household room'})[id]) || ('Map ' + id);
+const DEF = { mode: 'rooms', map: 3, sens: 2.7, invertY: false, speed: 1, fov: 75, bob: 1, shake: 1, sprintLock: false, zoomBtns: true, cross: false, hud: true,
+  res: 1, bright: 1, contrast: 1, sat: 1, vig: true, mood: 0, lamps: true, vol: 0.8, music: true, drone: true, ui: 1, hc: false, calm: false };
+let CFG = Object.assign({}, DEF);
+const KEY = 'room3d-settings-v1';
+try { Object.assign(CFG, JSON.parse(localStorage.getItem(KEY) || '{}')); } catch (e) {}
+const save = () => { try { localStorage.setItem(KEY, JSON.stringify(CFG)); } catch (e) {} };
+
+// ---- apply settings to the game ----
+function apply(k) {
+  const all = !k, on = n => all || k === n;
+  if (on('sens')) cam.sens = CFG.sens / 1000;
+  if (on('invertY')) cam.invertY = CFG.invertY;
+  if (on('speed')) cam.speedMul = CFG.speed;
+  if (on('fov')) { window.cfgFov = CFG.fov; setZoom(CFG.fov); }
+  if (on('bob') || on('calm')) cfgBob = CFG.calm ? 0 : CFG.bob;
+  if (on('shake') || on('calm')) cfgShake = CFG.calm ? 0 : CFG.shake;
+  if (on('sprintLock')) cam.sprintLock = CFG.sprintLock;
+  if (on('zoomBtns')) $('zoom').style.display = CFG.zoomBtns ? '' : 'none';
+  if (on('cross')) $('cross').style.display = CFG.cross ? 'block' : 'none';
+  if (on('hud')) $('hud').style.display = CFG.hud ? '' : 'none';
+  if (on('res')) { resMul = CFG.res; if (typeof setDetail === 'function') setDetail(highDetail); }
+  if (on('bright') || on('contrast') || on('sat')) { const c = document.querySelector('canvas'); if (c) c.style.filter = `brightness(${CFG.bright}) contrast(${CFG.contrast}) saturate(${CFG.sat})`; }
+  if (on('vig')) document.body.classList.toggle('novig', !CFG.vig);
+  
+  if (on('mood') && !HOR.active() && typeof applyMood === 'function') applyMood(CFG.mood);
+  if (on('lamps')) { lampsOn = CFG.lamps; bulbs.forEach(b => { b.visible = lampsOn; }); }
+  if (on('vol')) { AUD.vol = CFG.vol; AUD.nodes.forEach(g => { g.gain.value = AUD.vol; }); }
+  if (on('music')) { AUD.music = CFG.music; if (!CFG.music) xStopMusic(); else if (HOR.active() && HOR.active().xmas) xStartMusic(curMapId); }
+  if (on('drone')) { AUD.drone = CFG.drone; if (!CFG.drone) stopDrone(); else if (HOR.active() && HOR.active().drone !== false) { startDrone.alt = !!HOR.active().alt; startDrone(); } }
+  if (on('ui')) document.documentElement.style.setProperty('--ui', CFG.ui);
+  if (on('hc')) document.body.classList.toggle('hc', CFG.hc);
+}
+let curMapId = 3;
+
+// ---- settings controls ----
+const SPEC = {
+  controls: [
+    ['g', 'Looking'],
+    ['r', 'sens', 'Look sensitivity', 0.5, 8, 0.1, v => v.toFixed(1)],
+    ['t', 'invertY', 'Invert vertical look'],
+    ['r', 'fov', 'Field of view', 30, 90, 1, v => Math.round(v) + '°'],
+    ['g', 'Moving'],
+    ['r', 'speed', 'Walk speed', 0.5, 2, 0.05, v => v.toFixed(2) + 'x'],
+    ['t', 'sprintLock', 'Always sprint', 'Same as pressing T in the game.'],
+    ['g', 'Camera feel'],
+    ['r', 'bob', 'Head bob', 0, 2, 0.1, v => v.toFixed(1) + 'x'],
+    ['r', 'shake', 'Camera shake', 0, 2, 0.1, v => v.toFixed(1) + 'x'],
+    ['g', 'On screen'],
+    ['t', 'zoomBtns', 'Zoom buttons'], ['t', 'cross', 'Crosshair'], ['t', 'hud', 'Timer and hints'],
+    ['n', 'Keys: W A S D move, Shift sprint, C crouch, Z and X lean, Space jump or use, right mouse zoom, + and - zoom, 0 reset zoom, [ and ] sensitivity, F invert, T always sprint, L lighting, K lamps, G flashlight, B debug, N snap, R restart, Esc menu. On a phone use the on-screen sticks and buttons.']
+  ],
+  graphics: [
+    ['g', 'Quality'],
+    ['r', 'res', 'Resolution scale', 0.5, 2, 0.05, v => Math.round(v * 100) + '%', 'Lower is faster. Applies on top of the Detail setting.'],
+    ['g', 'Picture'],
+    ['r', 'bright', 'Brightness', 0.6, 1.6, 0.05, v => Math.round(v * 100) + '%'],
+    ['r', 'contrast', 'Contrast', 0.6, 1.6, 0.05, v => Math.round(v * 100) + '%'],
+    ['r', 'sat', 'Colour', 0, 2, 0.05, v => Math.round(v * 100) + '%'],
+    ['t', 'vig', 'Dark edges (vignette)'],
+    ['g', 'Lighting (rooms)'],
+    ['s', 'mood', 'Lighting mood', () => moods.map((m, i) => [i, m.name])],
+    ['t', 'lamps', 'Lamps on']
+  ],
+  audio: [
+    ['g', 'Volume'],
+    ['r', 'vol', 'Master volume', 0, 1, 0.05, v => Math.round(v * 100) + '%'],
+    ['t', 'music', 'Christmas music'],
+    ['t', 'drone', 'Horror ambience'],
+    ['n', 'Changes apply straight away. Sound starts when you enter a map.']
+  ],
+  access: [
+    ['g', 'Reading'],
+    ['r', 'ui', 'Menu text size', 0.8, 1.6, 0.05, v => Math.round(v * 100) + '%'],
+    ['t', 'hc', 'High contrast menus'],
+    ['g', 'Motion'],
+    ['t', 'calm', 'Reduce motion', 'Turns off head bob and camera shake.']
+  ]
+};
+function build(sec, rows) {
+  const root = $('sec-' + sec);
+  rows.forEach(r => {
+    const t = r[0]; let el;
+    if (t === 'g') { el = document.createElement('div'); el.className = 'mgroup'; el.textContent = r[1]; root.appendChild(el); return; }
+    if (t === 'n') { el = document.createElement('p'); el.className = 'mnote'; el.textContent = r[1]; root.appendChild(el); return; }
+    const row = document.createElement('div'); row.className = 'mrow';
+    const id = 'cfg-' + r[1], lab = document.createElement('label'); lab.htmlFor = id; lab.textContent = r[2];
+    const desc = t === 't' ? r[3] : t === 's' ? r[4] : r[7]; if (desc) { const s = document.createElement('small'); s.textContent = desc; lab.appendChild(s); }
+    row.appendChild(lab);
+    let c;
+    if (t === 't') { c = document.createElement('input'); c.type = 'checkbox'; c.id = id; c.checked = !!CFG[r[1]]; c.onchange = () => { CFG[r[1]] = c.checked; save(); apply(r[1]); }; row.appendChild(c); }
+    else if (t === 'r') { c = document.createElement('input'); c.type = 'range'; c.id = id; c.min = r[3]; c.max = r[4]; c.step = r[5]; c.value = CFG[r[1]]; const o = document.createElement('output'); o.textContent = r[6](+c.value);
+      c.oninput = () => { CFG[r[1]] = +c.value; o.textContent = r[6](+c.value); save(); apply(r[1]); }; row.appendChild(c); row.appendChild(o); }
+    else if (t === 's') { c = document.createElement('select'); c.id = id; r[3]().forEach(([v, l]) => { const op = document.createElement('option'); op.value = v; op.textContent = l; c.appendChild(op); }); c.value = CFG[r[1]]; c.onchange = () => { CFG[r[1]] = +c.value; save(); apply(r[1]); }; row.appendChild(c); }
+    root.appendChild(row);
+  });
+}
+Object.keys(SPEC).forEach(k => build(k, SPEC[k]));
+// data tab
+(() => {
+  const root = $('sec-data');
+  root.innerHTML = '<div class="mbtns"><button id="dReset" class="warn">Reset all settings</button><button id="dExport">Show settings code</button><button id="dImport">Load settings code</button></div><div class="mrow"><textarea id="dText" rows="4" placeholder="Settings code appears here. Paste one and press Load."></textarea></div><p class="mnote">Settings are stored in this browser only. Your object layout is stored separately and is cleared with Reset layout in Gameplay.</p>';
+  $('dReset').onclick = () => { CFG = Object.assign({}, DEF, { mode: CFG.mode, map: CFG.map }); save(); apply(); refreshControls(); $('msg').textContent = 'Settings reset.'; };
+  $('dExport').onclick = () => { $('dText').value = JSON.stringify(CFG); };
+  $('dImport').onclick = () => { try { const o = JSON.parse($('dText').value); Object.keys(DEF).forEach(k => { if (k in o && typeof o[k] === typeof DEF[k]) CFG[k] = o[k]; }); save(); apply(); refreshControls(); $('msg').textContent = 'Settings loaded.'; } catch (e) { $('msg').textContent = 'That code did not work.'; } };
+})();
+function refreshControls() {
+  Object.keys(SPEC).forEach(k => { $('sec-' + k).querySelectorAll('.mrow').forEach(r => r.remove()); $('sec-' + k).querySelectorAll('.mgroup,.mnote').forEach(r => r.remove()); build(k, SPEC[k]); });
+}
+
+// ---- tabs ----
+const TABS = [['play', 'Play'], ['controls', 'Controls'], ['graphics', 'Graphics'], ['audio', 'Audio'], ['gameplay', 'Gameplay'], ['access', 'Access'], ['data', 'Data']];
+let tab = 'play';
+function showTab(t) {
+  tab = t;
+  document.querySelectorAll('#mtabs button').forEach(b => b.classList.toggle('on', b.dataset.t === t));
+  document.querySelectorAll('#mbody section').forEach(s => s.classList.toggle('on', s.dataset.tab === t));
+}
+TABS.forEach(([id, l]) => { const b = document.createElement('button'); b.dataset.t = id; b.textContent = l; b.role = 'tab'; b.onclick = () => showTab(id); $('mtabs').appendChild(b); });
+
+// ---- modes and maps ----
+let startScreen = true;
+function fillModes() {
+  const s = $('mMode'); s.innerHTML = '';
+  Object.keys(MODES).forEach(k => { const o = document.createElement('option'); o.value = k; o.textContent = MODES[k].label + ' (' + MODES[k].maps.length + ' maps)'; s.appendChild(o); });
+  s.value = CFG.mode;
+}
+function fillMaps() {
+  const s = $('mMap'), m = MODES[CFG.mode]; s.innerHTML = '';
+  const add = (parent, id) => { const o = document.createElement('option'); o.value = id; o.textContent = MAPNAME(id); parent.appendChild(o); };
+  if (CFG.mode === 'christmas') {
+    [['Rooms', 9, 19], ['Outdoor', 20, 29], ['Inside buildings', 30, 39]].forEach(([n, a, b]) => { const g = document.createElement('optgroup'); g.label = n; for (let i = a; i <= b; i++) add(g, i); s.appendChild(g); });
+  } else m.maps.forEach(id => add(s, id));
+  if (!m.maps.includes(CFG.map)) CFG.map = m.maps[0];
+  s.value = CFG.map;
+  $('modeNote').textContent = m.note;
+}
+// ---- Halloween dressing for the four haunted maps ----
+const HAL = { g: {}, tick: null };
+function dress(id) {
+  if (HAL.g[id]) return HAL.g[id];
+  const m = HOR.maps[id], ox = 0, K = ({ 5: 1, 6: 1, 7: 1, 8: 2 })[id], CE = ({ 5: 7.3, 6: 6.8, 7: 4.4, 8: 8 })[id], G = new THREE.Group(), bats = [];
+  let seed = id * 7919; const rnd = () => (seed = (seed * 16807) % 2147483647) / 2147483647;
+  const orange = new THREE.MeshStandardMaterial({ color: 0xe0701a, roughness: 0.7, emissive: 0x4a1c00 }), green = new THREE.MeshStandardMaterial({ color: 0x3a5a1a }), glow = new THREE.MeshBasicMaterial({ color: 0xffc040 }), black = new THREE.MeshBasicMaterial({ color: 0x120800 });
+  const pumpkin = (x, z, s, face) => {
+    const p = new THREE.Group(); const body = new THREE.Mesh(new THREE.SphereGeometry(0.5, 12, 9), orange); body.scale.set(1, 0.85, 1); body.position.y = 0.43; p.add(body);
+    const stem = new THREE.Mesh(new THREE.CylinderGeometry(0.06, 0.09, 0.2, 6), green); stem.position.y = 0.9; p.add(stem);
+    const f = new THREE.Group(); [[-0.17, 0.52], [0.17, 0.52]].forEach(([ex, ey]) => { const e = new THREE.Mesh(new THREE.ConeGeometry(0.09, 0.14, 3), glow); e.position.set(ex, ey, 0.46); e.rotation.x = Math.PI / 2; e.rotation.z = Math.PI; f.add(e); });
+    const mo = new THREE.Mesh(new THREE.BoxGeometry(0.4, 0.1, 0.05), glow); mo.position.set(0, 0.28, 0.47); f.add(mo);
+    for (let k = -1; k <= 1; k += 2) { const t = new THREE.Mesh(new THREE.BoxGeometry(0.07, 0.1, 0.06), black); t.position.set(k * 0.12, 0.28, 0.49); f.add(t); }
+    p.add(f); p.scale.setScalar(s); p.position.set(x * K, 0, z * K); p.rotation.y = Math.atan2(-x, -z) + (rnd() - 0.5) * 0.6; G.add(p);
+  };
+  for (let i = 0; i < 18; i++) { const side = i % 4, t = (rnd() - 0.5) * 16, d = 8.2 + rnd() * 0.5; pumpkin(side === 0 ? t : side === 1 ? t : side === 2 ? -d : d, side === 0 ? -d : side === 1 ? d : t, (0.6 + rnd() * 0.9) * (K > 1 ? 1.4 : 1)); }
+  [[-8.6, -8.6], [8.6, -8.6], [-8.6, 8.6], [8.6, 8.6]].forEach(([x, z]) => pumpkin(x, z, 1.6 * K));
+  // string lights along the walls
+  const bulbMats = [0xff8a2a, 0xa040ff, 0xffd040, 0x60ff60].map(c => new THREE.MeshBasicMaterial({ color: c }));
+  for (let w = 0; w < 4; w++) for (let i = 0; i < 14; i++) { const t = -9 + i * 18 / 13, sag = Math.sin(i / 13 * Math.PI) * 0.5; const b = new THREE.Mesh(new THREE.SphereGeometry(0.09, 6, 5), bulbMats[(i + w) % 4]);
+    const x = (w < 2 ? t : (w === 2 ? -9.6 : 9.6)) * K, z = (w < 2 ? (w === 0 ? -9.6 : 9.6) : t) * K; b.position.set(x, CE - 1.4 - sag, z); G.add(b); }
+  // cobwebs in the top corners
+  const web = new THREE.MeshBasicMaterial({ color: 0xffffff, transparent: true, opacity: 0.22, side: THREE.DoubleSide, depthWrite: false });
+  [[-1, -1], [1, -1], [-1, 1], [1, 1]].forEach(([sx, sz]) => { const gm = new THREE.BufferGeometry(); const q = 9.7 * K, w = 3.4 * K, c = [sx * q, CE, sz * q], a = [sx * (q - w), CE, sz * q], b = [sx * q, CE, sz * (q - w)], d = [sx * q, CE - 2.6, sz * q];
+    gm.setAttribute('position', new THREE.Float32BufferAttribute([...c, ...a, ...b, ...c, ...b, ...d, ...c, ...d, ...a], 3)); gm.computeVertexNormals(); G.add(new THREE.Mesh(gm, web)); });
+  // bats
+  const batMat = new THREE.MeshBasicMaterial({ color: 0x0a0508, side: THREE.DoubleSide });
+  for (let i = 0; i < 9; i++) { const b = new THREE.Group(); const wl = new THREE.Mesh(new THREE.PlaneGeometry(0.6, 0.25), batMat), wr = wl.clone(); wl.position.x = -0.3; wr.position.x = 0.3; b.add(wl, wr); const bd = new THREE.Mesh(new THREE.SphereGeometry(0.1, 6, 5), batMat); b.add(bd);
+    b.userData = { a: rnd() * 6.28, r: (3 + rnd() * 6) * K, y: CE - 1.4 + rnd() * 1, sp: 0.3 + rnd() * 0.5, wl, wr }; G.add(b); bats.push(b); }
+  // orange glow
+  [[-7, -7], [7, -7], [-7, 7], [7, 7]].forEach(([x, z]) => { const l = new THREE.PointLight(0xff8a2a, 0.9, 13); l.position.set(x * K, 2.2, z * K); G.add(l); });
+  m.g.add(G); G.userData.bats = bats; G.userData.ox = ox; HAL.g[id] = G; return G;
+}
+function halTick(now) {
+  const t = now / 1000;
+  Object.keys(HAL.g).forEach(id => { const G = HAL.g[id]; if (!G.visible) return; G.userData.bats.forEach(b => { const u = b.userData, a = u.a + t * u.sp; b.position.set(Math.cos(a) * u.r, u.y + Math.sin(t * 2 + u.a) * 0.3, Math.sin(a) * u.r); b.rotation.y = -a + Math.PI / 2; const f = Math.sin(t * 14 + u.a) * 0.7; u.wl.rotation.z = f; u.wr.rotation.z = -f; }); });
+}
+function setHalloween(id) {
+  [5, 6, 7, 8].forEach(k => { if (HAL.g[k]) HAL.g[k].visible = false; });
+  if (CFG.mode === 'halloween' && id >= 5 && id <= 8) { dress(id).visible = true; }
+}
+function halGlow(id) {
+  if (CFG.mode !== 'halloween' || id < 5 || id > 8) return;
+  scene.background.set(0x1c0c06); scene.fog.color.set(0x1c0c06); scene.fog.far = Math.max(scene.fog.far, 30);
+  ambient.intensity = Math.max(ambient.intensity, 0.3); renderer.toneMappingExposure *= 1.1;
+}
+// ---- go to a map ----
+function goMap(id) {
+  if (fps.on) exitFps();
+  HOR.leave(); curMapId = id; setHalloween(id);
+  if (id === 4) { startFps(); return; }
+  if (id >= 5) { HOR.enter(id); halGlow(id); } else travel(id);
+  apply('mood'); apply('lamps');
+  if (id >= 5) { if (!CFG.music) xStopMusic(); if (!CFG.drone) stopDrone(); }
+}
+window.__goMap = goMap; window.__HAL = HAL;
+
+$('mMode').onchange = e => { CFG.mode = e.target.value; CFG.map = MODES[CFG.mode].maps[0]; fillMaps(); save(); };
+$('mMap').onchange = e => { CFG.map = +e.target.value; save(); if (!startScreen) { goMap(CFG.map); e.target.blur(); setPaused(false); } };
+HOR.__tick = halTick;
+
+// ---- start screen and pause ----
+window.menuText = () => {
+  if (startScreen) { $('title').textContent = '3D'; $('msg').textContent = 'Choose a mode and a map, then press Play.'; }
+};
+const playBtn = $('mResume');
+playBtn.onclick = () => {
+  if (startScreen) { startScreen = false; document.body.classList.remove('start'); playBtn.textContent = 'Resume'; goMap(CFG.map); }
+  setPaused(false);
+};
+const origPause = setPaused;
+function openStart() {
+  startScreen = true; document.body.classList.add('start'); playBtn.textContent = 'Play';
+  fillModes(); fillMaps(); showTab('play'); setPaused(true); menuText();
+}
+const base = setPaused;
+window.addEventListener('keydown', e => { if (e.code === 'Escape' && startScreen) e.stopPropagation(); }, true);
+{ const ov = $('overlay'); new MutationObserver(() => document.body.classList.toggle('menu-open', getComputedStyle(ov).display !== 'none')).observe(ov, { attributes: true, attributeFilter: ['style'] }); }
+apply();
+fillModes(); fillMaps(); showTab('play');
+openStart();
+// in the pause menu make sure the map list shows the current mode
+const _mm = $('mMenu');
+})();
 </script>
 <!-- touch-controls:start -->
 <style>
