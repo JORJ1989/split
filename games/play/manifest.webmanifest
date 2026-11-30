@@ -1,0 +1,16 @@
+{
+  "name": "Card Games, Sudoku & Mahjong",
+  "short_name": "Play",
+  "description": "Solitaire, Sudoku, Mahjong, word, dice, board and arcade games. Works offline.",
+  "start_url": "./",
+  "scope": "./",
+  "display": "standalone",
+  "orientation": "any",
+  "background_color": "#241a15",
+  "theme_color": "#241a15",
+  "icons": [
+    { "src": "icon-192.png", "sizes": "192x192", "type": "image/png" },
+    { "src": "icon-512.png", "sizes": "512x512", "type": "image/png" },
+    { "src": "maskable-512.png", "sizes": "512x512", "type": "image/png", "purpose": "maskable" }
+  ]
+}
