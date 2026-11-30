@@ -3572,5 +3572,159 @@ renderer.setAnimationLoop(now=>{
   renderer.render(scene,camera);
 });
 </script>
+<!-- touch-controls:start -->
+<style>
+#tc-root{display:none;position:fixed;inset:0;z-index:50;pointer-events:none;user-select:none;-webkit-user-select:none;touch-action:none}
+body.tc-on #tc-root{display:block}
+#tc-look{position:absolute;inset:0;pointer-events:auto;touch-action:none}
+#tc-root .tc-b{position:absolute;pointer-events:auto;touch-action:none;display:flex;align-items:center;justify-content:center;border-radius:50%;background:rgba(20,24,34,.45);border:2px solid rgba(255,255,255,.35);color:#fff;font:600 13px system-ui,sans-serif;letter-spacing:.04em;-webkit-tap-highlight-color:transparent}
+#tc-root .tc-b.on{background:rgba(120,190,255,.55)}
+#tc-joy{position:absolute;left:max(18px,env(safe-area-inset-left));bottom:max(18px,env(safe-area-inset-bottom));width:150px;height:150px;border-radius:50%;background:rgba(20,24,34,.35);border:2px solid rgba(255,255,255,.3);pointer-events:auto;touch-action:none}
+#tc-knob{position:absolute;left:50%;top:50%;width:62px;height:62px;margin:-31px 0 0 -31px;border-radius:50%;background:rgba(255,255,255,.4);pointer-events:none}
+#tc-btns{position:absolute;right:max(16px,env(safe-area-inset-right));bottom:max(16px,env(safe-area-inset-bottom));width:248px;height:200px}
+#tc-btns .tc-b{width:76px;height:76px}
+#tc-jump{right:0;bottom:0;width:96px!important;height:96px!important}
+#tc-act{right:100px;bottom:8px}
+#tc-dash{right:0;bottom:104px}
+#tc-top{position:absolute;top:max(12px,env(safe-area-inset-top));right:max(12px,env(safe-area-inset-right));display:flex;gap:8px;pointer-events:none}
+#tc-top .tc-b{position:static;width:56px;height:56px;font-size:11px}
+</style>
+<div id="tc-root">
+  <div id="tc-look"></div>
+  <div id="tc-joy"><div id="tc-knob"></div></div>
+  <div id="tc-btns">
+    <div class="tc-b" id="tc-jump">JUMP</div>
+    <div class="tc-b" id="tc-act">ACT</div>
+    <div class="tc-b" id="tc-dash">DASH</div>
+  </div>
+  <div id="tc-top"></div>
+</div>
+<script data-look="0" data-extra='[["PICK", "KeyE"], ["SIREN", "KeyQ"], ["CAM", "KeyC"]]'>
+(() => {
+  const touch = ('ontouchstart' in window) || navigator.maxTouchPoints > 0;
+  if (!touch) return;
+  const LOOK = !document.currentScript || document.currentScript.dataset.look !== '0';
+  const root = document.getElementById('tc-root');
+  if (!root) return;
+  document.body.classList.add('tc-on');
+  const canvas = () => document.querySelector('canvas');
+  // Games that want pointer lock for mouse-look: pretend the canvas is locked.
+  let fakeLock = true;
+  try {
+    Object.defineProperty(document, 'pointerLockElement', { configurable: true, get: () => (fakeLock ? canvas() : null) });
+    document.exitPointerLock = () => {};
+    Element.prototype.requestPointerLock = function () { return Promise.resolve(); };
+  } catch (_) {}
+  const fire = (type, code, key) => {
+    const kbd = new KeyboardEvent(type, { code, key: key || code, bubbles: true, cancelable: true });
+    window.dispatchEvent(kbd);
+  };
+  const keyDown = (codes) => codes.forEach(c => fire('keydown', c));
+  const keyUp = (codes) => codes.forEach(c => fire('keyup', c));
+  const mouse = (type, x, y) => {
+    const c = canvas();
+    if (!c) return;
+    c.dispatchEvent(new MouseEvent(type, { clientX: x, clientY: y, button: 0, buttons: type === 'mouseup' ? 0 : 1, bubbles: true, cancelable: true }));
+  };
+
+  // ---- movement stick ----
+  const joy = document.getElementById('tc-joy');
+  const knob = document.getElementById('tc-knob');
+  const MOVE = { up: ['KeyW', 'ArrowUp'], down: ['KeyS', 'ArrowDown'], left: ['KeyA', 'ArrowLeft'], right: ['KeyD', 'ArrowRight'] };
+  let joyId = null, held = new Set();
+  const setDir = (name, on) => {
+    const codes = MOVE[name];
+    if (on && !held.has(name)) { held.add(name); keyDown(codes); }
+    if (!on && held.has(name)) { held.delete(name); keyUp(codes); }
+  };
+  const joyMove = (t) => {
+    const r = joy.getBoundingClientRect();
+    const cx = r.left + r.width / 2, cy = r.top + r.height / 2;
+    let dx = t.clientX - cx, dy = t.clientY - cy;
+    const max = r.width / 2 - 31, len = Math.hypot(dx, dy), k = len > max ? max / len : 1;
+    dx *= k; dy *= k;
+    knob.style.transform = `translate(${dx}px,${dy}px)`;
+    const th = max * 0.35;
+    setDir('left', dx < -th); setDir('right', dx > th);
+    setDir('up', dy < -th); setDir('down', dy > th);
+  };
+  const joyEnd = () => {
+    joyId = null; knob.style.transform = '';
+    ['up', 'down', 'left', 'right'].forEach(n => setDir(n, false));
+  };
+  joy.addEventListener('touchstart', e => { e.preventDefault(); const t = e.changedTouches[0]; joyId = t.identifier; joyMove(t); }, { passive: false });
+  joy.addEventListener('touchmove', e => { e.preventDefault(); for (const t of e.changedTouches) if (t.identifier === joyId) joyMove(t); }, { passive: false });
+  joy.addEventListener('touchend', e => { for (const t of e.changedTouches) if (t.identifier === joyId) joyEnd(); });
+  joy.addEventListener('touchcancel', joyEnd);
+
+  // ---- buttons ----
+  const hold = (el, down, up) => {
+    let on = false;
+    el.addEventListener('touchstart', e => { e.preventDefault(); if (!on) { on = true; el.classList.add('on'); down(); } }, { passive: false });
+    const end = e => { e.preventDefault(); if (on) { on = false; el.classList.remove('on'); up(); } };
+    el.addEventListener('touchend', end, { passive: false });
+    el.addEventListener('touchcancel', end);
+  };
+  hold(document.getElementById('tc-jump'), () => keyDown(['Space']), () => keyUp(['Space']));
+  hold(document.getElementById('tc-dash'), () => keyDown(['ShiftLeft']), () => keyUp(['ShiftLeft']));
+  hold(document.getElementById('tc-act'),
+    () => { keyDown(['KeyF']); const c = canvas(); if (c) { c.dispatchEvent(new MouseEvent('mousedown', { button: 0, buttons: 1, bubbles: true })); } },
+    () => { keyUp(['KeyF']); const c = canvas(); if (c) { c.dispatchEvent(new MouseEvent('mouseup', { button: 0, bubbles: true })); } });
+  // top row: extra keys for this game (from data-extra on the script tag), then ESC
+  const top = document.getElementById('tc-top');
+  let extras = [];
+  try { extras = JSON.parse((document.currentScript && document.currentScript.dataset.extra) || '[]'); } catch (_) {}
+  for (const [label, code] of extras.concat([['ESC', 'Escape']])) {
+    const b = document.createElement('div');
+    b.className = 'tc-b';
+    b.textContent = label;
+    top.appendChild(b);
+    if (code === 'Escape') b.addEventListener('touchstart', e => { e.preventDefault(); fire('keydown', 'Escape'); fire('keyup', 'Escape'); }, { passive: false });
+    else hold(b, () => keyDown([code]), () => keyUp([code]));
+  }
+  top.style.pointerEvents = 'auto';
+
+  // ---- look: drag anywhere that is not a control ----
+  const look = document.getElementById('tc-look');
+  if (LOOK) {
+    let lid = null, lx = 0, ly = 0, moved = 0, t0 = 0;
+    look.addEventListener('touchstart', e => {
+      e.preventDefault();
+      const t = e.changedTouches[0]; lid = t.identifier; lx = t.clientX; ly = t.clientY; moved = 0; t0 = Date.now();
+    }, { passive: false });
+    look.addEventListener('touchmove', e => {
+      e.preventDefault();
+      for (const t of e.changedTouches) {
+        if (t.identifier !== lid) continue;
+        const dx = t.clientX - lx, dy = t.clientY - ly; lx = t.clientX; ly = t.clientY; moved += Math.abs(dx) + Math.abs(dy);
+        const c = canvas();
+        if (c) c.dispatchEvent(new MouseEvent('mousemove', { movementX: dx * 2, movementY: dy * 2, clientX: t.clientX, clientY: t.clientY, bubbles: true }));
+      }
+    }, { passive: false });
+    const lend = e => {
+      for (const t of e.changedTouches) {
+        if (t.identifier !== lid) continue;
+        lid = null;
+        if (moved < 10 && Date.now() - t0 < 350) tap(t.clientX, t.clientY);
+      }
+    };
+    look.addEventListener('touchend', lend);
+    look.addEventListener('touchcancel', () => { lid = null; });
+  }
+  // A tap on the look layer should still reach the game (start, resume, menus).
+  function tap(x, y) {
+    look.style.pointerEvents = 'none';
+    const el = document.elementFromPoint(x, y);
+    look.style.pointerEvents = '';
+    if (!el || el === look) return;
+    const o = { clientX: x, clientY: y, bubbles: true, cancelable: true, button: 0, buttons: 1 };
+    el.dispatchEvent(new MouseEvent('mousedown', o));
+    el.dispatchEvent(new MouseEvent('mouseup', { ...o, buttons: 0 }));
+    el.dispatchEvent(new MouseEvent('click', { ...o, buttons: 0 }));
+  }
+  if (!LOOK) look.style.pointerEvents = 'none';
+})();
+</script>
+<!-- touch-controls:end -->
 </body>
 </html>
