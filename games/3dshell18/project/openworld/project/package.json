@@ -1,0 +1,10 @@
+{
+  "name": "osm-pbf-parser",
+  "version": "6.1.0",
+  "description": "OSM PBF parser and browser 3D map baker",
+  "type": "module",
+  "main": "src/index.js",
+  "bin": { "osm-pbf": "cli.js" },
+  "engines": { "node": ">=18" },
+  "scripts": { "test": "node --test test/*.test.js" }
+}

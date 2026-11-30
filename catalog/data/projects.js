@@ -518,7 +518,20 @@ window.PROJECTS=[
 "tech": "Single HTML file with baked world data, works offline; touch stick and buttons, keyboard, mouse and gamepad",
 "accent": "200",
 "poster": null
+},{
+"id": "3dshell18",
+"name": "The 20' Room",
+"sub": "",
+"group": "local",
+"cat": "The Collection",
+"local": true,
+"url": "../games/3dshell18/index.html",
+"desc": "Explore a 20-foot room and a set of themed scenes: haunted house, scary room, flooded basement, attic, carnival tent and Christmas village.",
+"tech": "Single HTML file, three.js r128 (local vendor); keyboard, mouse and touch",
+"accent": "200",
+"poster": null
 },
+
 {
 "id": "htmlgames",
 "name": "Night Harbor",
