@@ -286,6 +286,22 @@ function applyEnv(c,fog,ambI,ambC){scene.background.setHex(c);scene.fog.color.se
 function enterHall(from){G.busy=true;fadeTo(1,.5,()=>{const prev=G.area;if(prev&&prev!==HALL)prev.dispose();setCtx(HALL);G.mode='hall';showOnly(HALL);applyEnv(0x040304,.09,.5,0x302830);HALL.lm=1;AU.drone(44);
   if(from!==undefined&&from>=0){const z=HALL.doorZ(from),side=HALL.doorSide(from);teleport(0,z,side<0?-PI/2:PI/2)}else teleport(0,3.2,0);HALL.refresh();G.cur=-1;G.fear*=.4;topHud();
   fadeTo(0,1.2,()=>{G.busy=false;if(from===undefined||from<0)say(NLV+' doors. Each one opens only after the one before it.',4.5);if(nDone()===NLV&&G.mode==='hall')showWin()})})}
+/* ---------- object polish applied to every level: contact shadows and per-object colour variation ---------- */
+const SHADT=T(64,64,(x,w,h)=>{const g=x.createRadialGradient(32,32,0,32,32,32);g.addColorStop(0,'rgba(0,0,0,.6)');g.addColorStop(.6,'rgba(0,0,0,.25)');g.addColorStop(1,'rgba(0,0,0,0)');x.fillStyle=g;x.fillRect(0,0,w,h)});
+const SHADM=new THREE.MeshBasicMaterial({map:SHADT,transparent:true,depthWrite:false});
+function polish(a){
+ for(const m of [...a.g.children]){
+  if(!m.isMesh&&!m.isGroup)continue;if(m.userData.int||m.userData.polished)continue;
+  const bb=new THREE.Box3().setFromObject(m);if(bb.isEmpty())continue;
+  const sz=bb.getSize(new THREE.Vector3()),c=bb.getCenter(new THREE.Vector3());
+  if(sz.x>3||sz.z>3||sz.y>2.5)continue;             /* skip walls, floors and ceilings */
+  if(bb.min.y<.35&&Math.max(sz.x,sz.z)>.05){          /* grounded object: soft contact shadow */
+   const s=Math.max(sz.x,sz.z)*1.5+.15,sh=pl(s,s,SHADM);sh.rotation.x=-PI/2;sh.position.set(c.x,.012,c.z);a.g.add(sh)}
+  if(m.isMesh&&m.material&&m.material.isMeshLambertMaterial&&!(m.material.emissive&&m.material.emissive.getHex())){ /* per-object colour variation */
+   m.material=m.material.clone();m.material.color.multiplyScalar(rr(.88,1.12))}
+  m.userData.polished=true;
+ }
+}
 /* ---------- room dressing (added to every level) and collectible outlines ---------- */
 const COBM=new THREE.MeshBasicMaterial({map:T(128,128,(x,w,h)=>{x.strokeStyle='rgba(225,225,215,.55)';x.lineWidth=1.2;const N=9;for(let i=0;i<N;i++){const a=i/N*PI/2;x.beginPath();x.moveTo(0,0);x.lineTo(Math.cos(a)*w,Math.sin(a)*h);x.stroke()}for(let r=20;r<130;r+=22){x.beginPath();x.arc(0,0,r,0,PI/2);x.stroke()}}),transparent:true,depthWrite:false,side:THREE.DoubleSide});
 const HALO_M=new THREE.MeshBasicMaterial({color:0xffffff,side:THREE.BackSide,transparent:true,opacity:.92,fog:false,depthWrite:false});
@@ -314,7 +330,7 @@ function dress(a){
  a.tick((dt,t)=>{for(const m of motes){m.position.y+=Math.sin(t*.7+m.userData.ph)*.0015;m.position.x+=Math.cos(t*.5+m.userData.ph)*.0012}});
 }
 function enterLevel(i){if(!unlocked(i)||G.busy)return;G.busy=true;AU.init();snd('creak');fadeTo(1,.7,()=>{const a=new Area(LV[i],i);const prev=G.area;if(prev&&prev!==HALL)prev.dispose();CTX=a;G.cur=i;SAVE.cur=i;saveP();
-  const def=LV[i];a.need=def.need||3;def.b(a);dress(a);a.setDoorOnce&&0;if(!a.door)a.setDoor();setCtx(a);G.mode='level';showOnly(a);applyEnv(def.bg||0x020202,def.fog||.1,def.amb===undefined?.3:def.amb,def.ambC);for(const l of a.lt)LP[l.i].visible=true;
+  const def=LV[i];a.need=def.need||3;def.b(a);dress(a);polish(a);a.setDoorOnce&&0;if(!a.door)a.setDoor();setCtx(a);G.mode='level';showOnly(a);applyEnv(def.bg||0x020202,def.fog||.1,def.amb===undefined?.3:def.amb,def.ambC);for(const l of a.lt)LP[l.i].visible=true;
   if(a.lt.length){for(const l of a.lt){LP[l.i].position.set(l.x,l.y,l.z)}}for(let k=0;k<4;k++)if(!a.lt.some(l=>l.i===k))LP[k].intensity=0;
   teleport(a.spawn[0],a.spawn[2],0);AU.drone(def.drone||50);topHud();G.hudDirty=true;
   fadeTo(0,1.4,()=>{G.busy=false;say(def.n+' — '+(def.obj||'Find the relics.'),4.5);after(1.8,()=>{if(a.door){slamDoor(a)}})})})}
