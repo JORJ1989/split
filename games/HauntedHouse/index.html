@@ -299,6 +299,8 @@ function polish(a){
    const s=Math.max(sz.x,sz.z)*1.5+.15,sh=pl(s,s,SHADM);sh.rotation.x=-PI/2;sh.position.set(c.x,.012,c.z);a.g.add(sh)}
   if(m.isMesh&&m.material&&m.material.isMeshLambertMaterial&&!(m.material.emissive&&m.material.emissive.getHex())){ /* per-object colour variation */
    m.material=m.material.clone();m.material.color.multiplyScalar(rr(.88,1.12))}
+  if(m.isMesh&&m.geometry===UB&&bb.max.y>.3&&sz.x<3&&sz.z<3&&!m.rotation.y){ /* dust settled on flat box tops */
+   const d=pl(sz.x*.96,sz.z*.96,BM(0x9a9080,.22));d.rotation.x=-PI/2;d.position.set(c.x,bb.max.y+.004,c.z);a.g.add(d)}
   m.userData.polished=true;
  }
 }
