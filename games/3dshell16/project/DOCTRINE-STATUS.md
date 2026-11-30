@@ -34,3 +34,14 @@ What was checked (headless Chrome, software GL, one stage driven in Finland, no 
 - 102 mode-build features (quick play, location, car select, tuning, team, career, records): every one was reached by clicking through the menus.
 
 What "ran" does NOT mean: it does not show that each option feels right or that its numbers are balanced. Not tested: gamepad, tilt and mouse steering, pace-note speech (speech synthesis is silent in headless), rumble, mobile, and long play sessions. Tuning "mass" is computed but not applied to physics. Rival times in the career are generated from the gold time, not simulated. Stages are still generated, not real roads.
+
+## Sunday Driver: rides, mobile pad, handling, extras and length packs
+
+Verified in headless Chrome (software GL, a few fps, so play was driven with teleports):
+- Rides: bus, taxi, ambulance (paid), police all start, drive under autopilot, skip to the destination and let you get off. No page errors.
+- Mobile drive pad: emulated touch at 844x390 steered, accelerated and released. Not tested on a real phone. Tilt permission and wake lock are untested.
+- Handling pack: 100 `h_*` options (Steering, Throttle, Brakes, Traction, Body, Aids) on a new Handling page with presets. All 100 run at extreme and minimum values on free roam with no NaN and no page errors. "Ran" does not mean balanced: the numbers were not tuned by feel, and the presets are a first guess.
+- Extras pack: 100 `w_*` stage visuals (road, objects, plants, sky, effects, car, HUD) under the Extras tab. All 100 are read by the build or per-frame code. Not visually reviewed on every biome.
+- Length pack: 100 `L_*` options. Presets from 3 to 60 km, sections with their own surface, grip, tint, weather, shape profiles, landmarks, service parks, time limit. A 25 km stage with 5 sections and a 60 km stage with 10000 points built and ran with no errors. The 25 km stage is about 1.9M vertices with every extra on, so expect heavy load on weak phones. Long stages use wider point spacing and less detail.
+- Not tested: gamepad, real-device touch, full-length drives (only teleports), long-session memory.
+- Hospital and police station are synthetic road points when the map has no matching building.
