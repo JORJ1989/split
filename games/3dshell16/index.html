@@ -6,7 +6,7 @@
 <!-- data-preload: end -->
 <meta charset="utf-8">
 <title>Sunday Driver</title>
-<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
 <style>
 *{box-sizing:border-box;border-radius:0 !important}
 html,body{margin:0;height:100%;overflow:hidden;background:#0b0e12;color:#dfe6ee;font-family:"Segoe UI",Arial,sans-serif;user-select:none}
@@ -2805,6 +2805,7 @@ function gpRead(){const g=safeGP();if(!g)return null;let ax=g.axes[0]||0;const d
 let _gpCam=false;
 function ctlInput(dt){dt=Math.min(dt,0.05);/*C:Input timestep is clamped so a frame hitch cannot jump the controls*/const S=PS,spd=Math.abs(S.vF);const gp=gpRead();
  let rt=(keys.KeyW||keys.ArrowUp)?1:0,rb=(keys.KeyS||keys.ArrowDown)?1:0,rs=((keys.KeyA||keys.ArrowLeft)?1:0)-((keys.KeyD||keys.ArrowRight)?1:0),rh=keys.Space?1:0;
+  {const T=window.__dp;if(T&&T.on){if(T.tilt)rs=-T.tiltV;else if(T.steer!==null)rs=-T.steer;if(T.thr>0)rt=T.thr;if(T.brk>0)rb=T.brk;if(T.hb)rh=1;}}
  if(gp){if(Math.abs(gp.st)>0.01)rs=gp.st;if(gp.thr>0.02)rt=gp.thr;if(gp.brk>0.02)rb=gp.brk;if(gp.hb)rh=1;if(gp.cam&&!_gpCam)camMode=(camMode+1)%VIEWS.length;_gpCam=!!gp.cam;if(gp.horn&&!CT.gpHorn)playHonk();CT.gpHorn=!!gp.horn;if(gp.cruise&&!CT.gpCr){if(CT.cruiseOn)CT.cruiseOn=false;else if(S.vF>8&&S.v.kind==='car'){CT.cruiseOn=true;CT.cruise=S.vF;}}CT.gpCr=!!gp.cruise;/*C:Gamepad d-pad up toggles cruise*/
  CT.gt=lerp(CT.gt||0,gp.thr,Math.min(1,dt*18));CT.gb=lerp(CT.gb||0,gp.brk,Math.min(1,dt*18));if(gp.thr>0.02)rt=CT.gt;if(gp.brk>0.02)rb=CT.gb;/*C:Analogue triggers are low-pass filtered*/}
  if(rs!==0)CT.keyT=(CT.keyT||0)+dt;else CT.keyT=0;
@@ -4877,7 +4878,7 @@ function rideUpdate(dt,inp){if(!RIDE.on)return;RIDE.t+=dt;const w=WPS[0];
 
 // ================= MAIN LOOP =================
 let last=performance.now(),frame=0,splashA=0;
-function loop(now){requestAnimationFrame(loop);if(SET.fpsCap>0&&now-last<1000/SET.fpsCap-2)return;let dt=Math.min(0.05,(now-last)/1000);last=now;frame++;frameMs=lerp(frameMs,dt*1000,0.05);
+function loop(now){requestAnimationFrame(loop);window.__sdDriving=state==='play'&&!!PS&&curV.kind!=='foot';window.__sdPlaying=state==='play';if(SET.fpsCap>0&&now-last<1000/SET.fpsCap-2)return;let dt=Math.min(0.05,(now-last)/1000);last=now;frame++;frameMs=lerp(frameMs,dt*1000,0.05);
  try{
  if(state==='play'&&PS){simTime+=dt;if(msgT>0){msgT-=dt;if(msgT<=0)setTxt('msg','');}if(crashCD>0)crashCD-=dt;
   updatePlayer(dt);if(!raceMode){updateTraffic(dt);vehicleCollisions([PS,...traffic.map(a=>a.S)]);updatePeds(dt);updateBirds(dt);updateRide(dt);updateMission(dt);updateModes(dt);updateFire(dt);updateWanted(dt);if(frame%60===0)keepRobo();
@@ -5054,5 +5055,58 @@ body.tc-on #tc-root{display:block}
 })();
 </script>
 <!-- touch-controls:end -->
+<!-- drive-pad:start -->
+<style>
+#dp{display:none;position:fixed;inset:0;z-index:51;pointer-events:none;user-select:none;-webkit-user-select:none;touch-action:none}
+body.dp-on #dp{display:block}body.dp-on #tc-joy,body.dp-on #tc-btns{display:none!important}body.tc-off #tc-root{display:none!important}
+#dp .b{position:absolute;pointer-events:auto;touch-action:none;display:flex;align-items:center;justify-content:center;border-radius:14px;background:rgba(20,24,34,.5);border:2px solid rgba(255,255,255,.35);color:#fff;font:700 14px system-ui,sans-serif;text-align:center}
+#dp .b.on{background:rgba(120,190,255,.6)}
+#dpWheel{left:max(14px,env(safe-area-inset-left));bottom:max(14px,env(safe-area-inset-bottom));width:min(46vw,300px);height:120px;border-radius:60px!important}
+#dpKnob{position:absolute;top:10px;left:calc(50% - 50px);width:100px;height:100px;border-radius:50%;background:rgba(255,255,255,.3);border:2px solid rgba(255,255,255,.6);pointer-events:none}
+#dpGas{right:max(14px,env(safe-area-inset-right));bottom:max(14px,env(safe-area-inset-bottom));width:96px;height:170px;background:rgba(40,160,80,.45)}
+#dpBrk{right:calc(max(14px,env(safe-area-inset-right)) + 108px);bottom:max(14px,env(safe-area-inset-bottom));width:84px;height:120px;background:rgba(190,50,50,.45)}
+#dpSide{position:absolute;right:max(14px,env(safe-area-inset-right));bottom:calc(max(14px,env(safe-area-inset-bottom)) + 182px);display:flex;gap:8px}
+#dpSide .b{position:static;width:58px;height:46px;font-size:12px}
+@media (max-height:420px){#dpWheel{height:96px}#dpKnob{width:78px;height:78px;left:calc(50% - 39px)}#dpGas{height:130px}#dpBrk{height:96px}#dpSide{bottom:calc(max(14px,env(safe-area-inset-bottom)) + 146px)}}
+</style>
+<div id="dp"><div class="b" id="dpWheel"><div id="dpKnob"></div></div><div class="b" id="dpBrk">BRAKE</div><div class="b" id="dpGas">GAS</div>
+<div id="dpSide"><div class="b" id="dpHb">HAND<br>BRAKE</div><div class="b" id="dpCam">VIEW</div><div class="b" id="dpAuto">AUTO</div><div class="b" id="dpTilt">TILT</div><div class="b" id="dpExit">EXIT</div></div></div>
+<script>
+(() => {
+  const touch = ('ontouchstart' in window) || navigator.maxTouchPoints > 0;
+  const q = new URLSearchParams(location.search);
+  if (!touch && !q.has('touchpad')) return;
+  const D = window.__dp = { on: false, steer: null, thr: 0, brk: 0, hb: 0, tilt: false, tiltV: 0 };
+  const $ = id => document.getElementById(id);
+  const fire = (t, c) => window.dispatchEvent(new KeyboardEvent(t, { code: c, key: c, bubbles: true, cancelable: true }));
+  const tap = c => { fire('keydown', c); setTimeout(() => fire('keyup', c), 60); };
+  const w = $('dpWheel'), k = $('dpKnob'); let wid = null;
+  const wset = t => { const r = w.getBoundingClientRect(); const u = Math.max(-1, Math.min(1, (t.clientX - (r.left + r.width / 2)) / (r.width / 2 - 40))); D.steer = u; k.style.transform = `translateX(${u * (r.width / 2 - 50)}px)`; };
+  const wend = () => { wid = null; D.steer = null; k.style.transform = ''; };
+  w.addEventListener('touchstart', e => { e.preventDefault(); const t = e.changedTouches[0]; wid = t.identifier; w.classList.add('on'); wset(t); }, { passive: false });
+  w.addEventListener('touchmove', e => { e.preventDefault(); for (const t of e.changedTouches) if (t.identifier === wid) wset(t); }, { passive: false });
+  const wf = e => { for (const t of e.changedTouches) if (t.identifier === wid) { w.classList.remove('on'); wend(); } };
+  w.addEventListener('touchend', wf); w.addEventListener('touchcancel', wf);
+  const pedal = (el, key) => { let id = null; const set = t => { const r = el.getBoundingClientRect(); D[key] = Math.max(0.25, Math.min(1, 1 - (t.clientY - r.top) / r.height * 0.75)); };
+    el.addEventListener('touchstart', e => { e.preventDefault(); const t = e.changedTouches[0]; id = t.identifier; el.classList.add('on'); set(t); }, { passive: false });
+    el.addEventListener('touchmove', e => { e.preventDefault(); for (const t of e.changedTouches) if (t.identifier === id) set(t); }, { passive: false });
+    const end = e => { for (const t of e.changedTouches) if (t.identifier === id) { id = null; D[key] = 0; el.classList.remove('on'); } };
+    el.addEventListener('touchend', end); el.addEventListener('touchcancel', end); };
+  pedal($('dpGas'), 'thr'); pedal($('dpBrk'), 'brk');
+  const hold = (el, on, off) => { el.addEventListener('touchstart', e => { e.preventDefault(); el.classList.add('on'); on(); }, { passive: false }); const end = e => { e.preventDefault(); el.classList.remove('on'); if (off) off(); }; el.addEventListener('touchend', end, { passive: false }); el.addEventListener('touchcancel', end); };
+  hold($('dpHb'), () => { D.hb = 1; }, () => { D.hb = 0; });
+  hold($('dpCam'), () => tap('KeyC')); hold($('dpAuto'), () => tap('KeyT')); hold($('dpExit'), () => tap('KeyE'));
+  addEventListener('deviceorientation', e => { if (D.tilt && e.gamma != null) { const a = (screen.orientation && screen.orientation.angle) || 0; const g = a === 90 ? -e.beta : (a === 270 || a === -90) ? e.beta : e.gamma; D.tiltV = Math.max(-1, Math.min(1, g / 30)); } });
+  $('dpTilt').addEventListener('touchstart', async e => { e.preventDefault(); if (!D.tilt) { try { if (window.DeviceOrientationEvent && DeviceOrientationEvent.requestPermission) { const r = await DeviceOrientationEvent.requestPermission(); if (r !== 'granted') return; } } catch (_) { return; } }
+    D.tilt = !D.tilt; $('dpTilt').classList.toggle('on', D.tilt); $('dpTilt').textContent = D.tilt ? 'TILT ON' : 'TILT'; w.style.opacity = D.tilt ? .35 : 1; }, { passive: false });
+  const tick = () => { document.body.classList.toggle('tc-off', !window.__sdPlaying); const driving = !!window.__sdDriving; if (driving !== D.on) { D.on = driving; document.body.classList.toggle('dp-on', driving); if (!driving) { D.steer = null; D.thr = D.brk = D.hb = 0; } } requestAnimationFrame(tick); };
+  tick();
+  document.addEventListener('gesturestart', e => e.preventDefault());
+  document.addEventListener('touchmove', e => { if (e.target.closest && e.target.closest('#dp,#tc-root')) e.preventDefault(); }, { passive: false });
+  try { const wl = () => navigator.wakeLock && navigator.wakeLock.request('screen').catch(() => {}); addEventListener('touchstart', wl, { once: true }); } catch (_) {}
+})();
+</script>
+<!-- drive-pad:end -->
+
 </body>
 </html>
