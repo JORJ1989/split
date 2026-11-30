@@ -1,0 +1,1 @@
+Car 1 map pipeline: put every OSM export in ./osm (any name, .osm), run build_map.py -> p1c.js (ONE merged Clendenin map; bounds, centre and size are recomputed from all files). The game build then embeds p1c.js.
