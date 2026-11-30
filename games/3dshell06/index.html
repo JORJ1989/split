@@ -58,7 +58,7 @@ input[type=range]{width:100%}
   const SHADOW_SPAN = 26;          // shadow area that follows the player
 
   // ---------- Settings ----------
-  const settings = { sens: 1, invertY: false, moveRate: 6, debug: false, grid: true, deadzone: 0.2 };
+  const settings = { sens: 1, invertY: false, moveRate: 6, debug: false, grid: false, deadzone: 0.2 };
   try { Object.assign(settings, JSON.parse(localStorage.getItem('gameXI') || '{}')); } catch (e) {}
   function saveSettings() { try { localStorage.setItem('gameXI', JSON.stringify(settings)); } catch (e) {} }
 
@@ -77,7 +77,7 @@ input[type=range]{width:100%}
   scene.background = new THREE.Color(0x0d1117);
   scene.fog = new THREE.Fog(0x0d1117, 40, 140);
 
-  const camera = new THREE.PerspectiveCamera(55, window.innerWidth / window.innerHeight, 0.1, 300);
+  const camera = new THREE.PerspectiveCamera(55, window.innerWidth / window.innerHeight, 0.1, 600);
 
   scene.add(new THREE.HemisphereLight(0xdde8ff, 0x223344, 0.8));
   const sun = new THREE.DirectionalLight(0xffffff, 1.0);
@@ -89,9 +89,32 @@ input[type=range]{width:100%}
   scene.add(sun);
   scene.add(sun.target);
 
-  // Floor at y = 0. Grid lines lifted by 0.01 with a depth offset: no z-fighting, objects are never hidden.
-  const floor = new THREE.Mesh(new THREE.PlaneGeometry(GRID, GRID), new THREE.MeshStandardMaterial({ color: 0x1b2430, roughness: 0.95 }));
-  floor.rotation.x = -Math.PI / 2;
+  // Painted terrain: flat inside the build area (y = 0, so placement is unchanged), hills beyond it.
+  // The grid is optional and off by default (G toggles it).
+  const ENV_HALF = HALF + 200, ENV_SEGS = 170;
+  const envH = (x, z) => {
+    const e = Math.max(Math.abs(x), Math.abs(z)) - HALF;
+    if (e <= 0) return 0;
+    const t = Math.min(1, e / 90), f = t * t * (3 - 2 * t);
+    return f * (Math.sin(x * 0.02 + 0.6) * Math.cos(z * 0.017 - 0.2) * 14 + Math.sin((x - z) * 0.03) * 5 + 6);
+  };
+  const envGeo = new THREE.PlaneGeometry(ENV_HALF * 2, ENV_HALF * 2, ENV_SEGS, ENV_SEGS);
+  envGeo.rotateX(-Math.PI / 2);
+  {
+    const pos = envGeo.attributes.position, cols = new Float32Array(pos.count * 3), c = new THREE.Color();
+    const grassA = new THREE.Color(0x2f5a36), grassB = new THREE.Color(0x46723f), dirt = new THREE.Color(0x6e5c40), rock = new THREE.Color(0x5e6672);
+    for (let i = 0; i < pos.count; i++) {
+      const x = pos.getX(i), z = pos.getZ(i), h = envH(x, z);
+      pos.setY(i, h - 0.01);
+      const n = 0.5 + 0.5 * Math.sin(x * 0.11 + Math.cos(z * 0.09) * 2) * Math.cos(z * 0.13 + Math.sin(x * 0.07) * 2);
+      c.copy(grassA).lerp(grassB, n);
+      if (Math.max(Math.abs(x), Math.abs(z)) > HALF) c.lerp(dirt, 0.25).lerp(rock, Math.min(1, h / 18) * 0.7);
+      cols.set([c.r, c.g, c.b], i * 3);
+    }
+    envGeo.setAttribute('color', new THREE.Float32BufferAttribute(cols, 3));
+    envGeo.computeVertexNormals();
+  }
+  const floor = new THREE.Mesh(envGeo, new THREE.MeshStandardMaterial({ vertexColors: true, roughness: 0.95 }));
   floor.receiveShadow = true;
   scene.add(floor);
 
@@ -100,14 +123,57 @@ input[type=range]{width:100%}
   gridHelper.material.polygonOffset = true;
   gridHelper.material.polygonOffsetFactor = -1;
   gridHelper.material.polygonOffsetUnits = -1;
+  gridHelper.material.transparent = true;
   scene.add(gridHelper);
+
+  // Characters: a 1-unit villager for placed blocks and an explorer for the player; feet on y = 0.
+  function figure(parts) {
+    const pos = [], nor = [], col = [];
+    const m = new THREE.Matrix4(), nm = new THREE.Matrix3(), v = new THREE.Vector3(), c = new THREE.Color();
+    for (const p of parts) {
+      const g = p.g.toNonIndexed();
+      m.compose(new THREE.Vector3(p.x, p.y, p.z), new THREE.Quaternion(), new THREE.Vector3(1, 1, 1));
+      nm.getNormalMatrix(m);
+      const P = g.attributes.position, N = g.attributes.normal;
+      c.setHex(p.c);
+      for (let i = 0; i < P.count; i++) {
+        v.fromBufferAttribute(P, i).applyMatrix4(m); pos.push(v.x, v.y, v.z);
+        v.fromBufferAttribute(N, i).applyMatrix3(nm).normalize(); nor.push(v.x, v.y, v.z);
+        col.push(c.r, c.g, c.b);
+      }
+      g.dispose();
+    }
+    const geo = new THREE.BufferGeometry();
+    geo.setAttribute('position', new THREE.Float32BufferAttribute(pos, 3));
+    geo.setAttribute('normal', new THREE.Float32BufferAttribute(nor, 3));
+    geo.setAttribute('color', new THREE.Float32BufferAttribute(col, 3));
+    geo.computeBoundingBox();
+    const bb = geo.boundingBox, k = 1 / (bb.max.y - bb.min.y);
+    geo.translate(-(bb.min.x + bb.max.x) / 2, -bb.min.y, -(bb.min.z + bb.max.z) / 2);
+    geo.scale(k, k, k);
+    geo.computeBoundingSphere();
+    return geo;
+  }
+  const B = (w, h, d, x, y, z, c = 0xffffff) => ({ g: new THREE.BoxGeometry(w, h, d), x, y, z, c });
+  const S = (r, x, y, z, c = 0xffffff) => ({ g: new THREE.SphereGeometry(r, 12, 8), x, y, z, c });
+  const C = (r, h, x, y, z, c = 0xffffff) => ({ g: new THREE.CylinderGeometry(r, r, h, 10), x, y, z, c });
+  const VILLAGER = figure([
+    C(0.11, 0.6, -0.13, 0.3, 0, 0x2b3445), C(0.11, 0.6, 0.13, 0.3, 0, 0x2b3445),
+    B(0.46, 0.45, 0.28, 0, 0.62, 0), C(0.08, 0.45, -0.31, 0.62, 0), C(0.08, 0.45, 0.31, 0.62, 0),
+    S(0.19, 0, 0.98, 0, 0xf2c9a0), B(0.42, 0.12, 0.38, 0, 1.12, 0, 0x3a2a1e),
+    S(0.03, -0.07, 1.0, 0.17, 0x111111), S(0.03, 0.07, 1.0, 0.17, 0x111111),
+  ]);
+  const EXPLORER = figure([
+    C(0.11, 0.6, -0.13, 0.3, 0, 0x2b3445), C(0.11, 0.6, 0.13, 0.3, 0, 0x2b3445),
+    B(0.46, 0.45, 0.28, 0, 0.62, 0, 0xffffff), C(0.08, 0.45, -0.31, 0.62, 0, 0xffffff), C(0.08, 0.45, 0.31, 0.62, 0, 0xffffff),
+    S(0.19, 0, 0.98, 0, 0xf2c9a0), B(0.42, 0.12, 0.38, 0, 1.12, 0, 0x3a2a1e), B(0.18, 0.06, 0.06, 0, 1.14, 0.2, 0x6aa8ff),
+    S(0.03, -0.07, 1.0, 0.17, 0x111111), S(0.03, 0.07, 1.0, 0.17, 0x111111),
+  ]);
 
   // ---------- Instanced blocks ----------
   const dummy = new THREE.Object3D();
-  const blockGeo = new THREE.BoxGeometry(1, 1, 1);
-  blockGeo.translate(0, 0.5, 0);                       // base sits on the grid plane
-  const blockMat = new THREE.MeshStandardMaterial({ roughness: 0.55, metalness: 0.1 });
-  const blockMesh = new THREE.InstancedMesh(blockGeo, blockMat, MAX_BLOCKS);
+  const blockMat = new THREE.MeshStandardMaterial({ vertexColors: true, roughness: 0.55, metalness: 0.1 });
+  const blockMesh = new THREE.InstancedMesh(VILLAGER, blockMat, MAX_BLOCKS);
   blockMesh.instanceMatrix.setUsage(THREE.DynamicDrawUsage);
   blockMesh.castShadow = true;
   blockMesh.receiveShadow = true;
@@ -129,8 +195,8 @@ input[type=range]{width:100%}
   let gemsLeft = 0;
 
   // ---------- Player and hover ----------
-  const playerMat = new THREE.MeshStandardMaterial({ color: 0xff5f6d, roughness: 0.4 });
-  const player = { ix: 0, iz: 0, mesh: new THREE.Mesh(blockGeo, playerMat), pos: new THREE.Vector3(0.5, 0, 0.5) };
+  const playerMat = new THREE.MeshStandardMaterial({ vertexColors: true, roughness: 0.4 });
+  const player = { ix: 0, iz: 0, mesh: new THREE.Mesh(EXPLORER, playerMat), pos: new THREE.Vector3(0.5, 0, 0.5) };
   player.mesh.scale.set(0.7, 0.7, 0.7);
   player.mesh.castShadow = true;
   scene.add(player.mesh);
