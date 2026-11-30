@@ -494,6 +494,19 @@ window.PROJECTS=[
 "poster": null
 },
 {
+"id": "3dshell16",
+"name": "3dShell16 (Car)",
+"sub": "",
+"group": "local",
+"cat": "The Collection",
+"local": true,
+"url": "../games/3dshell16/index.html",
+"desc": "Blank-map clone of 3dShell15 (Car): the vehicles, objects and systems are kept, with the Clendenin map data cleared for a rebuild.",
+"tech": "Single HTML file, three.js 0.160 (local vendor); keyboard controls",
+"accent": "200",
+"poster": null
+},
+{
 "id": "htmlgames",
 "name": "Night Harbor",
 "sub": "",
