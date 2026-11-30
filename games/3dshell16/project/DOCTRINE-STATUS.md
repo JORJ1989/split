@@ -24,3 +24,13 @@ About 105 separate road features coded in roadDetail() (list in RD_NAMES): wear,
 Play > WRC Rally (new hub page). 196 countries (UN members plus Taiwan, Kosovo, Palestine), three generated stages each, 588 stages total. Each country has a biome (trees, ground colour, ruggedness, twistiness, climb) and a surface (tarmac, gravel, snow, sand, mud, wet variants) that changes grip. Fourteen famous rally countries are flagged as Featured with their usual surface. Stages are procedural from a seed per country and stage, not real roads.
 Mode: real terrain height under the road (hills, camber, crests, jumps with landing damage), car pitch and roll follow the slope, gravity slows climbs, trees and rocks are solid, rough ground slows you, 5-second countdown, stage clock, four checkpoints with split vs gold pace, co-driver calls (direction, severity 1-6, distance, hairpins), R resets to the last checkpoint for +10 s, gold/silver/bronze targets, prize money, saved best times, DNF if the car is destroyed.
 Tested headless: 40 countries build without errors, UI flow, start, drive, checkpoints, finish, results, return to the city. Not tested: all 588 stages individually, gamepad, performance on real hardware (about 0.1 to 0.3M vertices per stage), night stages, whether every stage is winnable (some steep snow climbs are hard with weak cars), and stage roads can occasionally overlap themselves.
+
+## WRC rally expansion (visuals, controls, mode build)
+Built in `games/3dshell16/index.html`, rally tab now has Quick Play, Location, Cars, Tuning, Team, Career, Controls, Visuals and Records.
+
+What was checked (headless Chrome, software GL, one stage driven in Finland, no page errors):
+- 100 visual options (`v_*`): every option's code path ran at least once in the test run (the event ones, sparks, landing dust, impact shake and finish camera, were triggered by forced damage, a forced landing and a teleport to the finish).
+- 106 control options (`c_*`): every one is read by code that ran during the test.
+- 102 mode-build features (quick play, location, car select, tuning, team, career, records): every one was reached by clicking through the menus.
+
+What "ran" does NOT mean: it does not show that each option feels right or that its numbers are balanced. Not tested: gamepad, tilt and mouse steering, pace-note speech (speech synthesis is silent in headless), rumble, mobile, and long play sessions. Tuning "mass" is computed but not applied to physics. Rival times in the career are generated from the gold time, not simulated. Stages are still generated, not real roads.
