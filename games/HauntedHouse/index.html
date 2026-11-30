@@ -406,7 +406,7 @@ const CR={
  crow(){const g=grp(sp(.06,BK,0,0,0,1,.8,1.6),sp(.04,BK,0,.02,.1),co(.012,.04,LM(0xaa8820),0,0,.14));const w1=bx(.3,.01,.1,BK,.15,0,0),w2=bx(.3,.01,.1,BK,-.15,0,0);g.add(w1);g.add(w2);g.userData.w=[w1,w2];return g},
  balloon(c){const g=grp(sp(.2,BM(c||0xe02020),0,0,0,1,1.2,1),cy(.004,.8,BM(0xdddddd),0,-.95,0));return g}};
 // ---------- the hallway hub ----------
-const LV=[];const NLV=45;
+const LV=[];const NLV=55;
 (()=>{const H=HALL,g=H.g;const Z0=5,Z1=-4-(NLV-1)*3.7-6,LEN=Z0-Z1,ZC=(Z0+Z1)/2,DZ=i=>-4-i*3.7,DS=i=>i%2?1:-1;
  H.doorZ=DZ;H.doorSide=DS;H.W=3.2;H.D=LEN;H.need=0;
  const wallT=T(256,256,(x,w,h)=>{x.fillStyle='#1b2626';x.fillRect(0,0,w,h);for(let i=0;i<w;i+=32){x.fillStyle='rgba(255,255,255,.035)';x.fillRect(i,0,16,h)}
@@ -1494,6 +1494,183 @@ LV.push({n:'The Bowling Alley',sub:'The pins reset themselves',obj:'Find three s
  a.on('strike',()=>{snd('bang',null,'[The pins crash all at once]');startle(.7);for(const p of pins){p.userData.f=true}after(1.2,()=>{pins.forEach(p=>{p.userData.f=false;p.rotation.z=0})});jump(a,'runner',{from:3,to:1.4,p:1.2,snd:'laugh',cap:'[Something rolls down the lane toward you]'})});
  a.trig(0,2,2,'strike');
  a.on('finale',()=>{blackout(2,()=>{});after(2.2,()=>jump(a,'runner',{from:3,p:1.4,snd:'scream'}))});
+}});
+/* ---------- levels 46-55: ten more locations ---------- */
+LV.push({n:'The Schoolroom',sub:'Roll call never ends',obj:'Find three lesson things',bg:0x060602,fog:.09,amb:.45,ambC:0x606040,drone:50,b(a){
+ const wt=T(256,256,(x,w,h)=>{x.fillStyle='#c8c8a0';x.fillRect(0,0,w,h);x.fillStyle='#2a6a4a';x.fillRect(0,0,w,h*.4);grain(x,w,h,400,['#000','#a0a080'],2,.4);stain(x,w,h,6,'60,50,20',40,.4)});
+ const ft=T(256,256,(x,w,h)=>{x.fillStyle='#6a5030';x.fillRect(0,0,w,h);for(let i=0;i<w;i+=32){x.fillStyle='rgba(0,0,0,.3)';x.fillRect(i,0,2,h)}grain(x,w,h,400,['#000','#8a6a40'],2,.5)});
+ const ct=T(128,128,(x,w,h)=>{x.fillStyle='#e8e4d0';x.fillRect(0,0,w,h)});
+ a.room(12,14,3.6,TM(wt),TM(ft),TM(ct),3);ambi(a,5,6,['a_creak','a_whisper','a_thud']);
+ const desk=LM(0x6a4a28),chalk=LM(0xf0f0e8);
+ for(let r=0;r<3;r++)for(let c=0;c<3;c++){const x=-3.5+c*3.5,z=-3+r*2.5;const d=bx(1,.7,.6,desk,x,0,z);a.g.add(d);a.col(x,z,1,.6)}
+ const board=bx(8,1.6,.1,LM(0x1a2a1a),0,1.5,-6.5);a.g.add(board);
+ const eraser=bx(.2,.06,.1,LM(0x6a3a1a));a.relic('Chalk Eraser',eraser,-4,.9,4,'roll');
+ const globe=sp(.25,LM(0x3a7a5a),0,0,0);a.relic('Brass Globe Pin',globe,4,1.6,-6,'roll');
+ const ruler=bx(.04,.01,.6,LM(0xe8dca0));a.relic('Wooden Ruler',ruler,0,.85,5,'roll','your name is on the back');
+ a.light(0,0,3,0,0xfff0d0,.7,11,.2);
+ a.on('roll',()=>{snd('bell',null,'[A bell rings for the end of class]');flick(1);startle(.5);jump(a,'tall',{from:3.2,to:1.5,p:1.1,snd:'whisper',cap:'[Someone is still at their desk]'})});
+ a.trig(0,0,2,'roll');
+ a.on('finale',()=>{blackout(2,()=>{});after(2.2,()=>jump(a,'tall',{from:3.2,p:1.4,snd:'scream'}))});
+}});
+LV.push({n:'The Gymnasium',sub:'The ball bounces by itself',obj:'Find three sports things',bg:0x050206,fog:.08,amb:.5,ambC:0x805050,drone:64,b(a){
+ const wt=T(256,256,(x,w,h)=>{x.fillStyle='#7a3030';x.fillRect(0,0,w,h);x.strokeStyle='rgba(255,255,255,.2)';for(let i=0;i<w;i+=64){x.beginPath();x.moveTo(i,0);x.lineTo(i,h);x.stroke()}grain(x,w,h,300,['#000','#a04848'],2,.4)});
+ const ft=T(256,256,(x,w,h)=>{x.fillStyle='#c09050';x.fillRect(0,0,w,h);x.strokeStyle='#8a5a30';for(let i=0;i<8;i++){x.beginPath();x.moveTo(0,i*32);x.lineTo(w,i*32);x.stroke()}x.strokeStyle='#f0e0c0';x.lineWidth=3;x.strokeRect(20,20,w-40,h-40);x.lineWidth=1;grain(x,w,h,300,['#000','#e0b080'],2,.4)});
+ const ct=T(128,128,(x,w,h)=>{x.fillStyle='#3a2a2a';x.fillRect(0,0,w,h)});
+ a.room(18,14,6,TM(wt),TM(ft),TM(ct),3);ambi(a,8,6,['a_thud','a_creak','a_whisper']);
+ const rope=LM(0xa0a0a8),metal=LM(0xb8b8c0);
+ for(const x of [-7,7]){const hoop=new THREE.Mesh(new THREE.TorusGeometry(.5,.05,8,18),LM(0xe04020));hoop.position.set(x,3.6,0);hoop.rotation.y=PI/2;a.g.add(hoop);a.g.add(cy(.05,3.6,metal,x,0,0))}
+ for(let i=0;i<5;i++){const s=cy(.06,2,LM(0x808088),-6+i*3,0,-5);s.rotation.z=PI/2;a.g.add(s)}
+ const ball=sp(.25,LM(0xe08020,0x301000),0,0,0);ball.position.set(0,.25,2);a.g.add(ball);
+ a.tick((dt,t)=>{ball.position.y=.25+Math.abs(Math.sin(t*2.5))*1.2});
+ const whistle=cy(.03,.1,metal,0,0,0);a.relic('Referee Whistle',whistle,-5,.9,4,'bounce');
+ const medal=new THREE.Mesh(new THREE.TorusGeometry(.08,.02,6,12),LM(0xc8a040,0x201000));a.relic('Gold Medal',medal,5,1.2,-4,'bounce');
+ const sneak=bx(.2,.06,.4,LM(0xe8e0d0));a.relic('Sneaker',sneak,0,.9,-6,'bounce');
+ a.light(0,0,4,0,0xffe0c8,.8,14,.1);
+ a.on('bounce',()=>{snd('thud',null,'[The ball bounces off the wall, again and again]');startle(.7);flick(.9);jump(a,'runner',{from:3.5,to:1.4,p:1.2,snd:'laugh',cap:'[Something is running the bleachers]'})});
+ a.trig(0,2,2,'bounce');
+ a.on('finale',()=>{blackout(2,()=>{});after(2.2,()=>jump(a,'runner',{from:3.5,p:1.4,snd:'scream'}))});
+}});
+LV.push({n:'The Locker Room',sub:'Somebody left their name on every door',obj:'Find three locker things',bg:0x020304,fog:.1,amb:.35,ambC:0x304050,drone:45,b(a){
+ const wt=T(256,256,(x,w,h)=>{x.fillStyle='#7a8a98';x.fillRect(0,0,w,h);for(let i=0;i<w;i+=24){x.fillStyle='rgba(0,0,0,.35)';x.fillRect(i,0,2,h)}grain(x,w,h,300,['#000','#a0b0c0'],2,.4);stain(x,w,h,6,'40,50,40',30,.4)});
+ const ft=T(256,256,(x,w,h)=>{x.fillStyle='#3a4248';x.fillRect(0,0,w,h);grain(x,w,h,700,['#000','#5a6870'],2,.5);stain(x,w,h,8,'0,40,0',30,.4)});
+ const ct=T(128,128,(x,w,h)=>{x.fillStyle='#2a3238';x.fillRect(0,0,w,h)});
+ a.room(14,12,3.4,TM(wt),TM(ft),TM(ct),3);ambi(a,6,5,['a_drip','a_whisper','a_creak']);
+ const locker=LM(0x6a7a8a),door=LM(0x8a9aaa),slot=LM(0x111);
+ for(let i=0;i<8;i++){const x=-5.5+i*1.55;a.box(x,-5.6,1.4,.6,2.4,locker);a.g.add(bx(1.2,1.6,.02,door,x,.4,-5.25));a.g.add(bx(.2,.04,.04,slot,x,1.2,-5.25))}
+ const bench=bx(12,.4,.9,LM(0x8a5a2a),0,.4,2);a.g.add(bench);a.col(0,2,12,.9);
+ const showers=[];for(let i=0;i<4;i++){const h=cy(.04,.8,LM(0x9aa0a8),-4+i*2.6,2.6,5.5);a.g.add(h);showers.push(h)}
+ const combo=cy(.06,.04,LM(0xa0a8b0),0,0,0);a.relic('Combination Dial',combo,-4,1.2,-5.2,'drip');
+ const towel=bx(.5,.02,.3,LM(0xe0d0c0));a.relic('Wet Towel',towel,4,.6,3,'drip');
+ const tag=bx(.12,.01,.06,LM(0xc8c8d0));a.relic('Name Tag',tag,0,1,-5.25,'drip','the name is one you know');
+ a.light(0,0,2.6,0,0xb8d0e8,.6,10,.3);
+ a.on('drip',()=>{snd('wet',null,'[A shower turns on by itself]');flick(.8);startle(.5);jump(a,'drowned',{from:2.6,to:1.4,p:1.1,snd:'scream',cap:'[Someone is standing under the water]'})});
+ a.trig(0,3,2,'drip');
+ a.on('finale',()=>{blackout(2,()=>{});after(2.2,()=>jump(a,'drowned',{from:2.6,p:1.4,snd:'scream'}))});
+}});
+LV.push({n:'The Arcade',sub:'Insert coin to continue',obj:'Find three token things',bg:0x050008,fog:.08,amb:.5,ambC:0x6040a0,drone:59,b(a){
+ const wt=T(256,256,(x,w,h)=>{x.fillStyle='#2a1040';x.fillRect(0,0,w,h);for(let i=0;i<60;i++){x.fillStyle=['#ff40a0','#40e0ff','#ffe040'][i%3];x.fillRect(R()*w,R()*h,3,3)}grain(x,w,h,200,['#000','#6040a0'],2,.4)});
+ const ft=T(256,256,(x,w,h)=>{for(let i=0;i<8;i++)for(let j=0;j<8;j++){x.fillStyle=(i+j)%2?'#1a0a28':'#40205a';x.fillRect(i*32,j*32,32,32)}});
+ const ct=T(128,128,(x,w,h)=>{x.fillStyle='#100820';x.fillRect(0,0,w,h)});
+ a.room(14,12,3.6,TM(wt),TM(ft),TM(ct),3);ambi(a,6,5,['a_whisper','a_thud','a_creak']);
+ const cab=[[0xff40a0],[0x40e0ff],[0xffe040],[0x80ff80]];
+ for(let i=0;i<4;i++){const x=-5+i*3.3,z=-5;const c=bx(1.6,2.2,1,LM(cab[i][0]*0+[0x602080,0x204080,0x806020,0x206040][i]),x,0,z);a.g.add(c);a.col(x,z,1.6,1);const sc=pl(1.2,.8,BM([0xffa0e0,0xa0f0ff,0xfff0a0,0xa0ffa0][i],.85),x,1.6,z+.52);a.g.add(sc)}
+ const pinb=bx(3,.6,1.2,LM(0x303040),-2,0,3);a.g.add(pinb);a.col(-2,3,3,1.2);
+ const token=cy(.09,.02,LM(0xf0c040,0x301800),0,0,0);a.relic('Arcade Token',token,-5,.9,4,'game');
+ const coin=cy(.1,.02,LM(0xc0c0c8),0,0,0);a.relic('Quarter',coin,1,.9,3.5,'game');
+ const ticket=bx(.2,.01,.1,LM(0xf0e8c0));a.relic('Prize Ticket',ticket,4,.9,4,'game');
+ a.light(0,0,3,0,0xa080ff,.7,12,.4);
+ a.on('game',()=>{snd('zap',null,'[The machines all start a game over]');flick(1.5);startle(.6);jump(a,'clown',{from:3,to:1.4,p:1.2,snd:'laugh',cap:'[PLAYER TWO, GAME OVER]'})});
+ a.trig(0,1,2,'game');
+ a.on('finale',()=>{blackout(2,()=>{});after(2.2,()=>jump(a,'clown',{from:3,p:1.4,snd:'scream'}))});
+}});
+LV.push({n:"The Dentist's Office",sub:'Open wide',obj:'Find three tooth things',bg:0x030608,fog:.1,amb:.5,ambC:0x508090,drone:52,b(a){
+ const wt=T(256,256,(x,w,h)=>{x.fillStyle='#d8eef0';x.fillRect(0,0,w,h);x.strokeStyle='#a8c8cc';for(let i=0;i<=8;i++){x.beginPath();x.moveTo(i*32,0);x.lineTo(i*32,h);x.stroke()}grain(x,w,h,300,['#8ab0b8','#fff'],2,.4)});
+ const ft=T(256,256,(x,w,h)=>{for(let i=0;i<8;i++)for(let j=0;j<8;j++){x.fillStyle=(i+j)%2?'#ffffff':'#b8d8dc';x.fillRect(i*32,j*32,32,32)}});
+ const ct=T(128,128,(x,w,h)=>{x.fillStyle='#f0fafc';x.fillRect(0,0,w,h)});
+ a.room(12,12,3.4,TM(wt),TM(ft),TM(ct),3);ambi(a,5,5,['a_drip','a_whisper','a_thud']);
+ const steel=LM(0xc8d4d8),vinyl=LM(0x3a5a6a),light=BM(0xfff8e0,.9);
+ const chair=new THREE.Group();chair.add(bx(1.2,.3,1.2,vinyl,0,.8,0));chair.add(bx(.2,1.8,1.2,vinyl,-.5,1.1,0));chair.add(cy(.05,.8,steel,0,0,0));chair.position.set(-2,0,-2);a.g.add(chair);a.col(-2,-2,1.2,1.2);
+ const arm=cy(.03,1.4,steel,0,0,0);arm.rotation.z=PI/3;arm.position.set(-1,2.2,-2);a.g.add(arm);
+ const lamp=cy(.2,.1,light,0,0,0);lamp.position.set(-1.5,2.7,-2);a.g.add(lamp);
+ const tray=bx(.8,.04,.5,steel);tray.position.set(3,1,-4);a.g.add(tray);a.col(3,-4,.8,.5);
+ const tooth=sp(.07,LM(0xf4f0e0),0,0,0,.8,1.1,.8);a.relic('Loose Molar',tooth,3,1.1,-4,'drill','it is yours');
+ const drill=cy(.03,.4,steel,0,0,0);a.relic('Drill Bit',drill,-4,.9,4,'drill');
+ const mouth=bx(.2,.04,.25,LM(0xe0b0b0));a.relic('Dental Mirror',mouth,4,.9,4,'drill');
+ a.light(0,0,2.8,0,0xfff4e0,.9,11,.1);
+ a.on('drill',()=>{snd('zap',null,'[A drill whines in the next room]');flick(1.2);startle(.7);jump(a,'tall',{from:2.6,to:1.4,p:1.3,snd:'scream',cap:'[The dentist is ready for you]'})});
+ a.trig(-2,-1,2,'drill');
+ a.on('finale',()=>{blackout(2,()=>{});after(2.2,()=>jump(a,'tall',{from:2.6,p:1.4,snd:'scream'}))});
+}});
+LV.push({n:'The Bank Vault',sub:'Every box holds a face',obj:'Find three safe things',bg:0x020204,fog:.1,amb:.3,ambC:0x303840,drone:41,b(a){
+ const wt=T(256,256,(x,w,h)=>{x.fillStyle='#4a5258';x.fillRect(0,0,w,h);for(let i=0;i<w;i+=64){x.strokeStyle='#2a3238';x.lineWidth=3;x.strokeRect(i+4,4,56,h-8)}grain(x,w,h,300,['#000','#6a747a'],2,.4)});
+ const ft=T(256,256,(x,w,h)=>{x.fillStyle='#2a3036';x.fillRect(0,0,w,h);grain(x,w,h,500,['#000','#4a5258'],2,.5)});
+ const ct=T(128,128,(x,w,h)=>{x.fillStyle='#1a1e22';x.fillRect(0,0,w,h)});
+ a.room(12,12,3.8,TM(wt),TM(ft),TM(ct),3);ambi(a,5,5,['a_thud','a_creak','a_whisper']);
+ const steel=LM(0x8a949a),brass=LM(0xc8a040,0x201000);
+ for(let i=0;i<4;i++)for(let j=0;j<2;j++){const x=-4.5+i*3,z=-5.5+0;const b=bx(2.2,.9,.6,steel,x,.2+j*1,z);a.g.add(b);a.col(x,z,2.2,.6)}
+ const door=new THREE.Group();door.add(cy(2,.2,steel,0,0,0));door.position.set(0,1.6,-5.4);door.rotation.x=PI/2;a.g.add(door);
+ const wheel=new THREE.Mesh(new THREE.TorusGeometry(.6,.06,8,20),brass);wheel.position.set(0,1.6,-5.2);a.g.add(wheel);
+ a.tick((dt,t)=>{wheel.rotation.z+=Math.sin(t)*dt*.2});
+ const key=bx(.06,.02,.2,brass);a.relic('Safe Key',key,-5,.9,4,'vault');
+ const box=bx(.4,.2,.25,steel);a.relic('Safe Deposit Box',box,4,.9,4,'vault','the number is your birthday');
+ const bond=bx(.2,.01,.14,LM(0xe8dcb0));a.relic('Bearer Bond',bond,0,.9,2,'vault');
+ a.light(0,0,2.8,0,0xc8d8e8,.6,10,.2);
+ a.on('vault',()=>{snd('bang',null,'[Something knocks from inside a box]');startle(.7);flick(.8);jump(a,'shade',{from:2.4,to:1.3,p:1.1,snd:'whisper',cap:'[A face presses against the glass]'})});
+ a.trig(0,2,2,'vault');
+ a.on('finale',()=>{blackout(2,()=>{});after(2.2,()=>jump(a,'shade',{from:2.4,p:1.4,snd:'scream'}))});
+}});
+LV.push({n:'The Garage',sub:'The car runs with the doors locked',obj:'Find three engine things',bg:0x040404,fog:.1,amb:.3,ambC:0x383838,drone:48,b(a){
+ const wt=T(256,256,(x,w,h)=>{x.fillStyle='#4a4a48';x.fillRect(0,0,w,h);for(let i=0;i<h;i+=48){x.fillStyle='rgba(0,0,0,.3)';x.fillRect(0,i,w,3)}grain(x,w,h,400,['#000','#6a6a68'],2,.5);stain(x,w,h,8,'40,20,10',40,.5)});
+ const ft=T(256,256,(x,w,h)=>{x.fillStyle='#2a2a28';x.fillRect(0,0,w,h);grain(x,w,h,800,['#000','#4a4a48'],2,.6);stain(x,w,h,10,'60,10,10',40,.6)});
+ const ct=T(128,128,(x,w,h)=>{x.fillStyle='#1a1a18';x.fillRect(0,0,w,h)});
+ a.room(14,16,3.8,TM(wt),TM(ft),TM(ct),3);ambi(a,6,7,['a_thud','a_creak','a_drip']);
+ const paint=LM(0x5a1a1a),chrome=LM(0xc0c8d0),tyre=LM(0x111);
+ const car=new THREE.Group();car.add(bx(2.2,.7,4.4,paint,0,.3,0));car.add(bx(1.8,.6,2.2,paint,0,.95,-.3));car.add(bx(1.6,.4,.05,BM(0x203040,.5),0,1.1,-1.4));
+ for(const [x,z] of [[-1,1.4],[1,1.4],[-1,-1.4],[1,-1.4]]){const t=cy(.35,.2,tyre,x*1.1,0,z);t.rotation.z=PI/2;car.add(t)}
+ car.position.set(-3,0,-3.5);a.g.add(car);a.col(-3,-3.5,2.4,4.6);
+ const hood=bx(2,.1,1.4,paint,3.5,1.8,-4);a.g.add(hood);a.col(3.5,-4,2,1.4);
+ const pulley=new THREE.Mesh(new THREE.TorusGeometry(.2,.04,6,14),chrome);pulley.position.set(3.5,1.6,-4);a.g.add(pulley);
+ a.tick((dt,t)=>{car.position.x=-3+Math.sin(t*.3)*.02;pulley.rotation.z+=dt*5});
+ const plug=cy(.03,.12,chrome,0,0,0);a.relic('Spark Plug',plug,-5,.9,4,'engine');
+ const belt=new THREE.Mesh(new THREE.TorusGeometry(.2,.03,6,14),tyre);belt.rotation.x=PI/2;a.relic('Fan Belt',belt,5,1,3,'engine');
+ const gas=cy(.05,.2,LM(0xc02020),0,0,0);a.relic('Gas Can',gas,0,.9,5,'engine','it is not empty');
+ a.light(0,0,2.8,0,0xffe0c8,.6,10,.2);
+ a.on('engine',()=>{snd('creak',null,'[The engine turns over on its own]');startle(.8);flick(1.1);jump(a,'crawler',{from:2.4,to:.5,p:1.2,snd:'scream',cap:'[Something crawls out from under the car]'})});
+ a.trig(0,3,2,'engine');
+ a.on('finale',()=>{blackout(2,()=>{});after(2.2,()=>jump(a,'crawler',{from:2.4,p:1.4,snd:'scream'}))});
+}});
+LV.push({n:'The Dollhouse',sub:'Tiny rooms, enormous hands',obj:'Find three miniature things',bg:0x060410,fog:.09,amb:.45,ambC:0x605080,drone:56,b(a){
+ const wt=T(256,256,(x,w,h)=>{x.fillStyle='#e8d0c0';x.fillRect(0,0,w,h);for(let i=0;i<w;i+=32){x.fillStyle='rgba(180,120,110,.2)';x.fillRect(i,0,16,h)}grain(x,w,h,300,['#a08070','#fff'],2,.4)});
+ const ft=T(256,256,(x,w,h)=>{x.fillStyle='#a06a40';x.fillRect(0,0,w,h);for(let i=0;i<8;i++){x.fillStyle='rgba(0,0,0,.2)';x.fillRect(0,i*32,w,2)}grain(x,w,h,300,['#000','#c08a60'],2,.4)});
+ const ct=T(128,128,(x,w,h)=>{x.fillStyle='#4a3450';x.fillRect(0,0,w,h)});
+ a.room(14,14,6,TM(wt),TM(ft),TM(ct),3);ambi(a,6,6,['a_creak','a_whisper','a_thud']);
+ const wall=LM(0xe8c8b8),roof=LM(0x9a3a4a),wood=LM(0xa06a40);
+ for(const [x,z] of [[-3.5,-3],[3,-3],[-3.5,3],[3,3]]){const h=new THREE.Group();h.add(bx(2.4,2,2.2,wall,0,0,0));h.add(co(1.9,1,roof,0,2,0));h.add(bx(.5,.7,.05,LM(0x3a2a40),0,0,1.1));h.position.set(x,0,z);a.g.add(h);a.col(x,z,2.4,2.2)}
+ const bigHand=bx(1,.2,1.5,LM(0xd8b8a0),0,0,0);bigHand.position.set(0,.6,-7);a.g.add(bigHand);
+ a.tick((dt,t)=>{bigHand.position.z=-7+Math.sin(t*.4)*.5});
+ const tinyKey=cy(.02,.2,LM(0xc8a040),0,0,0);a.relic('Tiny Key',tinyKey,-3.5,1.4,-3,'hands');
+ const teacup=cy(.1,.12,LM(0xf0e8e0),0,0,0);a.relic('Doll Teacup',teacup,3,.9,-3,'hands');
+ const doll=sp(.08,LM(0xf0e0d0),0,0,0);a.relic('Porcelain Doll Head',doll,0,1,4,'hands','it turns to watch you');
+ a.light(0,0,3.6,0,0xffd0e0,.8,12,.1);
+ a.on('hands',()=>{snd('thud',null,'[A huge hand slams the roof of the house]');startle(.7);flick(.7);jump(a,'doll',{from:2.4,to:1.2,p:1.2,snd:'scream',cap:'[You are the size of the doll now]'})});
+ a.trig(0,-2,2,'hands');
+ a.on('finale',()=>{blackout(2,()=>{});after(2.2,()=>jump(a,'doll',{from:2.4,p:1.4,snd:'scream'}))});
+}});
+LV.push({n:'The Elevator Shaft',sub:'Floor numbers keep going down',obj:'Find three lift things',bg:0x010101,fog:.12,amb:.2,ambC:0x202428,drone:34,b(a){
+ const wt=T(256,256,(x,w,h)=>{x.fillStyle='#6a6e74';x.fillRect(0,0,w,h);for(let i=0;i<h;i+=32){x.fillStyle='rgba(0,0,0,.4)';x.fillRect(0,i,w,2)}grain(x,w,h,300,['#000','#8a9098'],2,.4)});
+ const ft=T(256,256,(x,w,h)=>{x.fillStyle='#2a2c30';x.fillRect(0,0,w,h);grain(x,w,h,500,['#000','#4a4e54'],2,.5)});
+ const ct=T(128,128,(x,w,h)=>{x.fillStyle='#101214';x.fillRect(0,0,w,h)});
+ a.room(8,8,6,TM(wt),TM(ft),TM(ct),3);ambi(a,4,4,['a_creak','a_thud','a_whisper']);
+ const cable=LM(0x222);
+ for(const [x,z] of [[-2.5,-2.5],[2.5,-2.5],[-2.5,2.5],[2.5,2.5]]){a.g.add(cy(.04,6,cable,x,0,z))}
+ const cab=new THREE.Group();cab.add(bx(3,2.4,3,LM(0x6a7a8a),0,0,0));cab.add(bx(2.6,1.9,.05,LM(0x304050),0,.3,1.5));cab.position.set(0,.2,0);a.g.add(cab);a.col(0,0,3,3);
+ const floor=new THREE.Mesh(new THREE.PlaneGeometry(1,1),BM(0x0a0a0a,.6));floor.scale.set(3,3,1);floor.rotation.x=-PI/2;floor.position.set(0,.1,0);a.g.add(floor);
+ const num=pl(.6,.4,BM(0xffb040,.9),0,2.4,-3.95);a.g.add(num);
+ a.tick((dt,t)=>{cab.position.y=.2+Math.sin(t*.7)*.25;num.material.opacity=.4+.5*Math.abs(Math.sin(t*.5))});
+ const card=bx(.2,.01,.12,LM(0xe8e0c0));a.relic('Lift Ticket',card,-5,.9,-5,'lift');
+ const btn=cy(.04,.02,LM(0xc02020,0x300000),0,0,0);a.relic('Lift Button',btn,5,.9,-5,'lift');
+ const rope=cy(.03,.5,cable,0,0,0);a.relic('Emergency Rope',rope,0,.9,4.5,'lift');
+ a.light(0,0,4,0,0xffb040,.5,8,.4);
+ a.on('lift',()=>{snd('creak',null,'[The cab drops a few inches]');startle(.8);flick(1.4);jump(a,'tall',{from:2.2,to:1.2,p:1.2,snd:'scream',cap:'[Someone else is in the cab]'})});
+ a.trig(0,0,1.6,'lift');
+ a.on('finale',()=>{blackout(2,()=>{});after(2.2,()=>jump(a,'tall',{from:2.2,p:1.4,snd:'scream'}))});
+}});
+LV.push({n:'The Pharmacy',sub:'Every bottle is labelled with a name',obj:'Find three remedy things',bg:0x030806,fog:.09,amb:.45,ambC:0x406050,drone:47,b(a){
+ const wt=T(256,256,(x,w,h)=>{x.fillStyle='#d8e8dc';x.fillRect(0,0,w,h);for(let i=0;i<w;i+=40){x.fillStyle='#8ab098';x.fillRect(i,0,3,h)}grain(x,w,h,300,['#6a8a78','#fff'],2,.4)});
+ const ft=T(256,256,(x,w,h)=>{for(let i=0;i<8;i++)for(let j=0;j<8;j++){x.fillStyle=(i+j)%2?'#c8d8cc':'#8aa898';x.fillRect(i*32,j*32,32,32)}});
+ const ct=T(128,128,(x,w,h)=>{x.fillStyle='#e8f4ec';x.fillRect(0,0,w,h)});
+ a.room(12,12,3.6,TM(wt),TM(ft),TM(ct),3);ambi(a,5,5,['a_drip','a_whisper','a_creak']);
+ const shelf=LM(0x6a8a78),glass=BM(0x90d0a0,.45),label=LM(0xf0f0e8);
+ for(let i=0;i<3;i++){const x=-4+i*4,z=-5.4;a.box(x,z,3.2,.5,2.4,shelf);for(let r=0;r<3;r++)for(let c=0;c<4;c++){const b=cy(.08,.25,glass,x-1.2+c*.8,.6+r*.7,z+.2);a.g.add(b)}}
+ const counter=bx(6,1,1,LM(0xd0d8d0),-1,0,2.5);a.g.add(counter);a.col(-1,2.5,6,1);
+ const scale=bx(.6,.1,.6,LM(0xc8d0c8));scale.position.set(2,1.05,2.5);a.g.add(scale);
+ const pill=sp(.04,LM(0xe02040),0,0,0);a.relic('Red Pill',pill,-3,1.1,2.5,'pharm');
+ const pr=bx(.12,.02,.08,label);a.relic('Prescription Label',pr,0,1.1,2.5,'pharm','it has your name, and tomorrow\'s date');
+ const tin=cy(.06,.05,LM(0xc8c8d0),0,0,0);a.relic('Pill Tin',tin,3,1.1,2.5,'pharm');
+ a.light(0,0,3,0,0xc8ffe0,.7,11,.2);
+ a.on('pharm',()=>{snd('glass',null,'[The bottles chime one after another]');flick(1);startle(.5);jump(a,'cook',{from:2.6,to:1.3,p:1.1,snd:'scream',cap:'[The pharmacist has been dispensing you]'})});
+ a.trig(0,1,2,'pharm');
+ a.on('finale',()=>{blackout(2,()=>{});after(2.2,()=>jump(a,'cook',{from:2.6,p:1.4,snd:'scream'}))});
 }});
 function start(fresh){if(fresh){SAVE={done:[],best:{},cur:0};saveP()}hideAll();startPlay(()=>enterHall(-1))}
 $('bCont').onclick=()=>start(false);$('bNew').onclick=()=>{if(nDone()===0||confirm('Erase progress and start over?'))start(true)};
