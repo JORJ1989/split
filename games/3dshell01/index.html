@@ -92,9 +92,9 @@
   <label>Camera speed <span id="camVal"></span><input type="range" id="camSpeed" min="0.2" max="3" step="0.1"></label>
   <label>Mouse sensitivity <span id="mouseVal"></span><input type="range" id="mouseSens" min="0.2" max="3" step="0.1"></label>
   <label>Movement speed <span id="moveVal"></span><input type="range" id="moveSpeed" min="0.5" max="2" step="0.1"></label>
-  <label>World shape variety <span id="svVal"></span><input type="range" id="shapeVariety" min="1" max="1000" step="1"></label>
+  <label>World character variety <span id="svVal"></span><input type="range" id="shapeVariety" min="1" max="1000" step="1"></label>
   <label>World colour variety <span id="cvVal"></span><input type="range" id="colorVariety" min="1" max="1000" step="1"></label>
-  <label>User object shape <span id="usVal"></span><input type="range" id="userShape" min="0" max="999" step="1"></label>
+  <label>Player character <span id="usVal"></span><input type="range" id="userShape" min="0" max="999" step="1"></label>
   <label>User object colour <span id="ucVal"></span><input type="range" id="userColor" min="0" max="999" step="1"></label>
   <button id="randUser">Randomise user object</button>
   <label>Mode<select id="mode"><option value="classic">Classic (3 lives)</option><option value="timed">Time attack (90 s)</option><option value="zen">Zen (no damage)</option></select></label>
@@ -353,8 +353,8 @@ scene.add(sun.target);
 const sunOffset = new THREE.Vector3(10, 20, 10);
 
 // ---------- Terrain: rolling land, dry hills, rock outcrops and forest ----------
-// Ground height is a pure function of position, so the player, shapes and orbs all sit on it.
-// The middle of the arena stays nearly flat so the shapes stay readable; the land rises toward the edges.
+// Ground height is a pure function of position, so the player, characters and orbs all sit on it.
+// The middle of the arena stays nearly flat so the characters stay readable; the land rises toward the edges.
 function terrainH(x, z) {
   const r = Math.hypot(x, z);
   const t = clamp((r - 120) / 170, 0, 1);
@@ -456,11 +456,21 @@ starGeo.setAttribute('position', new THREE.BufferAttribute(starPos, 3));
 const stars = new THREE.Points(starGeo, new THREE.PointsMaterial({ color: 0xdbeafe, size: 1.6, sizeAttenuation: false, fog: false }));
 scene.add(stars);
 const wallMat = new THREE.MeshBasicMaterial({ color: 0x38bdf8, transparent: true, opacity: 0.22, side: THREE.DoubleSide });
-for (const [x, z, turn] of [[0, -HALF - 1, 0], [0, HALF + 1, 0], [-HALF - 1, 0, 1], [HALF + 1, 0, 1]]) {
-  const w = new THREE.Mesh(new THREE.PlaneGeometry(HALF * 2 + 2, 3), wallMat);
-  w.position.set(x, 1.5, z);
-  w.rotation.y = turn * Math.PI / 2;
-  scene.add(w);
+// The boundary wall is built in short pieces, each standing on the terrain beneath it.
+{
+  const PIECES = 80, span = HALF * 2 + 2, step = span / PIECES;
+  const edges = [[-1, 0], [1, 0], [0, -1], [0, 1]];
+  for (const [ex, ez] of edges) {
+    for (let i = 0; i < PIECES; i++) {
+      const t = -span / 2 + step * (i + 0.5);
+      const x = ex !== 0 ? ex * (HALF + 1) : t;
+      const z = ez !== 0 ? ez * (HALF + 1) : t;
+      const w = new THREE.Mesh(new THREE.PlaneGeometry(step * 1.02, 3), wallMat);
+      w.position.set(x, terrainH(x, z) + 1.5, z);
+      w.rotation.y = ex !== 0 ? Math.PI / 2 : 0;
+      scene.add(w);
+    }
+  }
 }
 
 // ---------- Player (user object) ----------
@@ -656,10 +666,10 @@ const sliders = {
   camSpeed: { el: document.getElementById('camSpeed'), out: document.getElementById('camVal'), fmt: v => v.toFixed(1) + '×' },
   mouseSens: { el: document.getElementById('mouseSens'), out: document.getElementById('mouseVal'), fmt: v => v.toFixed(1) + '×' },
   moveSpeed: { el: document.getElementById('moveSpeed'), out: document.getElementById('moveVal'), fmt: v => v.toFixed(1) + '×' },
-  shapeVariety: { el: document.getElementById('shapeVariety'), out: document.getElementById('svVal'), fmt: v => v + ' shapes' },
+  shapeVariety: { el: document.getElementById('shapeVariety'), out: document.getElementById('svVal'), fmt: v => v + ' characters' },
   colorVariety: { el: document.getElementById('colorVariety'), out: document.getElementById('cvVal'), fmt: v => v + ' colours' },
-  userShape: { el: document.getElementById('userShape'), out: document.getElementById('usVal'), fmt: v => '#' + v },
-  userColor: { el: document.getElementById('userColor'), out: document.getElementById('ucVal'), fmt: v => '#' + v },
+  userShape: { el: document.getElementById('userShape'), out: document.getElementById('usVal'), fmt: v => CHAR_TYPES[((v % 10) + 10) % 10] + ' #' + v },
+  userColor: { el: document.getElementById('userColor'), out: document.getElementById('ucVal'), fmt: v => CHAR_TYPES[((v % 10) + 10) % 10] + ' #' + v },
   volume: { el: document.getElementById('volume'), out: document.getElementById('volVal'), fmt: v => Math.round(v * 100) + '%' },
   camDist: { el: document.getElementById('camDist'), out: document.getElementById('distVal'), fmt: v => v.toFixed(1) },
   joyRange: { el: document.getElementById('joyRange'), out: document.getElementById('joyVal'), fmt: v => v + ' px' }
@@ -1340,8 +1350,8 @@ function frame(now) {
       `FPS: ${fps.toFixed(0)}<br>` +
       `Objects: ${ORB_COUNT + BLOCK_COUNT} (orbs ${ORB_COUNT}, blocks ${BLOCK_COUNT})<br>` +
       `Density: ${((ORB_COUNT + BLOCK_COUNT) / (WORLD * WORLD) * 100).toFixed(2)} per 100 sq units<br>` +
-      `Shapes in use: ${shapeMeshCount} of ${settings.shapeVariety} · Colours: ${settings.colorVariety}<br>` +
-      `User shape #${settings.userShape} · colour #${settings.userColor}<br>` +
+      `Characters in use: ${shapeMeshCount} of ${settings.shapeVariety} · Colours: ${settings.colorVariety}<br>` +
+      `Player character #${settings.userShape} · colour #${settings.userColor}<br>` +
       `Draw calls: ${renderer.info.render.calls} · Triangles: ${renderer.info.render.triangles}<br>` +
       `Player: ${player.position.x.toFixed(2)}, ${player.position.y.toFixed(2)}, ${player.position.z.toFixed(2)}<br>` +
       `Velocity: ${vel.x.toFixed(2)}, ${vel.y.toFixed(2)}, ${vel.z.toFixed(2)}<br>` +

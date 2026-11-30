@@ -113,3 +113,13 @@
 98. HUD updates only when needed, camera reuses vectors
 99. Auto quality lowers resolution on slow devices
 100. Title, description, icon and theme colour
+
+## Terrain and characters (later update)
+101. Real terrain replaces the flat grid: rolling hills that rise toward the edges
+102. Ground is coloured by height and slope (grass, meadow, dirt, rock, sand)
+103. Forest, rock outcrops and a mountain ring beyond the wall (decor only)
+104. Player, blocks and orbs sit on the terrain height
+105. Shapes replaced by ten merged character figures (person, knight, wizard, robot, owl, penguin, ghost, cat, bear, alien)
+106. Palette colour tints the white body parts; dark accents keep their colour
+107. Boundary wall is built in pieces that follow the terrain
+108. Labels say "characters" and "player character" instead of "shapes"
