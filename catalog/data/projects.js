@@ -468,6 +468,19 @@ window.PROJECTS=[
 "poster": "posters/3dshell13.webp"
 },
 {
+"id": "3dshell14",
+"name": "3dShell14 (Car)",
+"sub": "",
+"group": "local",
+"cat": "The Collection",
+"local": true,
+"url": "../games/3dshell14/index.html",
+"desc": "Open-world driving sim: rideshare fares, duty missions, race track and about 117 vehicles across four quarters of a map.",
+"tech": "Single HTML file, three.js 0.160 from jsdelivr (needs a connection); keyboard controls",
+"accent": "200",
+"poster": null
+},
+{
 "id": "htmlgames",
 "name": "Night Harbor",
 "sub": "",
