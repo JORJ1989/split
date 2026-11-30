@@ -86,6 +86,23 @@ document.querySelectorAll('[data-ic]').forEach(el=>el.innerHTML=svgIcon(el.datas
 show(location.hash.slice(1));
 addEventListener('hashchange',()=>{const k=location.hash.slice(1);if(k!==(cur?cur.key:''))show(k)});
 
+/* Reset all data: clears this site's storage, caches, service workers and cookies, then reloads with defaults */
+async function resetAll(){
+ if(!confirm('Reset all data?\n\nThis clears saved settings and data for this site (including the other apps on jorj2026.github.io) and reloads the start page with defaults.'))return;
+ try{localStorage.clear()}catch(e){}
+ try{sessionStorage.clear()}catch(e){}
+ try{document.cookie.split(';').forEach(c=>{const n=c.split('=')[0].trim();if(n)document.cookie=n+'=;expires=Thu, 01 Jan 1970 00:00:00 GMT;path=/'})}catch(e){}
+ try{if(indexedDB.databases){const dbs=await indexedDB.databases();await Promise.all(dbs.filter(d=>d.name).map(d=>new Promise(r=>{const q=indexedDB.deleteDatabase(d.name);q.onsuccess=q.onerror=q.onblocked=()=>r()})))}}catch(e){}
+ try{if(self.caches){const ks=await caches.keys();await Promise.all(ks.map(k=>caches.delete(k)))}}catch(e){}
+ try{if(navigator.serviceWorker){const rs=await navigator.serviceWorker.getRegistrations();await Promise.all(rs.map(r=>r.unregister()))}}catch(e){}
+ location.replace(location.pathname);
+}
+$('resetAll').onclick=resetAll;
+
 (function(){const s=document.getElementById('splash');if(!s||document.documentElement.classList.contains('nosplash'))return;
- const done=()=>{if(s.classList.contains('out'))return;s.classList.add('out');try{sessionStorage.setItem('jp-splash','1')}catch(e){}setTimeout(()=>s.remove(),700)};
- s.addEventListener('click',done);addEventListener('keydown',done,{once:true});setTimeout(done,1600)})();
+ let timer=null;
+ const done=()=>{if(s.classList.contains('out'))return;clearTimeout(timer);s.classList.add('out');try{sessionStorage.setItem('jp-splash','1')}catch(e){}setTimeout(()=>s.remove(),700)};
+ const pause=()=>clearTimeout(timer);/* keep the splash up while the user is pointing at it, so the reset button can be reached */
+ s.addEventListener('click',e=>{if(e.target.closest('#spReset')){e.stopPropagation();resetAll();return}done()});
+ s.addEventListener('pointerenter',pause);s.addEventListener('pointerdown',pause);
+ addEventListener('keydown',done,{once:true});timer=setTimeout(done,1600)})();

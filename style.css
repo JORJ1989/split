@@ -130,3 +130,10 @@ tr.sec td{background:color-mix(in srgb,var(--p) 8%,var(--surface));color:var(--i
 @keyframes spb{from{transform:translateY(0) scale(1)}to{transform:translateY(-14px) scale(1.08)}}
 @keyframes spt{to{opacity:1;transform:none}}
 @media (prefers-reduced-motion:reduce){.sp-dots i,.sp-t{animation:none;opacity:1;transform:none}}
+.sp-reset{margin-top:26px;height:38px;padding:0 18px;border-radius:999px;border:1px solid var(--line);background:var(--surface);color:var(--muted);font-weight:600;font-size:.86rem;cursor:pointer;opacity:0;animation:spt .8s .9s forwards;transition:color .2s,border-color .2s}
+.sp-reset:hover,.sp-reset:focus-visible{color:var(--ink);border-color:var(--ink)}
+@media (prefers-reduced-motion:reduce){.sp-reset{animation:none;opacity:1}}
+
+/* reset all data (footer) */
+.reset-all{background:none;border:0;padding:6px 2px;color:var(--muted);font-weight:600;font-size:.86rem;cursor:pointer;transition:color .2s}
+.reset-all:hover,.reset-all:focus-visible{color:var(--ink);text-decoration:underline;text-underline-offset:4px}
