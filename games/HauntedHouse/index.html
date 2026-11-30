@@ -41,11 +41,20 @@ button[disabled]{opacity:.4;pointer-events:none}
 #touch .b{position:absolute;width:72px;height:72px;border-radius:50%;border:2px solid rgba(255,255,255,.35);background:rgba(0,0,0,.35);color:#fff;font:13px Georgia;display:flex;align-items:center;justify-content:center}
 #stk{position:absolute;width:110px;height:110px;margin:-55px;border-radius:50%;border:2px solid rgba(255,255,255,.3);display:none}
 #stk i{position:absolute;left:50%;top:50%;width:46px;height:46px;margin:-23px;border-radius:50%;background:rgba(255,255,255,.3)}
+#touch .b{-webkit-tap-highlight-color:transparent;touch-action:none}
+#tUse{right:max(22px,env(safe-area-inset-right));bottom:max(90px,calc(env(safe-area-inset-bottom) + 70px));width:92px!important;height:92px!important;font-size:16px!important}
+#tLit{right:max(124px,calc(env(safe-area-inset-right) + 102px));bottom:max(36px,env(safe-area-inset-bottom));width:66px!important;height:66px!important}
+#tRun{right:max(22px,env(safe-area-inset-right));bottom:max(24px,env(safe-area-inset-bottom));width:60px!important;height:60px!important}
+#tPau{right:max(14px,env(safe-area-inset-right));top:max(54px,calc(env(safe-area-inset-top) + 44px));width:50px!important;height:50px!important}
+#tUse.rdy{border-color:#ffd070;background:rgba(120,80,10,.5);box-shadow:0 0 18px rgba(255,200,90,.6)}
+#tRun.on{border-color:#7fe08a;background:rgba(20,90,30,.5)}
+body.tleft #tUse,body.tleft #tLit,body.tleft #tRun{right:auto}
+body.tleft #tUse{left:max(22px,env(safe-area-inset-left))}body.tleft #tLit{left:max(124px,calc(env(safe-area-inset-left) + 102px))}body.tleft #tRun{left:max(22px,env(safe-area-inset-left))}
 #vrb{position:fixed;right:12px;bottom:12px;z-index:30;display:none;width:auto;padding:8px 16px}
 </style></head><body>
 <div id="vig"></div><div id="red"></div><div id="flash"></div>
 <div id="hud"><div id="cross"></div><div id="prompt"></div><div id="cap"></div><div id="top"></div><div id="top2"></div></div>
-<div id="touch"><div id="stk"><i></i></div><div class="b" id="tUse" style="right:22px;bottom:96px">USE</div><div class="b" id="tLit" style="right:106px;bottom:40px;width:58px;height:58px">LIGHT</div><div class="b" id="tPau" style="right:14px;top:10px;width:46px;height:46px">II</div></div>
+<div id="touch"><div id="stk"><i></i></div><div class="b" id="tUse">USE</div><div class="b" id="tLit">LIGHT</div><div class="b" id="tRun">RUN</div><div class="b" id="tPau">II</div></div>
 <div class="scr on" id="sTitle"><div class="pn">
 <h1>HAUNTED <i>HOUSE</i> X</h1><p class="sub" style="letter-spacing:.35em;color:#c89a50;margin-bottom:4px">JOJ2027</p><p class="sub">Fifty-five rooms. One hallway. Nothing is where it should be.</p>
 <div class="warn">Content notice: sudden jump scares, loud sounds, flashing light, darkness and unsettling creatures. Open Settings to soften or turn off flashing, loud stingers and shaking before you start.</div>
@@ -70,7 +79,7 @@ button[disabled]{opacity:.4;pointer-events:none}
 <script>
 'use strict';
 const $=id=>document.getElementById(id),R=Math.random,PI=Math.PI,clamp=(v,a,b)=>Math.max(a,Math.min(b,v)),lerp=(a,b,t)=>a+(b-a)*t,rr=(a,b)=>a+R()*(b-a),pick=a=>a[(R()*a.length)|0];
-const DEF={inten:1,calm:false,caps:false,snap:true,snapDeg:30,speed:1,sens:1,vol:.8,light:true,vig:true,fov:72,unlock:true,bright:1,bob:true};
+const DEF={inten:1,calm:false,caps:false,snap:true,snapDeg:30,speed:1,sens:1,vol:.8,light:true,vig:true,fov:72,unlock:true,bright:1,bob:true,tsens:1.2,haptic:true,tleft:false};
 let SET=Object.assign({},DEF);try{Object.assign(SET,JSON.parse(localStorage.getItem('hx-settings')||'{}'))}catch(e){}
 let SAVE={done:[],best:{},cur:0};try{Object.assign(SAVE,JSON.parse(localStorage.getItem('hx-progress')||'{}'))}catch(e){}
 const saveS=()=>{try{localStorage.setItem('hx-settings',JSON.stringify(SET))}catch(e){}},saveP=()=>{try{localStorage.setItem('hx-progress',JSON.stringify(SAVE))}catch(e){}};
@@ -193,7 +202,7 @@ function faceYaw(o,tx,tz){o.rotation.y=Math.atan2(tx-o.position.x,tz-o.position.
 
 // ---------- screen effects ----------
 function flashFx(col,a){if(G.xr)return;const f=$('flash');f.style.background=col||'#fff';f.style.opacity=a;f.style.transition='none';requestAnimationFrame(()=>{f.style.transition='opacity .35s';f.style.opacity=0})}
-function startle(p,col){p=p||1;G.stats.scares++;G.fear=Math.min(1,G.fear+.22*p);G.shake=Math.max(G.shake,.3*p*K());if(!SET.calm&&SET.inten>0)flashFx(col||'#fff',Math.min(.8,.35*p*K()));else if(SET.inten>0)flashFx('#200',.25)}
+function startle(p,col){p=p||1;if(window.HVIB)HVIB([30*p|0,40,60*p|0]);G.stats.scares++;G.fear=Math.min(1,G.fear+.22*p);G.shake=Math.max(G.shake,.3*p*K());if(!SET.calm&&SET.inten>0)flashFx(col||'#fff',Math.min(.8,.35*p*K()));else if(SET.inten>0)flashFx('#200',.25)}
 function blackout(sec,then){const a=G.area;if(!a)return;const s=a.lm;const o=tw(.12,k=>{a.lm=lerp(s,0,k)},()=>{after(sec,()=>{const o2=tw(SET.calm?.8:.15,k=>{a.lm=lerp(0,1,k)},then);})});}
 function flick(sec){const a=G.area;if(!a)return;let t=0;const o=tw(sec,k=>{t+=.016;a.lm=(SET.calm?(.4+.6*Math.abs(Math.sin(k*5))):(R()<.5?.05:1))},()=>{a.lm=1})}
 
@@ -265,7 +274,7 @@ function movePlayer(dt){const a=G.area;if(!a||G.busy)return;
  if(!G.xr){if(k.ArrowLeft)lx-=500*dt;if(k.ArrowRight)lx+=500*dt;
   G.yaw-=(lx*.0022*SET.sens)+IN.tx*.0022*SET.sens;G.pitch=clamp(G.pitch-(ly*.0022*SET.sens)-IN.ty*.0022*SET.sens,-1.35,1.35);IN.tx=IN.ty=0;rig.rotation.y=G.yaw;camera.rotation.x=G.pitch}
  else{const sx=IN.xrt;if(SET.snap){IN.snapCool-=dt;if(Math.abs(sx)>.7&&IN.snapCool<=0){turnRig(-Math.sign(sx)*SET.snapDeg*PI/180);IN.snapCool=.3}else if(Math.abs(sx)<.3)IN.snapCool=0}else if(Math.abs(sx)>.15)turnRig(-sx*dt*1.8)}
- if(!len&&!mx&&!mz)return;const f=fwd(),sp_=(IN.run||gp.run?3.6:2.2)*SET.speed;
+ if(!len&&!mx&&!mz)return;const f=fwd(),sp_=(IN.run||IN.touch.run||gp.run?3.6:2.2)*SET.speed;
  const vx=(f.x*mz+(-f.z)*mx)*sp_*dt,vz=(f.z*mz+f.x*mx)*sp_*dt;const h=head();let [nx,nz]=resolve(a,h.x+vx,h.z+vz,.3);rig.position.x+=nx-h.x;rig.position.z+=nz-h.z;
  if(!G.xr&&SET.bob){bobT+=dt*(sp_>3?11:7.5)*Math.min(1,len);camera.position.y=1.6+Math.sin(bobT)*.018;if(Math.sin(bobT)<-.98&&!G.stepT){G.stepT=1;snd('step')}else if(Math.sin(bobT)>0)G.stepT=0}}
 function readPad(dt){dt=dt||.016;const r={mx:0,mz:0,lx:0,ly:0,run:false};const pads=navigator.getGamepads?navigator.getGamepads():[];for(const p of pads){if(!p||!p.connected)continue;const dz=v=>Math.abs(v)<.18?0:v;r.mx+=dz(p.axes[0]||0);r.mz-=dz(p.axes[1]||0);r.lx+=dz(p.axes[2]||0)*14*dt*60;r.ly+=dz(p.axes[3]||0)*14*dt*60;if(p.buttons[10]&&p.buttons[10].pressed)r.run=true;
@@ -277,7 +286,7 @@ function rayOrigin(){if(G.xr&&ctrl[G.hand||1]&&ctrl[G.hand||1].visible){const c=
 function findInt(o){while(o){if(o.userData&&o.userData.int)return o.userData.int;o=o.parent}return null}
 function scanHover(){const a=G.area;hover=null;if(!a||G.busy){setPrompt('');return}const [o,d]=rayOrigin();RC.set(o,d);const objs=[];for(const r of a.ints)if(r.on)objs.push(r.o);
  const hits=RC.intersectObjects(objs,true);let best=null;for(const h of hits){if(!h.object.visible)continue;let vis=true,p=h.object;while(p){if(!p.visible){vis=false;break}p=p.parent}if(!vis)continue;const r=findInt(h.object);if(r&&r.on){best=r;break}}
- hover=best;setPrompt(best?(G.xr?'':'E  ')+(typeof best.label==='function'?best.label():best.label):'')}
+ hover=best;setPrompt(best?(G.xr||('ontouchstart' in window)?'':'E  ')+(typeof best.label==='function'?best.label():best.label):'')}
 function doUse(){if(G.paused||G.busy||!G.area)return;AU.init();scanHover();if(hover&&hover.on){const r=hover;if(r.once)r.on=false;r.fn()}}
 function toggleLight(){SET.light=!SET.light;FL.visible=SET.light;snd('click');saveS()}
 
@@ -403,13 +412,13 @@ function showWin(){const s=G.stats;$('winTxt').textContent='All fifteen rooms cl
 const SCR=['sTitle','sSel','sSet','sHelp','sPause','sWin'];
 function show(id){try{capLabel();keysLabel()}catch(e){}for(const s of SCR)$(s).classList.toggle('on',s===id);if(id)$(id).classList.add('on')}
 function hideAll(){for(const s of SCR)$(s).classList.remove('on')}
-const SPEC=[['inten','Scare intensity','sel',[['0','Mild'],['1','Normal'],['2','Extreme']]],['calm','Reduce flashing (calm mode)','bool'],['caps','Subtitles (sound captions)','bool'],['vig','Comfort vignette','bool'],['light','Flashlight on','bool'],['bright','Brightness','range',.6,2,.05],['fov','Field of view','range',55,100,1],['speed','Move speed','range',.5,1.6,.05],['sens','Look sensitivity','range',.3,2.5,.05],['vol','Volume','range',0,1,.05],['bob','Head bob','bool'],['snap','VR snap turn','bool'],['snapDeg','Snap turn angle','sel',[['15','15°'],['30','30°'],['45','45°'],['60','60°']]],['unlock','All keys (unlock every room)','bool']];
+const SPEC=[['inten','Scare intensity','sel',[['0','Mild'],['1','Normal'],['2','Extreme']]],['calm','Reduce flashing (calm mode)','bool'],['caps','Subtitles (sound captions)','bool'],['vig','Comfort vignette','bool'],['light','Flashlight on','bool'],['bright','Brightness','range',.6,2,.05],['fov','Field of view','range',55,100,1],['speed','Move speed','range',.5,1.6,.05],['sens','Look sensitivity','range',.3,2.5,.05],['tsens','Touch look speed','range',.5,3,.05],['haptic','Vibration (touch)','bool'],['tleft','Left-handed touch layout','bool'],['vol','Volume','range',0,1,.05],['bob','Head bob','bool'],['snap','VR snap turn','bool'],['snapDeg','Snap turn angle','sel',[['15','15°'],['30','30°'],['45','45°'],['60','60°']]],['unlock','All keys (unlock every room)','bool']];
 function buildSettings(){const l=$('setList');l.innerHTML='';for(const [k,lab,t,o,mn,mx,st] of SPEC){const r=document.createElement('div');r.className='row';const L=document.createElement('label');L.textContent=lab;r.appendChild(L);let e;
   if(t==='bool'){e=document.createElement('input');e.type='checkbox';e.checked=!!SET[k];e.onchange=()=>{SET[k]=e.checked;applySet();saveS()}}
   else if(t==='sel'){e=document.createElement('select');for(const [v,n] of o){const op=document.createElement('option');op.value=v;op.textContent=n;e.appendChild(op)}e.value=String(SET[k]);e.onchange=()=>{SET[k]=+e.value;applySet();saveS()}}
   else{e=document.createElement('input');e.type='range';e.min=mn;e.max=mx;e.step=st;e.value=SET[k];e.oninput=()=>{SET[k]=+e.value;applySet();saveS()}}
   e.id='set_'+k;r.appendChild(e);l.appendChild(r)}}
-function applySet(){camera.fov=SET.fov;camera.updateProjectionMatrix();FL.visible=SET.light;$('vig').style.display=SET.vig?'block':'none';AU.vol()}
+function applySet(){document.body.classList.toggle('tleft',!!SET.tleft);camera.fov=SET.fov;camera.updateProjectionMatrix();FL.visible=SET.light;$('vig').style.display=SET.vig?'block':'none';AU.vol()}
 function buildSelect(){const l=$('lvList');l.innerHTML='';LV.forEach((d,i)=>{const b=document.createElement('button');b.className='lv'+(SAVE.done[i]?' dn':'');b.disabled=!unlocked(i);b.innerHTML='<b>'+(i+1)+'</b><span>'+d.n+'<small>'+d.sub+(SAVE.done[i]?' — cleared':'')+'</small></span>';b.onclick=()=>{hideAll();startPlay(()=>enterLevel(i))};l.appendChild(b)})}
 function startPlay(fn){AU.init();AU.vol();G.paused=false;$('hud').style.display='block';if('ontouchstart' in window||navigator.maxTouchPoints>0)$('touch').style.display='block';if(G.mode==='title'||G.mode==='win'){G.busy=true;setCtx(HALL);G.mode='hall';showOnly(HALL);HALL.refresh();G.busy=false}fn&&fn();lockPtr()}
 function lockPtr(){if(G.xr||('ontouchstart' in window))return;try{const p=renderer.domElement.requestPointerLock&&renderer.domElement.requestPointerLock();p&&p.catch&&p.catch(()=>{})}catch(e){}}
@@ -423,14 +432,26 @@ document.addEventListener('mousemove',e=>{if(document.pointerLockElement)  {IN.t
 renderer.domElement.addEventListener('mousedown',e=>{if(G.paused||G.mode==='title')return;if(!document.pointerLockElement&&!('ontouchstart' in window)){lockPtr();return}if(e.button===0)doUse();else if(e.button===2)toggleLight()});
 addEventListener('contextmenu',e=>e.preventDefault());
 // touch
-(()=>{const st=$('stk'),knob=st.firstElementChild;let ls=null,rs=null,rt=0,rm=0;const tc=$('touch');
- const sx=e=>e.clientX,w=()=>innerWidth;
- tc.addEventListener('touchstart',e=>{e.preventDefault();for(const t of e.changedTouches){if(t.target.classList.contains('b'))continue;if(t.clientX<w()*.5&&!ls){ls={id:t.identifier,x:t.clientX,y:t.clientY};st.style.display='block';st.style.left=t.clientX+'px';st.style.top=t.clientY+'px'}else if(t.clientX>=w()*.4&&!rs){rs={id:t.identifier,x:t.clientX,y:t.clientY};rt=performance.now();rm=0}}},{passive:false});
- tc.addEventListener('touchmove',e=>{e.preventDefault();for(const t of e.changedTouches){if(ls&&t.identifier===ls.id){let dx=(t.clientX-ls.x)/45,dy=(t.clientY-ls.y)/45;const l=Math.hypot(dx,dy);if(l>1){dx/=l;dy/=l}IN.touch.mx=dx;IN.touch.mz=-dy;knob.style.transform='translate('+dx*40+'px,'+dy*40+'px)'}
-  else if(rs&&t.identifier===rs.id){const dx=t.clientX-rs.x,dy=t.clientY-rs.y;rm+=Math.abs(dx)+Math.abs(dy);IN.touch.lx+=dx*1.3;IN.touch.ly+=dy*1.3;rs.x=t.clientX;rs.y=t.clientY}}},{passive:false});
- const end=e=>{for(const t of e.changedTouches){if(ls&&t.identifier===ls.id){ls=null;IN.touch.mx=IN.touch.mz=0;st.style.display='none';knob.style.transform=''}if(rs&&t.identifier===rs.id){if(rm<12&&performance.now()-rt<300)doUse();rs=null}}};
+(()=>{const st=$('stk'),knob=st.firstElementChild;let ls=null,rs=null,rt=0,rm=0;const tc=$('touch');const w=()=>innerWidth,R_=70,DZ=.14;
+ const leftSide=x=>SET.tleft?x>=w()*.5:x<w()*.5,rightSide=x=>SET.tleft?x<w()*.6:x>=w()*.4;
+ const vib=n=>{if(SET.haptic&&navigator.vibrate)try{navigator.vibrate(n)}catch(e){}};window.HVIB=vib;
+ const setStick=(dx,dy)=>{const l=Math.hypot(dx,dy);if(l>1){dx/=l;dy/=l}const m=Math.hypot(dx,dy);if(m<DZ){IN.touch.mx=IN.touch.mz=0;IN.touch.run=false}else{const k=(m-DZ)/(1-DZ)/m;IN.touch.mx=dx*k;IN.touch.mz=-dy*k;IN.touch.run=m>.97}knob.style.transform='translate('+dx*44+'px,'+dy*44+'px)'};
+ tc.addEventListener('touchstart',e=>{e.preventDefault();for(const t of e.changedTouches){if(t.target.classList.contains('b'))continue;
+  if(leftSide(t.clientX)&&!ls){ls={id:t.identifier,x:t.clientX,y:t.clientY};st.style.display='block';st.style.left=t.clientX+'px';st.style.top=t.clientY+'px';setStick(0,0)}
+  else if(rightSide(t.clientX)&&!rs){rs={id:t.identifier,x:t.clientX,y:t.clientY};rt=performance.now();rm=0}}},{passive:false});
+ tc.addEventListener('touchmove',e=>{e.preventDefault();for(const t of e.changedTouches){if(ls&&t.identifier===ls.id){let dx=t.clientX-ls.x,dy=t.clientY-ls.y;const l=Math.hypot(dx,dy);
+   if(l>R_*1.25){const k=(l-R_*1.25)/l;ls.x+=dx*k;ls.y+=dy*k;st.style.left=ls.x+'px';st.style.top=ls.y+'px';dx=t.clientX-ls.x;dy=t.clientY-ls.y} // the stick follows a thumb that drifts
+   setStick(dx/R_,dy/R_)}
+  else if(rs&&t.identifier===rs.id){const dx=t.clientX-rs.x,dy=t.clientY-rs.y;rm+=Math.abs(dx)+Math.abs(dy);const a=Math.hypot(dx,dy),acc=1+Math.min(1,a/28)*.6;IN.touch.lx+=dx*SET.tsens*acc;IN.touch.ly+=dy*SET.tsens*acc;rs.x=t.clientX;rs.y=t.clientY}}},{passive:false});
+ const end=e=>{for(const t of e.changedTouches){if(ls&&t.identifier===ls.id){ls=null;IN.touch.mx=IN.touch.mz=0;IN.touch.run=false;st.style.display='none';knob.style.transform=''}if(rs&&t.identifier===rs.id){if(rm<14&&performance.now()-rt<350){doUse();vib(8)}rs=null}}};
  tc.addEventListener('touchend',end);tc.addEventListener('touchcancel',end);
- $('tUse').addEventListener('touchstart',e=>{e.stopPropagation();e.preventDefault();doUse()},{passive:false});$('tLit').addEventListener('touchstart',e=>{e.stopPropagation();e.preventDefault();toggleLight()},{passive:false});$('tPau').addEventListener('touchstart',e=>{e.stopPropagation();e.preventDefault();togglePause()},{passive:false})})();
+ const btn=(id,fn)=>$(id).addEventListener('touchstart',e=>{e.stopPropagation();e.preventDefault();vib(10);fn()},{passive:false});
+ btn('tUse',doUse);btn('tLit',toggleLight);btn('tPau',togglePause);
+ $('tRun').addEventListener('touchstart',e=>{e.stopPropagation();e.preventDefault();IN.touch.runLock=!IN.touch.runLock;$('tRun').classList.toggle('on',IN.touch.runLock);vib(10)},{passive:false});
+ setInterval(()=>{if(tc.style.display!=='block')return;$('tUse').classList.toggle('rdy',!!hover);IN.touch.run=IN.touch.run||!!IN.touch.runLock;
+  if(innerHeight>innerWidth*1.1&&G.mode!=='title'&&!G.paused&&!w.hinted){w.hinted=1;say('Tip: turn your phone sideways for a wider view.',4)}},120);
+ addEventListener('blur',()=>{ls=rs=null;IN.touch.mx=IN.touch.mz=0;IN.touch.run=false;st.style.display='none'});
+})();
 
 // ---------- VR ----------
 const ctrl=[];
