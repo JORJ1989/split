@@ -542,7 +542,20 @@ window.PROJECTS=[
 "tech": "Single HTML file with baked world data, no external dependencies; works offline; touch, keyboard, mouse and gamepad",
 "accent": "200",
 "poster": null
+},{
+"id": "hauntedhouse",
+"name": "Haunted House",
+"sub": "",
+"group": "local",
+"cat": "The Collection",
+"local": true,
+"url": "../games/HauntedHouse/index.html",
+"desc": "Explore a haunted house of scary rooms joined by a hallway. VR ready.",
+"tech": "Single HTML file, three.js r128 (local vendor); keyboard, mouse, touch and gamepad",
+"accent": "200",
+"poster": null
 },
+
 
 
 {
