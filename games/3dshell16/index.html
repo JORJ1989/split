@@ -5,7 +5,7 @@
 <link rel="modulepreload" href="../vendor/three.module.min.js">
 <!-- data-preload: end -->
 <meta charset="utf-8">
-<title>Car 1</title>
+<title>Sunday Driver</title>
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <style>
 *{box-sizing:border-box;border-radius:0 !important}
@@ -148,12 +148,16 @@ body.h-hudInfo #info,body.h-hudMission #mission,body.h-hudDash #dash,body.h-hudM
 #rhTyres{position:absolute;right:14px;top:150px;display:grid;grid-template-columns:14px 14px;gap:4px}#rhTyres span{width:14px;height:22px;background:#60c860;border-radius:3px;display:block}
 #rhCount{position:absolute;left:50%;top:30%;transform:translateX(-50%);font-size:2.4rem;letter-spacing:.3em;color:#ff4040}
 #rhFx{position:fixed;inset:0;pointer-events:none;z-index:5;background:transparent!important}
+#rideFade{position:fixed;inset:0;background:#000;opacity:0;transition:opacity .35s;pointer-events:none;z-index:90}
+#rideBar{position:fixed;left:50%;bottom:max(14px,env(safe-area-inset-bottom));transform:translateX(-50%);z-index:60;display:none;flex-direction:column;gap:8px;align-items:center;background:rgba(10,14,20,.82);border:1px solid #2a3542;padding:10px 14px;border-radius:10px;color:#fff;font:600 14px system-ui,sans-serif}
+#rideBar button{background:#ff8a1f;color:#111;border:0;border-radius:8px;padding:12px 16px;font:700 15px system-ui,sans-serif;min-height:44px}
+#rbBtns{display:flex;gap:8px;flex-wrap:wrap;justify-content:center}
 </style>
 <script type="importmap">{"imports":{"three":"../vendor/three.module.min.js"}}</script>
 </head>
 <body>
 <canvas id="gl"></canvas>
-<div id="splash" class="scr on"><h1>CAR <span class="cy">1</span></h1><div class="sub">OPEN-WORLD RIDESHARE &amp; RACING</div><div id="loadTxt">Loading…</div><button id="splashGo" class="pri" style="display:none">Continue</button></div>
+<div id="splash" class="scr on"><h1>SUNDAY <span class="cy">DRIVER</span></h1><div class="sub">OPEN-WORLD RIDESHARE &amp; RACING</div><div id="loadTxt">Loading…</div><button id="splashGo" class="pri" style="display:none">Continue</button></div>
 <div id="hub" role="dialog" aria-label="Menu"></div>
 <div id="results" class="scr"><h2 id="resTitle">RESULTS</h2><div id="resBody" class="page"></div><button id="resOk" class="pri">Continue</button></div>
 <div id="hud"><div id="info"></div><div id="mission"></div><div id="msg"></div><div id="count"></div><div id="wpHud"></div><canvas id="dash" width="330" height="150"></canvas><canvas id="mini" width="220" height="220"></canvas><div id="help">WASD drive · SPACE handbrake · E pick up/drop · F duty · Q siren · C camera · U units · R reset · TAB map · M mute · ESC pause · SHIFT/CTRL pitch (planes)</div></div>
@@ -2430,7 +2434,7 @@ try{const s=JSON.parse(localStorage.getItem('car1_save')||'null');if(s)SAVE=Obje
 function save(){try{localStorage.setItem('car1_save',JSON.stringify(SAVE));}catch(e){}}
 // ================= SETTINGS: about 80 options, persisted separately from the game save (localStorage car1_settings_v1) =================
 const SET={};const SET_KEY='car1_settings_v1';const OPTS=[];const OPT={};
-const CATS=[['play','Play','▶'],['rally','WRC Rally','⛰'],['garage','Garage','◈'],['world','World','◍'],['camera','Camera','◎'],['controls','Controls','⌨'],['driving','Driving','⚙'],['gameplay','Gameplay','◆'],['graphics','Graphics','▣'],['audio','Audio','♪'],['hud','HUD','▭'],['access','Accessibility','☺'],['data','Progress & data','▤'],['help','Help','?']];
+const CATS=[['play','Play','▶'],['ride','Rides','🚌'],['rally','WRC Rally','⛰'],['garage','Garage','◈'],['world','World','◍'],['camera','Camera','◎'],['controls','Controls','⌨'],['driving','Driving','⚙'],['gameplay','Gameplay','◆'],['graphics','Graphics','▣'],['audio','Audio','♪'],['hud','HUD','▭'],['access','Accessibility','☺'],['data','Progress & data','▤'],['help','Help','?']];
 const _o=(o)=>{OPTS.push(o);OPT[o.id]=o;SET[o.id]=o.def;return o;};
 const tog=(id,cat,grp,label,desc,def,apply,x)=>_o(Object.assign({id,cat,grp,label,desc,type:'toggle',def,apply},x));
 const rng=(id,cat,grp,label,desc,def,min,max,step,fmt,apply,x)=>_o(Object.assign({id,cat,grp,label,desc,type:'range',def,min,max,step,fmt:fmt||(v=>String(v)),apply},x));
@@ -2614,6 +2618,7 @@ function driftUpdate(S,dt){
  if(Math.abs(S.vL)>5&&S.vF>12){const p=Math.abs(S.vL)*dt;SAVE.score=(SAVE.score||0)+p;S.driftAcc=(S.driftAcc||0)+p;if(S.driftAcc>=150){S.driftAcc-=150;addMoney(8);flash('Drift bonus +$8',1.2);}}}
 function updatePlayer(dt){const S=PS;const inp=_pin;
  {const fi=ctlInput(dt);inp.thr=fi.thr;inp.brk=fi.brk;inp.steer=fi.steer;inp.hb=fi.hb;}
+ if(RIDE.on)rideUpdate(dt,inp);if(!(frame%15))rideBarUpdate();
  if(rally){rally.inp=inp;if(race&&race.count<=0){ralInput(inp,dt);if(rally.tFin!=null){inp.thr=0;inp.brk=0.7;}}}
  if(raceMode&&race&&race.count>0){inp.thr=0;inp.brk=1;}
  if(S.sink>0){S.sink+=dt*0.8;S.vF*=0.9;if(S.sink>3){S.sink=0;resetToRoad(150);flash('Recovered from the water -$150');}syncMesh(S,dt);return;}
@@ -2677,7 +2682,7 @@ function interactE(){if(raceMode)return true;
 // ===== E: get out of the car and walk; E next to your parked car gets back in =====
 let parked=null,keepParked=false;
 function toggleWalk(){
- if(raceMode||state!=='play')return;
+ if(raceMode||state!=='play')return;if(RIDE.on){rideGetOff();return;}
  const S=PS;
  if(curV.kind==='foot'){
   if(parked&&Math.hypot(parked.x-S.x,parked.z-S.z)<6){world.remove(parked.g);const pk=parked;parked=null;spawnPlayer(pk.v,pk.x,pk.z,pk.h);PS.health=pk.health;PS.fuel=pk.fuel;PS.dead=pk.dead;applyDamageLook(PS);flash('Back in the '+pk.v.name,1.8);}
@@ -3136,7 +3141,7 @@ function apToggle(force){const want=force===undefined?!AP.on:force;if(want){if(!
 function apLabels(){setTxt('pAuto','Autopilot: '+(AP.on?'ON':'OFF'));setTxt('wpAuto','Autopilot ('+(AP.on?'ON':'OFF')+') T');}
 function apHud(){let e=$('apHud');if(!e){e=document.createElement('div');e.id='apHud';e.style.cssText='position:fixed;left:50%;top:64px;transform:translateX(-50%);z-index:9;background:rgba(20,10,40,.78);color:#c9b8ff;border:1px solid #9a7bff;padding:4px 14px;font:bold 13px Arial;letter-spacing:1px;display:none;pointer-events:none';document.body.appendChild(e);}
  const on=AP.on&&state==='play'&&!raceMode;e.style.display=on?'block':'none';if(on)e.textContent='AUTOPILOT · '+(AP.msg||'driving to '+(WPS[0]?WPS[0].label:'…'));}
-function apManualOverride(rt,rb,rs){if(AP.on&&(rt||rb||rs)&&(Math.abs(rs)>0.5||rt||rb)){AP.on=false;AP.pts=null;flash('Autopilot OFF — you took over (T to re-engage)',2.2);apLabels();}}
+function apManualOverride(rt,rb,rs){if(RIDE.on)return;if(AP.on&&(rt||rb||rs)&&(Math.abs(rs)>0.5||rt||rb)){AP.on=false;AP.pts=null;flash('Autopilot OFF — you took over (T to re-engage)',2.2);apLabels();}}
 
 // ---------------- BIG MAP: real zoom, pan, waypoint placing/ordering ----------------
 let mapZoom=1,mapCX=0,mapCZ=0,mapDrag=null,mapFrom='play',mapMode='wp';
@@ -3758,7 +3763,7 @@ function setSplashCar(v){splashScene.remove(splashCar.g);splashCar=buildVehicle(
 function setState(s){state=s;['splash','results'].forEach(id=>show(id,false));disp('hud',s==='play'?'block':'none');window.HUB&&window.HUB.sync(s);
 }
 function showResults(t,h){setTxt('resTitle',t);setHTML('resBody',h);setState('results');show('results',true);}
-const PAGES={About:`<h3>CAR 1</h3><p>A free-roam rideshare and racing sandbox in a 4.5 km procedural city with four districts: Downtown, Countryside, Coast and Desert. Every model and texture is built in code from primitives and canvas drawings.</p>
+const PAGES={About:`<h3>Sunday Driver</h3><p>A free-roam rideshare and racing sandbox in a 4.5 km procedural city with four districts: Downtown, Countryside, Coast and Desert. Every model and texture is built in code from primitives and canvas drawings.</p>
 <h3>HOW TO PLAY</h3><p>Glowing cyan beacons are riders. Stop beside one and press <b>E</b>, follow the yellow route to the orange gate and press <b>E</b> again. Fast drop-offs earn tips. Duty vehicles (bus, school bus, taxi, police, ambulance, fire) start missions with <b>F</b>. Collect 24 gems and spot 50 birds and 50 plants.</p>
 <h3>RULES OF THE ROAD</h3><p>AI traffic obeys lights, stop signs and limits. Red lights, stop-sign violations, crashes and hitting people cost money and raise your wanted level. At 2 stars police chase you; break line of sight for 20 s to escape. Refuel at gas stations and repair at garages, or press R to reset ($50).</p>
 <h3>CONTROLS</h3><p>WASD/Arrows drive · Space handbrake · E pick up/drop/spray · F duty · Q siren (wail/yelp/off) · C camera · U mph/kph · R reset · Tab map · M mute · Esc pause · Shift/Ctrl pitch for planes · On foot: WASD, mouse look, Shift sprint, Space jump, X crouch, Z emote, Y yell, L light, N auto-walk · J almanac · F3 debug overlay · F4 self-test</p>`,
@@ -3809,7 +3814,7 @@ const HUB=(function(){
  const isOpen=()=>el.classList.contains('on');
  const money=()=>'$'+SAVE.money.toLocaleString();
  // ---------- shell ----------
- el.innerHTML=`<div class="shell"><div class="top"><div class="brand">CAR <b>1</b></div><span class="chip" id="hubMap"></span><span class="chip" id="hubMoney"></span><div class="grow"></div><input id="hubQ" type="search" placeholder="Search settings, vehicles, places  ( / )" autocomplete="off" aria-label="Search"><button id="hubGo" class="pri"></button></div><nav class="rail" id="hubRail" aria-label="Menu sections"></nav><main class="main" id="hubMain" tabindex="-1"></main></div><div class="foot" id="hubFoot"><span><kbd>↑</kbd><kbd>↓</kbd> move</span><span><kbd>←</kbd><kbd>→</kbd> change</span><span><kbd>Enter</kbd> select</span><span><kbd>/</kbd> search</span><span><kbd>Q</kbd><kbd>E</kbd> sections</span><span><kbd>Esc</kbd> back / resume</span><span>Gamepad: D-pad, A, B, LB/RB</span></div>`;
+ el.innerHTML=`<div class="shell"><div class="top"><div class="brand">SUNDAY <b>DRIVER</b></div><span class="chip" id="hubMap"></span><span class="chip" id="hubMoney"></span><div class="grow"></div><input id="hubQ" type="search" placeholder="Search settings, vehicles, places  ( / )" autocomplete="off" aria-label="Search"><button id="hubGo" class="pri"></button></div><nav class="rail" id="hubRail" aria-label="Menu sections"></nav><main class="main" id="hubMain" tabindex="-1"></main></div><div class="foot" id="hubFoot"><span><kbd>↑</kbd><kbd>↓</kbd> move</span><span><kbd>←</kbd><kbd>→</kbd> change</span><span><kbd>Enter</kbd> select</span><span><kbd>/</kbd> search</span><span><kbd>Q</kbd><kbd>E</kbd> sections</span><span><kbd>Esc</kbd> back / resume</span><span>Gamepad: D-pad, A, B, LB/RB</span></div>`;
  const toast_=document.createElement('div');toast_.id='hubToast';document.body.appendChild(toast_);
  const askd=document.createElement('div');askd.id='hubAsk';askd.innerHTML='<div role="alertdialog"><p id="hubAskQ"></p><button id="hubAskYes">Yes</button><button id="hubAskNo">Cancel</button></div>';document.body.appendChild(askd);
  const vig=document.createElement('div');vig.id='vig';document.body.appendChild(vig);
@@ -3846,6 +3851,7 @@ const HUB=(function(){
   const hero=E('div','hero');
   if(pausing){const b=E('button','pri big','Resume<span>Esc</span>');b.onclick=resume;hero.appendChild(b);}
   const fr=E('button',pausing?'card big':'pri big',`Free Roam<span>Drive anywhere. No jobs, no timers.</span>`);fr.onclick=()=>launch(()=>{endMode();startFree();});hero.appendChild(fr);m.appendChild(hero);
+  {const rb=E('button','card',`<b>🚌 Rides</b><span>Bus, taxi, ambulance or police car to a place you pick.</span>`);rb.onclick=()=>{go('ride');};hero.appendChild(rb);}
   m.appendChild(E('h3','','Jobs and duty'));const cards=E('div','cards');
   for(const [k,n,d] of [['rideshare','Rideshare','Pick up riders, drop them off, earn tips.'],['robotaxi','Robotaxi','Self-driving rideshare. Sit back and watch.'],['deliver','Pick up & deliver','Collect packages and food, deliver fast.'],['taxi','Taxi duty','Hail fares across the map.'],['police','Police duty','Respond to calls, chase suspects.'],['fire','Firetruck duty','Race to fires and put them out.'],['ambulance','Ambulance duty','Pick up patients, reach the hospital.']]){const c=E('button','card',`<b>${n}</b><span>${d}</span>`);c.onclick=()=>launch(()=>startMode(k));cards.appendChild(c);}
   m.appendChild(cards);
@@ -4041,11 +4047,32 @@ function rRec(m){const c=rcar(),R_=SAVE.rally||{};fm('st_best');fm('st_total');f
  m.appendChild(E('div','card',`<b>Totals</b><span>Stages finished ${c.stats.stages} · distance ${c.stats.km.toFixed(1)} km</span><span>Gold medals ${c.stats.golds} · retirements ${c.stats.crashes} · big jumps ${c.stats.jumps}</span><span>Distinct stages with a time: ${Object.keys(R_).length}</span>`));
  const best=Object.entries(R_).sort((a,b)=>a[1]-b[1]).slice(0,12);const l=E('div','card','<b>Your best times</b>');for(const [id,t] of best)l.appendChild(E('span','',`${esc(id)} — ${t.toFixed(1)} s`));if(!best.length)l.appendChild(E('span','','No times yet.'));m.appendChild(l);}
 
+ // ---------- Rides page ----------
+ let rd={svc:'bus',to:null,q:'',kind:'All',from:'here'};
+ function pageRide(m){m.innerHTML=head('Rides','Pick a service, a start and a destination. The driver takes you there. Stop anywhere, get off, or skip to the destination.');
+  if(RIDE.on){const c=E('div','card on',`<b>${RSVC[RIDE.svc].icon} Ride in progress</b><span>To ${ralEsc(RIDE.to.n)}</span>`);const b=E('button','pri','Back to the ride');b.onclick=()=>launch(()=>{});c.appendChild(b);m.appendChild(c);}
+  const sv=E('div','cards');for(const k in RSVC){const s=RSVC[k];const b=E('button','card'+(rd.svc===k?' on':''),`<b>${s.icon} ${s.n}</b><span>${esc(s.desc)}</span>`);b.onclick=()=>{rd.svc=k;rd.to=null;render();};sv.appendChild(b);}m.appendChild(sv);
+  const S=RSVC[rd.svc];const here={x:PS?PS.x:0,z:PS?PS.z:0};let list=ridePlaceList();
+  let fixed=null;if(S.dest){fixed=rideDest(rd.svc,here);if(fixed)rd.to=fixed;}
+  // start
+  const from=rd.from==='here'?null:list.find(p=>p.id===rd.from)||null;
+  m.appendChild(E('h3','','Start'));const fs=E('select','');fs.setAttribute('aria-label','Start location');const o0=E('option','','Where I am now');o0.value='here';fs.appendChild(o0);
+  const sorted=list.map(p=>({p,d:Math.hypot(p.x-here.x,p.z-here.z)})).sort((a,b)=>a.d-b.d);for(const {p,d} of sorted.slice(0,150)){const o=E('option','',esc(p.n)+' · '+Math.round(d)+' m');o.value=p.id;fs.appendChild(o);}fs.value=rd.from;fs.onchange=()=>{rd.from=fs.value;render();};m.appendChild(fs);
+  m.appendChild(E('h3','',fixed?'Destination (set by the service)':'Destination'));
+  if(fixed){m.appendChild(E('div','card on',`<b>${ralEsc(fixed.n)}</b><span>${Math.round(rideDist(from||here,fixed))} m by road, roughly</span>`));}
+  else{const kinds=['All',...new Set(list.map(p=>p.n))].sort();const ks=E('select','');ks.setAttribute('aria-label','Place type');for(const k of kinds){const o=E('option','',esc(k));o.value=k;ks.appendChild(o);}ks.value=rd.kind;ks.onchange=()=>{rd.kind=ks.value;render();};m.appendChild(ks);
+   const q=E('input','');q.type='search';q.placeholder='Search places';q.value=rd.q;q.oninput=()=>{rd.q=q.value;fill();};m.appendChild(q);const box=E('div','cards');m.appendChild(box);
+   function fill(){box.innerHTML='';const f=rd.q.trim().toLowerCase();const o=from||here;const arr=list.filter(p=>(rd.kind==='All'||p.n===rd.kind)&&(!f||p.n.toLowerCase().includes(f))).map(p=>({p,d:Math.hypot(p.x-o.x,p.z-o.z)})).sort((a,b)=>a.d-b.d).slice(0,40);
+    for(const {p,d} of arr){const b=E('button','card'+(rd.to&&rd.to.x===p.x&&rd.to.z===p.z?' on':''),`<b>${esc(p.n)}</b><span>${Math.round(d)} m away · fare $${rideFare(rd.svc,from||here,p)}</span>`);b.onclick=()=>{rd.to=p;render();};box.appendChild(b);}if(!arr.length)box.appendChild(E('div','note','No place matches.'));}
+   fill();}
+  const fare=rd.to?rideFare(rd.svc,from||here,rd.to):0;
+  const go=E('button','pri big',rd.to?`Start ride · ${fare?'$'+fare:'free'}<span>${ralEsc(rd.to.n)}</span>`:'Pick a destination first');go.disabled=!rd.to;go.onclick=()=>{if(rd.to)launch(()=>rideStart(rd.svc,from,rd.to));};m.appendChild(go);
+  m.appendChild(E('div','note','Ambulance and police rides go to the nearest hospital and the nearest police station (the jail building).'));}
  function render(){if(!isOpen())return;rail();const m=$('hubMain');
   $('hubMap').innerHTML='Map: <b>'+esc(MAPNAME)+'</b>';$('hubMoney').innerHTML='<b>'+money()+'</b>';
   const go_=$('hubGo');if(ctx==='pause'){go_.textContent='Resume';go_.style.display='';go_.onclick=resume;}else if(ctx==='setup'){go_.textContent='Continue';go_.style.display='';go_.onclick=()=>beginGame();}else{go_.textContent='Free Roam';go_.style.display='';go_.onclick=()=>launch(()=>{endMode();startFree();});}
   if(q){pageSearch(m);return;}
-  ({play:pagePlay,rally:pageRally,garage:pageGarage,world:pageWorld,data:pageData,help:pageHelp})[page]?({play:pagePlay,rally:pageRally,garage:pageGarage,world:pageWorld,data:pageData,help:pageHelp})[page](m):pageSettings(m,page);}
+  ({play:pagePlay,ride:pageRide,rally:pageRally,garage:pageGarage,world:pageWorld,data:pageData,help:pageHelp})[page]?({play:pagePlay,ride:pageRide,rally:pageRally,garage:pageGarage,world:pageWorld,data:pageData,help:pageHelp})[page](m):pageSettings(m,page);}
  // ---------- open / close ----------
  function launch(fn){close();if(ctx!=='pause'){try{camMode=+SET.view;CT.camInit=false;}catch(e){}if(startNode&&PS&&startNode!==lastSpawnNode&&!raceMode)beginGame();}fn();}
  function resume(){setState('play');}
@@ -4227,7 +4254,7 @@ function ralBuild(def){
  world.add(grp);R.group=grp;R.verts=pos.length/3+sb.p.length/3;return R;}
 // ---- start / run ----
 function startRally(def,opt){
- if(raceMode)return;opt=opt||{};for(const a of traffic.slice())despawnAI(a);robo=null;let v=rcarObj().v;if(!v||v.kind!=='car')v=vByName('Toyota GR Yaris');
+ if(RIDE.on)rideCancel();if(raceMode)return;opt=opt||{};for(const a of traffic.slice())despawnAI(a);robo=null;let v=rcarObj().v;if(!v||v.kind!=='car')v=vByName('Toyota GR Yaris');
  const R=ralBuild(def);const surf=RAL_SURF[def.surf];
  rally={R,def,surf,saved:{weather:SET.weather,ts:SET.timeScale,dayT},cp:0,cpT:[],pen:0,idx:6,best:(SAVE.rally||{})[def.id]||null,done:false,gy:0,vy:0,air:false,lastCall:'',career:!!opt.career,mods:ralMods(def.surf),notes:ralNoteList(R),ni:0,jumps:0,fly:(VIS('introFlyover')&&U('c_camFlyover'))?0.001:0,finishCam:0,tFin:null};
  raceMode=true;SET.weather=def.rain?'rain':'clear';SET.timeScale=0;dayT=def.tod;
@@ -4800,6 +4827,53 @@ function ralAfterStage(r,tt,dnf,medal){const c=rcar();fm('ch_damage');c.hp=Math.
  else if(r.career&&dnf&&c.season){c.season.round++;c.season.res.push({code:r.def.country.code,rank:RRIVALS.concat(['You']),t:999});extra='<p>Round lost: no points.</p>';}
  save();return extra;}
 
+
+// ================= Rides: bus, taxi, ambulance, police =================
+const RIDE={on:false,svc:null,to:null,fare:0,stopped:false,orig:null,arrived:false,t:0,startD:0,skipped:0};
+const RSVC={
+ bus:{n:'Bus',icon:'🚌',desc:'Cheap and slow. Goes anywhere you pick.',veh:()=>vByName('City Bus'),fare:d=>2,dest:null},
+ taxi:{n:'Taxi',icon:'🚕',desc:'Fare by distance.',veh:()=>VEH.find(v=>v.role==='taxi'&&!v.robo)||vByName('Toyota Camry'),fare:d=>Math.round((3+d/1609*3.5)*100)/100,dest:null},
+ ambulance:{n:'Ambulance',icon:'🚑',desc:'You ride in the back. Costs money. Goes to the hospital.',veh:()=>VEH.find(v=>v.role==='ambulance'),fare:d=>600,dest:'hosp',siren:1},
+ police:{n:'Police car',icon:'🚓',desc:'You ride in the back. Takes you to the police station.',veh:()=>VEH.find(v=>v.role==='police'&&v.style==='sedan')||VEH.find(v=>v.role==='police'),fare:d=>0,dest:'jail',siren:1}};
+const rideDist=(a,b)=>Math.hypot(a.x-b.x,a.z-b.z)*1.25;
+function rideFare(svc,from,to){return RSVC[svc].fare(rideDist(from||{x:PS?PS.x:0,z:PS?PS.z:0},to));}
+function ridePlaceList(){const out=[];for(const p of places){if(!p.fx)continue;out.push({id:p.t+':'+Math.round(p.fx)+':'+Math.round(p.fz),n:p.n||p.t,t:p.t,x:p.fx,z:p.fz,node:p.node});}return out;}
+const RSYN={};
+function rideDest(svc,from){const k=RSVC[svc].dest;if(!k)return null;const nm=k==='jail'?'Police Station':'Hospital';const p=nearestPlace(k,from.x,from.z);if(p)return {n:nm,x:p.fx,z:p.fz,node:p.node,t:p.t};
+ // this map has no such building: use a road point 500-900 m away, like the existing ambulance missions do
+ let c=RSYN[k];if(!c||Math.hypot(c.ox-from.x,c.oz-from.z)>1500){const n=randomNodeNear(from.x,from.z,500,900);c=RSYN[k]={n:nm,x:n.x,z:n.z,ox:from.x,oz:from.z,t:k};}return c;}
+function rideRoadPoint(x,z){const n=nearestNode(x,z);if(!n)return {x,z,h:0};const s=n.adj[0];let h=0;if(s){const o=s.a===n?s.b:s.a;h=Math.atan2(o.x-n.x,o.z-n.z);}const off=s?(s.w/2-1.5):0;return {x:n.x+(s?-s.uz*(s.a===n?1:-1)*off:0),z:n.z+(s?s.ux*(s.a===n?1:-1)*off:0),h};}
+function rideFade(fn){let f=document.getElementById('rideFade');if(!f){f=document.createElement('div');f.id='rideFade';document.body.appendChild(f);}f.style.opacity=1;setTimeout(()=>{fn();setTimeout(()=>{f.style.opacity=0;},250);},350);}
+function rideBarEnsure(){let b=document.getElementById('rideBar');if(b)return b;b=document.createElement('div');b.id='rideBar';b.innerHTML='<div id="rbInfo"></div><div id="rbBtns"><button id="rbStop">Stop</button><button id="rbOff">Get off</button><button id="rbSkip">Skip to location</button></div>';document.body.appendChild(b);
+ const stop=()=>{RIDE.stopped=!RIDE.stopped;if(RIDE.stopped){AP.on=false;AP.pts=null;}else{AP.on=true;AP.pts=null;}rideBarUpdate();};
+ document.getElementById('rbStop').onclick=stop;document.getElementById('rbOff').onclick=()=>rideGetOff();document.getElementById('rbSkip').onclick=()=>rideSkip();
+ for(const id of['rbStop','rbOff','rbSkip'])document.getElementById(id).addEventListener('touchstart',e=>{e.stopPropagation();},{passive:true});return b;}
+function rideBarUpdate(){const b=rideBarEnsure();const autoRide=!RIDE.on&&AP.on&&WPS[0]&&state==='play'&&(gameMode==='robotaxi'||ride);const show=(RIDE.on||autoRide)&&state==='play'&&!raceMode;b.style.display=show?'flex':'none';if(!show)return;
+ const w=WPS[0],d=w&&PS?Math.round(Math.hypot(w.x-PS.x,w.z-PS.z)):0;document.getElementById('rbInfo').innerHTML=RIDE.on?`<b>${RSVC[RIDE.svc].icon} ${RSVC[RIDE.svc].n}</b> to ${ralEsc(RIDE.to.n)} · ${RIDE.arrived?'Arrived':d+' m'}${RIDE.fare?' · $'+RIDE.fare:''}`:`<b>Self-driving</b> to ${ralEsc(w?w.label:"")} · ${d} m`;
+ document.getElementById('rbStop').textContent=RIDE.stopped?'Go':'Stop';document.getElementById('rbStop').style.display=RIDE.on?'':'none';document.getElementById('rbOff').style.display=RIDE.on?'':'none';}
+function rideStart(svc,from,to){if(raceMode)return;if(!PS)beginGame();const S=RSVC[svc],v=S.veh();if(!v){flash('That service is not available here.',2);return;}
+ const f0=from||{x:PS.x,z:PS.z};if(S.dest)to=rideDest(svc,f0)||to;if(!to){flash('Pick a destination.',2);return;}const fare=Math.round(S.fare(rideDist(f0,to))*100)/100;
+ if(SAVE.money<fare){flash('Not enough money. The fare is $'+fare,2.5);return;}
+ if(RIDE.on)rideCancel();endMode();
+ // keep the player's own car where it is
+ if(curV.kind!=='foot'&&PR){parked={v:curV,g:PR.g,x:PS.x,z:PS.z,h:PS.h,health:PS.health,fuel:PS.fuel,dead:PS.dead};PR=null;}
+ RIDE.orig=parked;parked=null;
+ const pt=from?rideRoadPoint(from.x,from.z):{x:PS?PS.x:0,z:PS?PS.z:0,h:PS?PS.h:0};
+ rideFade(()=>{keepParked=true;spawnPlayer(v,pt.x,pt.z,pt.h);keepParked=false;addMoney(-fare);
+  RIDE.on=true;RIDE.svc=svc;RIDE.to=to;RIDE.fare=fare;RIDE.stopped=false;RIDE.arrived=false;RIDE.t=0;RIDE.skipped=0;
+  setWPS([{x:to.x,z:to.z,label:to.n,col:'#ffd400',kind:'ride'}]);AP.on=true;AP.pts=null;AP.thr=AP.brk=0;apLabels();if(S.siren&&typeof sirenMode!=='undefined')sirenMode=1;
+  setView(14);setState('play');initAudio();flash(S.n+' to '+to.n+(fare?' — fare $'+fare:''),3);rideBarUpdate();});}
+function rideCancel(){RIDE.on=false;AP.on=false;AP.pts=null;clearWPS();if(typeof sirenMode!=='undefined')sirenMode=0;apLabels();rideBarUpdate();}
+function rideGetOff(){if(!RIDE.on)return;if(Math.abs(PS.vF)>2.5){flash('Press Stop first, then get off.',2);return;}
+ const S=PS,v=curV,off=v.dim[0]/2+1.3,x=S.x+Math.cos(S.h)*off,z=S.z-Math.sin(S.h)*off,h=S.h;rideCancel();
+ parked=RIDE.orig;RIDE.orig=null;keepParked=true;spawnPlayer(vByName('Runner'),x,z,h);keepParked=false;setView(16);flash('You got off. Your own car is where you left it'+(parked?' ('+Math.round(Math.hypot(parked.x-x,parked.z-z))+' m away, press E near it).':'.'),4);}
+function rideSkip(){const w=WPS[0];if(!w||!PS)return;const pt=rideRoadPoint(w.x,w.z);const v=curV;
+ rideFade(()=>{const keep=keepParked;keepParked=true;spawnPlayer(v,pt.x,pt.z,pt.h);keepParked=keep;PS.vF=0;AP.pts=null;if(RIDE.on){RIDE.skipped++;RIDE.arrived=true;RIDE.stopped=true;AP.on=false;flash('Arrived at '+RIDE.to.n+'. Press Get off.',3);}else{flash('Skipped to '+w.label,2);}rideBarUpdate();});}
+function rideUpdate(dt,inp){if(!RIDE.on)return;RIDE.t+=dt;const w=WPS[0];
+ if(w&&!RIDE.arrived){const d=Math.hypot(w.x-PS.x,w.z-PS.z);if(d<22&&Math.abs(PS.vF)<3){RIDE.arrived=true;RIDE.stopped=true;AP.on=false;AP.pts=null;flash('Arrived at '+RIDE.to.n+'. Press Get off.',3);}}
+ if(!RIDE.stopped&&!AP.on&&!RIDE.arrived){AP.on=true;AP.pts=null;}
+ if(RIDE.stopped||RIDE.arrived){inp.thr=0;inp.brk=1;inp.steer=0;inp.hb=0;}
+ if(!(frame%15))rideBarUpdate();}
 
 // ================= MAIN LOOP =================
 let last=performance.now(),frame=0,splashA=0;
