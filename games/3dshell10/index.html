@@ -106,13 +106,14 @@ const solidProg = program(`#version 300 es
   layout(location=4) in vec4 aM2;
   layout(location=5) in vec4 aM3;
   layout(location=6) in vec4 aColGlow;
+  layout(location=7) in vec3 aVCol;
   uniform mat4 uViewProj;
   out vec3 vN; out vec3 vCol; out float vGlow; out float vDepth;
   void main(){
     mat4 M = mat4(aM0, aM1, aM2, aM3);
     vec4 w = M * vec4(aPos, 1.0);
     vN = (M * vec4(aNormal, 0.0)).xyz;
-    vCol = aColGlow.rgb; vGlow = aColGlow.a;
+    vCol = aColGlow.rgb * aVCol; vGlow = aColGlow.a;
     gl_Position = uViewProj * w;
     vDepth = gl_Position.w;
   }`, `#version 300 es
@@ -199,6 +200,152 @@ gl.bindBuffer(gl.ARRAY_BUFFER, lineP); gl.enableVertexAttribArray(0); gl.vertexA
 gl.bindBuffer(gl.ARRAY_BUFFER, instBuf); instAttribs(4);
 gl.bindBuffer(gl.ELEMENT_ARRAY_BUFFER, lineI);
 gl.bindVertexArray(null);
+gl.vertexAttrib3f(7, 1, 1, 1);   // cube and line VAOs leave location 7 disabled and read this constant (white)
+
+/* ---------- painted terrain and character meshes (instanced, per-vertex colour) ---------- */
+function makeMesh(pos, nor, col) {
+  const vao = gl.createVertexArray();
+  gl.bindVertexArray(vao);
+  gl.bindBuffer(gl.ARRAY_BUFFER, buf(pos)); gl.enableVertexAttribArray(0); gl.vertexAttribPointer(0, 3, gl.FLOAT, false, 0, 0);
+  gl.bindBuffer(gl.ARRAY_BUFFER, buf(nor)); gl.enableVertexAttribArray(1); gl.vertexAttribPointer(1, 3, gl.FLOAT, false, 0, 0);
+  gl.bindBuffer(gl.ARRAY_BUFFER, buf(col)); gl.enableVertexAttribArray(7); gl.vertexAttribPointer(7, 3, gl.FLOAT, false, 0, 0);
+  gl.bindBuffer(gl.ARRAY_BUFFER, instBuf); instAttribs(5);
+  gl.bindVertexArray(null);
+  return { vao, count: pos.length / 3 };
+}
+function flushMesh(m) {
+  if (!cnt) return;
+  uploadBatch();
+  gl.bindVertexArray(m.vao);
+  gl.drawArraysInstanced(gl.TRIANGLES, 0, m.count, cnt);
+  drawnTotal += cnt; cnt = 0;
+}
+const hexRGB = h => [((h >> 16) & 255) / 255, ((h >> 8) & 255) / 255, (h & 255) / 255];
+// flat-shaded triangle, wound so its normal points away from ctr
+function tri(out, a, b, c, ctr) {
+  const ux = b[0]-a[0], uy = b[1]-a[1], uz = b[2]-a[2], vx = c[0]-a[0], vy = c[1]-a[1], vz = c[2]-a[2];
+  let nx = uy*vz - uz*vy, ny = uz*vx - ux*vz, nz = ux*vy - uy*vx;
+  const l = Math.hypot(nx, ny, nz) || 1; nx /= l; ny /= l; nz /= l;
+  if (nx*(a[0]-ctr[0]) + ny*(a[1]-ctr[1]) + nz*(a[2]-ctr[2]) < 0) { const t = b; b = c; c = t; nx = -nx; ny = -ny; nz = -nz; }
+  for (const q of [a, b, c]) { out.p.push(q[0], q[1], q[2]); out.n.push(nx, ny, nz); }
+}
+const O = [0, 0, 0];
+function boxPrim(w, h, d) {
+  const o = { p: [], n: [] }, S = [w, h, d];
+  const faces = [[[1,0,0],[0,0,-1],[0,1,0]], [[-1,0,0],[0,0,1],[0,1,0]], [[0,1,0],[1,0,0],[0,0,-1]],
+                 [[0,-1,0],[1,0,0],[0,0,1]], [[0,0,1],[1,0,0],[0,1,0]], [[0,0,-1],[-1,0,0],[0,1,0]]];
+  for (const [n, u, v] of faces) {
+    const c = [[-1,-1],[1,-1],[1,1],[-1,1]].map(([su, sv]) => [0,1,2].map(k => 0.5*(n[k] + su*u[k] + sv*v[k]) * S[k]));
+    tri(o, c[0], c[1], c[2], O); tri(o, c[0], c[2], c[3], O);
+  }
+  return o;
+}
+function sphPrim(r, ex = 1, ey = 1, ez = 1, seg = 10, rings = 7) {
+  const o = { p: [], n: [] };
+  const pt = (t, ph) => [ex*r*Math.sin(t)*Math.cos(ph), ey*r*Math.cos(t), ez*r*Math.sin(t)*Math.sin(ph)];
+  for (let i = 0; i < rings; i++) for (let j = 0; j < seg; j++) {
+    const t0 = i/rings*Math.PI, t1 = (i+1)/rings*Math.PI, f0 = j/seg*Math.PI*2, f1 = (j+1)/seg*Math.PI*2;
+    const a = pt(t0, f0), b = pt(t0, f1), c = pt(t1, f0), d = pt(t1, f1);
+    tri(o, a, c, d, O); tri(o, a, d, b, O);
+  }
+  return o;
+}
+function cylPrim(r, h, seg = 10) {
+  const o = { p: [], n: [] };
+  for (let j = 0; j < seg; j++) {
+    const f0 = j/seg*Math.PI*2, f1 = (j+1)/seg*Math.PI*2;
+    const a = [r*Math.cos(f0), -h/2, r*Math.sin(f0)], b = [r*Math.cos(f1), -h/2, r*Math.sin(f1)];
+    const at = [a[0], h/2, a[2]], bt = [b[0], h/2, b[2]];
+    tri(o, a, b, bt, O); tri(o, a, bt, at, O);
+    tri(o, [0, h/2, 0], at, bt, O); tri(o, [0, -h/2, 0], a, b, O);
+  }
+  return o;
+}
+function conePrim(r, h, seg = 10) {
+  const o = { p: [], n: [] }, apex = [0, h/2, 0];
+  for (let j = 0; j < seg; j++) {
+    const f0 = j/seg*Math.PI*2, f1 = (j+1)/seg*Math.PI*2;
+    const a = [r*Math.cos(f0), -h/2, r*Math.sin(f0)], b = [r*Math.cos(f1), -h/2, r*Math.sin(f1)];
+    tri(o, a, b, apex, O); tri(o, [0, -h/2, 0], a, b, O);
+  }
+  return o;
+}
+const PB = (w, h, d, x, y, z, c = 0xffffff) => ({ m: boxPrim(w, h, d), x, y, z, c });
+const PS = (r, x, y, z, c = 0xffffff, e = [1, 1, 1]) => ({ m: sphPrim(r, e[0], e[1], e[2]), x, y, z, c });
+const PC = (r, h, x, y, z, c = 0xffffff) => ({ m: cylPrim(r, h), x, y, z, c });
+const PK = (r, h, x, y, z, c = 0xffffff) => ({ m: conePrim(r, h), x, y, z, c });
+// Parts are merged into one mesh, then normalised to unit height and centred on the origin,
+// so each instance can be placed and scaled exactly like the cube.
+function figureData(parts) {
+  const P = [], N = [], C = [];
+  for (const q of parts) {
+    const [cr, cg, cb] = hexRGB(q.c), pv = q.m.p, nv = q.m.n;
+    for (let v = 0; v < pv.length / 3; v++) {
+      P.push(pv[3*v] + q.x, pv[3*v+1] + q.y, pv[3*v+2] + q.z);
+      N.push(nv[3*v], nv[3*v+1], nv[3*v+2]);
+      C.push(cr, cg, cb);
+    }
+  }
+  let mnX = 1e9, mxX = -1e9, mnY = 1e9, mxY = -1e9, mnZ = 1e9, mxZ = -1e9;
+  for (let i = 0; i < P.length; i += 3) {
+    mnX = Math.min(mnX, P[i]); mxX = Math.max(mxX, P[i]);
+    mnY = Math.min(mnY, P[i+1]); mxY = Math.max(mxY, P[i+1]);
+    mnZ = Math.min(mnZ, P[i+2]); mxZ = Math.max(mxZ, P[i+2]);
+  }
+  const H = mxY - mnY, cx = (mnX + mxX) / 2, cy = (mnY + mxY) / 2, cz = (mnZ + mxZ) / 2;
+  for (let i = 0; i < P.length; i += 3) {
+    P[i] = (P[i] - cx) / H; P[i+1] = (P[i+1] - cy) / H; P[i+2] = (P[i+2] - cz) / H;
+  }
+  return { pos: new Float32Array(P), nor: new Float32Array(N), col: new Float32Array(C) };
+}
+// Player: pilot figure facing +z (the way the player aims at rest).
+const pilotMesh = makeMesh(...Object.values(figureData([
+  PC(0.11, 0.6, -0.13, -0.2, 0, 0x1e293b), PC(0.11, 0.6, 0.13, -0.2, 0, 0x1e293b),
+  PB(0.46, 0.45, 0.28, 0, 0, 0), PB(0.42, 0.12, 0.38, 0, 0.5, 0, 0x0e4f5c),
+  PC(0.08, 0.45, -0.31, 0, 0), PC(0.08, 0.45, 0.31, 0, 0),
+  PS(0.19, 0, 0.38, 0), PB(0.18, 0.06, 0.06, 0, 0.42, 0.2, 0xfef08a),
+  PS(0.03, -0.07, 0.4, 0.17, 0x111111), PS(0.03, 0.07, 0.4, 0.17, 0x111111),
+])));
+// Obstacles: sentry robots, stretched to each block's footprint and height.
+const robotMesh = makeMesh(...Object.values(figureData([
+  PB(0.7, 0.7, 0.5, 0, -0.15, 0), PB(0.5, 0.42, 0.42, 0, 0.3, 0),
+  PB(0.36, 0.1, 0.02, 0, 0.33, 0.22, 0x66ccff), PC(0.02, 0.25, 0, 0.65, 0, 0x333333), PS(0.05, 0, 0.79, 0, 0xff3344),
+  PB(0.14, 0.4, 0.14, -0.28, -0.65, 0, 0x444444), PB(0.14, 0.4, 0.14, 0.28, -0.65, 0, 0x444444),
+])));
+// Enemies: hunched creatures with glowing eyes and horns, tinted by the instance colour.
+const creatureMesh = makeMesh(...Object.values(figureData([
+  PS(0.5, 0, -0.1, 0, 0xffffff, [1, 1.1, 1]), PS(0.32, 0, 0.42, 0.08),
+  PS(0.13, -0.14, 0.46, 0.28, 0xffffff, [1, 1, 0.5]), PS(0.13, 0.14, 0.46, 0.28, 0xffffff, [1, 1, 0.5]),
+  PS(0.06, -0.14, 0.46, 0.36, 0x101010), PS(0.06, 0.14, 0.46, 0.36, 0x101010),
+  PK(0.06, 0.22, -0.12, 0.74, 0, 0xfde68a), PK(0.06, 0.22, 0.12, 0.74, 0, 0xfde68a),
+])));
+// Painted terrain: flat inside the arena (objects rest at y = 0), hills beyond the walls.
+const TERR_HALF = ARENA + 160, TERR_SEG = 120;
+function envH(x, z) {
+  const e = Math.max(Math.abs(x), Math.abs(z)) - ARENA;
+  if (e <= 0) return 0;
+  const t = Math.min(1, e / 120), f = t * t * (3 - 2 * t);
+  return f * (Math.sin(x * 0.01 + 0.6) * Math.cos(z * 0.008 - 0.2) * 24 + Math.sin((x - z) * 0.018) * 9 + 12);
+}
+const terrainMesh = (function buildTerrain() {
+  const P = [], N = [], C = [], step = 2 * TERR_HALF / TERR_SEG, e = 0.5;
+  const G0 = [0.1, 0.15, 0.12], G1 = [0.13, 0.19, 0.15], DIRT = [0.2, 0.18, 0.14], ROCK = [0.25, 0.27, 0.31];
+  const mix = (a, b, t) => a.map((v, k) => v + (b[k] - v) * t);
+  const vert = (i, j) => {
+    const x = -TERR_HALF + i * step, z = -TERR_HALF + j * step, h = envH(x, z);
+    const gx = (envH(x + e, z) - envH(x - e, z)) / (2 * e), gz = (envH(x, z + e) - envH(x, z - e)) / (2 * e);
+    const l = Math.hypot(gx, 1, gz);
+    const n = 0.5 + 0.5 * Math.sin(x * 0.07 + Math.cos(z * 0.05) * 2) * Math.cos(z * 0.09 + Math.sin(x * 0.04) * 2);
+    let c = mix(G0, G1, n);
+    if (Math.max(Math.abs(x), Math.abs(z)) > ARENA) c = mix(mix(c, DIRT, 0.4), ROCK, Math.min(1, h / 30) * 0.7);
+    return { p: [x, h - 0.02, z], n: [-gx / l, 1 / l, -gz / l], c };
+  };
+  for (let i = 0; i < TERR_SEG; i++) for (let j = 0; j < TERR_SEG; j++) {
+    const a = vert(i, j), b = vert(i + 1, j), c = vert(i + 1, j + 1), d = vert(i, j + 1);
+    for (const v of [a, b, c, a, c, d]) { P.push(...v.p); N.push(...v.n); C.push(...v.c); }
+  }
+  return makeMesh(new Float32Array(P), new Float32Array(N), new Float32Array(C));
+})();
 
 /* ---------- math (column-major) ---------- */
 function mul(a, b) {
@@ -564,17 +711,10 @@ function render() {
   gl.uniform1f(uSolid.fn, FOG_NEAR);
   gl.uniform1f(uSolid.ff, FOG_FAR);
 
-  // ground
+  // painted terrain (replaces the flat ground and the grid lines)
   cnt = 0;
-  push(0, -0.52, 0, ARENA*2, 1, ARENA*2, 0, 0.1, 0.14, 0.12, 0);
-  flushSolid();
-
-  // grid lines, culled to the visible band
-  for (let i = -ARENA; i <= ARENA; i += 4) {
-    if (Math.abs(i - cx) < FAR) push(i, 0, 0, 0.06, 0.02, ARENA*2, 0, 0.18, 0.24, 0.2, 0);
-    if (Math.abs(i - cz) < FAR) push(0, 0, i, ARENA*2, 0.02, 0.06, 0, 0.18, 0.24, 0.2, 0);
-  }
-  flushSolid();
+  push(0, 0, 0, 1, 1, 1, 0, 1, 1, 1, 0);
+  flushMesh(terrainMesh);
 
   // fake contact shadows (flattened dark boxes under objects)
   for (const o of obstacles) if (vis(o.x, o.z)) push(o.x, 0.01, o.z, o.w*1.15, 0.02, o.d*1.15, 0, 0.02, 0.03, 0.02, 0);
@@ -583,29 +723,30 @@ function render() {
 
   // obstacles
   for (const o of obstacles) if (vis(o.x, o.z)) push(o.x, o.h/2, o.z, o.w, o.h, o.d, 0, o.col[0], o.col[1], o.col[2], 0);
-  flushSolid();
+  flushMesh(robotMesh);
 
-  // enemies
+  // enemies: creatures
   for (const e of S.enemies) {
     if (!vis(e.x, e.z)) continue;
     const bob = Math.sin(S.time*4 + e.phase) * 0.08;
-    push(e.x, 0.7 + bob, e.z, 1.1, 1.1, 1.1, S.time*2 + e.phase, 0.95, 0.3, 0.3, e.flash > 0 ? 1.2 : 0);
+    push(e.x, 0.65 + bob, e.z, 1.1, 1.3, 1.1, S.time*2 + e.phase, 0.95, 0.3, 0.3, e.flash > 0 ? 1.2 : 0);
   }
-  flushSolid();
+  flushMesh(creatureMesh);
 
-  // bullets, reticle, player
+  // bullets and reticle
   for (const b of S.bullets) push(b.x, 0.8, b.z, 0.3, 0.3, 0.3, 0, 1, 0.9, 0.3, 0.8);
   if (S.reticle) {
     push(S.reticle.x, 0.05, S.reticle.z, 0.9, 0.03, 0.08, 0, 1, 1, 1, 0.6);
     push(S.reticle.x, 0.05, S.reticle.z, 0.08, 0.03, 0.9, 0, 1, 1, 1, 0.6);
   }
+  flushSolid();
+
+  // player: pilot figure
   const p = S.p, f = S.facing;
   const hurt = S.hurt > 0 ? 0.6 : 0;
   const dashing = S.dashT > 0 ? 0.5 : 0;
-  push(p.x, 0.25, p.z, 1.2, 0.5, 1.2, f, 0.15, 0.4, 0.55, 0);
-  push(p.x, 0.9, p.z, 0.9, 0.9, 0.9, f, 0.2, 0.75, 1.0, hurt + dashing);
-  push(p.x + Math.sin(f)*0.65, 0.9, p.z + Math.cos(f)*0.65, 0.4, 0.4, 0.5, f, 1, 1, 1, 0.3);
-  flushSolid();
+  push(p.x, 0.9, p.z, 0.9, 1.8, 0.9, f, 0.3, 0.8, 1.0, hurt + dashing);
+  flushMesh(pilotMesh);
 
   // debug wireframes for colliders
   if (debug) {
