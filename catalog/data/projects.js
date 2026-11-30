@@ -442,6 +442,19 @@ window.PROJECTS=[
 "poster": null
 },
 {
+"id": "3dshell12",
+"name": "3dShell12 (Maze)",
+"sub": "",
+"group": "local",
+"cat": "The Collection",
+"local": true,
+"url": "../games/3dshell12/index.html",
+"desc": "3D maze (Drift Labyrinth): find the glowing light to descend, with toggleable rain, fog, snow, smoke and trippy moods.",
+"tech": "Single HTML file; canvas raycaster, no libraries; keyboard and mouse",
+"accent": "200",
+"poster": "posters/3dshell12.webp"
+},
+{
 "id": "htmlgames",
 "name": "Night Harbor",
 "sub": "",
