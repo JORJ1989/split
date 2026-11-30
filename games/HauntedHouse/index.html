@@ -464,6 +464,18 @@ const LV=[];
  H.on('z2',()=>{const p=prog();if(p>=5)H.fire('crawler');else H.fire('knock')});
  H.on('z3',()=>{const p=prog();if(p>=7)H.fire('lightsOut');else if(p>=2)H.fire('shade');else H.fire('lampfail')});
  H.on('z4',()=>{const p=prog();if(p>=6)H.fire('runner');else H.fire('knock')});
+ // ---- creepier hallway: handprints, a swaying doll, dripping ceiling, breathing fog ----
+ {const hpT=T(64,64,(x,w,h)=>{x.fillStyle='rgba(110,8,8,.85)';x.beginPath();x.ellipse(32,44,14,16,0,0,7);x.fill();for(const [fx,fy] of [[16,14],[26,8],[38,8],[48,14]]){x.beginPath();x.ellipse(fx,fy+4,4,10,0,0,7);x.fill()}});
+  const hpM=new THREE.MeshBasicMaterial({map:hpT,transparent:true,depthWrite:false});
+  for(let k=0;k<16;k++){const side=R()<.5?-1:1,m=pl(.5,.5,hpM,side*1.59,rr(.9,2.1),rr(-58,2));m.rotation.y=side<0?PI/2:-PI/2;g.add(m)}
+  const doll=new THREE.Group();doll.position.set(0,2.95,-34);const dc=LM(0xd8cfb8);
+  doll.add(cy(.005,1.2,LM(0x111),0,-1.2,0));doll.add(sp(.09,dc,0,-1.3,0));doll.add(bx(.16,.4,.08,LM(0x6a1a1a),0,-1.85,0));doll.add(sp(.03,LM(0x111),-.03,-1.3,.08));doll.add(sp(.03,LM(0x111),.03,-1.3,.08));
+  g.add(doll);
+  const drips=[];for(let k=0;k<6;k++){const d=sp(.025,BM(0x6a0a0a,.85),0,-9,0,1,1.4,1);g.add(d);drips.push({m:d,v:0,on:false})}
+  H.tick((dt,t)=>{if(G.mode!=='hall')return;doll.rotation.z=Math.sin(t*.8)*.06+Math.sin(t*2.3)*.02;scene.fog.density=.085+.02*Math.sin(t*.5);
+   if(R()<dt*.35){const d=drips.find(q=>!q.on);if(d){d.on=true;d.v=0;d.m.position.set(rr(-.8,.8),2.98,rr(-58,2))}}
+   for(const d of drips){if(!d.on)continue;d.v+=dt*9;d.m.position.y-=d.v*dt;if(d.m.position.y<.02){d.on=false;d.m.position.y=-9;snd('soft',d.m.position,'[Drip]')}}});
+ }
  H.amb=['knock','whisper','creak'];
  const pool=()=>{const p=prog(),a=['knock','whisper','creak','lampfail'];if(p>=2)a.push('eyes','shade');if(p>=4)a.push('hands','slam');if(p>=6)a.push('runner','crawler');if(p>=8)a.push('lightsOut','stalker');return a};
  H.tick((dt,t)=>{const h=head();for(const r of H.doors){if(unlocked(r.i)&&!SAVE.done[r.i])r.gl.material.opacity=.35+.15*Math.sin(t*2+r.i)}
