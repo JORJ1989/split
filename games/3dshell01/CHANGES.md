@@ -124,3 +124,9 @@
 107. Boundary wall is built in pieces that follow the terrain
 108. Labels say "characters" and "player character" instead of "shapes"
 109. V cycles five views: Follow, Top, Low (near the ground), Orbit (slowly circles the character) and First-person
+
+## Second pass: radar, sprites, shadow
+110. Radar is a round scope with range rings, a rotating sweep and a north marker
+111. Radar icons differ by kind: orbs, red blocks, gold diamonds and coloured power-up rings
+112. Gold and power-ups have soft additive glow sprites that pulse
+113. The player casts a contact shadow that shrinks as the character jumps
