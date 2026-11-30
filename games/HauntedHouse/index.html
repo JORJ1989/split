@@ -438,6 +438,10 @@ const LV=[];
  H.amb=['knock','whisper','creak'];
  const pool=()=>{const p=prog(),a=['knock','whisper','creak','lampfail'];if(p>=2)a.push('eyes','shade');if(p>=4)a.push('hands','slam');if(p>=6)a.push('runner','crawler');if(p>=8)a.push('lightsOut','stalker');return a};
  H.tick((dt,t)=>{const h=head();
+  // walk-through doorways: walking into a doorway opens its room (unlocked) or says why not (locked)
+  if(G.mode==='hall'&&!G.busy&&!G.paused)for(const r of H.doors){const s=DS(r.i);if(Math.abs(h.z-r.g.position.z)<.75&&h.x*s>.9){
+   if(unlocked(r.i)){enterLevel(r.i);break}
+   if(!r.nagT||t-r.nagT>3){r.nagT=t;snd('rattle',r.g.position,'[A door rattles]');cap('Locked. Clear the room before this one.',2.4)}}}
   // lamp lights: nearest 3 lamps
   const ls=lamps.slice().sort((a,b)=>Math.abs(a.z-h.z)-Math.abs(b.z-h.z));H.lt.length=0;for(let k=0;k<3;k++){const L=ls[k];H.lt.push({i:k,x:0,y:2.4,z:L.z,col:0xffcf80,int:1.5-k*.3,dist:11,fl:.5+prog()*.04,ph:L.z})}
   for(const L of lamps)L.m.material=(Math.abs(L.z-h.z)<6&&H.lm<.5)?BM(0x221a10):BM(0xffd890);
