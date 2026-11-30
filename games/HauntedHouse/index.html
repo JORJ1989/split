@@ -4,7 +4,7 @@
 <title>Haunted House X</title>
 <style>
 *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
-html,body{margin:0;height:100%;background:#000;color:#d8d0c8;font:15px/1.4 Georgia,'Times New Roman',serif;overflow:hidden;touch-action:none;user-select:none;-webkit-user-select:none}
+html,body{margin:0;height:100%;background:#000;color:#d8d0c8;font:15px/1.4 Georgia,'Times New Roman',serif;overflow:hidden;touch-action:none;overscroll-behavior:none;-webkit-touch-callout:none;user-select:none;-webkit-user-select:none}
 canvas{display:block;position:fixed;inset:0;width:100%;height:100%}
 #vig{position:fixed;inset:0;pointer-events:none;background:radial-gradient(ellipse at center,transparent 45%,rgba(0,0,0,.9) 100%);opacity:.35;transition:opacity .3s}
 #red{position:fixed;inset:0;pointer-events:none;background:radial-gradient(ellipse at center,transparent 40%,rgba(120,0,0,.8) 100%);opacity:0}
@@ -50,6 +50,7 @@ button[disabled]{opacity:.4;pointer-events:none}
 #tRun.on{border-color:#7fe08a;background:rgba(20,90,30,.5)}
 body.tleft #tUse,body.tleft #tLit,body.tleft #tRun{right:auto}
 body.tleft #tUse{left:max(22px,env(safe-area-inset-left))}body.tleft #tLit{left:max(124px,calc(env(safe-area-inset-left) + 102px))}body.tleft #tRun{left:max(22px,env(safe-area-inset-left))}
+@media (pointer:coarse){.scr button,.pn button{min-height:50px;font-size:17px}.pn{touch-action:pan-y;max-height:92vh;overflow-y:auto;-webkit-overflow-scrolling:touch}input[type=range]{height:34px}input[type=checkbox]{width:26px;height:26px}select{min-height:40px;font-size:16px}}
 #vrb{position:fixed;right:12px;bottom:12px;z-index:30;display:none;width:auto;padding:8px 16px}
 </style></head><body>
 <div id="vig"></div><div id="red"></div><div id="flash"></div>
@@ -286,6 +287,7 @@ function rayOrigin(){if(G.xr&&ctrl[G.hand||1]&&ctrl[G.hand||1].visible){const c=
 function findInt(o){while(o){if(o.userData&&o.userData.int)return o.userData.int;o=o.parent}return null}
 function scanHover(){const a=G.area;hover=null;if(!a||G.busy){setPrompt('');return}const [o,d]=rayOrigin();RC.set(o,d);const objs=[];for(const r of a.ints)if(r.on)objs.push(r.o);
  const hits=RC.intersectObjects(objs,true);let best=null;for(const h of hits){if(!h.object.visible)continue;let vis=true,p=h.object;while(p){if(!p.visible){vis=false;break}p=p.parent}if(!vis)continue;const r=findInt(h.object);if(r&&r.on){best=r;break}}
+ if(!best&&('ontouchstart' in window)){let ba=.2;const q=new THREE.Vector3();for(const r of a.ints){if(!r.on||!r.o.visible)continue;r.o.getWorldPosition(q);q.sub(o);const dist=q.length();if(dist>2.9||dist<.1)continue;const ang=Math.acos(Math.min(1,q.dot(d)/dist));if(ang<ba){ba=ang;best=r}}} // touch aim assist: a loose cone around the crosshair
  hover=best;setPrompt(best?(G.xr||('ontouchstart' in window)?'':'E  ')+(typeof best.label==='function'?best.label():best.label):'')}
 function doUse(){if(G.paused||G.busy||!G.area)return;AU.init();scanHover();if(hover&&hover.on){const r=hover;if(r.once)r.on=false;r.fn()}}
 function toggleLight(){SET.light=!SET.light;FL.visible=SET.light;snd('click');saveS()}
@@ -420,7 +422,8 @@ function buildSettings(){const l=$('setList');l.innerHTML='';for(const [k,lab,t,
   e.id='set_'+k;r.appendChild(e);l.appendChild(r)}}
 function applySet(){document.body.classList.toggle('tleft',!!SET.tleft);camera.fov=SET.fov;camera.updateProjectionMatrix();FL.visible=SET.light;$('vig').style.display=SET.vig?'block':'none';AU.vol()}
 function buildSelect(){const l=$('lvList');l.innerHTML='';LV.forEach((d,i)=>{const b=document.createElement('button');b.className='lv'+(SAVE.done[i]?' dn':'');b.disabled=!unlocked(i);b.innerHTML='<b>'+(i+1)+'</b><span>'+d.n+'<small>'+d.sub+(SAVE.done[i]?' — cleared':'')+'</small></span>';b.onclick=()=>{hideAll();startPlay(()=>enterLevel(i))};l.appendChild(b)})}
-function startPlay(fn){AU.init();AU.vol();G.paused=false;$('hud').style.display='block';if('ontouchstart' in window||navigator.maxTouchPoints>0)$('touch').style.display='block';if(G.mode==='title'||G.mode==='win'){G.busy=true;setCtx(HALL);G.mode='hall';showOnly(HALL);HALL.refresh();G.busy=false}fn&&fn();lockPtr()}
+function touchBoost(){if(!('ontouchstart' in window)||window._tb)return;window._tb=1;try{const e=document.documentElement;(e.requestFullscreen||e.webkitRequestFullscreen||(()=>{})).call(e);screen.orientation&&screen.orientation.lock&&screen.orientation.lock('landscape').catch(()=>{})}catch(e){}try{navigator.wakeLock&&navigator.wakeLock.request('screen').catch(()=>{})}catch(e){}}
+function startPlay(fn){touchBoost();AU.init();AU.vol();G.paused=false;$('hud').style.display='block';if('ontouchstart' in window||navigator.maxTouchPoints>0)$('touch').style.display='block';if(G.mode==='title'||G.mode==='win'){G.busy=true;setCtx(HALL);G.mode='hall';showOnly(HALL);HALL.refresh();G.busy=false}fn&&fn();lockPtr()}
 function lockPtr(){if(G.xr||('ontouchstart' in window))return;try{const p=renderer.domElement.requestPointerLock&&renderer.domElement.requestPointerLock();p&&p.catch&&p.catch(()=>{})}catch(e){}}
 function togglePause(){if(G.mode==='title'||G.mode==='win')return;if(G.paused){hideAll();G.paused=false;lockPtr()}else{G.paused=true;show('sPause');$('bHall').style.display=G.mode==='level'?'block':'none';try{document.exitPointerLock()}catch(e){}}}
 
@@ -464,7 +467,9 @@ function initVR(){const b=$('vrb');if(!navigator.xr||!navigator.xr.isSessionSupp
 
 // ---------- main loop ----------
 let lastT=0,heartT=0,renderOn=true;
-function frame(dt){dt=Math.min(dt,.05);twUpdate(dt);
+let _fa=0,_fc=0,_pr=Math.min(window.devicePixelRatio||1,('ontouchstart' in window)?1.5:2);renderer.setPixelRatio(_pr);
+function frame(dt){const raw=dt;dt=Math.min(dt,.05);if(('ontouchstart' in window)&&!G.xr){_fa+=raw;if(++_fc>=90){const avg=_fa/_fc;_fa=0;_fc=0;if(avg>.034&&_pr>.7){_pr=Math.max(.7,_pr-.2);renderer.setPixelRatio(_pr);renderer.setSize(innerWidth,innerHeight)}}}
+twUpdate(dt);
  if(!G.paused){G.t+=dt;G.stats.time+=dt;pollXR();movePlayer(dt);const a=G.area;if(a){a.update(dt);scanHover()}
   if(capT>0&&(capT-=dt)<=0){G.cap='';$('cap').textContent='';G.hudDirty=true}
   G.fear=Math.max(0,G.fear-dt*.04);heartT-=dt;if(G.fear>.25&&heartT<=0){heartT=1.1-G.fear*.6;SND.heart()}
