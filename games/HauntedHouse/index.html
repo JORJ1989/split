@@ -406,7 +406,7 @@ const CR={
  crow(){const g=grp(sp(.06,BK,0,0,0,1,.8,1.6),sp(.04,BK,0,.02,.1),co(.012,.04,LM(0xaa8820),0,0,.14));const w1=bx(.3,.01,.1,BK,.15,0,0),w2=bx(.3,.01,.1,BK,-.15,0,0);g.add(w1);g.add(w2);g.userData.w=[w1,w2];return g},
  balloon(c){const g=grp(sp(.2,BM(c||0xe02020),0,0,0,1,1.2,1),cy(.004,.8,BM(0xdddddd),0,-.95,0));return g}};
 // ---------- the hallway hub ----------
-const LV=[];const NLV=35;
+const LV=[];const NLV=45;
 (()=>{const H=HALL,g=H.g;const Z0=5,Z1=-4-(NLV-1)*3.7-6,LEN=Z0-Z1,ZC=(Z0+Z1)/2,DZ=i=>-4-i*3.7,DS=i=>i%2?1:-1;
  H.doorZ=DZ;H.doorSide=DS;H.W=3.2;H.D=LEN;H.need=0;
  const wallT=T(256,256,(x,w,h)=>{x.fillStyle='#1b2626';x.fillRect(0,0,w,h);for(let i=0;i<w;i+=32){x.fillStyle='rgba(255,255,255,.035)';x.fillRect(i,0,16,h)}
@@ -1320,6 +1320,180 @@ LV.push({n:'The Telephone Exchange',sub:'Every line is ringing',obj:'Find three 
  a.on('ring',()=>{snd('bell',null,'[Every line rings at once]');flick(1.3);startle(.6);lamp.children[0].material=BM(0xff8080,1);after(1,()=>jump(a,'tall',{from:3.5,to:1.6,p:1.3,snd:'whisper',cap:'[Someone is listening on the line]'}))});
  a.trig(0,0,1.8,'ring');
  a.on('finale',()=>{blackout(2,()=>{});after(2.2,()=>jump(a,'tall',{from:3.5,p:1.5,snd:'scream'}))});
+}});
+/* ---------- levels 36-45: ten more locations ---------- */
+LV.push({n:'The Aquarium Tunnel',sub:'Something swims above the glass',obj:'Find three sea things',bg:0x00080e,fog:.11,amb:.4,ambC:0x206080,drone:49,b(a){
+ const wt=T(256,256,(x,w,h)=>{x.fillStyle='#0a3040';x.fillRect(0,0,w,h);for(let i=0;i<40;i++){x.fillStyle='rgba(140,220,240,'+R()*.3+')';x.beginPath();x.arc(R()*w,R()*h,2+R()*6,0,7);x.fill()}grain(x,w,h,300,['#000','#2a7090'],2,.4)});
+ const ft=T(256,256,(x,w,h)=>{x.fillStyle='#1a4a5a';x.fillRect(0,0,w,h);grain(x,w,h,500,['#0a2a38','#3a7a8a'],2,.5)});
+ const ct=T(128,128,(x,w,h)=>{x.fillStyle='#0a2430';x.fillRect(0,0,w,h);for(let i=0;i<8;i++){x.fillStyle='rgba(160,230,255,.3)';x.fillRect(i*16,0,8,h)}});
+ a.room(6,18,3.6,TM(wt),TM(ft),TM(ct),3);ambi(a,3,8,['a_drip','a_whisper','a_creak']);
+ const glass=BM(0x60c0e0,.22),fish=LM(0xe8a040,0x301808),sand=LM(0xc8b080);
+ for(const side of [-1,1]){for(let i=0;i<4;i++){const z=-7+i*4.5;const tank=bx(.2,2.2,3.4,glass,side*2.6,0,z);a.g.add(tank);const f=sp(.12,fish,side*2.6,1.1+R()*.6,z,1.4,.6,.9);a.g.add(f);f.userData.z0=z;f.userData.side=side}}
+ const fishes=a.g.children.filter(c=>c.userData&&c.userData.z0!==undefined);
+ a.tick((dt,t)=>{fishes.forEach((f,i)=>{f.position.z=f.userData.z0+Math.sin(t*.6+i)*1.2})});
+ const shark=bx(.2,.5,2.2,LM(0x203040,0x080c10),0,2.8,0);a.g.add(shark);shark.visible=false;
+ const coral=new THREE.Group();coral.add(cy(.05,.5,LM(0xc04060,0x200008),0,0,0));coral.add(sp(.12,LM(0xc04060),0,.5,0));coral.position.set(0,0,-7);a.g.add(coral);
+ const shell=sp(.1,LM(0xe8d0c0),0,0,0,1,.5,1);a.relic('Spiral Shell',shell,-1.2,.1,-6,'shark','it hums when you hold it');
+ const pearl=sp(.06,BM(0xf8f0ff,.9),0,0,0);a.relic('Black Pearl',pearl,1.2,.9,2,'shark');
+ const ring=new THREE.Mesh(new THREE.TorusGeometry(.08,.02,6,14),LM(0xc8a040,0x201000));a.relic('Anchor Ring',ring,0,.9,6,'shark');
+ a.light(0,0,2.5,0,0x60d0ff,.8,12,.1);
+ a.on('shark',()=>{snd('wet',null,'[Something huge passes overhead]');shark.visible=true;tw(2.4,k=>{shark.position.z=-9+k*18},()=>{shark.visible=false;shark.position.z=0});startle(.7);flick(.8)});
+ a.trig(0,-3,2,'shark');
+ a.on('finale',()=>{blackout(2,()=>{});after(2.2,()=>jump(a,'drowned',{from:2.6,p:1.5,snd:'scream'}))});
+}});
+LV.push({n:'The Sewing Room',sub:'The machine sews on its own',obj:'Find three thread things',bg:0x060208,fog:.09,amb:.4,ambC:0x40304a,drone:51,b(a){
+ const wt=T(256,256,(x,w,h)=>{x.fillStyle='#d8c8d0';x.fillRect(0,0,w,h);for(let i=0;i<w;i+=24){x.fillStyle='rgba(120,80,110,.25)';x.fillRect(i,0,1,h)}grain(x,w,h,300,['#8a6a80','#fff'],2,.4)});
+ const ft=T(256,256,(x,w,h)=>{x.fillStyle='#5a4050';x.fillRect(0,0,w,h);grain(x,w,h,500,['#2a1a2a','#8a6a80'],2,.5)});
+ const ct=T(128,128,(x,w,h)=>{x.fillStyle='#2a1e2a';x.fillRect(0,0,w,h)});
+ a.room(12,12,3.6,TM(wt),TM(ft),TM(ct),3);ambi(a,5,5,['a_creak','a_whisper','a_thud']);
+ const form=LM(0xe0d0c0),pin=LM(0xc0c0c8),red=LM(0xa02040);
+ for(const [x,z] of [[-4,-4],[4,-4],[4,3]]){const f=new THREE.Group();f.add(cy(.06,.1,form,0,0,0));f.add(cy(.22,.9,form,0,.1,0));f.add(sp(.2,form,0,1.1,0,1,.8,1));f.position.set(x,0,z);a.g.add(f);a.col(x,z,.5,.5)}
+ const mach=new THREE.Group();mach.add(bx(1.4,.7,.7,LM(0x2a2a2e),0,0,0));mach.add(bx(.5,.6,.5,LM(0x3a3a40),.5,.7,0));mach.add(cy(.04,.4,pin,-.6,.7,0));mach.position.set(-3,.8,2);a.g.add(mach);a.col(-3,2,1.4,.7);
+ a.tick((dt,t)=>{mach.children[1].rotation.z=Math.sin(t*14)*.4});
+ const spool=cy(.08,.12,red,0,0,0);a.relic('Red Spool',spool,-5,.9,-5,'stitch');
+ const thim=cy(.05,.04,LM(0xc8a040),0,0,0);a.relic('Brass Thimble',thim,5,.9,-1,'stitch','it is still on a finger');
+ const scis=bx(.16,.01,.04,pin);a.relic('Shears',scis,2,.8,4,'stitch');
+ a.light(0,0,2.8,0,0xffd8e8,.6,10,.3);
+ a.on('stitch',()=>{snd('click',null,'[The machine stitches a seam with nothing under it]');flick(1);startle(.5);jump(a,'tall',{from:3,to:1.5,p:1.1,snd:'whisper',cap:'[A seamstress without a face]'})});
+ a.trig(-3,1,1.8,'stitch');
+ a.on('finale',()=>{blackout(2,()=>{});after(2.2,()=>jump(a,'tall',{from:3,p:1.4,snd:'scream'}))});
+}});
+LV.push({n:'The Organ Loft',sub:'It plays the hymn you hate',obj:'Find three music things',bg:0x040204,fog:.1,amb:.35,ambC:0x3a2a20,drone:55,b(a){
+ const wt=T(256,256,(x,w,h)=>{x.fillStyle='#4a3428';x.fillRect(0,0,w,h);x.strokeStyle='#2a1a10';for(let i=0;i<w;i+=32){x.beginPath();x.moveTo(i,0);x.lineTo(i,h);x.stroke()}grain(x,w,h,400,['#000','#6a5040'],2,.5)});
+ const ft=T(256,256,(x,w,h)=>{x.fillStyle='#2a1a10';x.fillRect(0,0,w,h);grain(x,w,h,600,['#000','#4a3020'],2,.5)});
+ const ct=T(128,128,(x,w,h)=>{x.fillStyle='#1a120c';x.fillRect(0,0,w,h)});
+ a.room(10,14,5,TM(wt),TM(ft),TM(ct),3);ambi(a,4,6,['a_creak','a_whisper','a_thud']);
+ const pipeM=LM(0xc8a040,0x201000),wood=LM(0x3a2414);
+ const organ=new THREE.Group();organ.add(bx(3.4,2.4,1.4,wood,0,0,0));
+ for(let i=0;i<9;i++){const p=cy(.08,3.2-i*.2,pipeM,-1.4+i*.35,2.4,-.2);organ.add(p)}
+ organ.position.set(0,0,-5.5);a.g.add(organ);a.col(0,-5.5,3.4,1.4);
+ const keys=bx(2.6,.1,.4,LM(0xe8e0d0),0,1.1,-4.6);a.g.add(keys);
+ const bellows=bx(.8,.8,.6,LM(0x6a4a2a),-3.5,0,-4.5);a.g.add(bellows);a.col(-3.5,-4.5,.8,.6);
+ a.tick((dt,t)=>{bellows.scale.y=1+Math.sin(t*2)*.08});
+ const sheet=bx(.5,.01,.7,LM(0xe8dcc0));a.relic('Hymn Sheet',sheet,4,1.05,-4.5,'organ','the last verse is in your handwriting');
+ const pedal=bx(.2,.03,.4,LM(0x111));a.relic('Organ Pedal',pedal,-4,.5,3,'organ');
+ const tuner=cy(.03,.12,pipeM,0,0,0);a.relic('Tuning Fork',tuner,1,1.5,3.5,'organ');
+ a.light(0,0,4,0,0xffe0a0,.5,10,.2);
+ a.on('organ',()=>{snd('mbox',null,'[The organ plays a single chord]');startle(.7);flick(1);after(1.5,()=>jump(a,'monk',{from:2.5,to:1.4,p:1.2,snd:'stinger',cap:'[Someone is sitting at the keys]'}))});
+ a.trig(0,2,2,'organ');
+ a.on('finale',()=>{blackout(2,()=>{});after(2.2,()=>jump(a,'monk',{from:2.5,p:1.4,snd:'scream'}))});
+}});
+LV.push({n:'The Quarantine Ward',sub:'Nobody was allowed out',obj:'Find three chart things',bg:0x020506,fog:.1,amb:.4,ambC:0x405050,drone:43,b(a){
+ const wt=T(256,256,(x,w,h)=>{x.fillStyle='#b8c8c0';x.fillRect(0,0,w,h);x.strokeStyle='#8aa098';for(let i=0;i<=8;i++){x.beginPath();x.moveTo(0,i*32);x.lineTo(w,i*32);x.stroke()}grain(x,w,h,300,['#6a8078','#fff'],2,.4);stain(x,w,h,6,'90,20,20',30,.4)});
+ const ft=T(256,256,(x,w,h)=>{x.fillStyle='#8a9a94';x.fillRect(0,0,w,h);grain(x,w,h,400,['#5a6a64','#aabab4'],2,.4);stain(x,w,h,8,'80,20,20',30,.5)});
+ const ct=T(128,128,(x,w,h)=>{x.fillStyle='#d8e4e0';x.fillRect(0,0,w,h)});
+ a.room(14,12,3.4,TM(wt),TM(ft),TM(ct),3);ambi(a,6,5,['a_drip','a_whisper','a_creak']);
+ const steel=LM(0xc8d0d8),sheet=LM(0xe8f0f0),red=LM(0xa02020,0x200000);
+ for(const [x,z] of [[-4.5,-3.5],[-1,-3.5],[2.5,-3.5],[-4.5,2.5],[-1,2.5],[2.5,2.5]]){const bed=bx(1.2,.5,2.2,steel,x,0,z);a.g.add(bed);const bl=bx(1.1,.2,2,sheet,x,.5,z);a.g.add(bl);a.col(x,z,1.2,2.2);const pil=sp(.2,sheet,x,.9,z-.8,1,.4,1);a.g.add(pil)}
+ const stand=new THREE.Group();stand.add(cy(.02,1.8,steel,0,0,0));stand.add(cy(.12,.02,steel,0,0,0));stand.add(sp(.06,BM(0xc0e0ff,.6),0,1.9,0));stand.position.set(5,0,-4);a.g.add(stand);
+ const chart=bx(.2,.01,.28,LM(0xe8f0f0));a.relic('Patient Chart',chart,-4.5,1.1,-3.5,'bell','every chart has the same date of death');
+ const mask=new THREE.Mesh(new THREE.TorusGeometry(.1,.02,6,12),red);a.relic('Gas Mask Strap',mask,2.5,1.1,-3.5,'bell');
+ const pill=cy(.03,.06,red,0,0,0);a.relic('Red Capsule',pill,5,.9,2,'bell');
+ a.light(0,0,2.8,0,0xc8ffe8,.8,10,.4);
+ a.on('bell',()=>{snd('bell',null,'[A call bell rings in an empty room]');flick(1.4);startle(.5);jump(a,'patient',{from:2.4,to:1.3,p:1.1,snd:'scream',cap:'[A patient is still in quarantine]'})});
+ a.trig(-1,0,2,'bell');
+ a.on('finale',()=>{blackout(2,()=>{});after(2.2,()=>jump(a,'patient',{from:2.4,p:1.4,snd:'scream'}))});
+}});
+LV.push({n:'The Beekeeper Shed',sub:'The hum never stops',obj:'Find three hive things',bg:0x060402,fog:.1,amb:.4,ambC:0x5a4020,drone:58,b(a){
+ const wt=T(256,256,(x,w,h)=>{x.fillStyle='#6a5030';x.fillRect(0,0,w,h);for(let i=0;i<h;i+=20){x.fillStyle='rgba(0,0,0,.3)';x.fillRect(0,i,w,2)}grain(x,w,h,400,['#000','#8a7040'],2,.5)});
+ const ft=T(256,256,(x,w,h)=>{x.fillStyle='#3a2a14';x.fillRect(0,0,w,h);grain(x,w,h,600,['#000','#6a4a20'],2,.6);stain(x,w,h,6,'90,60,10',30,.5)});
+ const ct=T(128,128,(x,w,h)=>{x.fillStyle='#2a1e10';x.fillRect(0,0,w,h)});
+ a.room(12,12,3.2,TM(wt),TM(ft),TM(ct),3);ambi(a,5,5,['a_thud','a_whisper','a_creak']);
+ const wood=LM(0xc8a060),comb=BM(0xe8b040,.85),dark=LM(0x2a1a08);
+ const hives=[];for(let i=0;i<3;i++){const h=new THREE.Group();h.add(bx(.9,.8,.8,wood,0,0,0));h.add(bx(1,.1,.9,dark,0,.8,0));h.position.set(-4+i*2.5,0,-4.5);a.g.add(h);a.col(-4+i*2.5,-4.5,1,1);hives.push(h)}
+ const bees=[];for(let i=0;i<30;i++){const b=sp(.025,comb,0,0,0);b.userData.c=new THREE.Vector3(rr(-5,5),rr(.8,2.2),rr(-4,4));b.position.copy(b.userData.c);a.g.add(b);bees.push(b)}
+ a.tick((dt,t)=>{bees.forEach((b,i)=>{b.position.set(b.userData.c.x+Math.sin(t*3+i)*.5,b.userData.c.y+Math.cos(t*4+i)*.2,b.userData.c.z+Math.cos(t*2+i)*.5)})});
+ const comb1=bx(.2,.05,.2,comb);a.relic('Honeycomb',comb1,4,.9,3,'swarm','it is warm and heavy');
+ const veil=new THREE.Mesh(new THREE.TorusGeometry(.2,.03,6,14),LM(0xcccccc));veil.rotation.x=PI/2;a.relic('Beekeeper Veil',veil,-5,1,4,'swarm');
+ const smoker=cy(.06,.3,LM(0x555555),0,0,0);a.relic('Smoker',smoker,0,.9,-5,'swarm');
+ a.light(0,0,2.4,0,0xffb040,.6,9,.2);
+ a.on('swarm',()=>{snd('steam',null,'[The hum rises into a roar]');startle(.8);flick(.9);jump(a,'balloon',{from:2.2,to:1.4,p:1,snd:'stinger',cap:'[Something is inside the hive wearing a face]'})});
+ a.trig(0,1,2,'swarm');
+ a.on('finale',()=>{blackout(2,()=>{});after(2.2,()=>jump(a,'balloon',{from:2.2,p:1.4,snd:'scream'}))});
+}});
+LV.push({n:'The Tack Room',sub:'The horses were never let out',obj:'Find three stable things',bg:0x050302,fog:.09,amb:.35,ambC:0x40281a,drone:47,b(a){
+ const wt=T(256,256,(x,w,h)=>{x.fillStyle='#5a3e2a';x.fillRect(0,0,w,h);for(let i=0;i<w;i+=64){x.fillStyle='rgba(0,0,0,.35)';x.fillRect(i,0,4,h)}grain(x,w,h,400,['#000','#8a6040'],2,.5);stain(x,w,h,6,'60,20,10',40,.5)});
+ const ft=T(256,256,(x,w,h)=>{x.fillStyle='#4a3218';x.fillRect(0,0,w,h);grain(x,w,h,700,['#000','#7a5a30'],2,.6)});
+ const ct=T(128,128,(x,w,h)=>{x.fillStyle='#2a1a0e';x.fillRect(0,0,w,h)});
+ a.room(14,12,3.8,TM(wt),TM(ft),TM(ct),3);ambi(a,6,5,['a_creak','a_whisper','a_thud']);
+ const wood=LM(0x6a4a2a),leather=LM(0x4a2a16),steel=LM(0xa8a8b0);
+ for(let i=0;i<3;i++){const x=-4.5+i*4.5;a.box(x,-4.5,.2,2.4,1.6,wood);a.box(x,-2.2,.2,2.4,1.6,wood)}
+ for(let i=0;i<3;i++){const saddle=new THREE.Group();saddle.add(bx(.8,.2,.5,leather,0,0,0));saddle.add(bx(.1,.25,.6,leather,0,.2,0));saddle.position.set(-4.5+i*4.5,1.2,-3.5);a.g.add(saddle)}
+ const bridle=new THREE.Mesh(new THREE.TorusGeometry(.2,.02,6,14),leather);bridle.rotation.x=PI/2;a.relic('Bridle',bridle,5,1.2,4,'neigh');
+ const bit=new THREE.Mesh(new THREE.TorusGeometry(.06,.012,6,12),steel);a.relic('Iron Bit',bit,-5,.9,4,'neigh','it tastes of blood');
+ const horse=cy(.04,.2,LM(0x3a2a1a),0,0,0);a.relic('Horseshoe',horse,0,.9,-5.2,'neigh');
+ a.light(0,0,2.8,0,0xffd0a0,.6,10,.2);
+ a.on('neigh',()=>{snd('creak',null,'[Something neighs behind the stall door]');startle(.6);flick(.8);jump(a,'watcher',{from:2.6,to:1.2,p:1.1,snd:'scream',cap:'[A horse stands on two legs]'})});
+ a.trig(0,2,2,'neigh');
+ a.on('finale',()=>{blackout(2,()=>{});after(2.2,()=>jump(a,'watcher',{from:2.6,p:1.4,snd:'scream'}))});
+}});
+LV.push({n:'The Shipwreck Hold',sub:'The sea came in and never left',obj:'Find three salvage things',bg:0x010508,fog:.11,amb:.3,ambC:0x203040,drone:37,b(a){
+ const wt=T(256,256,(x,w,h)=>{x.fillStyle='#4a3a2a';x.fillRect(0,0,w,h);for(let i=0;i<w;i+=32){x.fillStyle='rgba(0,0,0,.4)';x.fillRect(i,0,3,h)}grain(x,w,h,500,['#000','#6a5a3a'],2,.5);stain(x,w,h,8,'20,50,60',40,.6)});
+ const ft=T(256,256,(x,w,h)=>{x.fillStyle='#2a2418';x.fillRect(0,0,w,h);grain(x,w,h,600,['#000','#4a4028'],2,.5);stain(x,w,h,10,'20,60,70',50,.6)});
+ const ct=T(128,128,(x,w,h)=>{x.fillStyle='#1a140c';x.fillRect(0,0,w,h)});
+ a.room(12,16,3.2,TM(wt),TM(ft),TM(ct),3);ambi(a,5,7,['a_drip','a_creak','a_thud']);
+ const oak=LM(0x5a4026),rope=LM(0xa08050),brass=LM(0xc8a040,0x201000);
+ for(const z of [-6,-2,2,6]){a.g.add(bx(.06,.6,.06,oak,-5.9,2,z));a.g.add(bx(.06,.6,.06,oak,5.9,2,z))}
+ for(const [x,y] of [[-5.9,1.2],[-5.9,2.8],[5.9,1.2],[5.9,2.8]]){const port=new THREE.Mesh(new THREE.TorusGeometry(.4,.05,8,18),brass);port.rotation.y=PI/2;port.position.set(x,y,0);a.g.add(port)}
+ const net=bx(.02,2.4,4,rope);net.position.set(-4,2,4);a.g.add(net);
+ const water=new THREE.Mesh(new THREE.PlaneGeometry(1,1),BM(0x1a4050,.6));water.scale.set(11,15,1);water.rotation.x=-PI/2;water.position.set(0,.08,0);a.g.add(water);
+ const compass=cy(.12,.04,brass,0,0,0);a.relic('Ship Compass',compass,4,.9,-4,'hull','it points at the house');
+ const bell=cy(.08,.1,brass,0,0,0);a.relic('Ship Bell',bell,-4,.9,-4,'hull');
+ const log=sp(.1,LM(0xe8dcc0),0,0,0,1,.6,1);a.relic('Ship Log',log,0,.9,3,'hull');
+ a.light(0,0,2.6,0,0x80c0d0,.6,10,.3);
+ a.on('hull',()=>{snd('wet',null,'[The water rises around your ankles]');startle(.6);flick(.6);jump(a,'drowned',{from:2.6,to:1.3,p:1.2,snd:'scream',cap:'[Something is under the water]'})});
+ a.trig(0,0,2,'hull');
+ a.on('finale',()=>{blackout(2,()=>{});after(2.2,()=>jump(a,'drowned',{from:2.6,p:1.4,snd:'scream'}))});
+}});
+LV.push({n:'The Pawn Shop',sub:'Everything in here was given up',obj:'Find three pledged things',bg:0x060402,fog:.09,amb:.4,ambC:0x483020,drone:52,b(a){
+ const wt=T(256,256,(x,w,h)=>{x.fillStyle='#4a3a2a';x.fillRect(0,0,w,h);for(let i=0;i<w;i+=40){x.fillStyle='rgba(255,220,120,.12)';x.fillRect(i,0,20,h)}grain(x,w,h,400,['#000','#7a6040'],2,.5);stain(x,w,h,6,'0,0,0',40,.5)});
+ const ft=T(256,256,(x,w,h)=>{x.fillStyle='#2e2418';x.fillRect(0,0,w,h);grain(x,w,h,600,['#000','#5a4a30'],2,.5)});
+ const ct=T(128,128,(x,w,h)=>{x.fillStyle='#1a140c';x.fillRect(0,0,w,h)});
+ a.room(14,12,3.6,TM(wt),TM(ft),TM(ct),3);ambi(a,6,5,['a_creak','a_whisper','a_thud']);
+ const wood=LM(0x5a3e22),glassC=BM(0xf0e0c0,.25),brass=LM(0xc8a040,0x201000);
+ for(const x of [-5,-1.5,2.5]){a.box(x,-5,3,.8,1.2,wood);for(let i=0;i<3;i++){const b=bx(.5,.4,.5,LM([0x8a4a2a,0x3a5a8a,0x9a8a3a][i]),x-.8+i*.8,1.2,-5.2);a.g.add(b)}}
+ const counter=bx(6,1,1.2,wood,-1,0,1.5);a.g.add(counter);a.col(-1,1.5,6,1.2);
+ const clock=cy(.2,.2,brass,0,0,0);a.relic('Pocket Clock',clock,-1,2.1,1.5,'bell2','it has stopped at the hour you arrived');
+ const ring=new THREE.Mesh(new THREE.TorusGeometry(.05,.012,6,12),brass);a.relic('Pawned Ring',ring,-3,1.1,1.5,'bell2');
+ const cam=bx(.2,.1,.1,LM(0x2a2a30));a.relic('Old Camera',cam,3,1.1,1.5,'bell2');
+ a.light(0,0,2.8,0,0xffc880,.8,10,.1);
+ a.on('bell2',()=>{snd('bell',null,'[The shop bell rings above the door]');flick(.7);startle(.4);jump(a,'mannequin',{from:2.4,to:1.3,p:1.1,snd:'whisper',cap:'[The shopkeeper is not behind the counter]'})});
+ a.trig(0,-1,2,'bell2');
+ a.on('finale',()=>{blackout(2,()=>{});after(2.2,()=>jump(a,'mannequin',{from:2.4,p:1.4,snd:'scream'}))});
+}});
+LV.push({n:'The Wax Museum',sub:'Each figure is a little more like you',obj:'Find three gallery things',bg:0x040204,fog:.08,amb:.4,ambC:0x402838,drone:59,b(a){
+ const wt=T(256,256,(x,w,h)=>{x.fillStyle='#5a2a40';x.fillRect(0,0,w,h);for(let i=0;i<w;i+=48){x.fillStyle='rgba(200,160,90,.25)';x.fillRect(i,0,4,h)}grain(x,w,h,300,['#000','#8a4a60'],2,.4)});
+ const ft=T(256,256,(x,w,h)=>{for(let i=0;i<8;i++)for(let j=0;j<8;j++){x.fillStyle=(i+j)%2?'#2a1420':'#5a3040';x.fillRect(i*32,j*32,32,32)}grain(x,w,h,200,['#000','#fff'],2,.3)});
+ const ct=T(128,128,(x,w,h)=>{x.fillStyle='#1a0c14';x.fillRect(0,0,w,h)});
+ a.room(14,14,4,TM(wt),TM(ft),TM(ct),3);ambi(a,6,6,['a_whisper','a_creak','a_thud']);
+ const wax=LM(0xf0dcc0,0x100804),wax2=LM(0xe0c8b0),cloth=LM(0x3a1a2a);
+ for(let i=0;i<5;i++){const x=-5+i*2.5,z=-5;const f=new THREE.Group();f.add(cy(.25,.2,cloth,0,0,0));f.add(cy(.12,.7,wax,0,.2,0));f.add(sp(.12,wax2,0,1.1,0));f.position.set(x,0,z);a.g.add(f);a.col(x,z,.5,.5)}
+ const wf=new THREE.Group();wf.add(cy(.12,.8,wax,0,.2,0));wf.add(sp(.12,wax2,0,1.1,0));wf.position.set(4,0,3);a.g.add(wf);a.col(4,3,.5,.5);
+ const wig=sp(.12,LM(0x3a2a1a),0,0,0,1,.6,1);a.relic('Wax Lock of Hair',wig,-4,1.1,3,'wax');
+ const glove=bx(.12,.2,.05,wax2);a.relic('Wax Glove',glove,0,.9,-2,'wax');
+ const tag=bx(.06,.01,.04,LM(0xc8a040));a.relic('Exhibit Tag',tag,5,.9,-2,'wax','the name on it is yours');
+ a.light(0,0,3.2,0,0xffd0a0,.8,12,.2);
+ a.on('wax',()=>{snd('creak',null,'[One of the figures turns its head]');startle(.6);flick(.6);jump(a,'mannequin',{from:2.4,to:1.3,p:1.1,snd:'scream',cap:'[The wax is warm]'})});
+ a.trig(-1,0,2,'wax');
+ a.on('finale',()=>{blackout(2,()=>{});after(2.2,()=>jump(a,'mannequin',{from:2.4,p:1.4,snd:'scream'}))});
+}});
+LV.push({n:'The Bowling Alley',sub:'The pins reset themselves',obj:'Find three strike things',bg:0x03060a,fog:.1,amb:.4,ambC:0x304058,drone:56,b(a){
+ const wt=T(256,256,(x,w,h)=>{x.fillStyle='#2a3a50';x.fillRect(0,0,w,h);for(let i=0;i<h;i+=32){x.fillStyle='rgba(255,220,120,.10)';x.fillRect(0,i,w,4)}grain(x,w,h,300,['#000','#4a5a70'],2,.4)});
+ const ft=T(256,256,(x,w,h)=>{x.fillStyle='#c8a870';x.fillRect(0,0,w,h);for(let i=0;i<w;i+=16){x.fillStyle='rgba(120,80,40,.25)';x.fillRect(i,0,2,h)}grain(x,w,h,300,['#8a6a40','#e0c890'],2,.4)});
+ const ct=T(128,128,(x,w,h)=>{x.fillStyle='#101824';x.fillRect(0,0,w,h)});
+ a.room(8,24,3.8,TM(wt),TM(ft),TM(ct),3);ambi(a,4,10,['a_creak','a_whisper','a_thud']);
+ const pinM=LM(0xf4f0e8),red=LM(0xc02020),gutter=LM(0x222218);
+ for(const s of [-1,1]){a.g.add(bx(.3,.05,22,gutter,s*1.9,.02,0))}
+ const pins=[];for(let r=0;r<4;r++)for(let c=0;c<=r;c++){const p=new THREE.Group();p.add(cy(.06,.5,pinM,0,0,0));p.add(sp(.05,c===0?red:pinM,0,.55,0));p.position.set(-.3*r+c*.6,0,-8+r*.4);a.g.add(p);pins.push(p)}
+ a.tick((dt,t)=>{for(const p of pins){if(p.userData.f){p.rotation.z=Math.min(1.4,p.rotation.z+dt*3)}}});
+ const ball=sp(.2,BM(0x202838,1),0,0,0);ball.position.set(0,.2,8);a.g.add(ball);
+ const shoe=bx(.2,.06,.4,LM(0x8a2a2a));a.relic('Bowling Shoe',shoe,-4,.9,4,'strike');
+ const score=bx(.3,.2,.02,LM(0x1a1a20,0x304050));a.relic('Score Card',score,4,1.4,-6,'strike','every frame says strike');
+ const finger=new THREE.Mesh(new THREE.TorusGeometry(.05,.015,6,12),LM(0x222));finger.rotation.x=PI/2;a.relic('Finger Ball Hole',finger,0,.9,-2,'strike');
+ a.light(0,0,3.2,0,0xc0d8ff,.7,12,.2);
+ a.on('strike',()=>{snd('bang',null,'[The pins crash all at once]');startle(.7);for(const p of pins){p.userData.f=true}after(1.2,()=>{pins.forEach(p=>{p.userData.f=false;p.rotation.z=0})});jump(a,'runner',{from:3,to:1.4,p:1.2,snd:'laugh',cap:'[Something rolls down the lane toward you]'})});
+ a.trig(0,2,2,'strike');
+ a.on('finale',()=>{blackout(2,()=>{});after(2.2,()=>jump(a,'runner',{from:3,p:1.4,snd:'scream'}))});
 }});
 function start(fresh){if(fresh){SAVE={done:[],best:{},cur:0};saveP()}hideAll();startPlay(()=>enterHall(-1))}
 $('bCont').onclick=()=>start(false);$('bNew').onclick=()=>{if(nDone()===0||confirm('Erase progress and start over?'))start(true)};
