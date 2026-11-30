@@ -289,6 +289,7 @@ function enterHall(from){G.busy=true;fadeTo(1,.5,()=>{const prev=G.area;if(prev&
 /* ---------- object polish applied to every level: contact shadows and per-object colour variation ---------- */
 const SHADT=T(64,64,(x,w,h)=>{const g=x.createRadialGradient(32,32,0,32,32,32);g.addColorStop(0,'rgba(0,0,0,.6)');g.addColorStop(.6,'rgba(0,0,0,.25)');g.addColorStop(1,'rgba(0,0,0,0)');x.fillStyle=g;x.fillRect(0,0,w,h)});
 const SHADM=new THREE.MeshBasicMaterial({map:SHADT,transparent:true,depthWrite:false});
+const POL={objects:0,shadow:0,tint:0,dust:0,grime:0,web:0,debris:0};
 function polish(a){
  for(const m of [...a.g.children]){
   if(!m.isMesh&&!m.isGroup)continue;if(m.userData.int||m.userData.polished)continue;
@@ -296,13 +297,17 @@ function polish(a){
   const sz=bb.getSize(new THREE.Vector3()),c=bb.getCenter(new THREE.Vector3());
   if(sz.x>3||sz.z>3||sz.y>2.5)continue;             /* skip walls, floors and ceilings */
   if(bb.min.y<.35&&Math.max(sz.x,sz.z)>.05){          /* grounded object: soft contact shadow */
-   const s=Math.max(sz.x,sz.z)*1.5+.15,sh=pl(s,s,SHADM);sh.rotation.x=-PI/2;sh.position.set(c.x,.012,c.z);a.g.add(sh)}
+   const s=Math.max(sz.x,sz.z)*1.5+.15,sh=pl(s,s,SHADM);sh.rotation.x=-PI/2;sh.position.set(c.x,.012,c.z);a.g.add(sh);POL.shadow++;
+   if(sz.x<2&&sz.z<2){for(const [dx,dz] of [[sz.x*.6,sz.z*.6],[-sz.x*.6,-sz.z*.6]]){if(R()<.7){const d=bx(.06,.03,.06,LM(0x3a3228),c.x+dx,0,c.z+dz);a.g.add(d);POL.debris++}}}
+   if(sz.y>1.2&&sz.x<3&&sz.z<3){const gr=pl(.14,sz.y*.55,BM(0x1a1208,.35));gr.position.set(c.x+rr(-sz.x*.3,sz.x*.3),bb.min.y+sz.y*.3,bb.max.z+.006);a.g.add(gr);POL.grime++}
+   if(sz.y>1.4&&sz.x<3&&sz.z<3){const w=pl(.7,.7,COBM);w.position.set(bb.max.x-.3,bb.max.y-.35,bb.max.z+.01);a.g.add(w);POL.web++}}
   if(m.isMesh&&m.material&&m.material.isMeshLambertMaterial&&!(m.material.emissive&&m.material.emissive.getHex())){ /* per-object colour variation */
-   m.material=m.material.clone();m.material.color.multiplyScalar(rr(.88,1.12))}
+   m.material=m.material.clone();m.material.color.multiplyScalar(rr(.88,1.12));POL.tint++}
   if(m.isMesh&&m.geometry===UB&&bb.max.y>.3&&sz.x<3&&sz.z<3&&!m.rotation.y){ /* dust settled on flat box tops */
-   const d=pl(sz.x*.96,sz.z*.96,BM(0x9a9080,.22));d.rotation.x=-PI/2;d.position.set(c.x,bb.max.y+.004,c.z);a.g.add(d)}
-  m.userData.polished=true;
+   const d=pl(sz.x*.96,sz.z*.96,BM(0x9a9080,.22));d.rotation.x=-PI/2;d.position.set(c.x,bb.max.y+.004,c.z);a.g.add(d);POL.dust++}
+  m.userData.polished=true;POL.objects++;
  }
+ window.__POL=POL;
 }
 /* ---------- room dressing (added to every level) and collectible outlines ---------- */
 const COBM=new THREE.MeshBasicMaterial({map:T(128,128,(x,w,h)=>{x.strokeStyle='rgba(225,225,215,.55)';x.lineWidth=1.2;const N=9;for(let i=0;i<N;i++){const a=i/N*PI/2;x.beginPath();x.moveTo(0,0);x.lineTo(Math.cos(a)*w,Math.sin(a)*h);x.stroke()}for(let r=20;r<130;r+=22){x.beginPath();x.arc(0,0,r,0,PI/2);x.stroke()}}),transparent:true,depthWrite:false,side:THREE.DoubleSide});
