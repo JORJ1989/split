@@ -217,17 +217,89 @@ Object.assign(sun.shadow.camera, { left:-30, right:30, top:30, bottom:-30, near:
 scene.add(sun);
 scene.add(sun.target);
 
-const floor = new THREE.Mesh(
-  new THREE.PlaneGeometry(WORLD * 2, WORLD * 2),
-  new THREE.MeshStandardMaterial({ color:0x1d2a3f, roughness:0.9 })
-);
-floor.rotation.x = -Math.PI / 2;
-floor.position.y = -0.05;               // sits below the grid and every object's base
-floor.receiveShadow = true;
-scene.add(floor);
-const grid = new THREE.GridHelper(WORLD * 2, 160, 0x3a5fa0, 0x22324f);
-grid.position.y = 0;
-scene.add(grid);
+// Painted terrain: flat inside the arena (objects rest on y = 0), hills beyond the walls. No grid.
+const ENV_HALF = WORLD + 300;
+const envH = (x, z) => {
+  const e = Math.max(Math.abs(x), Math.abs(z)) - WORLD;
+  if (e <= 0) return 0;
+  const t = Math.min(1, e / 120), f = t * t * (3 - 2 * t);
+  return f * (Math.sin(x * 0.012 + 0.6) * Math.cos(z * 0.009 - 0.2) * 22 + Math.sin((x - z) * 0.02) * 8 + 10);
+};
+{
+  const geo = new THREE.PlaneGeometry(ENV_HALF * 2, ENV_HALF * 2, 170, 170);
+  geo.rotateX(-Math.PI / 2);
+  const pos = geo.attributes.position, cols = new Float32Array(pos.count * 3), c = new THREE.Color();
+  const grassA = new THREE.Color(0x2a4a33), grassB = new THREE.Color(0x3c5c3e), dirt = new THREE.Color(0x4f4a3a), rock = new THREE.Color(0x4a5262);
+  for (let i = 0; i < pos.count; i++) {
+    const x = pos.getX(i), z = pos.getZ(i), h = envH(x, z);
+    pos.setY(i, h - 0.05);
+    const n = 0.5 + 0.5 * Math.sin(x * 0.11 + Math.cos(z * 0.09) * 2) * Math.cos(z * 0.13 + Math.sin(x * 0.07) * 2);
+    c.copy(grassA).lerp(grassB, n);
+    if (Math.max(Math.abs(x), Math.abs(z)) > WORLD) c.lerp(dirt, 0.25).lerp(rock, Math.min(1, h / 30) * 0.7);
+    cols.set([c.r, c.g, c.b], i * 3);
+  }
+  geo.setAttribute('color', new THREE.Float32BufferAttribute(cols, 3));
+  geo.computeVertexNormals();
+  const floor = new THREE.Mesh(geo, new THREE.MeshStandardMaterial({ vertexColors: true, roughness: 0.9 }));
+  floor.receiveShadow = true;
+  scene.add(floor);
+}
+
+// Characters: unit-height figures centred on the origin (feet at -0.5), scaled per instance.
+function figure(parts) {
+  const pos = [], nor = [], col = [];
+  const m = new THREE.Matrix4(), nm = new THREE.Matrix3(), v = new THREE.Vector3(), c = new THREE.Color();
+  for (const p of parts) {
+    const g = p.g.toNonIndexed();
+    m.compose(new THREE.Vector3(p.x, p.y, p.z), new THREE.Quaternion(), new THREE.Vector3(1, 1, 1));
+    nm.getNormalMatrix(m);
+    const P = g.attributes.position, N = g.attributes.normal;
+    c.setHex(p.c);
+    for (let i = 0; i < P.count; i++) {
+      v.fromBufferAttribute(P, i).applyMatrix4(m); pos.push(v.x, v.y, v.z);
+      v.fromBufferAttribute(N, i).applyMatrix3(nm).normalize(); nor.push(v.x, v.y, v.z);
+      col.push(c.r, c.g, c.b);
+    }
+    g.dispose();
+  }
+  const geo = new THREE.BufferGeometry();
+  geo.setAttribute('position', new THREE.Float32BufferAttribute(pos, 3));
+  geo.setAttribute('normal', new THREE.Float32BufferAttribute(nor, 3));
+  geo.setAttribute('color', new THREE.Float32BufferAttribute(col, 3));
+  geo.computeBoundingBox();
+  const bb = geo.boundingBox, k = 1 / (bb.max.y - bb.min.y);
+  geo.translate(-(bb.min.x + bb.max.x) / 2, -(bb.min.y + bb.max.y) / 2, -(bb.min.z + bb.max.z) / 2);
+  geo.scale(k, k, k);
+  geo.computeBoundingSphere();
+  return geo;
+}
+const CB = (w, h, d, x, y, z, c = 0xffffff) => ({ g: new THREE.BoxGeometry(w, h, d), x, y, z, c });
+const CS = (r, x, y, z, c = 0xffffff) => ({ g: new THREE.SphereGeometry(r, 12, 8), x, y, z, c });
+const CC = (r, h, x, y, z, c = 0xffffff) => ({ g: new THREE.CylinderGeometry(r, r, h, 10), x, y, z, c });
+const CO = (r, h, x, y, z, c = 0xffffff) => ({ g: new THREE.ConeGeometry(r, h, 10), x, y, z, c });
+const EXPLORER_GEO = figure([
+  CC(0.11, 0.6, -0.13, -0.2, 0, 0x2b3445), CC(0.11, 0.6, 0.13, -0.2, 0, 0x2b3445),
+  CB(0.46, 0.45, 0.28, 0, 0.0, 0), CC(0.08, 0.45, -0.31, 0.0, 0), CC(0.08, 0.45, 0.31, 0.0, 0),
+  CS(0.19, 0, 0.38, 0, 0xf2c9a0), CB(0.42, 0.12, 0.38, 0, 0.5, 0, 0x3a2a1e), CB(0.18, 0.06, 0.06, 0, 0.42, 0.2, 0x6aa8ff),
+  CS(0.03, -0.07, 0.4, 0.17, 0x111111), CS(0.03, 0.07, 0.4, 0.17, 0x111111),
+]);
+// Boxes become robots (stretched to each box), pillars become statues, rocks become creatures.
+const ROBOT_BOX_GEO = figure([
+  CB(0.7, 0.7, 0.5, 0, -0.15, 0), CB(0.5, 0.42, 0.42, 0, 0.3, 0),
+  CB(0.36, 0.1, 0.02, 0, 0.33, 0.22, 0x7ff7ff), CC(0.02, 0.25, 0, 0.65, 0, 0x333333), CS(0.05, 0, 0.79, 0, 0xff3344),
+  CB(0.14, 0.4, 0.14, -0.28, -0.65, 0, 0x444444), CB(0.14, 0.4, 0.14, 0.28, -0.65, 0, 0x444444),
+]);
+const STATUE_GEO = figure([
+  CC(0.22, 0.4, -0.12, -0.3, 0, 0xffffff), CC(0.22, 0.4, 0.12, -0.3, 0, 0xffffff),
+  CB(0.7, 0.55, 0.5, 0, 0.0, 0), CS(0.2, 0, 0.42, 0, 0xffffff), CO(0.22, 0.35, 0, 0.62, 0, 0xffffff),
+  CB(0.14, 0.4, 0.14, -0.5, 0.05, 0), CB(0.14, 0.4, 0.14, 0.5, 0.05, 0),
+]);
+const CREATURE_GEO = figure([
+  CS(0.5, 0, -0.1, 0, 0xffffff, 1, 1.1, 1), CS(0.32, 0, 0.42, 0.08, 0xffffff),
+  CS(0.13, -0.14, 0.46, 0.28, 0xffffff, 1, 1, 0.5), CS(0.13, 0.14, 0.46, 0.28, 0xffffff, 1, 1, 0.5),
+  CS(0.06, -0.14, 0.46, 0.33, 0x101010), CS(0.06, 0.14, 0.46, 0.33, 0x101010),
+  CO(0.07, 0.14, 0, 0.36, 0.34, 0xe0b040),
+]);
 
 // ---------- obstacles (instanced, seeded) ----------
 const obstacles = [];          // Box3 colliders for every solid object (including walls)
@@ -325,9 +397,9 @@ function makeInstanced(geo, mat, list, yOf) {
 }
 
 // box: unit cube, centred on its height; pillar: unit cylinder; rock: squashed icosphere sitting on the ground
-makeInstanced(boxGeo, solidMat, items.box, (o) => o.sy / 2);
-makeInstanced(new THREE.CylinderGeometry(1, 1, 1, 14), solidMat, items.pillar, (o) => o.sy / 2);
-makeInstanced(new THREE.IcosahedronGeometry(1, 1), rockMat, items.rock, (o) => o.sy);
+makeInstanced(ROBOT_BOX_GEO, solidMat, items.box, (o) => o.sy / 2);
+makeInstanced(STATUE_GEO, solidMat, items.pillar, (o) => o.sy / 2);
+makeInstanced(CREATURE_GEO, rockMat, items.rock, (o) => o.sy / 2);
 
 for (const list of Object.values(items)) {
   for (const o of list) addCollider(o.x - o.hx, 0, o.z - o.hz, o.x + o.hx, o.top, o.z + o.hz);
@@ -415,15 +487,17 @@ function updateParticles(dt) {
 // ---------- player ----------
 const playerGroup = new THREE.Group();
 scene.add(playerGroup);
-const bodyMat = new THREE.MeshStandardMaterial({ color:0x4dd0ff, roughness:0.4 });
+const bodyMat = new THREE.MeshStandardMaterial({ vertexColors:true, roughness:0.4 });
 const noseMat = new THREE.MeshStandardMaterial({ color:0xffffff });
 allMats.push(bodyMat, noseMat);
-const body = new THREE.Mesh(new THREE.BoxGeometry(0.8, PH, 0.8), bodyMat);
+const body = new THREE.Mesh(EXPLORER_GEO, bodyMat);
+body.scale.setScalar(PH);
 body.position.y = PH / 2;
 body.castShadow = true;
 const nose = new THREE.Mesh(new THREE.ConeGeometry(0.18, 0.4, 8), noseMat);
 nose.rotation.x = Math.PI / 2;
 nose.position.set(0, 1.1, 0.6);
+nose.visible = false;   // the explorer figure has its own face
 playerGroup.add(body, nose);
 
 const player = { pos:new THREE.Vector3(), vel:new THREE.Vector3(), grounded:false, facing:0, coyote:0, jumpBuffer:0 };
