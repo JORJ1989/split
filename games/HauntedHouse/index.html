@@ -47,7 +47,7 @@ button[disabled]{opacity:.4;pointer-events:none}
 <div id="hud"><div id="cross"></div><div id="prompt"></div><div id="cap"></div><div id="top"></div><div id="top2"></div></div>
 <div id="touch"><div id="stk"><i></i></div><div class="b" id="tUse" style="right:22px;bottom:96px">USE</div><div class="b" id="tLit" style="right:106px;bottom:40px;width:58px;height:58px">LIGHT</div><div class="b" id="tPau" style="right:14px;top:10px;width:46px;height:46px">II</div></div>
 <div class="scr on" id="sTitle"><div class="pn">
-<h1>HAUNTED <i>HOUSE</i> X</h1><p class="sub">Fifteen rooms. One hallway. Nothing is where it should be.</p>
+<h1>HAUNTED <i>HOUSE</i> X</h1><p class="sub">Twenty-five rooms. One hallway. Nothing is where it should be.</p>
 <div class="warn">Content notice: sudden jump scares, loud sounds, flashing light, darkness and unsettling creatures. Open Settings to soften or turn off flashing, loud stingers and shaking before you start.</div>
 <button id="bCont">Begin</button><button id="bNew">New game</button><button id="bSel">Choose a room</button><button id="bKeys">All keys: On</button><button id="bSet">Settings</button><button id="bHelp">Controls</button>
 <a class="btn" href="../index.html">Back to Sunday Driver</a>
@@ -78,7 +78,7 @@ if(!SET.keysV2){SET.unlock=true;SET.keysV2=true;saveS()}
 const keysLabel=()=>{const t='All keys: '+(SET.unlock?'On':'Off');$('bKeys').textContent=t;$('bKeysP').textContent=t};
 const tglKeys=()=>{SET.unlock=!SET.unlock;saveS();keysLabel();if(HALL.refresh)HALL.refresh();snd('click')};
 const K=()=>[.45,1,1.5][SET.inten];
-const nDone=()=>{let n=0;for(let i=0;i<15;i++)if(SAVE.done[i])n++;return n};
+const nDone=()=>{let n=0;for(let i=0;i<NLV;i++)if(SAVE.done[i])n++;return n};
 const unlocked=i=>SET.unlock||i===0||!!SAVE.done[i-1];
 
 // ---------- renderer / rig ----------
@@ -119,7 +119,7 @@ function drawHud(){const x=hudX;x.clearRect(0,0,768,192);x.textAlign='center';x.
  if(G.prompt){x.fillStyle='#ffe0a0';x.strokeText(G.prompt,384,60);x.fillText(G.prompt,384,60)}
  if(G.cap){x.fillStyle='#fff';x.font='italic 30px Georgia';x.strokeText(G.cap,384,120);x.fillText(G.cap,384,120)}
  x.font='24px Georgia';x.fillStyle='#ffcf70';const a=G.area;const s=a&&a.def&&a.need?'Relics '+a.items+'/'+a.need:'';x.strokeText(s,384,170);x.fillText(s,384,170);hudT.needsUpdate=true}
-function topHud(){const a=G.area;let s='';if(G.mode==='level'&&a)s='<b>'+(G.cur+1)+'. '+a.def.n+'</b> &nbsp; Relics '+a.items+'/'+a.need+(a.open?' &nbsp; <b>Door unlocked</b>':'');else if(G.mode==='hall')s='<b>The Hallway</b> &nbsp; Rooms cleared '+nDone()+'/15';$('top').innerHTML=s;
+function topHud(){const a=G.area;let s='';if(G.mode==='level'&&a)s='<b>'+(G.cur+1)+'. '+a.def.n+'</b> &nbsp; Relics '+a.items+'/'+a.need+(a.open?' &nbsp; <b>Door unlocked</b>':'');else if(G.mode==='hall')s='<b>The Hallway</b> &nbsp; Rooms cleared '+nDone()+'/'+NLV;$('top').innerHTML=s;
  $('top2').textContent=G.mode==='level'&&a&&a.def.obj?a.def.obj:''}
 
 // ---------- audio ----------
@@ -285,7 +285,7 @@ function setCtx(a){for(let i=TW.length-1;i>=0;i--)if(TW[i].own&&TW[i].own!==a)TW
 function applyEnv(c,fog,ambI,ambC){scene.background.setHex(c);scene.fog.color.setHex(c);scene.fog.density=fog;amb.intensity=ambI;if(ambC!==undefined)amb.color.setHex(ambC)}
 function enterHall(from){G.busy=true;fadeTo(1,.5,()=>{const prev=G.area;if(prev&&prev!==HALL)prev.dispose();setCtx(HALL);G.mode='hall';showOnly(HALL);applyEnv(0x040304,.09,.5,0x302830);HALL.lm=1;AU.drone(44);
   if(from!==undefined&&from>=0){const z=HALL.doorZ(from),side=HALL.doorSide(from);teleport(0,z,side<0?-PI/2:PI/2)}else teleport(0,3.2,0);HALL.refresh();G.cur=-1;G.fear*=.4;topHud();
-  fadeTo(0,1.2,()=>{G.busy=false;if(from===undefined||from<0)say('Fifteen doors. Each one opens only after the one before it.',4.5);if(nDone()===15&&G.mode==='hall')showWin()})})}
+  fadeTo(0,1.2,()=>{G.busy=false;if(from===undefined||from<0)say(NLV+' doors. Each one opens only after the one before it.',4.5);if(nDone()===NLV&&G.mode==='hall')showWin()})})}
 /* ---------- room dressing (added to every level) and collectible outlines ---------- */
 const COBM=new THREE.MeshBasicMaterial({map:T(128,128,(x,w,h)=>{x.strokeStyle='rgba(225,225,215,.55)';x.lineWidth=1.2;const N=9;for(let i=0;i<N;i++){const a=i/N*PI/2;x.beginPath();x.moveTo(0,0);x.lineTo(Math.cos(a)*w,Math.sin(a)*h);x.stroke()}for(let r=20;r<130;r+=22){x.beginPath();x.arc(0,0,r,0,PI/2);x.stroke()}}),transparent:true,depthWrite:false,side:THREE.DoubleSide});
 const HALO_M=new THREE.MeshBasicMaterial({color:0xffffff,side:THREE.BackSide,transparent:true,opacity:.92,fog:false,depthWrite:false});
@@ -319,7 +319,7 @@ function enterLevel(i){if(!unlocked(i)||G.busy)return;G.busy=true;AU.init();snd(
   teleport(a.spawn[0],a.spawn[2],0);AU.drone(def.drone||50);topHud();G.hudDirty=true;
   fadeTo(0,1.4,()=>{G.busy=false;say(def.n+' — '+(def.obj||'Find the relics.'),4.5);after(1.8,()=>{if(a.door){slamDoor(a)}})})})}
 function slamDoor(a){const hg=a.door.hinge;tw(.18,k=>{hg.rotation.y=lerp(-1.45,0,k)},()=>{snd('slam',a.door.g.position,'[The door slams shut]');G.shake=.35*K();startle(.4);a.sealed=true})}
-function leaveLevel(){const a=G.area,i=G.cur;if(!a||G.busy||!a.open)return;SAVE.done[i]=true;SAVE.cur=Math.min(14,i+1);saveP();snd('creak');enterHall(i)}
+function leaveLevel(){const a=G.area,i=G.cur;if(!a||G.busy||!a.open)return;SAVE.done[i]=true;SAVE.cur=Math.min(NLV-1,i+1);saveP();snd('creak');enterHall(i)}
 function showWin(){const s=G.stats;$('winTxt').textContent='All fifteen rooms cleared. Scares survived: '+s.scares+'. Time: '+Math.floor(s.time/60)+' min.';show('sWin');G.paused=true}
 
 // ---------- screens / menus ----------
@@ -406,8 +406,8 @@ const CR={
  crow(){const g=grp(sp(.06,BK,0,0,0,1,.8,1.6),sp(.04,BK,0,.02,.1),co(.012,.04,LM(0xaa8820),0,0,.14));const w1=bx(.3,.01,.1,BK,.15,0,0),w2=bx(.3,.01,.1,BK,-.15,0,0);g.add(w1);g.add(w2);g.userData.w=[w1,w2];return g},
  balloon(c){const g=grp(sp(.2,BM(c||0xe02020),0,0,0,1,1.2,1),cy(.004,.8,BM(0xdddddd),0,-.95,0));return g}};
 // ---------- the hallway hub ----------
-const LV=[];
-(()=>{const H=HALL,g=H.g;const Z0=5,Z1=-62,LEN=Z0-Z1,ZC=(Z0+Z1)/2,DZ=i=>-4-i*3.7,DS=i=>i%2?1:-1;
+const LV=[];const NLV=25;
+(()=>{const H=HALL,g=H.g;const Z0=5,Z1=-4-(NLV-1)*3.7-6,LEN=Z0-Z1,ZC=(Z0+Z1)/2,DZ=i=>-4-i*3.7,DS=i=>i%2?1:-1;
  H.doorZ=DZ;H.doorSide=DS;H.W=3.2;H.D=LEN;H.need=0;
  const wallT=T(256,256,(x,w,h)=>{x.fillStyle='#1b2626';x.fillRect(0,0,w,h);for(let i=0;i<w;i+=32){x.fillStyle='rgba(255,255,255,.035)';x.fillRect(i,0,16,h)}
   for(let yy=0;yy<h;yy+=64)for(let xx=0;xx<w;xx+=64){x.fillStyle='rgba(120,160,150,.1)';x.beginPath();x.moveTo(xx+32,yy+6);x.lineTo(xx+54,yy+32);x.lineTo(xx+32,yy+58);x.lineTo(xx+10,yy+32);x.fill()}
@@ -427,15 +427,15 @@ const LV=[];
  // start alcove
  g.add(bx(1.2,.8,.5,LM(0x3a2414),0,0,Z0-.3));g.add(cy(.05,.3,BM(0xffe0a0),.2,.8,Z0-.3));
  // lamps
- const lamps=[];for(let z=2;z>-62;z-=8){const l=grp(cy(.05,.35,LM(0x222018),0,2.65,0),sp(.1,BM(0xffd890),0,2.62,0,1,1.4,1));l.position.set(0,0,z);g.add(l);lamps.push({z,m:l.children[1]})}
+ const lamps=[];for(let z=2;z>Z1+4;z-=8){const l=grp(cy(.05,.35,LM(0x222018),0,2.65,0),sp(.1,BM(0xffd890),0,2.62,0,1,1.4,1));l.position.set(0,0,z);g.add(l);lamps.push({z,m:l.children[1]})}
  // portraits
  const pups=[];
- for(let i=0;i<15;i++){const side=-DS(i),z=DZ(i)-0,hue=(i*47)%360;const p=new THREE.Group();p.position.set(side*1.57,1.65,z);p.rotation.y=side<0?PI/2:-PI/2;
+ for(let i=0;i<NLV;i++){const side=-DS(i),z=DZ(i)-0,hue=(i*47)%360;const p=new THREE.Group();p.position.set(side*1.57,1.65,z);p.rotation.y=side<0?PI/2:-PI/2;
   const t=T(128,160,(x,w,h)=>{x.fillStyle='hsl('+hue+',25%,12%)';x.fillRect(0,0,w,h);x.fillStyle='hsl('+((hue+30)%360)+',20%,40%)';x.beginPath();x.ellipse(64,72,26,34,0,0,7);x.fill();x.fillStyle='#050505';x.beginPath();x.ellipse(64,150,50,40,0,0,7);x.fill();x.fillStyle='#e8e0d0';x.beginPath();x.ellipse(52,64,7,5,0,0,7);x.ellipse(76,64,7,5,0,0,7);x.fill();x.fillStyle='#300';x.beginPath();x.ellipse(64,92,8,3+(i%4),0,0,7);x.fill();stain(x,w,h,4,'0,0,0',40,.6)});
   p.add(bx(.62,.78,.06,LM(0x2a1a0a),0,-.4,0));p.add(pl(.5,.64,TM(t),0,0,.04));const pa=sp(.014,BK,-.047,.064,.05,1,1.2,.6),pb=sp(.014,BK,.047,.064,.05,1,1.2,.6);p.add(pa);p.add(pb);pups.push({g:p,pa,pb});g.add(p)}
  // doors
  H.doors=[];const plq=[];
- for(let i=0;i<15;i++){const side=DS(i),z=DZ(i),hue=(i*24)%360;const d=new THREE.Group();d.position.set(side*1.58,0,z);d.rotation.y=side<0?PI/2:-PI/2;
+ for(let i=0;i<NLV;i++){const side=DS(i),z=DZ(i),hue=(i*24)%360;const d=new THREE.Group();d.position.set(side*1.58,0,z);d.rotation.y=side<0?PI/2:-PI/2;
   const dt=T(64,128,(x,w,h)=>{x.fillStyle='hsl('+hue+',35%,16%)';x.fillRect(0,0,w,h);grain(x,w,h,160,['rgba(0,0,0,.5)','rgba(255,255,255,.1)'],3,.8);x.strokeStyle='rgba(0,0,0,.6)';x.lineWidth=2;x.strokeRect(8,8,w-16,h*.4-12);x.strokeRect(8,h*.42,w-16,h*.54);stain(x,w,h,3,'0,0,0',30,.6)});
   const hinge=new THREE.Group();hinge.position.set(-.55,0,0);const pn=bx(1.1,2.2,.07,TM(dt),.55,0,0);hinge.add(pn);hinge.add(sp(.04,LM(0xb89040),.95,1.1,.06));
   d.add(bx(1.3,2.4,.1,LM(0x0c0806),0,0,-.03));d.add(hinge);
@@ -985,6 +985,174 @@ LV.push({n:'The Black Room',sub:'It has been waiting for you',obj:'Light the thr
  a.on('finale',()=>{a.ent.on=false;ent.visible=false;wm_.emissive.setHex(0x440a0a);blackout(2.4,()=>{});snd('drum',null,'[The room screams]');after(2.6,()=>{wm_.emissive.setHex(0);jump(a,'entity',{from:4,to:1.1,dur:.35,p:1.8,snd:'scream',hold:1.4})});});
 }});
 // ---------- boot ----------
+/* ---------- levels 16-25: ten new locations ---------- */
+LV.push({n:'The Greenhouse',sub:'Everything in here is still growing',obj:'Find three seed things',bg:0x021006,fog:.09,amb:.45,ambC:0x40a060,drone:58,b(a){
+ const wt=T(256,256,(x,w,h)=>{x.fillStyle='#8ab8a0';x.fillRect(0,0,w,h);x.strokeStyle='#4a6a5a';x.lineWidth=3;for(let i=0;i<=w;i+=32){x.beginPath();x.moveTo(i,0);x.lineTo(i,h);x.stroke()}grain(x,w,h,400,['#2a4a3a','#cfe8d8'],2,.4);stain(x,w,h,8,'20,60,30',40,.5)});
+ const ft=T(256,256,(x,w,h)=>{x.fillStyle='#3a2a1a';x.fillRect(0,0,w,h);grain(x,w,h,700,['#2a1a0a','#5a4028'],3,.6)});
+ const ct=T(128,128,(x,w,h)=>{x.fillStyle='#b8d8c8';x.fillRect(0,0,w,h);x.strokeStyle='#5a7a6a';for(let i=0;i<=w;i+=32){x.beginPath();x.moveTo(i,0);x.lineTo(i,h);x.stroke();x.beginPath();x.moveTo(0,i);x.lineTo(w,i);x.stroke()}});
+ a.room(14,12,4,TM(wt),TM(ft),TM(ct),3);ambi(a,6,5,['a_creak','a_whisper','a_drip']);
+ const leaf=LM(0x2e6a3a),leaf2=LM(0x4a8a3a),stem=LM(0x3a5a22);
+ for(const [x,z] of [[-5,-4],[5,-4],[-5,3],[5,3]]){a.cyl(x,z,.7,.9,LM(0x6a4a2a));for(let i=0;i<6;i++)a.g.add(sp(.35+R()*.2,i%2?leaf:leaf2,x+rr(-.4,.4),1.8+rr(0,.6),z+rr(-.4,.4),1,.7,1))}
+ for(let k=0;k<16;k++){const L=rr(1,2.2),v=cy(.012,L,stem,0,0,0);v.position.set(rr(-6,6),4-L/2,rr(-5,4));a.g.add(v)}
+ const pk=bx(.16,.03,.22,LM(0xe8c060));a.relic('Seed Packet',pk,-5,.9,-4,'mist','it smells of wet soil');
+ const sh=new THREE.Group();sh.add(cy(.02,.14,LM(0x9aa0a8),0,0,0));sh.add(bx(.12,.02,.04,LM(0x9aa0a8),0,.14,0));a.relic('Garden Shears',sh,3.5,.85,-4,'mist');
+ const sd=sp(.07,LM(0x6a3a1a),0,0,0,1,.7,1);a.relic('Acorn Seed',sd,0,1.4,3,'vine');
+ a.box(3,-3,2.2,.7,.85,LM(0x6a4a2a));a.light(0,0,3.2,0,0xc8ffd8,.8,12,.2);
+ a.on('mist',()=>{snd('wet',null,'[Water hisses from the sprinklers]');startle(.4);flick(.6)});a.trig(0,0,1.8,'mist');
+ a.on('vine',()=>{jump(a,'flytrap',{from:2.6,to:1.1,p:1.2,snd:'scream',cap:'[Something green catches at the vines]'})});
+ a.on('finale',()=>{blackout(2,()=>{});after(2.2,()=>jump(a,'flytrap',{from:3,p:1.4,snd:'scream'}))});
+}});
+LV.push({n:'The Ballroom',sub:'The music never stops',obj:'Find three dance things',bg:0x060204,fog:.08,amb:.4,ambC:0x503040,drone:54,b(a){
+ const wt=T(256,256,(x,w,h)=>{x.fillStyle='#5a1420';x.fillRect(0,0,w,h);for(let yy=0;yy<h;yy+=64)for(let xx=0;xx<w;xx+=64){x.fillStyle='rgba(220,180,90,.3)';x.fillRect(xx,yy,3,64);x.fillRect(xx,yy,64,3)}stain(x,w,h,6,'0,0,0',60,.5)});
+ const ft=T(256,256,(x,w,h)=>{for(let i=0;i<8;i++)for(let j=0;j<8;j++){x.fillStyle=(i+j)%2?'#1a1010':'#e8e0d0';x.fillRect(i*32,j*32,32,32)}grain(x,w,h,200,['#000','#fff'],2,.3)});
+ const ct=T(128,128,(x,w,h)=>{x.fillStyle='#2a1e24';x.fillRect(0,0,w,h);for(let i=0;i<128;i+=32){x.strokeStyle='#5a4a40';x.strokeRect(i+2,2,28,28)}});
+ a.room(14,16,5,TM(wt),TM(ft),TM(ct),3);ambi(a,6,7,['a_creak','a_whisper','a_thud']);
+ const gold=LM(0xc8a040,0x201000),glass=BM(0xffe8c0,.8);
+ const chand=new THREE.Group();chand.add(cy(.02,1.4,gold,0,0,0));chand.add(sp(.3,gold,0,-.2,0,1,.6,1));for(let i=0;i<6;i++){const an=i/6*PI*2;chand.add(sp(.07,glass,Math.cos(an)*.4,-.35,Math.sin(an)*.4))}chand.position.set(0,4.5,0);a.g.add(chand);
+ a.light(0,0,3.6,0,0xffd8a0,1.2,14,.1);a.light(1,-4,3.6,-4,0xff8080,.6,10,0);
+ for(const z of [-5,0,5]){for(const x of [-6.2,6.2]){const c=cy(.22,4.4,LM(0xe8dcc0),x,0,z);a.g.add(c);const m=sp(.35,LM(0xc0a0a0,0x100808),x,4.5,z,1,.4,1);a.g.add(m)}}
+ const card=bx(.12,.01,.16,LM(0xf4ecd8));a.relic('Dance Card',card,-4,1,-4,'waltz','every line is signed with the same name');
+ const fan=new THREE.Group();fan.add(co(.14,.02,LM(0xe0b0c0),0,0,0));fan.add(cy(.01,.14,gold,0,-.1,0));a.relic('Lace Fan',fan,4,1.1,-5,'waltz');
+ const gl=co(.08,.16,glass,0,0,0);a.relic('Glass Slipper',gl,0,.85,4,'waltz');
+ a.box(-4,-4,2,1.2,.9,LM(0x3a1a20));a.box(4,-5,1.6,1.6,.9,LM(0x3a1a20));
+ a.on('waltz',()=>{snd('mbox',null,'[Music plays where no band can be]');flick(1);startle(.3)});
+ a.trig(0,-2,2,'waltz');
+ a.on('finale',()=>{blackout(2,()=>{});snd('drum',null,'[The music swells]');after(2.2,()=>jump(a,'butler',{from:4,p:1.5,snd:'scream'}))});
+}});
+LV.push({n:'The Observatory',sub:'The sky is painted on the floor',obj:'Find three star things',bg:0x010208,fog:.07,amb:.3,ambC:0x202848,drone:44,b(a){
+ const wt=T(256,256,(x,w,h)=>{x.fillStyle='#1a2030';x.fillRect(0,0,w,h);grain(x,w,h,400,['#000','#3a4560'],2,.4)});
+ const ft=T(256,256,(x,w,h)=>{x.fillStyle='#0a0e1c';x.fillRect(0,0,w,h);for(let i=0;i<120;i++){x.fillStyle='rgba(255,255,240,'+(R()*.9)+')';x.fillRect(R()*w,R()*h,1+R()*2,1+R()*2)}x.strokeStyle='rgba(120,160,255,.35)';x.lineWidth=1;for(let i=0;i<5;i++){x.beginPath();x.moveTo(R()*w,R()*h);x.lineTo(R()*w,R()*h);x.stroke()}});
+ const ct=T(128,128,(x,w,h)=>{x.fillStyle='#101422';x.fillRect(0,0,w,h);x.fillStyle='#000';x.fillRect(50,0,28,h)});
+ a.room(12,12,6,TM(wt),TM(ft),TM(ct),3);ambi(a,5,5,['a_creak','a_whisper','a_thud']);
+ const brass=LM(0xa88a40,0x100c04),tube=LM(0x2a2e3a);
+ const scope=new THREE.Group();scope.add(cy(.22,3.2,tube,0,0,0));scope.add(cy(.26,.3,brass,0,1.5,0));scope.add(cy(.22,.1,brass,0,-1.6,0));scope.children[0].position.y=0;scope.position.set(-2,1.6,-3);scope.rotation.set(PI/2.8,0,0.5);a.g.add(scope);a.col(-2,-3,1,1);
+ const lens=sp(.06,BM(0x80c0ff,.7),0,0,0);a.relic('Star Map',(()=>{const m=bx(.3,.01,.4,LM(0xe8e0c0));return m})(),3,.02,-4,'lens');
+ const cap=cy(.05,.08,brass,0,0,0);a.relic('Lens Cap',cap,-4,1.1,4,'lens');
+ const comp=new THREE.Group();comp.add(cy(.08,.02,brass,0,0,0));comp.add(sp(.02,LM(0xcc2020),0,.03,0));a.relic('Brass Compass',comp,4,.85,4,'lens');
+ a.light(0,0,4,0,0x8098ff,.5,10,0);
+ a.on('lens',()=>{snd('bell',null,'[Something looks back through the lens]');startle(.6);jump(a,'entity',{from:3.5,to:1.6,p:1.3,snd:'growl',cap:'[It has been watching the sky for you]'})});
+ a.trig(0,-1,1.8,'lens');
+ a.on('finale',()=>{blackout(2.2,()=>{});after(2.4,()=>jump(a,'entity',{from:3,p:1.6,snd:'scream'}))});
+}});
+LV.push({n:'The Clock Tower Stairs',sub:'Every step is a second',obj:'Find three clock parts',bg:0x030303,fog:.1,amb:.3,ambC:0x302820,drone:40,b(a){
+ const wt=T(256,256,(x,w,h)=>{x.fillStyle='#5a4a3a';x.fillRect(0,0,w,h);x.strokeStyle='#2a1e14';for(let j=0;j<8;j++){x.beginPath();x.moveTo(0,j*32);x.lineTo(w,j*32);x.stroke()}grain(x,w,h,500,['#000','#7a6a5a'],2,.5);stain(x,w,h,6,'0,0,0',50,.5)});
+ const ft=T(256,256,(x,w,h)=>{x.fillStyle='#6a5a48';x.fillRect(0,0,w,h);grain(x,w,h,600,['#2a1e14','#8a7a64'],3,.6)});
+ const ct=T(128,128,(x,w,h)=>{x.fillStyle='#1a140e';x.fillRect(0,0,w,h)});
+ a.room(12,12,7,TM(wt),TM(ft),TM(ct),3);ambi(a,5,5,['a_creak','a_drip','a_thud']);
+ const stone=LM(0x6a5a48,0x080604),iron=LM(0x3a3a3a);
+ for(let i=0;i<12;i++){const an=i*0.55,r=2.6,x=Math.cos(an)*r,z=Math.sin(an)*r;a.box(x,z,1.4,1.1,.25,stone,{y:0,col:true});a.g.children[a.g.children.length-1].position.set(x,i*.42+.12,z)}
+ const cen=cy(.35,7,iron,0,0,0);a.g.add(cen);
+ const gears=[];for(let i=0;i<3;i++){const gg=new THREE.Group();gg.add(new THREE.Mesh(new THREE.TorusGeometry(.6+i*.25,.04,6,20),iron));for(let k=0;k<12;k++){const t=bx(.08,.08,.08,iron,Math.cos(k/12*PI*2)*(.6+i*.25),0,Math.sin(k/12*PI*2)*(.6+i*.25));gg.add(t)}gg.position.set(-4+i*0.5,4+i*.3,-4);a.g.add(gg);gears.push(gg)}
+ a.tick((dt,t)=>{gears.forEach((g,i)=>{g.rotation.z+=dt*(.4+i*.2)*(i%2?-1:1)})});
+ const pend=new THREE.Group();pend.add(cy(.01,2.2,iron,0,0,0));pend.add(sp(.12,LM(0xc8a040),0,-2.2,0));pend.position.set(4,6.2,-4);a.g.add(pend);
+ a.tick((dt,t)=>{pend.rotation.z=Math.sin(t*1.4)*.3});
+ const pn=new THREE.Group();pn.add(sp(.12,LM(0xc8a040),0,0,0));a.relic('Pendulum Bob',pn,4,1.05,-4.2,'tick');
+ const hand=bx(.04,.5,.02,LM(0xc8a040),0,0,0);a.relic('Clock Hand',hand,-2,.85,3,'tick');
+ const wind=new THREE.Group();wind.add(cy(.03,.3,LM(0xa88a40),0,0,0));wind.add(bx(.12,.04,.04,LM(0xa88a40),0,.3,0));a.relic('Key Winder',wind,0,.8,-5,'tick');
+ a.on('tick',()=>{snd('bell',null,'[Somewhere above, the clock strikes]');flick(1);startle(.4)});
+ a.trig(0,0,1.6,'tick');
+ a.on('finale',()=>{blackout(2,()=>{});after(2.2,()=>jump(a,'knight',{from:3.5,p:1.5,snd:'stinger'}))});
+}});
+LV.push({n:'The Wine Cellar',sub:'Vintage of the dead',obj:'Find three bottles',bg:0x040202,fog:.1,amb:.25,ambC:0x402010,drone:36,b(a){
+ const wt=T(256,256,(x,w,h)=>{x.fillStyle='#4a3020';x.fillRect(0,0,w,h);for(let i=0;i<h;i+=28){x.fillStyle='rgba(0,0,0,.4)';x.fillRect(0,i,w,2)}grain(x,w,h,500,['#000','#6a4a30'],3,.5);stain(x,w,h,10,'0,0,0',50,.5)});
+ const ft=T(256,256,(x,w,h)=>{x.fillStyle='#2a1e14';x.fillRect(0,0,w,h);grain(x,w,h,700,['#000','#4a3a2a'],3,.6);stain(x,w,h,6,'60,20,20',40,.4)});
+ const ct=T(128,128,(x,w,h)=>{x.fillStyle='#1a1008';x.fillRect(0,0,w,h);for(let i=0;i<128;i+=20){x.fillStyle='#2a1a10';x.fillRect(i,0,2,128)}});
+ a.room(12,14,2.6,TM(wt),TM(ft),TM(ct),3);ambi(a,5,6,['a_drip','a_whisper','a_creak']);
+ const oak=LM(0x6a4420),iron=LM(0x2a2a2a);
+ for(const [x,z] of [[-4.5,-4],[-4.5,0],[4.5,-4],[4.5,0]]){a.cyl(x,z,.6,1.2,oak,{rb:undefined});const hoop=new THREE.Mesh(new THREE.TorusGeometry(.6,.03,6,16),iron);hoop.rotation.x=PI/2;hoop.position.set(x,.5,z);a.g.add(hoop)}
+ for(let i=0;i<3;i++){a.box(-1.5+i*1.5,4,1,.4,1.8,LM(0x3a2414));for(let r=0;r<2;r++)for(let c=0;c<3;c++){const b=cy(.035,.25,BM(0x203a20,.85),-1.5+i*1.5-.3+c*.3,.25+r*.5,4.25);a.g.add(b)}}
+ const bottle=cy(.04,.25,BM(0x203a20,.8),0,0,0);a.relic('Dusty Bottle',bottle,-4.5,1.2,-4,'bottles','the label has your name on it');
+ const cork=cy(.03,.06,LM(0xc0a070),0,0,0);a.relic('Cork',cork,4.5,.9,-4,'bottles');
+ const lbl=bx(.14,.01,.1,LM(0xe8e0c8));a.relic('Wine Label',lbl,0,.85,4,'bottles');
+ a.light(0,0,2.2,0,0xffb060,.8,8,.4);
+ a.on('bottles',()=>{snd('glass',null,'[A bottle rolls out of the rack]');startle(.4);jump(a,'monk',{from:3,to:1.3,p:1,snd:'stinger',cap:'[Someone is drinking in the dark]'})});
+ a.trig(0,0,1.6,'bottles');
+ a.on('finale',()=>{blackout(2,()=>{});after(2.2,()=>jump(a,'monk',{from:3,p:1.4,snd:'scream'}))});
+}});
+LV.push({n:'The Taxidermy Gallery',sub:'Nothing here has blinked for years',obj:'Find three glass things',bg:0x030204,fog:.08,amb:.4,ambC:0x3a3020,drone:50,b(a){
+ const wt=T(256,256,(x,w,h)=>{x.fillStyle='#3a2a1e';x.fillRect(0,0,w,h);x.strokeStyle='#5a4228';x.lineWidth=2;for(let i=0;i<w;i+=48){x.beginPath();x.moveTo(i,0);x.lineTo(i,h);x.stroke()}grain(x,w,h,400,['#000','#5a4a3a'],2,.5)});
+ const ft=T(256,256,(x,w,h)=>{x.fillStyle='#4a2e1a';x.fillRect(0,0,w,h);grain(x,w,h,500,['#2a1a0a','#6a4a2a'],3,.6)});
+ const ct=T(128,128,(x,w,h)=>{x.fillStyle='#120c08';x.fillRect(0,0,w,h)});
+ a.room(14,14,4.5,TM(wt),TM(ft),TM(ct),3);ambi(a,6,6,['a_creak','a_whisper','a_thud']);
+ const fur=LM(0x7a5a3a),glassM=BM(0xc8e0ff,.25),wood=LM(0x2a1a0a);
+ const deer=new THREE.Group();deer.add(sp(.4,fur,0,1.1,0,1.5,.8,.9));deer.add(sp(.18,fur,.6,1.45,0,.9,.9,.9));deer.add(cy(.06,.9,fur,.05,0,.05,.04));deer.add(cy(.06,.9,fur,-.05,0,-.05,.04));
+ for(const [x,z] of [[.3,.2],[-.3,.2],[.3,-.2],[-.3,-.2]])deer.add(cy(.045,.85,fur,x,0,z));
+ deer.add(sp(.04,LM(0x111),.78,1.55,.12,1,1,1));deer.add(sp(.04,LM(0x111),.78,1.55,-.12,1,1,1));deer.position.set(-3,.3,-3);a.g.add(deer);
+ a.cyl(-3,-3,.8,.3,wood);
+ const bird=new THREE.Group();bird.add(sp(.12,LM(0x3a3a4a),0,.12,0,1.3,.9,1.1));bird.add(sp(.06,LM(0x3a3a4a),0,.25,.08));bird.position.set(3,1.1,-3);a.g.add(bird);
+ a.cyl(3,-3,.35,.6,wood);
+ const eye=sp(.035,glassM,0,0,0);a.relic('Glass Eye',eye,-3.3,1.6,-2.8,'blink','it turns toward you');
+ const tag=bx(.08,.01,.05,LM(0xc8a040),0,0,0);a.relic('Antler Tag',tag,0,.95,3,'blink');
+ const feather=pl(.05,.2,LM(0x304050));feather.rotation.x=-PI/2;a.relic('Feather',feather,3,.9,-2.8,'blink');
+ a.on('blink',()=>{snd('creak',null,'[The deer blinks]');startle(.5);flick(.7);jump(a,'crow',{from:2.5,to:1.2,p:1,snd:'scream',cap:'[Something flaps in the glass]'})});
+ a.trig(-1,1,1.8,'blink');
+ a.on('finale',()=>{blackout(2,()=>{});after(2.2,()=>jump(a,'crow',{from:2.5,p:1.4,snd:'scream'}))});
+}});
+LV.push({n:'The Toy Shop',sub:'Everything winds itself up',obj:'Find three toy parts',bg:0x0a0610,fog:.09,amb:.5,ambC:0x604060,drone:60,b(a){
+ const wt=T(256,256,(x,w,h)=>{x.fillStyle='#e8d0e0';x.fillRect(0,0,w,h);for(let i=0;i<w;i+=32){x.fillStyle=(i/32)%2?'#c8a0c8':'#f0e0f0';x.fillRect(i,0,32,h)}grain(x,w,h,300,['#8a6a8a','#fff'],2,.4)});
+ const ft=T(256,256,(x,w,h)=>{x.fillStyle='#8a5a40';x.fillRect(0,0,w,h);for(let i=0;i<w;i+=32){x.fillStyle='rgba(0,0,0,.3)';x.fillRect(i,0,2,h)}grain(x,w,h,400,['#000','#a07050'],2,.5)});
+ const ct=T(128,128,(x,w,h)=>{x.fillStyle='#4a3a5a';x.fillRect(0,0,w,h);for(let i=0;i<w;i+=16){x.fillStyle='rgba(255,220,120,.6)';x.fillRect(i+4,4,2,2)}});
+ a.room(14,12,4,TM(wt),TM(ft),TM(ct),3);ambi(a,6,5,['a_creak','a_whisper','a_thud']);
+ const cols=[0xd83030,0x3050d0,0xe0c020,0x30a040,0xa040c0];
+ for(const [x,z] of [[-6,-5],[-2.5,-5],[1,-5],[4.5,-5]]){a.box(x,z,2.6,.6,2.2,LM(0x6a4a2a));for(let r=0;r<3;r++)for(let c=0;c<3;c++){const b=bx(.45,.4,.4,LM(cols[(r+c)%5]),x-.8+c*.8,.3+r*.7,-5+.1);a.g.add(b)}}
+ const horse=new THREE.Group();horse.add(bx(.7,.2,.25,LM(0xc87a3a),0,.6,0));horse.add(bx(.22,.3,.2,LM(0xc87a3a),.45,.85,0));horse.add(cy(.05,.6,LM(0x6a4a2a),-.3,0,0,.06));horse.add(cy(.05,.4,LM(0x6a4a2a),.2,0.2,0,.05));horse.add(cy(.04,.1,LM(0x111),.5,1.08,0));horse.position.set(-3,0,2);a.g.add(horse);a.col(-3,2,1.2,.5);
+ const rock=new THREE.Group();rock.add(cy(.04,.2,LM(0x9a9a9a),0,0,0));a.g.add(rock);rock.position.set(-3,.6,2);
+ const sold=new THREE.Group();sold.add(cy(.04,.12,LM(0xc8a040),0,0,0));sold.add(sp(.035,LM(0xc8a040),0,.14,0));a.relic('Tin Soldier',sold,-4,.9,3,'jack');
+ const spr=new THREE.Mesh(new THREE.TorusGeometry(.05,.01,6,12),LM(0xb0b0b8));spr.rotation.x=PI/2;a.relic('Coil Spring',spr,2,.9,3,'jack');
+ const marb=sp(.07,BM(0x3080ff,.9),0,0,0);a.relic('Glass Marble',marb,4,.9,4,'jack');
+ const box=new THREE.Group();box.add(bx(.4,.4,.4,LM(0xd04040),0,0,0));a.g.add(box);box.position.set(5,0,-1);a.col(5,-1,.6,.6);
+ a.on('jack',()=>{snd('bell',null,'[A jack-in-the-box begins to play]');flick(.8);after(1.5,()=>{snd('laugh',null,'[A toy laughs]');jump(a,'clown',{from:2.5,to:1.2,p:1.2,snd:'scream',cap:'[The clown was in the box]'})})});
+ a.trig(0,0,1.8,'jack');
+ a.on('finale',()=>{blackout(2,()=>{});after(2.2,()=>jump(a,'clown',{from:3,p:1.5,snd:'scream'}))});
+}});
+LV.push({n:'The Radio Room',sub:'Between the stations, someone is talking',obj:'Find three signal parts',bg:0x020405,fog:.1,amb:.35,ambC:0x203030,drone:47,b(a){
+ const wt=T(256,256,(x,w,h)=>{x.fillStyle='#3a4a48';x.fillRect(0,0,w,h);for(let i=0;i<h;i+=32){x.fillStyle='rgba(120,200,180,.12)';x.fillRect(0,i,w,8)}grain(x,w,h,500,['#000','#6a8a84'],2,.5);stain(x,w,h,6,'0,0,0',50,.5)});
+ const ft=T(256,256,(x,w,h)=>{x.fillStyle='#1e2624';x.fillRect(0,0,w,h);grain(x,w,h,700,['#000','#3a4a44'],2,.5)});
+ const ct=T(128,128,(x,w,h)=>{x.fillStyle='#101818';x.fillRect(0,0,w,h)});
+ a.room(12,12,3.4,TM(wt),TM(ft),TM(ct),3);ambi(a,5,5,['a_whisper','a_creak','a_thud']);
+ const bake=LM(0x3a3a34),dial=LM(0xe8c060,0x403010),glassG=BM(0xffb040,.6);
+ const con=bx(3.6,1,1,bake,0,0,-4.6);a.g.add(con);a.col(0,-4.6,3.6,1);
+ for(let i=0;i<5;i++){a.g.add(cy(.12,.05,dial,-1.4+i*.7,1.05,-4.6+.5).rotateX(PI/2));const lamp=sp(.04,glassG,-1.4+i*.7,1.2,-4.1);a.g.add(lamp)}
+ const ant=cy(.02,3,LM(0x888890),4.8,0,-2.5);a.g.add(ant);
+ const tube=cy(.05,.5,BM(0xffb040,.4),0,0,0);a.relic('Vacuum Tube',tube,-4.5,.9,2,'signal');
+ const hp=new THREE.Mesh(new THREE.TorusGeometry(.12,.02,6,14),LM(0x222));hp.rotation.x=PI/2;a.relic('Headphones',hp,4,.95,3,'signal');
+ const mic=sp(.06,LM(0x555560),0,0,0);a.relic('Microphone',mic,0,.95,3.5,'signal','a voice is already speaking into it');
+ a.light(0,0,2.4,-2,0x80ffd8,.6,8,.5);
+ a.on('signal',()=>{snd('zap',null,'[Static crackles, then a voice says your name]');flick(1.4);startle(.5);after(1.6,()=>jump(a,'diner',{from:2.5,to:1.3,p:1.1,snd:'whisper',cap:'[Someone is sitting in front of the dials]'}))});
+ a.trig(0,0,1.8,'signal');
+ a.on('finale',()=>{blackout(2,()=>{});after(2.2,()=>jump(a,'diner',{from:2.5,p:1.4,snd:'scream'}))});
+}});
+LV.push({n:'The Indoor Pool',sub:'The water is not still',obj:'Find three pool things',bg:0x021018,fog:.1,amb:.4,ambC:0x206070,drone:52,b(a){
+ const wt=T(256,256,(x,w,h)=>{x.fillStyle='#8ac8d8';x.fillRect(0,0,w,h);for(let yy=0;yy<h;yy+=32)for(let xx=0;xx<w;xx+=32){x.strokeStyle='#4a8898';x.strokeRect(xx,yy,32,32)}stain(x,w,h,6,'0,40,60',50,.4);grain(x,w,h,300,['#2a6a7a','#cfeef4'],2,.4)});
+ const ft=T(256,256,(x,w,h)=>{x.fillStyle='#5a9aa8';x.fillRect(0,0,w,h);for(let i=0;i<8;i++)for(let j=0;j<8;j++){x.strokeStyle='#2a5a68';x.strokeRect(i*32,j*32,32,32)}});
+ const ct=T(128,128,(x,w,h)=>{x.fillStyle='#24363c';x.fillRect(0,0,w,h)});
+ a.room(16,14,4,TM(wt),TM(ft),TM(ct),3);ambi(a,7,6,['a_drip','a_whisper','a_creak']);
+ const water=new THREE.Mesh(new THREE.PlaneGeometry(1,1),BM(0x1a5a72,.55));water.scale.set(9,7,1);water.rotation.x=-PI/2;water.position.set(-2,.06,-1);a.g.add(water);
+ const pool=bx(9,.05,7,LM(0x2a6a80),-2,0,-1);a.g.add(pool);
+ const board=bx(.5,.08,2.4,LM(0xe8e0d0),5.5,.9,-4);a.g.add(board);a.col(5.5,-4,.6,2.4);
+ const ring=new THREE.Mesh(new THREE.TorusGeometry(.22,.06,8,16),LM(0xe03030,0x300000));ring.rotation.x=PI/2;a.relic('Swim Ring',ring,6,.6,3,'splash');
+ const gog=new THREE.Group();gog.add(new THREE.Mesh(new THREE.TorusGeometry(.05,.012,6,12),LM(0x222)));gog.add(sp(.03,BM(0x80e0ff,.5),0,0,0));a.relic('Goggles',gog,-6,.9,4,'splash');
+ const tok=cy(.04,.02,LM(0xf0c040),0,0,0);a.relic('Pool Token',tok,-5,.9,-4.5,'splash');
+ a.on('splash',()=>{snd('wet',null,'[Something surfaces in the pool]');startle(.6);jump(a,'drowned',{from:2,to:1.4,p:1.2,snd:'scream',cap:'[The water is not still]'})});
+ a.trig(-2,-1,2,'splash');
+ a.on('finale',()=>{blackout(2,()=>{});after(2.2,()=>jump(a,'drowned',{from:2.5,p:1.4,snd:'scream'}))});
+}});
+LV.push({n:'The Mirror Maze',sub:'Your reflection is a second behind',obj:'Find three silver things',bg:0x060608,fog:.07,amb:.4,ambC:0x5060a0,drone:64,b(a){
+ const wt=T(256,256,(x,w,h)=>{const g=x.createLinearGradient(0,0,w,h);g.addColorStop(0,'#c8d0e0');g.addColorStop(.5,'#8090a8');g.addColorStop(1,'#d8e0f0');x.fillStyle=g;x.fillRect(0,0,w,h);for(let i=0;i<12;i++){x.strokeStyle='rgba(255,255,255,.25)';x.beginPath();x.moveTo(R()*w,0);x.lineTo(R()*w,h);x.stroke()}});
+ const ft=T(256,256,(x,w,h)=>{x.fillStyle='#2a2e3a';x.fillRect(0,0,w,h);grain(x,w,h,300,['#000','#4a5060'],2,.4)});
+ const ct=T(128,128,(x,w,h)=>{x.fillStyle='#303644';x.fillRect(0,0,w,h)});
+ a.room(12,12,3.6,TM(wt),TM(ft),TM(ct),3);ambi(a,5,5,['a_creak','a_whisper','a_thud']);
+ const mirr=TM(wt,0xbcd0e8);
+ for(const [x,z,w,d] of [[-2,-2,.2,4],[2,1,.2,5],[-4,3,4,.2],[1,-4.5,3,.2]]){a.box(x,z,w,d,3.2,mirr)}
+ for(let i=0;i<4;i++){const f=pl(1.2,1.6,BM(0xe0eaff,.2),-4+i*2.5,1.4,-5.9);f.userData.pulse=i;a.g.add(f)}
+ const lock=new THREE.Group();lock.add(sp(.06,LM(0xd8dce8,0x202838),0,0,0));lock.add(cy(.01,.1,LM(0xd8dce8),0,-.1,0));a.relic('Silver Locket',lock,-5,1.1,-5,'refl');
+ const lip=cy(.04,.12,LM(0xc0c0d0,0x101018),0,0,0);a.relic('Lipstick Case',lip,5,.9,-3,'refl');
+ const comp2=cy(.06,.02,LM(0xd8dce8,0x202838),0,0,0);a.relic('Compact Mirror',comp2,0,.9,3,'refl');
+ a.light(0,0,3,0,0xd0e0ff,.9,12,.1);
+ a.on('refl',()=>{snd('whisper',null,'[Your reflection is looking the other way]');flick(.9);startle(.5);jump(a,'monk',{from:2.6,to:1.5,p:1,snd:'stinger',cap:'[Someone stands behind your reflection]'})});
+ a.trig(0,0,1.8,'refl');
+ a.on('finale',()=>{blackout(2,()=>{});after(2.2,()=>jump(a,'monk',{from:3,p:1.4,snd:'scream'}))});
+}});
 function start(fresh){if(fresh){SAVE={done:[],best:{},cur:0};saveP()}hideAll();startPlay(()=>enterHall(-1))}
 $('bCont').onclick=()=>start(false);$('bNew').onclick=()=>{if(nDone()===0||confirm('Erase progress and start over?'))start(true)};
 $('bSel').onclick=()=>{buildSelect();show('sSel')};$('bSelB').onclick=()=>show('sTitle');$('bSet').onclick=()=>{buildSettings();G.from='sTitle';show('sSet')};
