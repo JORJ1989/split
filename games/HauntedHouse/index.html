@@ -49,7 +49,7 @@ button[disabled]{opacity:.4;pointer-events:none}
 <div class="scr on" id="sTitle"><div class="pn">
 <h1>HAUNTED <i>HOUSE</i> X</h1><p class="sub">Fifteen rooms. One hallway. Nothing is where it should be.</p>
 <div class="warn">Content notice: sudden jump scares, loud sounds, flashing light, darkness and unsettling creatures. Open Settings to soften or turn off flashing, loud stingers and shaking before you start.</div>
-<button id="bCont">Begin</button><button id="bNew">New game</button><button id="bSel">Choose a room</button><button id="bSet">Settings</button><button id="bHelp">Controls</button>
+<button id="bCont">Begin</button><button id="bNew">New game</button><button id="bSel">Choose a room</button><button id="bKeys">All keys: On</button><button id="bSet">Settings</button><button id="bHelp">Controls</button>
 <a class="btn" href="../index.html">Back to Sunday Driver</a>
 <p class="hint" id="tHint">Best in a dark room with headphones. VR: use a WebXR headset browser and press Enter VR.</p></div></div>
 <div class="scr" id="sSel"><div class="pn"><h2>Choose a room</h2><div id="lvList"></div><button id="bSelB">Back</button></div></div>
@@ -63,17 +63,20 @@ button[disabled]{opacity:.4;pointer-events:none}
 <div class="row"><label>Pause</label><span>Esc / Start</span></div>
 <div class="row"><label>VR</label><span>Left stick move, right stick turn, trigger use, grip flashlight</span></div>
 <p class="hint">In every room, find three relics to unlock the door you came in by, then walk the hallway to the next.</p><button id="bHelpB">Back</button></div></div>
-<div class="scr" id="sPause"><div class="pn"><h2>Paused</h2><button id="bRes">Resume</button><button id="bHall">Return to hallway</button><button id="bPset">Settings</button><button id="bQuit">Quit to title</button></div></div>
+<div class="scr" id="sPause"><div class="pn"><h2>Paused</h2><button id="bRes">Resume</button><button id="bHall">Return to hallway</button><button id="bKeysP">All keys: On</button><button id="bPset">Settings</button><button id="bQuit">Quit to title</button></div></div>
 <div class="scr" id="sWin"><div class="pn"><h1>YOU <i>ESCAPED</i></h1><p class="sub" id="winTxt"></p><button id="bWinB">Back to title</button></div></div>
 <button id="vrb">Enter VR</button>
 <script src="../vendor/three.min.js"></script>
 <script>
 'use strict';
 const $=id=>document.getElementById(id),R=Math.random,PI=Math.PI,clamp=(v,a,b)=>Math.max(a,Math.min(b,v)),lerp=(a,b,t)=>a+(b-a)*t,rr=(a,b)=>a+R()*(b-a),pick=a=>a[(R()*a.length)|0];
-const DEF={inten:1,calm:false,caps:true,snap:true,snapDeg:30,speed:1,sens:1,vol:.8,light:true,vig:true,fov:72,unlock:false,bright:1,bob:true};
+const DEF={inten:1,calm:false,caps:true,snap:true,snapDeg:30,speed:1,sens:1,vol:.8,light:true,vig:true,fov:72,unlock:true,bright:1,bob:true};
 let SET=Object.assign({},DEF);try{Object.assign(SET,JSON.parse(localStorage.getItem('hx-settings')||'{}'))}catch(e){}
 let SAVE={done:[],best:{},cur:0};try{Object.assign(SAVE,JSON.parse(localStorage.getItem('hx-progress')||'{}'))}catch(e){}
 const saveS=()=>{try{localStorage.setItem('hx-settings',JSON.stringify(SET))}catch(e){}},saveP=()=>{try{localStorage.setItem('hx-progress',JSON.stringify(SAVE))}catch(e){}};
+if(!SET.keysV2){SET.unlock=true;SET.keysV2=true;saveS()}
+const keysLabel=()=>{const t='All keys: '+(SET.unlock?'On':'Off');$('bKeys').textContent=t;$('bKeysP').textContent=t};
+const tglKeys=()=>{SET.unlock=!SET.unlock;saveS();keysLabel();if(HALL.refresh)HALL.refresh();snd('click')};
 const K=()=>[.45,1,1.5][SET.inten];
 const nDone=()=>{let n=0;for(let i=0;i<15;i++)if(SAVE.done[i])n++;return n};
 const unlocked=i=>SET.unlock||i===0||!!SAVE.done[i-1];
@@ -323,7 +326,7 @@ function showWin(){const s=G.stats;$('winTxt').textContent='All fifteen rooms cl
 const SCR=['sTitle','sSel','sSet','sHelp','sPause','sWin'];
 function show(id){for(const s of SCR)$(s).classList.toggle('on',s===id);if(id)$(id).classList.add('on')}
 function hideAll(){for(const s of SCR)$(s).classList.remove('on')}
-const SPEC=[['inten','Scare intensity','sel',[['0','Mild'],['1','Normal'],['2','Extreme']]],['calm','Reduce flashing (calm mode)','bool'],['caps','Sound captions','bool'],['vig','Comfort vignette','bool'],['light','Flashlight on','bool'],['bright','Brightness','range',.6,2,.05],['fov','Field of view','range',55,100,1],['speed','Move speed','range',.5,1.6,.05],['sens','Look sensitivity','range',.3,2.5,.05],['vol','Volume','range',0,1,.05],['bob','Head bob','bool'],['snap','VR snap turn','bool'],['snapDeg','Snap turn angle','sel',[['15','15°'],['30','30°'],['45','45°'],['60','60°']]],['unlock','Unlock all rooms','bool']];
+const SPEC=[['inten','Scare intensity','sel',[['0','Mild'],['1','Normal'],['2','Extreme']]],['calm','Reduce flashing (calm mode)','bool'],['caps','Sound captions','bool'],['vig','Comfort vignette','bool'],['light','Flashlight on','bool'],['bright','Brightness','range',.6,2,.05],['fov','Field of view','range',55,100,1],['speed','Move speed','range',.5,1.6,.05],['sens','Look sensitivity','range',.3,2.5,.05],['vol','Volume','range',0,1,.05],['bob','Head bob','bool'],['snap','VR snap turn','bool'],['snapDeg','Snap turn angle','sel',[['15','15°'],['30','30°'],['45','45°'],['60','60°']]],['unlock','All keys (unlock every room)','bool']];
 function buildSettings(){const l=$('setList');l.innerHTML='';for(const [k,lab,t,o,mn,mx,st] of SPEC){const r=document.createElement('div');r.className='row';const L=document.createElement('label');L.textContent=lab;r.appendChild(L);let e;
   if(t==='bool'){e=document.createElement('input');e.type='checkbox';e.checked=!!SET[k];e.onchange=()=>{SET[k]=e.checked;applySet();saveS()}}
   else if(t==='sel'){e=document.createElement('select');for(const [v,n] of o){const op=document.createElement('option');op.value=v;op.textContent=n;e.appendChild(op)}e.value=String(SET[k]);e.onchange=()=>{SET[k]=+e.value;applySet();saveS()}}
@@ -986,6 +989,7 @@ function start(fresh){if(fresh){SAVE={done:[],best:{},cur:0};saveP()}hideAll();s
 $('bCont').onclick=()=>start(false);$('bNew').onclick=()=>{if(nDone()===0||confirm('Erase progress and start over?'))start(true)};
 $('bSel').onclick=()=>{buildSelect();show('sSel')};$('bSelB').onclick=()=>show('sTitle');$('bSet').onclick=()=>{buildSettings();G.from='sTitle';show('sSet')};
 $('bSetB').onclick=()=>show(G.from||'sTitle');$('bHelp').onclick=()=>show('sHelp');$('bHelpB').onclick=()=>show('sTitle');
+keysLabel();$('bKeys').onclick=tglKeys;$('bKeysP').onclick=tglKeys;
 $('bRes').onclick=()=>togglePause();$('bPset').onclick=()=>{buildSettings();G.from='sPause';show('sSet')};$('bHall').onclick=()=>{hideAll();G.paused=false;if(G.mode==='level'&&G.area){G.area.open=true;SAVE.cur=G.cur;enterHall(G.cur)}};
 $('bQuit').onclick=()=>{G.paused=true;G.mode='title';$('hud').style.display='none';AU.stopDrone();show('sTitle');try{document.exitPointerLock()}catch(e){}};
 $('bWinB').onclick=()=>{G.mode='title';$('hud').style.display='none';show('sTitle')};
