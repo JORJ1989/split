@@ -289,7 +289,7 @@ function enterHall(from){G.busy=true;fadeTo(1,.5,()=>{const prev=G.area;if(prev&
 /* ---------- object polish applied to every level: contact shadows and per-object colour variation ---------- */
 const SHADT=T(64,64,(x,w,h)=>{const g=x.createRadialGradient(32,32,0,32,32,32);g.addColorStop(0,'rgba(0,0,0,.6)');g.addColorStop(.6,'rgba(0,0,0,.25)');g.addColorStop(1,'rgba(0,0,0,0)');x.fillStyle=g;x.fillRect(0,0,w,h)});
 const SHADM=new THREE.MeshBasicMaterial({map:SHADT,transparent:true,depthWrite:false});
-const POL={objects:0,shadow:0,tint:0,dust:0,grime:0,web:0,debris:0};
+const POL={objects:0,shadow:0,tint:0,dust:0,grime:0,web:0,debris:0,chips:0,scuffs:0,topdust:0};
 function polish(a){
  for(const m of [...a.g.children]){
   if(!m.isMesh&&!m.isGroup)continue;if(m.userData.int||m.userData.polished)continue;
@@ -299,10 +299,13 @@ function polish(a){
   if(bb.min.y<.35&&Math.max(sz.x,sz.z)>.05){          /* grounded object: soft contact shadow */
    const s=Math.max(sz.x,sz.z)*1.5+.15,sh=pl(s,s,SHADM);sh.rotation.x=-PI/2;sh.position.set(c.x,.012,c.z);a.g.add(sh);POL.shadow++;
    if(sz.x<2&&sz.z<2){for(const [dx,dz] of [[sz.x*.6,sz.z*.6],[-sz.x*.6,-sz.z*.6]]){if(R()<.7){const d=bx(.06,.03,.06,LM(0x3a3228),c.x+dx,0,c.z+dz);a.g.add(d);POL.debris++}}}
+   if(m.geometry===UB&&sz.x>.3&&sz.y>.3){const ch=bx(.07,.07,.02,LM(0x2a2018),bb.max.x-.02,bb.max.y-.02,bb.max.z+.005);a.g.add(ch);POL.chips++}
+   if(sz.x>.2&&sz.z>.2&&R()<.6){const sc=pl(rr(.15,.35),rr(.08,.2),SHADM);sc.rotation.x=-PI/2;sc.rotation.z=rr(0,PI);sc.position.set(c.x+rr(-sz.x,sz.x)*1.2,.008,c.z+rr(-sz.z,sz.z)*1.2);a.g.add(sc);POL.scuffs++}
    if(sz.y>1.2&&sz.x<3&&sz.z<3){const gr=pl(.14,sz.y*.55,BM(0x1a1208,.35));gr.position.set(c.x+rr(-sz.x*.3,sz.x*.3),bb.min.y+sz.y*.3,bb.max.z+.006);a.g.add(gr);POL.grime++}
    if(sz.y>1.4&&sz.x<3&&sz.z<3){const w=pl(.7,.7,COBM);w.position.set(bb.max.x-.3,bb.max.y-.35,bb.max.z+.01);a.g.add(w);POL.web++}}
   if(m.isMesh&&m.material&&m.material.isMeshLambertMaterial&&!(m.material.emissive&&m.material.emissive.getHex())){ /* per-object colour variation */
    m.material=m.material.clone();m.material.color.multiplyScalar(rr(.88,1.12));POL.tint++}
+  if(m.isMesh&&m.geometry===UC&&bb.max.y>.3&&sz.x<2.5&&sz.z<2.5){const td=pl(sz.x*.9,sz.z*.9,BM(0x9a9080,.2));td.rotation.x=-PI/2;td.position.set(c.x,bb.max.y+.004,c.z);a.g.add(td);POL.topdust++}
   if(m.isMesh&&m.geometry===UB&&bb.max.y>.3&&sz.x<3&&sz.z<3&&!m.rotation.y){ /* dust settled on flat box tops */
    const d=pl(sz.x*.96,sz.z*.96,BM(0x9a9080,.22));d.rotation.x=-PI/2;d.position.set(c.x,bb.max.y+.004,c.z);a.g.add(d);POL.dust++}
   m.userData.polished=true;POL.objects++;
