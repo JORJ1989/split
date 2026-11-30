@@ -70,6 +70,8 @@ ORDER.forEach(k => btns[k].classList.toggle('on', S[k]));
 
 // ---------- maze ----------
 let N, MW, map, px, py, pa, gx, gy, level = 1;
+let paintImg = null;
+let figs = [];   // wandering wraiths: { x, y, a, t }
 function hash(a, b) { return Math.abs(Math.sin(a * 127.1 + b * 311.7) * 43758.5453) % 1; }
 
 function makeMaze() {
@@ -98,6 +100,13 @@ function makeMaze() {
   px = 1.5; py = 1.5;
   pa = Math.random() * Math.PI * 2;
   gx = MW - 1.5; gy = MW - 1.5;
+  figs = [];
+  const want = Math.min(2 + level, 6);
+  for (let tries = 0; figs.length < want && tries < 4000; tries++) {
+    const i = 1 + ((Math.random() * (MW - 2)) | 0), j = 1 + ((Math.random() * (MW - 2)) | 0);
+    if (map[j][i] !== 0 || Math.hypot(i + 0.5 - px, j + 0.5 - py) < 6) continue;
+    figs.push({ x: i + 0.5, y: j + 0.5, a: Math.random() * 6.28, t: 0 });
+  }
 }
 
 function wallAt(x, y) {
@@ -167,6 +176,13 @@ function update(dt) {
 
   if (Math.floor(px) === Math.floor(gx) && Math.floor(py) === Math.floor(gy)) nextLevel();
 
+  for (const f of figs) {
+    f.t -= dt;
+    if (f.t <= 0) { f.a = Math.random() * Math.PI * 2; f.t = 1.5 + Math.random() * 2.5; }
+    const nx = f.x + Math.cos(f.a) * 0.7 * dt, ny = f.y + Math.sin(f.a) * 0.7 * dt;
+    if (canStand(nx, ny)) { f.x = nx; f.y = ny; } else f.t = 0;
+  }
+
   if (msgTimer > 0) {
     msgTimer -= dt;
     if (msgTimer <= 0) msgEl.style.opacity = 0;
@@ -185,18 +201,50 @@ function render(dt, t) {
   fr = Math.round(fr); fg = Math.round(fg); fb = Math.round(fb);
   const fd = (S.fog ? 0.3 : 0.13) + (S.smoke ? 0.08 : 0);
 
-  // ceiling and floor
+  // ceiling and floor: painted per pixel (flagstones below, timber above), fogged by distance
   const hueBase = S.trip ? (t * 30) % 360 : 220;
-  const cg = ctx.createLinearGradient(0, 0, 0, h / 2);
-  cg.addColorStop(0, `rgb(${fr * 0.2 | 0},${fg * 0.2 | 0},${fb * 0.25 | 0})`);
-  cg.addColorStop(1, `rgb(${fr * 0.5 | 0},${fg * 0.5 | 0},${fb * 0.5 | 0})`);
-  ctx.fillStyle = cg;
-  ctx.fillRect(0, 0, w, h / 2);
-  const fgr = ctx.createLinearGradient(0, h / 2, 0, h);
-  fgr.addColorStop(0, `rgb(${fr * 0.5 | 0},${fg * 0.5 | 0},${fb * 0.5 | 0})`);
-  fgr.addColorStop(1, `rgb(${fr * 0.05 | 0},${fg * 0.05 | 0},${fb * 0.08 | 0})`);
-  ctx.fillStyle = fgr;
-  ctx.fillRect(0, h / 2, w, h / 2);
+  if (!paintImg || paintImg.width !== w || paintImg.height !== h) paintImg = ctx.createImageData(w, h);
+  {
+    const dat = paintImg.data, dimF = S.dim ? 0.7 : 1;
+    const dXL = dX - plX, dYL = dY - plY, dXR = dX + plX, dYR = dY + plY;
+    const stepFX = (dXR - dXL) / w, stepFY = (dYR - dYL) / w;
+    for (let y = 0; y < h; y++) {
+      const floorRow = y >= h / 2;
+      const p = Math.abs(y - h / 2) + 0.001;
+      const rowDist = (h * 0.5) / p;
+      const fogAmt = 1 - Math.exp(-rowDist * fd);
+      const shade = dimF / (1 + rowDist * 0.12);
+      const fx0 = px + rowDist * dXL, fy0 = py + rowDist * dYL;
+      const sxF = rowDist * stepFX, syF = rowDist * stepFY;
+      for (let x = 0; x < w; x++) {
+        const fx = fx0 + sxF * x, fy = fy0 + syF * x;
+        const cx = Math.floor(fx), cy = Math.floor(fy), u = fx - cx, v = fy - cy;
+        let r, g, bl;
+        const grain = hash(fx * 7.3, fy * 5.1) * 0.25;
+        if (floorRow) {
+          const mortar = u < 0.05 || v < 0.05;
+          const tone = 0.7 + hash(cx, cy) * 0.35;
+          if (mortar) { r = 28; g = 26; bl = 24; }
+          else { r = 84 * tone + grain * 40; g = 76 * tone + grain * 36; bl = 66 * tone + grain * 30; }
+        } else {
+          const beam = u < 0.12 || v < 0.12;
+          const tone = 0.7 + hash(cx * 3, cy * 5) * 0.3;
+          if (beam) { r = 58 * tone; g = 40 * tone; bl = 28 * tone; }
+          else { r = 40 * tone + grain * 20; g = 42 * tone + grain * 20; bl = 52 * tone + grain * 24; }
+        }
+        if (S.trip) {
+          const tr = 0.5 + 0.5 * Math.sin(fx * 0.9 + fy * 0.6 + t * 2);
+          r += tr * 60; g += (1 - tr) * 40; bl += Math.sin(t + fx) * 30 + 30;
+        }
+        r = (r * shade * (1 - fogAmt) + fr * fogAmt) | 0;
+        g = (g * shade * (1 - fogAmt) + fg * fogAmt) | 0;
+        bl = (bl * shade * (1 - fogAmt) + fb * fogAmt) | 0;
+        const o = (y * w + x) * 4;
+        dat[o] = r; dat[o + 1] = g; dat[o + 2] = bl; dat[o + 3] = 255;
+      }
+    }
+    ctx.putImageData(paintImg, 0, 0);
+  }
   if (S.trip) {
     ctx.fillStyle = `hsla(${hueBase},80%,50%,0.12)`;
     ctx.fillRect(0, 0, w, h);
@@ -244,6 +292,39 @@ function render(dt, t) {
     ctx.fillRect(x, top, 1, lineH);
   }
 
+  // wandering wraiths and the exit guide: silhouettes placed in the same projection as the walls
+  const drawFig = (fx, fy, tone, glowC, isGuide) => {
+    const fdx = fx - px, fdy = fy - py, dd = Math.hypot(fdx, fdy);
+    let an = Math.atan2(fdy, fdx) - pa;
+    while (an > Math.PI) an -= Math.PI * 2;
+    while (an < -Math.PI) an += Math.PI * 2;
+    if (Math.abs(an) > 1.1 || dd < 0.3) return;
+    const sx0 = ((Math.tan(an) / plane) + 1) / 2 * w;
+    const col = Math.max(0, Math.min(w - 1, Math.floor(sx0)));
+    if (zBuf[col] <= dd) return;
+    const hp = h / dd * 0.95, base = h / 2 + h * 0.5 / dd, wp = hp * 0.22;
+    const fogA = 1 - Math.exp(-dd * fd);
+    ctx.save();
+    ctx.globalAlpha = 1 - fogA;
+    ctx.fillStyle = tone;
+    ctx.beginPath();
+    ctx.moveTo(sx0 - wp * 1.1, base); ctx.lineTo(sx0 - wp * 0.45, base - hp * 0.6);
+    ctx.lineTo(sx0 + wp * 0.45, base - hp * 0.6); ctx.lineTo(sx0 + wp * 1.1, base); ctx.closePath(); ctx.fill();
+    ctx.beginPath();
+    ctx.moveTo(sx0 - wp * 0.6, base - hp * 0.6); ctx.lineTo(sx0 - wp * 0.45, base - hp * 0.85);
+    ctx.lineTo(sx0 + wp * 0.45, base - hp * 0.85); ctx.lineTo(sx0 + wp * 0.6, base - hp * 0.6); ctx.closePath(); ctx.fill();
+    ctx.beginPath(); ctx.arc(sx0, base - hp * 0.9, wp * 0.45, 0, Math.PI * 2); ctx.fill();
+    ctx.fillStyle = glowC;
+    ctx.beginPath(); ctx.arc(sx0, base - hp * 0.9, wp * 0.18, 0, Math.PI * 2); ctx.fill();
+    if (isGuide) {
+      ctx.fillStyle = 'rgba(255,240,180,0.9)';
+      ctx.beginPath(); ctx.arc(sx0 + wp * 0.9, base - hp * 0.55, wp * 0.16, 0, Math.PI * 2); ctx.fill();
+    }
+    ctx.restore();
+  };
+  const far = figs.map(f => ({ f, d: Math.hypot(f.x - px, f.y - py) })).sort((u, v) => v.d - u.d);
+  for (const { f } of far) drawFig(f.x, f.y, 'rgb(22,26,38)', 'rgba(170,200,255,0.85)', false);
+
   // glowing exit light (sprite)
   const gdx = gx - px, gdy = gy - py;
   const gd = Math.hypot(gdx, gdy);
@@ -264,6 +345,8 @@ function render(dt, t) {
       ctx.fillRect(sxp - rad, h / 2 - rad, rad * 2, rad * 2);
     }
   }
+
+  drawFig(gx, gy, 'rgb(205,222,240)', 'rgba(255,250,220,0.9)', true);
 
   // smoke
   if (S.smoke) {
