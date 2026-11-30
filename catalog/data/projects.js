@@ -455,6 +455,19 @@ window.PROJECTS=[
 "poster": "posters/3dshell12.webp"
 },
 {
+"id": "3dshell13",
+"name": "3dShell13 (First Person)",
+"sub": "",
+"group": "local",
+"cat": "The Collection",
+"local": true,
+"url": "../games/3dshell13/index.html",
+"desc": "First-person sandbox: walk through a jail cell, a house and horror, Christmas and outdoor maps, moving and reading objects.",
+"tech": "Single HTML file, three.js r128 inlined, works offline; WASD, mouse look, Esc menu",
+"accent": "200",
+"poster": "posters/3dshell13.webp"
+},
+{
 "id": "htmlgames",
 "name": "Night Harbor",
 "sub": "",
