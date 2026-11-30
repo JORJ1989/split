@@ -406,7 +406,7 @@ const CR={
  crow(){const g=grp(sp(.06,BK,0,0,0,1,.8,1.6),sp(.04,BK,0,.02,.1),co(.012,.04,LM(0xaa8820),0,0,.14));const w1=bx(.3,.01,.1,BK,.15,0,0),w2=bx(.3,.01,.1,BK,-.15,0,0);g.add(w1);g.add(w2);g.userData.w=[w1,w2];return g},
  balloon(c){const g=grp(sp(.2,BM(c||0xe02020),0,0,0,1,1.2,1),cy(.004,.8,BM(0xdddddd),0,-.95,0));return g}};
 // ---------- the hallway hub ----------
-const LV=[];const NLV=25;
+const LV=[];const NLV=35;
 (()=>{const H=HALL,g=H.g;const Z0=5,Z1=-4-(NLV-1)*3.7-6,LEN=Z0-Z1,ZC=(Z0+Z1)/2,DZ=i=>-4-i*3.7,DS=i=>i%2?1:-1;
  H.doorZ=DZ;H.doorSide=DS;H.W=3.2;H.D=LEN;H.need=0;
  const wallT=T(256,256,(x,w,h)=>{x.fillStyle='#1b2626';x.fillRect(0,0,w,h);for(let i=0;i<w;i+=32){x.fillStyle='rgba(255,255,255,.035)';x.fillRect(i,0,16,h)}
@@ -986,7 +986,7 @@ LV.push({n:'The Black Room',sub:'It has been waiting for you',obj:'Light the thr
 }});
 // ---------- boot ----------
 /* ---------- levels 16-25: ten new locations ---------- */
-LV.push({n:'The Greenhouse',sub:'Everything in here is still growing',obj:'Find three seed things',bg:0x021006,fog:.09,amb:.45,ambC:0x40a060,drone:58,b(a){
+LV.push({n:'The Orangery',sub:'Everything in here is still growing',obj:'Find three seed things',bg:0x021006,fog:.09,amb:.45,ambC:0x40a060,drone:58,b(a){
  const wt=T(256,256,(x,w,h)=>{x.fillStyle='#8ab8a0';x.fillRect(0,0,w,h);x.strokeStyle='#4a6a5a';x.lineWidth=3;for(let i=0;i<=w;i+=32){x.beginPath();x.moveTo(i,0);x.lineTo(i,h);x.stroke()}grain(x,w,h,400,['#2a4a3a','#cfe8d8'],2,.4);stain(x,w,h,8,'20,60,30',40,.5)});
  const ft=T(256,256,(x,w,h)=>{x.fillStyle='#3a2a1a';x.fillRect(0,0,w,h);grain(x,w,h,700,['#2a1a0a','#5a4028'],3,.6)});
  const ct=T(128,128,(x,w,h)=>{x.fillStyle='#b8d8c8';x.fillRect(0,0,w,h);x.strokeStyle='#5a7a6a';for(let i=0;i<=w;i+=32){x.beginPath();x.moveTo(i,0);x.lineTo(i,h);x.stroke();x.beginPath();x.moveTo(0,i);x.lineTo(w,i);x.stroke()}});
@@ -1152,6 +1152,174 @@ LV.push({n:'The Mirror Maze',sub:'Your reflection is a second behind',obj:'Find 
  a.on('refl',()=>{snd('whisper',null,'[Your reflection is looking the other way]');flick(.9);startle(.5);jump(a,'monk',{from:2.6,to:1.5,p:1,snd:'stinger',cap:'[Someone stands behind your reflection]'})});
  a.trig(0,0,1.8,'refl');
  a.on('finale',()=>{blackout(2,()=>{});after(2.2,()=>jump(a,'monk',{from:3,p:1.4,snd:'scream'}))});
+}});
+/* ---------- levels 26-35: ten more locations ---------- */
+LV.push({n:'The Ice House',sub:'Breath freezes before it leaves you',obj:'Find three frozen things',bg:0x030a12,fog:.12,amb:.5,ambC:0x80b0d8,drone:42,b(a){
+ const wt=T(256,256,(x,w,h)=>{x.fillStyle='#b8d8e8';x.fillRect(0,0,w,h);for(let i=0;i<60;i++){x.strokeStyle='rgba(255,255,255,'+R()*.6+')';x.lineWidth=1;x.beginPath();x.moveTo(R()*w,R()*h);x.lineTo(R()*w,R()*h);x.stroke()}grain(x,w,h,300,['#6a90b0','#ffffff'],2,.4)});
+ const ft=T(256,256,(x,w,h)=>{x.fillStyle='#9ac0d8';x.fillRect(0,0,w,h);grain(x,w,h,500,['#5a80a0','#e8f8ff'],2,.5)});
+ const ct=T(128,128,(x,w,h)=>{x.fillStyle='#7aa0c0';x.fillRect(0,0,w,h);grain(x,w,h,200,['#fff','#40608a'],2,.4)});
+ a.room(14,14,4.2,TM(wt),TM(ft),TM(ct),3);ambi(a,6,6,['a_creak','a_drip','a_thud']);
+ const ice=BM(0xcfeeff,.55),ice2=BM(0x9fd8f0,.5);
+ for(const [x,z,s] of [[-5,-4,1],[4.5,-5,1.3],[-4,4,.9],[5,4,1.1]]){const b=bx(1.2*s,1.4*s,1.2*s,s>1?ice:ice2,x,0,z);a.g.add(b);a.col(x,z,1.2*s,1.2*s)}
+ const ring=new THREE.Mesh(new THREE.TorusGeometry(.2,.05,8,16),ice);ring.rotation.x=PI/2;a.relic('Ice Ring',ring,0,1,-4,'crack');
+ const key=cy(.02,.2,LM(0xdff4ff,0x204060),0,0,0);a.relic('Frozen Key',key,-5,1.5,-4.5,'crack','it is cold enough to burn');
+ const cr=bx(.18,.02,.14,ice,0,0,0);a.relic('Thawed Photo',cr,4,.5,2,'crack');
+ a.light(0,0,3,0,0xc0e8ff,.9,12,0);
+ a.on('crack',()=>{snd('bang',null,'[The ice cracks behind you]');startle(.6);shakeObj(a.g,.5,.02);jump(a,'shade',{from:2.6,to:1.4,p:1.2,snd:'whisper',cap:'[Something is standing in the ice]'})});
+ a.trig(0,0,1.8,'crack');
+ a.on('finale',()=>{blackout(2,()=>{});after(2.2,()=>jump(a,'shade',{from:2.6,p:1.4,snd:'scream'}))});
+}});
+LV.push({n:'The Railway Platform',sub:'The last train left without you',obj:'Find three ticket things',bg:0x050404,fog:.1,amb:.3,ambC:0x402818,drone:48,b(a){
+ const wt=T(256,256,(x,w,h)=>{x.fillStyle='#4a4038';x.fillRect(0,0,w,h);x.strokeStyle='#2a221a';for(let i=0;i<w;i+=64){x.beginPath();x.moveTo(i,0);x.lineTo(i,h);x.stroke()}grain(x,w,h,400,['#000','#6a5a48'],2,.5);stain(x,w,h,6,'0,0,0',40,.5)});
+ const ft=T(256,256,(x,w,h)=>{x.fillStyle='#3a342c';x.fillRect(0,0,w,h);grain(x,w,h,800,['#1a1610','#5a5042'],2,.5)});
+ const ct=T(128,128,(x,w,h)=>{x.fillStyle='#1a1610';x.fillRect(0,0,w,h)});
+ a.room(12,20,4,TM(wt),TM(ft),TM(ct),3);ambi(a,5,9,['a_creak','a_whisper','a_thud']);
+ const rail=LM(0x6a6a6a),wood=LM(0x5a3a1e);
+ for(const x of [-1.6,1.6]){a.g.add(bx(.12,.12,20,rail,x,0,0))}
+ for(let z=-9;z<=9;z+=1.5){a.g.add(bx(.08,.08,1.5,wood,-1.6,.02,z));a.g.add(bx(.08,.08,1.5,wood,1.6,.02,z))}
+ const train=new THREE.Group();train.add(bx(2.2,2.4,8,LM(0x3a1a14),0,0,0));for(let i=0;i<4;i++)train.add(bx(.01,.6,.6,BM(0xffe0a0,.4),1.11,1.2,-3+i*2));train.position.set(-2.5,0,-2);train.visible=false;a.g.add(train);
+ const lamp=cy(.04,2.4,LM(0x222),5,0,-6);a.g.add(lamp);const lb=sp(.12,BM(0xffd890,.9),5,2.6,-6);a.g.add(lb);a.light(0,5,2.6,-6,0xffd890,1.2,8,.3);
+ const tix=bx(.12,.01,.06,LM(0xe8dcc0));a.relic('Ticket Stub',tix,-4,.9,-7,'train','the date is tomorrow');
+ const lant=new THREE.Group();lant.add(cy(.07,.14,LM(0x8a2a10,0x301000),0,0,0));a.relic('Signal Lantern',lant,4,.9,5,'train');
+ const clip=new THREE.Mesh(new THREE.TorusGeometry(.05,.01,6,12),LM(0xc8a040));a.relic('Ticket Punch',clip,0,.9,-8,'train');
+ a.on('train',()=>{snd('creak',null,'[A train whistles somewhere down the line]');train.visible=true;tw(2.2,k=>{train.position.z=-2+k*9},()=>{train.visible=false;train.position.z=-2});startle(.5);flick(.5)});
+ a.trig(0,-2,2.5,'train');
+ a.on('finale',()=>{blackout(2,()=>{});after(2.2,()=>jump(a,'tall',{from:3.5,p:1.5,snd:'scream'}))});
+}});
+LV.push({n:'The Chess Hall',sub:'The pieces are waiting for your move',obj:'Find three chess pieces',bg:0x040306,fog:.08,amb:.35,ambC:0x403040,drone:53,b(a){
+ const wt=T(256,256,(x,w,h)=>{x.fillStyle='#3a2a34';x.fillRect(0,0,w,h);x.strokeStyle='#241820';for(let i=0;i<w;i+=32){x.beginPath();x.moveTo(i,0);x.lineTo(i,h);x.stroke()}grain(x,w,h,400,['#000','#5a4a58'],2,.5)});
+ const ft=T(256,256,(x,w,h)=>{for(let i=0;i<8;i++)for(let j=0;j<8;j++){x.fillStyle=(i+j)%2?'#1a1018':'#c8b8a0';x.fillRect(i*32,j*32,32,32)}grain(x,w,h,200,['#000','#fff'],2,.3)});
+ const ct=T(128,128,(x,w,h)=>{x.fillStyle='#1a1420';x.fillRect(0,0,w,h)});
+ a.room(14,14,4.5,TM(wt),TM(ft),TM(ct),3);ambi(a,6,6,['a_whisper','a_creak','a_thud']);
+ const wh=LM(0xe8dcc8,0x101008),bl=LM(0x2a2430,0x080408);
+ const board=new THREE.Group();for(let i=0;i<8;i++)for(let j=0;j<8;j++){const c=(i+j)%2?BM(0x1a1018):BM(0xc8b8a0);const t=bx(.5,.02,.5,c,-2+i*.5-1.75,1.1,j*.5-1.75);board.add(t)}board.position.set(0,0,-1);a.g.add(board);
+ const kings=[];for(let i=0;i<4;i++){const k=new THREE.Group();k.add(cy(.15,.6,i%2?wh:bl,0,0,0));k.add(sp(.12,i%2?wh:bl,0,.65,0));const x=-4+i*2.6,z=-4;k.position.set(x,0,z);a.g.add(k);a.col(x,z,.4,.4);kings.push(k)}
+ const pawnA=sp(.1,wh,0,0,0),pawnB=sp(.1,bl,0,0,0);
+ a.relic('White Knight',(()=>{const g=new THREE.Group();g.add(cy(.06,.2,wh,0,0,0));g.add(bx(.1,.08,.04,wh,0,.2,0));return g})(),-3,1,4,'move');
+ a.relic('Black Queen',(()=>{const g=new THREE.Group();g.add(cy(.06,.22,bl,0,0,0));g.add(sp(.07,bl,0,.22,0));return g})(),3,1,4,'move');
+ a.relic('Golden King',(()=>{const g=new THREE.Group();g.add(cy(.07,.26,LM(0xc8a040,0x201000),0,0,0));g.add(sp(.06,LM(0xc8a040),0,.3,0));return g})(),0,1,5.2,'move');
+ a.on('move',()=>{snd('knock',null,'[A piece slides across the board]');startle(.4);kings.forEach((k,i)=>tw(.8,t=>{k.position.z=lerp(-4,-3+i*.3,t)}));after(1,()=>jump(a,'mannequin',{from:3,to:1.5,p:1.2,snd:'stinger',cap:'[Your move]'}))});
+ a.trig(0,1,1.8,'move');
+ a.on('finale',()=>{blackout(2,()=>{});after(2.2,()=>jump(a,'mannequin',{from:3,p:1.4,snd:'scream'}))});
+}});
+LV.push({n:'The Ossuary',sub:'Every wall is made of who came before',obj:'Find three bone things',bg:0x020202,fog:.11,amb:.25,ambC:0x3a3228,drone:35,b(a){
+ const wt=T(256,256,(x,w,h)=>{x.fillStyle='#3a3228';x.fillRect(0,0,w,h);for(let i=0;i<24;i++){x.fillStyle='#d8ccb0';x.beginPath();x.arc(R()*w,R()*h,4+R()*6,0,7);x.fill()}grain(x,w,h,400,['#000','#6a6050'],2,.5);stain(x,w,h,6,'0,0,0',50,.5)});
+ const ft=T(256,256,(x,w,h)=>{x.fillStyle='#2a2420';x.fillRect(0,0,w,h);grain(x,w,h,900,['#000','#c8bca0'],2,.6)});
+ const ct=T(128,128,(x,w,h)=>{x.fillStyle='#1a1612';x.fillRect(0,0,w,h)});
+ a.room(12,14,3,TM(wt),TM(ft),TM(ct),3);ambi(a,5,6,['a_drip','a_whisper','a_thud']);
+ const bone=LM(0xd8ccb0),bone2=LM(0xa89c80);
+ for(let k=0;k<30;k++){const side=k%2?-1:1;const s=sp(.08+R()*.05,k%3?bone:bone2,side*(5.6),rr(.2,2.6),rr(-5.5,5.5),1,1.2,.8);a.g.add(s)}
+ for(let k=0;k<6;k++){const z=rr(-5,4),x=rr(-4,4),c=cy(.02,rr(.4,.9),bone,x,0,z);c.rotation.z=PI/2*R();a.g.add(c)}
+ const skull=sp(.12,bone,0,0,0,1,.95,1.1);a.relic('Cracked Skull',skull,-4,.9,-4,'rattle','it still has teeth');
+ const jaw=bx(.14,.03,.08,bone2,0,0,0);a.relic('Jawbone',jaw,4,.5,4,'rattle');
+ const ring=new THREE.Mesh(new THREE.TorusGeometry(.05,.012,6,12),LM(0xc8a040,0x201000));a.relic('Finger Ring',ring,0,.8,-5,'rattle');
+ a.light(0,0,2.2,0,0xffe8b0,.5,8,.6);
+ a.on('rattle',()=>{snd('bone',null,'[Bones shift in the walls]');flick(.8);startle(.4);jump(a,'cook',{from:2.4,to:1.2,p:1.1,snd:'scream',cap:'[Something rises from the ossuary wall]'})});
+ a.trig(0,0,1.8,'rattle');
+ a.on('finale',()=>{blackout(2,()=>{});after(2.2,()=>jump(a,'cook',{from:2.4,p:1.4,snd:'scream'}))});
+}});
+LV.push({n:'The Hedge Maze',sub:'The sky is ceiling-less and wrong',obj:'Find three garden things',bg:0x020802,fog:.09,amb:.4,ambC:0x405a30,drone:45,b(a){
+ const wt=T(256,256,(x,w,h)=>{x.fillStyle='#1e4a1e';x.fillRect(0,0,w,h);grain(x,w,h,1200,['#0a2a0a','#3a7a3a'],3,.6);stain(x,w,h,8,'0,30,0',40,.5)});
+ const ft=T(256,256,(x,w,h)=>{x.fillStyle='#2a3a1a';x.fillRect(0,0,w,h);grain(x,w,h,800,['#0a1a0a','#4a5a2a'],3,.5)});
+ const ct=T(256,256,(x,w,h)=>{const g=x.createLinearGradient(0,0,0,h);g.addColorStop(0,'#0a1020');g.addColorStop(1,'#2a3a50');x.fillStyle=g;x.fillRect(0,0,w,h);for(let i=0;i<40;i++){x.fillStyle='rgba(255,255,240,'+R()*.9+')';x.fillRect(R()*w,R()*h*.6,1.5,1.5)}});
+ a.room(14,14,5,TM(wt),TM(ft),TM(ct),3);ambi(a,6,6,['a_creak','a_whisper','a_drip']);
+ const leaf=LM(0x2a6a2a),leaf2=LM(0x3a8a3a);
+ const walls=[[-3,-3,.8,6],[3,2,.8,6],[-1,5,6,.8],[5,-4,4,.8],[-5,-1,.8,4]];
+ for(const [x,z,w,d] of walls){a.box(x,z,w,d,1.6,TM(wt))}
+ for(let i=0;i<14;i++){const x=rr(-6,6),z=rr(-6,6);const b=sp(.25+R()*.15,R()<.5?leaf:leaf2,x,.4,z,1,.6,1);a.g.add(b)}
+ const shear=new THREE.Group();shear.add(cy(.02,.2,LM(0x9aa0a8),0,0,0));a.relic('Hedge Shears',shear,-4,.9,-5,'hedge');
+ const gn=new THREE.Group();gn.add(cy(.04,.1,LM(0xc8a040),0,0,0));a.relic('Garden Gnome Eye',gn,4,.9,4,'hedge');
+ const rose=sp(.06,LM(0x8a0a20,0x200004),0,0,0);a.relic('Red Rose',rose,0,1,-5,'hedge');
+ a.on('hedge',()=>{snd('whisper',null,'[The hedge rustles and whispers your name]');startle(.6);jump(a,'runner',{from:3,to:1.3,p:1,snd:'laugh',cap:'[Something is running the wrong way through the hedges]'})});
+ a.trig(0,0,1.8,'hedge');
+ a.on('finale',()=>{blackout(2,()=>{});after(2.2,()=>jump(a,'runner',{from:3,p:1.4,snd:'scream'}))});
+}});
+LV.push({n:'The Carousel',sub:'Round and round it goes',obj:'Find three ride things',bg:0x060210,fog:.09,amb:.5,ambC:0x7040a0,drone:61,b(a){
+ const wt=T(256,256,(x,w,h)=>{x.fillStyle='#8a2a6a';x.fillRect(0,0,w,h);for(let i=0;i<w;i+=40){x.fillStyle='rgba(255,220,120,.6)';x.fillRect(i,0,12,h)}grain(x,w,h,300,['#000','#f0c0e0'],2,.4)});
+ const ft=T(256,256,(x,w,h)=>{for(let i=0;i<w;i+=32)for(let j=0;j<h;j+=32){x.fillStyle=((i+j)/32)%2?'#c02060':'#f0d060';x.fillRect(i,j,32,32)}});
+ const ct=T(256,256,(x,w,h)=>{for(let i=0;i<8;i++){x.fillStyle=i%2?'#f0d060':'#c02060';x.beginPath();x.moveTo(w/2,h/2);x.arc(w/2,h/2,w/2,i/8*6.28,(i+1)/8*6.28);x.fill()}});
+ a.room(14,14,4.5,TM(wt),TM(ft),TM(ct),3);ambi(a,6,6,['a_creak','a_whisper','a_thud']);
+ const pole=LM(0xd8c060,0x201000);
+ const ring=new THREE.Group();const horses=[];
+ for(let i=0;i<6;i++){const an=i/6*PI*2,x=Math.cos(an)*4,z=Math.sin(an)*4;const h=new THREE.Group();h.add(cy(.03,3.8,pole,0,0,0));h.add(bx(.3,.4,.8,LM(0xf0e0d0),0,1,0));h.add(sp(.12,LM(0xf0e0d0),0,1.4,.35));h.position.set(x,0,z);a.g.add(h);horses.push({h,an})}
+ const mid=cy(.9,.4,LM(0xc02060),0,0,0);a.g.add(mid);a.col(0,0,1.8,1.8);
+ a.tick((dt,t)=>{horses.forEach((o,i)=>{o.h.position.y=Math.sin(t*2+i)*.15})});
+ const hat=co(.4,.5,LM(0xf0d060),0,0,0);a.relic('Ringmaster Hat',hat,-5,.9,-5,'ride');
+ const mask=sp(.12,LM(0xffe0a0,0x302010),0,0,0,1,1,.3);a.relic('Painted Mask',mask,5,1.2,-5,'ride');
+ const tk=bx(.14,.02,.08,LM(0xf4e0a0),0,0,0);a.relic('Brass Ticket',tk,0,1,6,'ride');
+ a.light(0,0,3.8,0,0xffb0e0,1,12,.1);
+ a.on('ride',()=>{snd('mbox',null,'[The carousel starts, and no one turns the crank]');flick(1.2);startle(.5);tw(3,k=>{mid.rotation.y=k*PI*4;horses.forEach(o=>{o.h.rotation.y=0})})});
+ a.trig(0,0,2,'ride');
+ a.on('finale',()=>{blackout(2,()=>{});after(2.2,()=>jump(a,'balloon',{from:3.5,p:1.4,snd:'scream'}))});
+}});
+LV.push({n:'The Printing Press',sub:'Every page is the same death notice',obj:'Find three print things',bg:0x060402,fog:.09,amb:.35,ambC:0x40301a,drone:46,b(a){
+ const wt=T(256,256,(x,w,h)=>{x.fillStyle='#4a3e2e';x.fillRect(0,0,w,h);for(let i=0;i<h;i+=12){x.fillStyle='rgba(20,14,8,.5)';x.fillRect(8,i,w-16,2)}grain(x,w,h,500,['#000','#6a5a40'],2,.5);stain(x,w,h,6,'30,10,5',40,.5)});
+ const ft=T(256,256,(x,w,h)=>{x.fillStyle='#2a221a';x.fillRect(0,0,w,h);grain(x,w,h,600,['#000','#8a7a5a'],2,.5);stain(x,w,h,10,'40,10,10',30,.6)});
+ const ct=T(128,128,(x,w,h)=>{x.fillStyle='#16110c';x.fillRect(0,0,w,h)});
+ a.room(12,12,3.6,TM(wt),TM(ft),TM(ct),3);ambi(a,5,5,['a_creak','a_whisper','a_thud']);
+ const iron=LM(0x2a2a2a),wood=LM(0x5a3a1e),ink=LM(0x140c08);
+ const press=new THREE.Group();press.add(bx(2,.3,2,iron,0,1.8,0));press.add(bx(.15,1.8,.15,iron,-.9,0,-.9));press.add(bx(.15,1.8,.15,iron,.9,0,-.9));press.add(bx(.15,1.8,.15,iron,-.9,0,.9));press.add(bx(.15,1.8,.15,iron,.9,0,.9));press.position.set(-3,0,-3);a.g.add(press);a.col(-3,-3,2,2);
+ const plate=bx(1.8,.1,1.8,wood,-3,.9,-3);a.g.add(plate);
+ for(let i=0;i<4;i++){a.box(3+(i%2)*1.2,-4+Math.floor(i/2)*1.4,1,1,1.6,LM(0x3a2a1a))}
+ const pile=new THREE.Group();for(let i=0;i<8;i++){pile.add(bx(.6,.02,.8,LM(0xe8dcc0),0,i*.02,0))}pile.position.set(4,0,3);a.g.add(pile);a.col(4,3,.6,.8);
+ const type=bx(.1,.04,.06,iron);a.relic('Metal Type',type,-3,1.04,4,'press');
+ const roll=cy(.05,.2,LM(0x222,0x080808),0,0,0);roll.rotation.z=PI/2;a.relic('Ink Roller',roll,0,.85,-4,'press','still wet');
+ const pg=bx(.2,.01,.28,LM(0xe8dcc0));a.relic('Final Proof',pg,5,.5,-4,'press','a headline with your name on it');
+ a.on('press',()=>{snd('bang',press.position,'[The press comes down]');tw(.2,k=>{plate.position.y=lerp(.9,.5,k)},()=>tw(.2,k=>{plate.position.y=lerp(.5,.9,k)}));startle(.6);jump(a,'patient',{from:2.8,to:1.3,p:1.1,snd:'scream',cap:'[Someone is inked into the page]'})});
+ a.trig(-3,-2,1.8,'press');
+ a.on('finale',()=>{blackout(2,()=>{});after(2.2,()=>jump(a,'patient',{from:3,p:1.4,snd:'scream'}))});
+}});
+LV.push({n:'The Laundry',sub:'The sheets are still warm and still wet',obj:'Find three cloth things',bg:0x030508,fog:.1,amb:.35,ambC:0x304050,drone:50,b(a){
+ const wt=T(256,256,(x,w,h)=>{x.fillStyle='#4a5a68';x.fillRect(0,0,w,h);for(let i=0;i<w;i+=48){x.fillStyle='rgba(255,255,255,.08)';x.fillRect(i,0,20,h)}grain(x,w,h,400,['#000','#8aa0b0'],2,.5);stain(x,w,h,8,'0,0,0',40,.5)});
+ const ft=T(256,256,(x,w,h)=>{x.fillStyle='#2a3440';x.fillRect(0,0,w,h);grain(x,w,h,700,['#000','#4a5a68'],2,.5);stain(x,w,h,10,'60,80,100',40,.5)});
+ const ct=T(128,128,(x,w,h)=>{x.fillStyle='#1a2028';x.fillRect(0,0,w,h)});
+ a.room(14,12,3.6,TM(wt),TM(ft),TM(ct),3);ambi(a,6,5,['a_drip','a_whisper','a_creak']);
+ const cloth=LM(0xe8e8f0,0x101018),cloth2=LM(0xc0c8d8);
+ for(let i=0;i<5;i++){const x=-5.5+i*2.2;a.g.add(cy(.015,3,LM(0x888890),x,0,-5.6).rotateZ?cy(.015,3,LM(0x888890),x,0,-5.6):null);const rope=cy(.015,3,LM(0x888890),x,0,-5.6);a.g.add(rope);const sh=bx(.9,1.5,.02,i%2?cloth:cloth2,x,1.6,-5.55);a.g.add(sh);sh.rotation.z=rr(-.05,.05)}
+ for(const x of [-4,4]){const tub=cy(.7,.9,LM(0x7a8a98),x,0,-1);a.g.add(tub);a.col(x,-1,1.4,1.4)}
+ const mangle=new THREE.Group();mangle.add(bx(1.4,1,.8,LM(0x5a3a1e),0,0,0));mangle.add(cy(.25,1.4,LM(0x9aa0a8),0,1,0).rotateZ?cy(.25,1.4,LM(0x9aa0a8),0,1,0):null);mangle.position.set(0,0,4);a.g.add(mangle);a.col(0,4,1.4,.8);
+ const sock=bx(.2,.2,.08,cloth,0,0,0);a.relic('Lost Sock',sock,-5,.9,3,'linen');
+ const btn=cy(.03,.01,LM(0xc8a040),0,0,0);a.relic('Brass Button',btn,5,.9,3,'linen');
+ const hank=sp(.1,cloth2,0,0,0,1,.7,1);a.relic('Wedding Handkerchief',hank,-5,1,-3,'linen');
+ a.light(0,0,3,0,0xb8d8ff,.6,10,.4);
+ a.on('linen',()=>{snd('wet',null,'[Something wet drops onto the sheets]');flick(.7);startle(.5);jump(a,'blob',{from:2.6,to:1.3,p:1.1,snd:'scream',cap:'[The sheets are breathing]'})});
+ a.trig(0,0,1.8,'linen');
+ a.on('finale',()=>{blackout(2,()=>{});after(2.2,()=>jump(a,'blob',{from:2.6,p:1.4,snd:'scream'}))});
+}});
+LV.push({n:'The Film Projector Room',sub:'The reels are still turning',obj:'Find three film pieces',bg:0x000000,fog:.12,amb:.2,ambC:0x202020,drone:39,b(a){
+ const wt=T(256,256,(x,w,h)=>{x.fillStyle='#1a1a1a';x.fillRect(0,0,w,h);grain(x,w,h,400,['#000','#3a3a3a'],2,.5)});
+ const ft=T(256,256,(x,w,h)=>{x.fillStyle='#120e0a';x.fillRect(0,0,w,h);grain(x,w,h,500,['#000','#2a2420'],2,.5)});
+ const ct=T(128,128,(x,w,h)=>{x.fillStyle='#080808';x.fillRect(0,0,w,h)});
+ a.room(10,14,3.4,TM(wt),TM(ft),TM(ct),3);ambi(a,4,6,['a_creak','a_whisper','a_thud']);
+ const steel=LM(0x6a6a70),black=LM(0x0a0a0a),brass=LM(0xc8a040);
+ const proj=new THREE.Group();proj.add(bx(1.2,.8,1.2,black,0,0,0));proj.add(cy(.06,.5,steel,0,.8,0));proj.position.set(-3,0,-4);a.g.add(proj);a.col(-3,-4,1.2,1.2);
+ const reels=[];for(let i=0;i<2;i++){const r=new THREE.Group();r.add(new THREE.Mesh(new THREE.TorusGeometry(.4,.04,6,18),steel));r.add(sp(.08,brass,0,0,0));r.position.set(-3+i*1.2,1.6,-4.3);a.g.add(r);reels.push(r)}
+ const screen=pl(4,2.4,BM(0xf0f0e0,.06),0,1.5,-6.7);a.g.add(screen);
+ a.tick((dt,t)=>{reels.forEach((r,i)=>{r.rotation.z+=dt*(i?-2:2)});screen.material.opacity=.04+.03*Math.sin(t*24)*(R()<.2?1:0)});
+ const frame=cy(.1,.02,brass,0,0,0);a.relic('Film Leader',frame,4,.9,-4,'flicker');
+ const cell=bx(.12,.01,.1,LM(0x1a1a1a,0x080808));a.relic('Film Splice',cell,-4,.9,4,'flicker');
+ const reel=new THREE.Mesh(new THREE.TorusGeometry(.2,.03,6,14),steel);a.relic('Empty Reel',reel,1,1.2,4,'flicker');
+ a.on('flicker',()=>{snd('zap',null,'[The projector starts by itself]');flick(1.6);startle(.6);jump(a,'watcher',{from:2.6,to:1.2,p:1.2,snd:'stinger',cap:'[Something stands in the light beam]'})});
+ a.trig(-3,-2,1.8,'flicker');
+ a.on('finale',()=>{blackout(2,()=>{});after(2.2,()=>jump(a,'watcher',{from:2.6,p:1.4,snd:'scream'}))});
+}});
+LV.push({n:'The Telephone Exchange',sub:'Every line is ringing',obj:'Find three line things',bg:0x020304,fog:.09,amb:.4,ambC:0x304048,drone:57,b(a){
+ const wt=T(256,256,(x,w,h)=>{x.fillStyle='#2a3a40';x.fillRect(0,0,w,h);x.strokeStyle='#1a2a30';for(let i=0;i<w;i+=32){x.beginPath();x.moveTo(i,0);x.lineTo(i,h);x.stroke()}grain(x,w,h,400,['#000','#4a6068'],2,.5)});
+ const ft=T(256,256,(x,w,h)=>{x.fillStyle='#1a2226';x.fillRect(0,0,w,h);grain(x,w,h,600,['#000','#3a4a50'],2,.5)});
+ const ct=T(128,128,(x,w,h)=>{x.fillStyle='#10181c';x.fillRect(0,0,w,h)});
+ a.room(16,12,3.6,TM(wt),TM(ft),TM(ct),3);ambi(a,7,5,['a_whisper','a_creak','a_thud']);
+ const bake=LM(0x3a4a50),brass=LM(0xc8a040,0x201000),cord=LM(0x111);
+ const sb=bx(9,1.2,1.2,bake,0,0,-4.8);a.g.add(sb);a.col(0,-4.8,9,1.2);
+ const jacks=[];for(let i=0;i<16;i++){const j=sp(.05,brass,-3.9+i*.52,1.35,-4.25);a.g.add(j);jacks.push(j)}
+ for(let i=0;i<6;i++){const c=cy(.01,2,cord,-3.5+i*1.4,0,-3.5,0);c.rotation.x=PI/2;c.position.set(-3.5+i*1.4,1.8,-3.5);a.g.add(c)}
+ const lamp=new THREE.Group();lamp.add(sp(.08,BM(0xff3030,.9),0,0,0));lamp.position.set(-2,2.6,-4.4);a.g.add(lamp);
+ const plug=cy(.03,.2,cord,0,0,0);a.relic('Patch Cord',plug,-5,.9,2,'ring');
+ const hdset=new THREE.Mesh(new THREE.TorusGeometry(.1,.02,6,14),cord);hdset.rotation.x=PI/2;a.relic('Operator Headset',hdset,4,.9,2,'ring');
+ const jk=sp(.06,brass,0,0,0);a.relic('Brass Jack',jk,0,.9,3,'ring','it is still warm from a hand');
+ a.light(0,0,3,0,0xa0d0e0,.6,11,.3);
+ a.on('ring',()=>{snd('bell',null,'[Every line rings at once]');flick(1.3);startle(.6);lamp.children[0].material=BM(0xff8080,1);after(1,()=>jump(a,'tall',{from:3.5,to:1.6,p:1.3,snd:'whisper',cap:'[Someone is listening on the line]'}))});
+ a.trig(0,0,1.8,'ring');
+ a.on('finale',()=>{blackout(2,()=>{});after(2.2,()=>jump(a,'tall',{from:3.5,p:1.5,snd:'scream'}))});
 }});
 function start(fresh){if(fresh){SAVE={done:[],best:{},cur:0};saveP()}hideAll();startPlay(()=>enterHall(-1))}
 $('bCont').onclick=()=>start(false);$('bNew').onclick=()=>{if(nDone()===0||confirm('Erase progress and start over?'))start(true)};
