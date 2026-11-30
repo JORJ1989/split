@@ -45,3 +45,10 @@ Verified in headless Chrome (software GL, a few fps, so play was driven with tel
 - Length pack: 100 `L_*` options. Presets from 3 to 60 km, sections with their own surface, grip, tint, weather, shape profiles, landmarks, service parks, time limit. A 25 km stage with 5 sections and a 60 km stage with 10000 points built and ran with no errors. The 25 km stage is about 1.9M vertices with every extra on, so expect heavy load on weak phones. Long stages use wider point spacing and less detail.
 - Not tested: gamepad, real-device touch, full-length drives (only teleports), long-session memory.
 - Hospital and police station are synthetic road points when the map has no matching building.
+
+## Input pack: 100 gamepad, keyboard and mobile options (i_*)
+
+New Input page with presets, a live input readout and Gamepad, Keyboard and Mobile groups (100 in total).
+Verified headless with 43 deterministic checks (scripted calls to the input function, a mocked gamepad, emulated touch) plus real key presses and real CDP touch: throttle, brake, steering, invert, dead zones, remaps, latch, debounce, last-key-wins, hold-to-grow, speed limiter, handbrake pulse and remap, both-triggers handbrake, right-stick and d-pad steering, vibration calls, reset button, touch wheel and pedals, tilt with invert, auto gas, coast brake, left-handed layout. Outputs stayed finite at every option's minimum, maximum and default. No page errors.
+Not tested: a physical gamepad (only a mock with standard mapping), real phone tilt sensors, vibration hardware, wake lock, fullscreen and orientation lock outcomes (the calls are made, the browser may refuse them).
+Defaults keep the previous feel except small keyboard ramps. "Ran" does not mean tuned.

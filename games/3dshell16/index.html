@@ -2446,7 +2446,7 @@ try{const s=JSON.parse(localStorage.getItem('car1_save')||'null');if(s)SAVE=Obje
 function save(){try{localStorage.setItem('car1_save',JSON.stringify(SAVE));}catch(e){}}
 // ================= SETTINGS: about 80 options, persisted separately from the game save (localStorage car1_settings_v1) =================
 const SET={};const SET_KEY='car1_settings_v1';const OPTS=[];const OPT={};
-const CATS=[['play','Play','▶'],['ride','Rides','🚌'],['handling','Handling','🎛'],['rally','WRC Rally','⛰'],['garage','Garage','◈'],['world','World','◍'],['camera','Camera','◎'],['controls','Controls','⌨'],['driving','Driving','⚙'],['gameplay','Gameplay','◆'],['graphics','Graphics','▣'],['audio','Audio','♪'],['hud','HUD','▭'],['access','Accessibility','☺'],['data','Progress & data','▤'],['help','Help','?']];
+const CATS=[['play','Play','▶'],['ride','Rides','🚌'],['handling','Handling','🎛'],['input','Input','🎮'],['rally','WRC Rally','⛰'],['garage','Garage','◈'],['world','World','◍'],['camera','Camera','◎'],['controls','Controls','⌨'],['driving','Driving','⚙'],['gameplay','Gameplay','◆'],['graphics','Graphics','▣'],['audio','Audio','♪'],['hud','HUD','▭'],['access','Accessibility','☺'],['data','Progress & data','▤'],['help','Help','?']];
 const _o=(o)=>{OPTS.push(o);OPT[o.id]=o;SET[o.id]=o.def;return o;};
 const tog=(id,cat,grp,label,desc,def,apply,x)=>_o(Object.assign({id,cat,grp,label,desc,type:'toggle',def,apply},x));
 const rng=(id,cat,grp,label,desc,def,min,max,step,fmt,apply,x)=>_o(Object.assign({id,cat,grp,label,desc,type:'range',def,min,max,step,fmt:fmt||(v=>String(v)),apply},x));
@@ -2816,9 +2816,10 @@ let _gpBad=false;function safeGP(){if(_gpBad)return null;try{return(navigator.ge
 function gpRead(){const g=safeGP();if(!g)return null;let ax=g.axes[0]||0;const dz=SET.gpDead;/*C:Gamepad stick dead zone*/ax=Math.abs(ax)<dz?0:Math.sign(ax)*(Math.abs(ax)-dz)/(1-dz);ax=Math.sign(ax)*Math.pow(Math.abs(ax),SET.gpCurve);/*C:Gamepad stick response curve*/
  const rt=g.buttons[7]?g.buttons[7].value:0,lt=g.buttons[6]?g.buttons[6].value:0;/*C:Analogue triggers drive throttle and brake*/return{st:-ax,/*C:Analogue stick steering*/thr:rt,brk:lt,hb:g.buttons[0]&&g.buttons[0].pressed?1:0,/*C:Gamepad handbrake button*/horn:(g.buttons[3]&&g.buttons[3].pressed)||(g.buttons[4]&&g.buttons[4].pressed)/*C:Gamepad bumper also honks*/,cruise:g.buttons[12]&&g.buttons[12].pressed,cam:g.buttons[1]&&g.buttons[1].pressed};}
 let _gpCam=false;
-function ctlInput(dt){dt=Math.min(dt,0.05);/*C:Input timestep is clamped so a frame hitch cannot jump the controls*/const S=PS,spd=Math.abs(S.vF);const gp=gpRead();
+function ctlInput(dt){dt=Math.min(dt,0.05);/*C:Input timestep is clamped so a frame hitch cannot jump the controls*/const S=PS,spd=Math.abs(S.vF);const gp=inpPad(gpRead(),dt);
  let rt=(keys.KeyW||keys.ArrowUp)?1:0,rb=(keys.KeyS||keys.ArrowDown)?1:0,rs=((keys.KeyA||keys.ArrowLeft)?1:0)-((keys.KeyD||keys.ArrowRight)?1:0),rh=keys.Space?1:0;
-  {const T=window.__dp;if(T&&T.on){if(T.tilt)rs=-T.tiltV;else if(T.steer!==null)rs=-T.steer;if(T.thr>0)rt=T.thr;if(T.brk>0)rb=T.brk;if(T.hb)rh=1;}}
+ {const X={rt,rb,rs,rh,dt};inpKb(X);rt=X.rt;rb=X.rb;rs=X.rs;rh=X.rh;}inpMobileTick();
+  {const T0=window.__dp;const T=(T0&&T0.on)?inpTouch(T0,dt):null;if(T&&T0.on){if(T.tilt)rs=-T.tiltV;else if(T.steer!==null)rs=-T.steer;if(T.thr>0)rt=T.thr;if(T.brk>0)rb=T.brk;if(T.hb)rh=1;}}
  if(gp){if(Math.abs(gp.st)>0.01)rs=gp.st;if(gp.thr>0.02)rt=gp.thr;if(gp.brk>0.02)rb=gp.brk;if(gp.hb)rh=1;if(gp.cam&&!_gpCam)camMode=(camMode+1)%VIEWS.length;_gpCam=!!gp.cam;if(gp.horn&&!CT.gpHorn)playHonk();CT.gpHorn=!!gp.horn;if(gp.cruise&&!CT.gpCr){if(CT.cruiseOn)CT.cruiseOn=false;else if(S.vF>8&&S.v.kind==='car'){CT.cruiseOn=true;CT.cruise=S.vF;}}CT.gpCr=!!gp.cruise;/*C:Gamepad d-pad up toggles cruise*/
  CT.gt=lerp(CT.gt||0,gp.thr,Math.min(1,dt*18));CT.gb=lerp(CT.gb||0,gp.brk,Math.min(1,dt*18));if(gp.thr>0.02)rt=CT.gt;if(gp.brk>0.02)rb=CT.gb;/*C:Analogue triggers are low-pass filtered*/}
  if(rs!==0)CT.keyT=(CT.keyT||0)+dt;else CT.keyT=0;
@@ -2853,11 +2854,11 @@ function ctlInput(dt){dt=Math.min(dt,0.05);/*C:Input timestep is clamped so a fr
  /*C:Counter-steer assist nudges against a slide above 35 km/h*/if(CT.assist>=2&&S.v.kind==='car'&&spd>10&&S.slip>3&&Math.abs(S.vL)>1.5){CT.st-=Math.sign(S.vL)*Math.min(0.25,Math.abs(S.vL)*0.03)*dt*8*(rs===0?1:0.4);CT.st=clamp(CT.st,-1,1);}
  /*C:Steering is held steady for 0.15 s when a key is tapped at speed so tiny taps are not twitchy*/if(rs!==0&&spd>20&&CT.steerHold<0.15){CT.steerHold+=dt;CT.st*=0.85;}else if(rs===0)CT.steerHold=0;
  /*C:Steering is limited in reverse above 8 m/s*/if(S.vF<-8)CT.st=clamp(CT.st,-0.5,0.5);
- /*C:Gamepad rumble on collisions and wheel slip*/if(gp){const g=safeGP();if(g&&g.vibrationActuator&&CT.crashT>0.3){try{g.vibrationActuator.playEffect('dual-rumble',{duration:150,strongMagnitude:0.8,weakMagnitude:0.5});}catch(e){}}}
+ /*C:Gamepad rumble on collisions and wheel slip*/if(gp){const g=safeGP();if(g&&g.vibrationActuator&&CT.crashT>0.3){try{g.vibrationActuator.playEffect('dual-rumble',{duration:150,strongMagnitude:0.8*IV('gRumble'),weakMagnitude:0.5*IV('gRumble')});}catch(e){}}}
  if(CT.cruiseOn&&Math.abs(CT.st)>0.8&&spd>20)CT.cruiseOn=false;/*C:Cruise drops on sharp steering*/
  if(CT.assist>=2&&Math.abs(S.vF)<0.3&&rt===0&&rb===0&&!rh&&S.v.kind==='car'&&S.vF<=0){CT.brk=0;S.vF=0;}/*C:Auto-hold keeps the car still when stopped (never rolls it backwards)*/
  if(CT.assist>=1&&CT.brk>0.5&&Math.abs(CT.st)>0.5&&spd>15)CT.brk*=0.85;/*C:Trail-brake limiter keeps grip while braking and turning hard*/
- if(CT.slipS>4&&gp){const g=safeGP();if(g&&g.vibrationActuator&&(CT.rumbleT=(CT.rumbleT||0)+dt)>0.3){CT.rumbleT=0;try{g.vibrationActuator.playEffect('dual-rumble',{duration:100,strongMagnitude:0.2,weakMagnitude:0.4});}catch(e){}}}/*C:Gamepad rumble when the tyres slide*/
+ if(CT.slipS>4&&gp){const g=safeGP();if(g&&g.vibrationActuator&&(CT.rumbleT=(CT.rumbleT||0)+dt)>0.3){CT.rumbleT=0;try{g.vibrationActuator.playEffect('dual-rumble',{duration:100,strongMagnitude:0.2*IV('gRumble'),weakMagnitude:0.4*IV('gRumble')});}catch(e){}}}/*C:Gamepad rumble when the tyres slide*/
  if(CT.assist>=1&&rh&&spd>10)tl*=0.5;/*C:Throttle is halved while the handbrake is pulled at speed*/
  if(CT.assist>=1&&weatherGrip<0.8)CT.brk=Math.min(CT.brk,0.5+weatherGrip*0.5);/*C:Brake pressure is limited on wet surfaces to avoid lock-up*/
  if(S.dead||S.health<=0)tl=0;/*C:A wrecked vehicle accepts no throttle*/
@@ -4073,6 +4074,13 @@ function rRec(m){const c=rcar(),R_=SAVE.rally||{};fm('st_best');fm('st_total');f
  function rExtra(m){const pr=E('div','seg');for(const [n,v] of[['All on',true],['All off',false]]){const b=E('button','',n);b.onclick=()=>{for(const [id] of WVIS)RS['w_'+id]=v;rsSave();render();};pr.appendChild(b);}m.appendChild(pr);
   rsub(m,[...new Set(WVIS.map(x=>x[2]))].map(x=>[x,x]),xGrp,x=>{xGrp=x;});for(const o of ROPT)if(o.id.startsWith('w_')&&o.sub===xGrp)rrow(m,o);}
 
+
+ // ---------- Input page ----------
+ let iGrp='Gamepad';
+ function pageInput(m){m.innerHTML=head('Input','100 options for gamepad, keyboard and mobile controls, with a live test panel.');
+  const pr=E('div','seg');for(const n of Object.keys(IPRESETS)){const b=E('button','',n);b.onclick=()=>{for(const e of IT)RS[e.id]=e.def;Object.assign(RS,IPRESETS[n]);rsSave();render();};pr.appendChild(b);}m.appendChild(pr);
+  const lv=E('div','card','<b>Live input</b><span id="iLive">Press a key, move a stick or touch the pad.</span>');m.appendChild(lv);const tick=()=>{const el=document.getElementById('iLive');if(!el)return;const g=safeGP(),D=window.__dp;const kk=Object.keys(keys).filter(k=>keys[k]).join(' ');el.textContent=`Keys: ${kk||'none'}\nPad: ${g?g.id.slice(0,40)+' axes '+[...g.axes].slice(0,4).map(v=>v.toFixed(2)).join(' '):'none detected'}\nTouch pad: ${D?(D.on?'active':'ready (shows while driving)'):'not a touch device'}`;el.style.whiteSpace='pre-wrap';setTimeout(tick,150);};tick();
+  rsub(m,['Gamepad','Keyboard','Mobile'].map(x=>[x,x]),iGrp,x=>{iGrp=x;});for(const o of ROPT)if(o.grp==='input'&&o.sub===iGrp)rrow(m,o);}
  // ---------- Rides page ----------
  let rd={svc:'bus',to:null,q:'',kind:'All',from:'here'};
  function pageRide(m){m.innerHTML=head('Rides','Pick a service, a start and a destination. The driver takes you there. Stop anywhere, get off, or skip to the destination.');
@@ -4098,7 +4106,7 @@ function rRec(m){const c=rcar(),R_=SAVE.rally||{};fm('st_best');fm('st_total');f
   $('hubMap').innerHTML='Map: <b>'+esc(MAPNAME)+'</b>';$('hubMoney').innerHTML='<b>'+money()+'</b>';
   const go_=$('hubGo');if(ctx==='pause'){go_.textContent='Resume';go_.style.display='';go_.onclick=resume;}else if(ctx==='setup'){go_.textContent='Continue';go_.style.display='';go_.onclick=()=>beginGame();}else{go_.textContent='Free Roam';go_.style.display='';go_.onclick=()=>launch(()=>{endMode();startFree();});}
   if(q){pageSearch(m);return;}
-  ({play:pagePlay,ride:pageRide,handling:pageHand,rally:pageRally,garage:pageGarage,world:pageWorld,data:pageData,help:pageHelp})[page]?({play:pagePlay,ride:pageRide,handling:pageHand,rally:pageRally,garage:pageGarage,world:pageWorld,data:pageData,help:pageHelp})[page](m):pageSettings(m,page);}
+  ({play:pagePlay,ride:pageRide,handling:pageHand,input:pageInput,rally:pageRally,garage:pageGarage,world:pageWorld,data:pageData,help:pageHelp})[page]?({play:pagePlay,ride:pageRide,handling:pageHand,input:pageInput,rally:pageRally,garage:pageGarage,world:pageWorld,data:pageData,help:pageHelp})[page](m):pageSettings(m,page);}
  // ---------- open / close ----------
  function launch(fn){close();if(ctx!=='pause'){try{camMode=+SET.view;CT.camInit=false;}catch(e){}if(startNode&&PS&&startNode!==lastSpawnNode&&!raceMode)beginGame();}fn();}
  function resume(){setState('play');}
@@ -5277,6 +5285,89 @@ function ralLenRun(dt,r){const L=r.lenS;if(!L)return;const R=r.R,def=r.def,S=PS,
  if(LV('fogMid')){if(L.fogO==null)L.fogO=SET.fogDist;SET.fogDist=L.fogO*(f>0.4&&f<0.65?0.25:1);}}
 function ralLenEnd(r){if(r&&r.lenS&&r.lenS.fogO!=null)SET.fogDist=r.lenS.fogO;if(r&&r.lenS&&r.lenS.hud)r.lenS.hud.remove();}
 
+rsLoad();
+// ---- 100 input options: keyboard, gamepad, mobile (i_*) ----
+RF.i=new Set();const IV=id=>{RF.i.add('i_'+id);return RS['i_'+id];};
+const IT=[];const IO=(id,label,grp,def,min,max,step)=>IT.push({id:'i_'+id,label,grp,def,min,max,step});const IS=(id,label,grp,def,opts)=>IT.push({id:'i_'+id,label,grp,def,opts});
+const KALT=(n)=>[['none','None'],...n];
+// keyboard 33
+IS('kAltThr','Extra throttle key','Keyboard','none',KALT([['KeyI','I'],['Numpad8','Numpad 8'],['ShiftLeft','Left Shift']]));IS('kAltBrk','Extra brake key','Keyboard','none',KALT([['KeyK','K'],['Numpad5','Numpad 5'],['KeyX','X']]));IS('kAltL','Extra left key','Keyboard','none',KALT([['KeyJ','J'],['Numpad4','Numpad 4']]));IS('kAltR','Extra right key','Keyboard','none',KALT([['KeyL','L'],['Numpad6','Numpad 6']]));IS('kAltHb','Extra handbrake key','Keyboard','none',KALT([['KeyB','B'],['ShiftRight','Right Shift']]));
+IO('kWasd','WASD keys','Keyboard',true);IO('kArrows','Arrow keys','Keyboard',true);IO('kThrRamp','Throttle ramp','Keyboard',1,0.3,3,0.1);IO('kBrkRamp','Brake ramp','Keyboard',1,0.3,3,0.1);IO('kSteerRamp','Steering ramp','Keyboard',1,0.3,3,0.1);IO('kSteerReturn','Steering return','Keyboard',1,0.3,3,0.1);IO('kSteerMax','Maximum steering','Keyboard',1,0.4,1,0.05);IO('kSteerSpeedCut','Steering cut at speed','Keyboard',0,0,1,0.05);IO('kHold','Steering grows while held s','Keyboard',0,0,1.5,0.1);IO('kThrCap','Throttle cap','Keyboard',1,0.3,1,0.05);IO('kBrkCap','Brake cap','Keyboard',1,0.3,1,0.05);IO('kShiftHalf','Shift for half throttle','Keyboard',false);IO('kCoastBrake','Light brake when coasting','Keyboard',0,0,0.3,0.02);IO('kLastWins','Last steering key wins','Keyboard',true);IO('kDriftBrake','Brake plus steer pulls handbrake','Keyboard',false);IO('kLatch','Double-tap throttle to latch','Keyboard',false);IO('kCentreBrake','Centre wheel under hard braking','Keyboard',0,0,1,0.05);IO('kSoftStart','Soft throttle below 3 m/s','Keyboard',1,0.3,1,0.05);IO('kInvertSteer','Invert steering','Keyboard',false);IO('kReverseFlip','Flip steering in reverse','Keyboard',false);IO('kShiftSnap','Ctrl for full lock','Keyboard',false);IO('kHbPulse','Handbrake pulse s','Keyboard',0,0,1,0.05);IO('kDebounce','Ignore taps shorter than s','Keyboard',0,0,0.15,0.01);IO('kSpeedLimit','Speed limiter m/s','Keyboard',0,0,80,5);
+// gamepad 34
+IO('gDeadIn','Stick dead zone','Gamepad',0.08,0,0.4,0.01);IO('gDeadOut','Stick outer limit','Gamepad',1,0.7,1,0.01);IO('gCurve','Stick curve','Gamepad',1,0.5,3,0.1);IO('gSteerScale','Steering strength','Gamepad',1,0.5,1.5,0.05);IO('gInvert','Invert steering','Gamepad',false);IS('gAxis','Steering input','Gamepad','ls',[['ls','Left stick'],['rs','Right stick'],['dpad','D-pad only']]);IO('gDpadSteer','D-pad also steers','Gamepad',true);IO('gTrigDead','Trigger dead zone','Gamepad',0.03,0,0.4,0.01);IO('gTrigCurve','Trigger curve','Gamepad',1,0.5,3,0.1);IO('gTrigSwap','Swap triggers','Gamepad',false);IO('gThrMax','Throttle limit','Gamepad',1,0.3,1,0.05);IO('gBrkMax','Brake limit','Gamepad',1,0.3,1,0.05);IS('gAltThr','Extra throttle button','Gamepad','none',KALT([['5','Right bumper'],['0','A / Cross']]));
+IS('gHbBtn','Handbrake button','Gamepad','0',[['0','A / Cross'],['1','B / Circle'],['2','X / Square'],['4','Left bumper'],['5','Right bumper']]);IS('gHornBtn','Horn button','Gamepad','3',[['3','Y / Triangle'],['4','Left bumper'],['10','Left stick click'],['none','None']]);IS('gCamBtn','Camera button','Gamepad','1',[['1','B / Circle'],['8','Back'],['11','Right stick click'],['none','None']]);IS('gCruiseBtn','Cruise button','Gamepad','12',[['12','D-pad up'],['9','Start'],['2','X / Square'],['none','None']]);IS('gResetBtn','Reset car (hold 1 s)','Gamepad','8',[['none','None'],['8','Back'],['9','Start'],['10','Left stick click']]);
+IO('gSpeedCut','Steering cut at speed','Gamepad',0,0,1,0.05);IO('gSmooth','Steering smoothing','Gamepad',0,0,1,0.05);IO('gRate','Steering rate limit','Gamepad',0,0,1,0.05);IO('gSnap','Snap near-centre to zero','Gamepad',0,0,0.2,0.01);IO('gAutoCal','Auto-calibrate stick centre','Gamepad',true);IO('gRumble','Vibration strength','Gamepad',1,0,1,0.05);IO('gRumbleEngine','Engine vibration','Gamepad',false);IO('gRumbleBrake','Brake vibration','Gamepad',false);IO('gHbTrigger','Both triggers = handbrake','Gamepad',false);IO('gStickBrake','Left stick click brakes','Gamepad',false);IO('gSpeedLimit','Speed limiter m/s','Gamepad',0,0,80,5);IO('gTrigFallback','Digital triggers fallback','Gamepad',true);IO('gTrigSmooth','Trigger smoothing','Gamepad',0,0,1,0.05);
+// mobile 33
+IO('mWheelDead','Wheel dead zone','Mobile',0.04,0,0.3,0.01);IO('mWheelCurve','Wheel curve','Mobile',1,0.5,3,0.1);IO('mSteerScale','Steering strength','Mobile',1,0.5,1.5,0.05);IO('mSteerSmooth','Steering smoothing','Mobile',0,0,1,0.05);IO('mSteerSpeedCut','Steering cut at speed','Mobile',0,0,1,0.05);IO('mSteerInvert','Invert steering','Mobile',false);IO('mThrCurve','Gas curve','Mobile',1,0.5,3,0.1);IO('mThrScale','Gas limit','Mobile',1,0.3,1,0.05);IO('mBrkCurve','Brake curve','Mobile',1,0.5,3,0.1);IO('mBrkScale','Brake limit','Mobile',1,0.3,1,0.05);IO('mTiltDead','Tilt dead zone','Mobile',0.05,0,0.3,0.01);IO('mTiltGain','Tilt gain','Mobile',1,0.5,2.5,0.1);IO('mTiltSmooth','Tilt smoothing','Mobile',0.3,0,0.95,0.05);IO('mTiltInvert','Invert tilt','Mobile',false);IO('mAutoGas','Auto gas while tilting','Mobile',false);IO('mAutoGasLevel','Auto gas level','Mobile',0.6,0.2,1,0.05);IO('mHbPulse','Handbrake pulse s','Mobile',0,0,1,0.05);IO('mHaptic','Vibration on brake and crash','Mobile',true);IO('mLeftHand','Left-handed layout','Mobile',false);IO('mOpacity','Pad opacity','Mobile',1,0.3,1,0.05);IO('mScale','Pad size','Mobile',1,0.7,1.4,0.05);IO('mWheelH','Wheel height px','Mobile',120,70,180,5);IO('mPedalH','Pedal height px','Mobile',170,100,240,10);IO('mHideBtns','Hide side buttons','Mobile',false);IO('mBigBtns','Larger side buttons','Mobile',false);IO('mCoast','Brake when both pedals released','Mobile',0,0,0.3,0.02);IO('mAntiSpin','Cut steering when sliding','Mobile',0,0,1,0.05);IO('mLaunch','Launch gas cap','Mobile',1,0.3,1,0.05);IO('mSteerReturn','Wheel return speed','Mobile',1,0.2,3,0.1);IO('mWake','Keep screen awake','Mobile',true);IO('mFullscreen','Fullscreen on first touch','Mobile',false);IO('mLandscape','Lock landscape','Mobile',false);
+IS('kAltCam','Extra camera key','Keyboard','none',KALT([['KeyV','V'],['Backquote','Backquote']]));IS('kAltReset','Reset car key (hold 1 s)','Keyboard','none',KALT([['Backspace','Backspace'],['KeyZ','Z']]));IO('gThrGain','Throttle gain','Gamepad',1,0.5,1.5,0.05);IO('gBrkGain','Brake gain','Gamepad',1,0.5,1.5,0.05);IO('gLaunch','Launch throttle cap','Gamepad',1,0.3,1,0.05);IO('mWheelSnap','Snap wheel to full lock above 0.9','Mobile',false);IO('mThrLatch','Gas latches until brake','Mobile',false);IO('mHapticMs','Vibration length ms','Mobile',40,10,120,10);
+for(const e of IT){const o=e.opts?S_(e.id,'input',e.label,e.def,e.opts,''):(e.def===true||e.def===false)?T_(e.id,'input',e.label,e.def,''):G_(e.id,'input',e.label,e.def,e.min,e.max,e.step,'');o.sub=e.grp;}
+const IPRESETS={Default:{},'Precise pad':{i_gDeadIn:0.1,i_gCurve:1.6,i_gSpeedCut:0.35,i_gSmooth:0.2,i_gTrigCurve:1.4},'Arcade pad':{i_gCurve:0.8,i_gSteerScale:1.2,i_gSpeedCut:0.1},'Smooth keys':{i_kSteerRamp:0.6,i_kSteerReturn:0.8,i_kHold:0.5,i_kSteerSpeedCut:0.4,i_kThrRamp:0.8},'Snappy keys':{i_kSteerRamp:2.5,i_kSteerReturn:2.5,i_kThrRamp:2.5,i_kBrkRamp:2.5},'Relaxed phone':{i_mSteerSmooth:0.3,i_mSteerSpeedCut:0.35,i_mAutoGas:true,i_mCoast:0.1,i_mAntiSpin:0.5,i_mLaunch:0.7},'Sport phone':{i_mSteerScale:1.2,i_mWheelCurve:1.4,i_mTiltGain:1.3,i_mSteerSpeedCut:0.1}};
+const IN={s:0,t:0,b:0,hw:0,latch:false,lastThr:-9,tapT:{},ks:0,hbT:0,mhbT:0,gs:0,gt:0,gb:0,cal:0,calN:0,calOff:0,resetT:0,btn:{},tsm:0,tsS:0,tilt:0,tc:0,mcHb:0,lastDir:0,vibT:0,lastHp:100,mcSt:0};
+const _ik=(x,lo,hi)=>Math.max(lo,Math.min(hi,x));
+function inpKb(X){const k=keys,dt=X.dt,S=PS,spd=Math.abs(S.vF);{const c=IV('kAltCam');if(c!=='none'){const on=!!k[c];if(on&&!IN.camW)dispatchEvent(new KeyboardEvent('keydown',{code:'KeyC',key:'c'}));IN.camW=on;}const r=IV('kAltReset');if(r!=='none'&&k[r]){IN.kr=(IN.kr||0)+dt;if(IN.kr>1&&!IN.krD){IN.krD=true;resetToRoad(0);}}else{IN.kr=0;IN.krD=false;}}const a=IV('kAltThr'),b=IV('kAltBrk'),l=IV('kAltL'),r=IV('kAltR'),h=IV('kAltHb'),w=IV('kWasd'),ar=IV('kArrows');
+ let up=(w&&k.KeyW)||(ar&&k.ArrowUp)||(a!=='none'&&k[a]),dn=(w&&k.KeyS)||(ar&&k.ArrowDown)||(b!=='none'&&k[b]),lf=(w&&k.KeyA)||(ar&&k.ArrowLeft)||(l!=='none'&&k[l]),rt_=(w&&k.KeyD)||(ar&&k.ArrowRight)||(r!=='none'&&k[r]),hb=k.Space||(h!=='none'&&k[h]);
+ // debounce: held time per key must exceed threshold
+ const db=IV('kDebounce');const held=(id,on)=>{IN.tapT[id]=on?(IN.tapT[id]||0)+dt:0;return on&&IN.tapT[id]>=db;};up=held('u',up);dn=held('d',dn);lf=held('l',lf);rt_=held('r',rt_);
+ // last wins
+ const rawL=lf,rawR=rt_;if(lf&&rt_){if(IV('kLastWins')){if(!IN.pl)IN.lastDir=1;else if(!IN.pr)IN.lastDir=-1;else if(!IN.lastDir)IN.lastDir=1;if(IN.lastDir>0)rt_=false;else lf=false;}else{lf=rt_=false;}}else IN.lastDir=lf?1:rt_?-1:0;IN.pl=rawL;IN.pr=rawR;
+ let rs=(lf?1:0)-(rt_?1:0);IN.ks=rs||IN.ks;
+ // throttle latch
+ if(IV('kLatch')){if(up&&!IN.wasUp){if(race&&0){}const now=performance.now();if(now-IN.lastThr<350)IN.latch=true;IN.lastThr=now;}IN.wasUp=up;if(dn)IN.latch=false;if(IN.latch)up=true;}else IN.latch=false;
+ let rt=up?1:0,rb=dn?1:0;
+ // ramps
+ const ramp=(cur,tgt,up_,dn_)=>cur<tgt?Math.min(tgt,cur+up_*dt):Math.max(tgt,cur-dn_*dt);
+ IN.t=ramp(IN.t,rt,60*IV('kThrRamp'),60*IV('kThrRamp'));IN.b=ramp(IN.b,rb,60*IV('kBrkRamp'),60*IV('kBrkRamp'));rt=IN.t;rb=IN.b;
+ rt=Math.min(rt,IV('kThrCap'));rb=Math.min(rb,IV('kBrkCap'));if(IV('kShiftHalf')&&k.ShiftLeft&&a!=='ShiftLeft')rt*=0.5;if(spd<3)rt*=IV('kSoftStart');
+ const cb=IV('kCoastBrake');if(cb>0&&!up&&!dn&&spd>4&&S.v.kind==='car')rb=Math.max(rb,cb);
+ const sl=IV('kSpeedLimit');if(sl>0&&spd>sl)rt=0;
+ // steering
+ if(rs!==0){IN.hw+=dt;}else IN.hw=0;let tg=rs;const hd=IV('kHold');if(hd>0&&rs!==0)tg*=0.4+0.6*Math.min(1,IN.hw/hd);tg*=IV('kSteerMax');tg*=1-IV('kSteerSpeedCut')*Math.min(1,spd/40);
+ if(IV('kShiftSnap')&&(k.ControlLeft||k.ControlRight)&&rs!==0)tg=Math.sign(rs);
+ const cc=IV('kCentreBrake');if(cc>0&&rb>0.8&&spd>25)tg*=1-cc;
+ const rate=40*(rs!==0?IV('kSteerRamp'):IV('kSteerReturn'));IN.s=ramp(IN.s,tg,rate,rate);let sv=IN.s;if(IV('kReverseFlip')&&S.vF<-1)sv=-sv;if(IV('kInvertSteer'))sv=-sv;
+ if(IV('kDriftBrake')&&rb>0.5&&Math.abs(rs)>0.5&&spd>15)hb=true;
+ const hp=IV('kHbPulse');if(hp>0){if(hb&&!IN.wasHb)IN.hbT=hp;IN.wasHb=!!hb;if(IN.hbT>0){IN.hbT-=dt;hb=true;}else hb=false;}
+ // only override the keyboard when a key-driven value exists, so touch and pad can still merge
+ X.rt=rt;X.rb=rb;X.rs=Math.abs(sv)<0.001&&rs===0?0:sv;X.rh=hb?1:0;if(X.rs!==0&&rs===0)X.rsKeep=true;}
+function inpTouch(T,dt){const S=PS,spd=Math.abs(S.vF);const o={steer:T.steer,thr:T.thr,brk:T.brk,hb:T.hb,tilt:T.tilt,tiltV:T.tiltV};
+ const cur=(v,p)=>Math.sign(v)*Math.pow(Math.abs(v),p);
+ if(o.steer!==null){let s=o.steer;const dz=IV('mWheelDead');s=Math.abs(s)<dz?0:Math.sign(s)*(Math.abs(s)-dz)/(1-dz);s=cur(s,IV('mWheelCurve'))*IV('mSteerScale');if(IV('mWheelSnap')&&Math.abs(s)>0.9)s=Math.sign(s);s*=1-IV('mSteerSpeedCut')*Math.min(1,spd/40);const as=IV('mAntiSpin');if(as>0&&S.v.kind==='car'&&Math.abs(S.vL)>2&&Math.sign(S.vL)===Math.sign(s))s*=1-as*Math.min(0.7,Math.abs(S.vL)/8);if(IV('mSteerInvert'))s=-s;o.steer=_ik(s,-1,1);IN.mcSt=o.steer;}
+ else{const rr=IV('mSteerReturn');IN.mcSt*=Math.exp(-dt*8*rr);if(Math.abs(IN.mcSt)<0.01)IN.mcSt=0;o.steer=IN.mcSt?IN.mcSt:null;IV('mSteerSmooth');}
+ if(o.steer!==null){const sm=IV('mSteerSmooth');if(sm>0){IN.tsm+=(o.steer-IN.tsm)*Math.min(1,dt*(30-sm*26));o.steer=IN.tsm;}else IN.tsm=o.steer;}else IN.tsm=0;
+ if(o.tilt){let v=o.tiltV;const dz=IV('mTiltDead');v=Math.abs(v)<dz?0:Math.sign(v)*(Math.abs(v)-dz)/(1-dz);v=_ik(v*IV('mTiltGain'),-1,1);if(IV('mTiltInvert'))v=-v;const ts=IV('mTiltSmooth');IN.tilt+=(v-IN.tilt)*(1-ts)*Math.min(1,dt*30);o.tiltV=IN.tilt;}
+ if(o.thr>0){o.thr=Math.pow(o.thr,IV('mThrCurve'))*IV('mThrScale');if(spd<2)o.thr=Math.min(o.thr,IV('mLaunch'));}
+ if(o.brk>0)o.brk=Math.pow(o.brk,IV('mBrkCurve'))*IV('mBrkScale');
+ if(IV('mThrLatch')){if(o.thr>0)IN.mLatch=Math.max(IN.mLatch||0,o.thr);if(o.brk>0)IN.mLatch=0;if(o.thr<=0&&IN.mLatch)o.thr=IN.mLatch;}else IN.mLatch=0;
+ if(IV('mAutoGas')&&o.tilt&&o.brk<=0&&o.thr<=0)o.thr=IV('mAutoGasLevel');
+ if(IV('mCoast')>0&&o.thr<=0&&o.brk<=0&&spd>4&&S.v.kind==='car')o.brk=IV('mCoast');
+ const hp=IV('mHbPulse');if(hp>0){if(o.hb&&!IN.mhbW)IN.mcHb=hp;IN.mhbW=!!o.hb;if(IN.mcHb>0){IN.mcHb-=dt;o.hb=1;}else o.hb=0;}
+ return o;}
+function inpPad(gp,dt){const g=safeGP();if(!g)return null;dt=Math.min(dt,0.05);const S=PS,spd=Math.abs(S.vF);const B=i=>g.buttons[i]&&g.buttons[i].pressed;const BV=i=>g.buttons[i]?g.buttons[i].value:0;
+ let ax;const src=IV('gAxis');if(src==='rs')ax=g.axes[2]||0;else if(src==='dpad')ax=0;else ax=g.axes[0]||0;
+ if(IV('gAutoCal')&&src==='ls'){if(IN.calN<60&&Math.abs(ax)<0.2&&Math.abs(S.vF)<1){IN.cal+=ax;IN.calN++;IN.calOff=IN.cal/IN.calN;}ax-=IN.calOff;}
+ if(IV('gDpadSteer')||src==='dpad'){const d=(B(14)?-1:0)+(B(15)?1:0);if(d)ax=d;}
+ const di=IV('gDeadIn'),dO=IV('gDeadOut');let a=Math.abs(ax);a=a<di?0:(a-di)/Math.max(0.01,dO-di);a=Math.min(1,a);a=Math.pow(a,IV('gCurve'));const sn=IV('gSnap');if(a<sn)a=0;a*=IV('gSteerScale');a*=1-IV('gSpeedCut')*Math.min(1,spd/40);a=Math.min(1,a);let st=-Math.sign(ax)*a;if(IV('gInvert'))st=-st;
+ const sm=IV('gSmooth');if(sm>0){IN.gs+=(st-IN.gs)*Math.min(1,dt*(30-sm*26));st=IN.gs;}else IN.gs=st;const rl=IV('gRate');if(rl>0){const m=(1.3-rl)*5*dt;IN.gr=(IN.gr||0)+_ik(st-(IN.gr||0),-m,m);st=IN.gr;}else IN.gr=st;
+ const td=IV('gTrigDead'),tc=IV('gTrigCurve');const trig=v=>{v=v<td?0:(v-td)/(1-td);return Math.pow(v,tc);};
+ let rt=BV(7),lt=BV(6);if(IV('gTrigFallback')){if(B(7)&&rt<0.5)rt=1;if(B(6)&&lt<0.5)lt=1;}if(IV('gTrigSwap')){const q=rt;rt=lt;lt=q;}
+ rt=trig(rt);lt=trig(lt);const at=IV('gAltThr');if(at!=='none'&&B(+at))rt=1;if(IV('gStickBrake')&&B(10))lt=1;
+ const ts=IV('gTrigSmooth');if(ts>0){IN.gt+=(rt-IN.gt)*Math.min(1,dt*(30-ts*26));IN.gb+=(lt-IN.gb)*Math.min(1,dt*(30-ts*26));rt=IN.gt;lt=IN.gb;}
+ rt=Math.min(1,rt*IV('gThrGain'));lt=Math.min(1,lt*IV('gBrkGain'));if(spd<2)rt=Math.min(rt,IV('gLaunch'));rt=Math.min(rt,IV('gThrMax'));lt=Math.min(lt,IV('gBrkMax'));const sl=IV('gSpeedLimit');if(sl>0&&spd>sl)rt=0;
+ let hb=B(+IV('gHbBtn'))?1:0;if(IV('gHbTrigger')&&rt>0.9&&lt>0.9){hb=1;rt=0;}
+ const edge=(id,on)=>{const was=IN.btn[id];IN.btn[id]=on;return on&&!was;};
+ const hn=IV('gHornBtn'),cm=IV('gCamBtn'),cr=IV('gCruiseBtn'),rs=IV('gResetBtn');
+ const horn=hn!=='none'&&B(+hn),cam=cm!=='none'&&B(+cm),cruise=cr!=='none'&&B(+cr);
+ if(rs!=='none'){if(B(+rs)){IN.resetT+=dt;if(IN.resetT>1&&!IN.resetDone){IN.resetDone=true;resetToRoad(0);}}else{IN.resetT=0;IN.resetDone=false;}}
+ // vibration extras
+ if(g.vibrationActuator&&dt>0){IN.vibT-=dt;if(IN.vibT<=0){const e=IV('gRumbleEngine'),b=IV('gRumbleBrake');const sc=IV('gRumble');let strong=0,weak=0;if(e&&rt>0.9&&spd>5){weak=0.12*sc;}if(b&&lt>0.8&&spd>15){strong=0.35*sc;}if(strong||weak){IN.vibT=0.18;try{g.vibrationActuator.playEffect('dual-rumble',{duration:150,strongMagnitude:strong,weakMagnitude:weak});}catch(_){}}}}
+ return{st,thr:rt,brk:lt,hb,horn,cruise,cam};}
+function inpMobileCss(){const D=window.__dp;if(!D)return;const dp=document.getElementById('dp');if(!dp)return;const key=[IV('mLeftHand'),IV('mOpacity'),IV('mScale'),IV('mWheelH'),IV('mPedalH'),IV('mHideBtns'),IV('mBigBtns')].join();if(inpMobileCss.k===key)return;inpMobileCss.k=key;
+ let st=document.getElementById('dpUser');if(!st){st=document.createElement('style');st.id='dpUser';document.head.appendChild(st);}
+ const lh=IV('mLeftHand'),sc=IV('mScale'),wh=IV('mWheelH'),ph=IV('mPedalH');
+ st.textContent=`#dp{opacity:${IV('mOpacity')}}#dpWheel{height:${wh}px!important;transform:scale(${sc});transform-origin:${lh?'right':'left'} bottom}#dpGas{height:${ph}px!important;transform:scale(${sc});transform-origin:${lh?'left':'right'} bottom}#dpBrk{height:${Math.round(ph*0.7)}px!important;transform:scale(${sc});transform-origin:${lh?'left':'right'} bottom}#dpSide{display:${IV('mHideBtns')?'none':'flex'};transform:scale(${IV('mBigBtns')?1.35:1});transform-origin:${lh?'left':'right'} bottom;bottom:${ph+30}px!important}`+(lh?`#dpWheel{left:auto!important;right:max(14px,env(safe-area-inset-right))}#dpGas{right:auto!important;left:max(14px,env(safe-area-inset-left))}#dpBrk{right:auto!important;left:calc(max(14px,env(safe-area-inset-left)) + 108px)}#dpSide{right:auto!important;left:max(14px,env(safe-area-inset-left))}`:'');}
+let _mobOnce=false;
+function inpMobileTick(){const D=window.__dp;if(!D)return;inpMobileCss();if(!_mobOnce&&D.on){_mobOnce=true;const go=()=>{try{if(IV('mWake')&&navigator.wakeLock)navigator.wakeLock.request('screen').catch(()=>{});if(IV('mFullscreen')&&document.documentElement.requestFullscreen&&!document.fullscreenElement)document.documentElement.requestFullscreen().catch(()=>{});if(IV('mLandscape')&&screen.orientation&&screen.orientation.lock)screen.orientation.lock('landscape').catch(()=>{});}catch(e){}};addEventListener('touchstart',go,{once:true});}
+ if(IV('mHaptic')&&navigator.vibrate&&D.on){const hp=PS.health;if(hp<IN.lastHp-3){try{navigator.vibrate(IV('mHapticMs'));}catch(e){}}IN.lastHp=hp;if(D.hb&&!IN.vh){try{navigator.vibrate(15);}catch(e){}}IN.vh=D.hb;}}
 rsLoad();
 // ================= MAIN LOOP =================
 let last=performance.now(),frame=0,splashA=0;
