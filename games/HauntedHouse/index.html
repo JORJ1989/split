@@ -49,7 +49,7 @@ button[disabled]{opacity:.4;pointer-events:none}
 <div class="scr on" id="sTitle"><div class="pn">
 <h1>HAUNTED <i>HOUSE</i> X</h1><p class="sub">Fifty-five rooms. One hallway. Nothing is where it should be.</p>
 <div class="warn">Content notice: sudden jump scares, loud sounds, flashing light, darkness and unsettling creatures. Open Settings to soften or turn off flashing, loud stingers and shaking before you start.</div>
-<button id="bCont">Begin</button><button id="bNew">New game</button><button id="bSel">Choose a room</button><button id="bKeys">All keys: On</button><button id="bSet">Settings</button><button id="bHelp">Controls</button>
+<button id="bCont">Begin</button><button id="bNew">New game</button><button id="bSel">Choose a room</button><button id="bKeys">All keys: On</button><button id="bCap">Subtitles: Off</button><button id="bSet">Settings</button><button id="bHelp">Controls</button>
 <a class="btn" href="../index.html">Back to Sunday Driver</a>
 <p class="hint" id="tHint">Best in a dark room with headphones. VR: use a WebXR headset browser and press Enter VR.</p></div></div>
 <div class="scr" id="sSel"><div class="pn"><h2>Choose a room</h2><div id="lvList"></div><button id="bSelB">Back</button></div></div>
@@ -63,18 +63,21 @@ button[disabled]{opacity:.4;pointer-events:none}
 <div class="row"><label>Pause</label><span>Esc / Start</span></div>
 <div class="row"><label>VR</label><span>Left stick move, right stick turn, trigger use, grip flashlight</span></div>
 <p class="hint">In every room, find three relics to unlock the door you came in by, then walk the hallway to the next.</p><button id="bHelpB">Back</button></div></div>
-<div class="scr" id="sPause"><div class="pn"><h2>Paused</h2><button id="bRes">Resume</button><button id="bHall">Return to hallway</button><button id="bKeysP">All keys: On</button><button id="bSelP">Choose a room</button><button id="bPset">Settings</button><button id="bQuit">Quit to title</button></div></div>
+<div class="scr" id="sPause"><div class="pn"><h2>Paused</h2><button id="bRes">Resume</button><button id="bHall">Return to hallway</button><button id="bKeysP">All keys: On</button><button id="bCapP">Subtitles: Off</button><button id="bSelP">Choose a room</button><button id="bPset">Settings</button><button id="bQuit">Quit to title</button></div></div>
 <div class="scr" id="sWin"><div class="pn"><h1>YOU <i>ESCAPED</i></h1><p class="sub" id="winTxt"></p><button id="bWinB">Back to title</button></div></div>
 <button id="vrb">Enter VR</button>
 <script src="../vendor/three.min.js"></script>
 <script>
 'use strict';
 const $=id=>document.getElementById(id),R=Math.random,PI=Math.PI,clamp=(v,a,b)=>Math.max(a,Math.min(b,v)),lerp=(a,b,t)=>a+(b-a)*t,rr=(a,b)=>a+R()*(b-a),pick=a=>a[(R()*a.length)|0];
-const DEF={inten:1,calm:false,caps:true,snap:true,snapDeg:30,speed:1,sens:1,vol:.8,light:true,vig:true,fov:72,unlock:true,bright:1,bob:true};
+const DEF={inten:1,calm:false,caps:false,snap:true,snapDeg:30,speed:1,sens:1,vol:.8,light:true,vig:true,fov:72,unlock:true,bright:1,bob:true};
 let SET=Object.assign({},DEF);try{Object.assign(SET,JSON.parse(localStorage.getItem('hx-settings')||'{}'))}catch(e){}
 let SAVE={done:[],best:{},cur:0};try{Object.assign(SAVE,JSON.parse(localStorage.getItem('hx-progress')||'{}'))}catch(e){}
 const saveS=()=>{try{localStorage.setItem('hx-settings',JSON.stringify(SET))}catch(e){}},saveP=()=>{try{localStorage.setItem('hx-progress',JSON.stringify(SAVE))}catch(e){}};
 if(!SET.keysV2){SET.unlock=true;SET.keysV2=true;saveS()}
+if(!SET.capsV2){SET.caps=false;SET.capsV2=true;saveS()}
+const capLabel=()=>{const t='Subtitles: '+(SET.caps?'On':'Off');$('bCap').textContent=t;$('bCapP').textContent=t};
+const tglCap=()=>{SET.caps=!SET.caps;saveS();capLabel();if(!SET.caps){$('cap').textContent=''}snd('click')};
 const keysLabel=()=>{const t='All keys: '+(SET.unlock?'On':'Off');$('bKeys').textContent=t;$('bKeysP').textContent=t};
 const tglKeys=()=>{SET.unlock=!SET.unlock;saveS();keysLabel();if(HALL.refresh)HALL.refresh();snd('click')};
 const K=()=>[.45,1,1.5][SET.inten];
@@ -388,7 +391,7 @@ function dress(a){
  a.tick((dt,t)=>{for(const m of motes){m.position.y+=Math.sin(t*.7+m.userData.ph)*.0015;m.position.x+=Math.cos(t*.5+m.userData.ph)*.0012}});
 }
 function enterLevel(i){if(!unlocked(i)||G.busy)return;G.busy=true;AU.init();snd('creak');fadeTo(1,.7,()=>{const a=new Area(LV[i],i);const prev=G.area;if(prev&&prev!==HALL)prev.dispose();CTX=a;G.cur=i;SAVE.cur=i;saveP();
-  const def=LV[i];a.need=def.need||3;def.b(a);if(EXTRA[i])EXTRA[i](a);if(PLAN[i])try{PLAN[i](a)}catch(e){console.error('PLAN '+i,e)}if(FINALE[i])setFinale(a,FINALE[i]);fixSpawn(a);dress(a);polish(a);a.setDoorOnce&&0;if(!a.door)a.setDoor();setCtx(a);G.mode='level';showOnly(a);applyEnv(def.bg||0x020202,def.fog||.1,def.amb===undefined?.3:def.amb,def.ambC);for(const l of a.lt)LP[l.i].visible=true;
+  const def=LV[i];a.need=def.need||3;def.b(a);if(EXTRA[i])EXTRA[i](a);if(PLAN[i])try{PLAN[i](a)}catch(e){console.error('PLAN '+i,e)}if(FINALE[i])setFinale(a,FINALE[i]);fixSpawn(a);dress(a);polish(a);try{finish(a)}catch(e){console.error('finish',e)}a.setDoorOnce&&0;if(!a.door)a.setDoor();setCtx(a);G.mode='level';showOnly(a);applyEnv(def.bg||0x020202,def.fog||.1,def.amb===undefined?.3:def.amb,def.ambC);for(const l of a.lt)LP[l.i].visible=true;
   if(a.lt.length){for(const l of a.lt){LP[l.i].position.set(l.x,l.y,l.z)}}for(let k=0;k<4;k++)if(!a.lt.some(l=>l.i===k))LP[k].intensity=0;
   teleport(a.spawn[0],a.spawn[2],0);AU.drone(def.drone||50);topHud();G.hudDirty=true;
   fadeTo(0,1.4,()=>{G.busy=false;say(def.n+' — '+(def.obj||'Find the relics.'),4.5);after(1.8,()=>{if(a.door){slamDoor(a)}})})})}
@@ -398,9 +401,9 @@ function showWin(){const s=G.stats;$('winTxt').textContent='All fifteen rooms cl
 
 // ---------- screens / menus ----------
 const SCR=['sTitle','sSel','sSet','sHelp','sPause','sWin'];
-function show(id){for(const s of SCR)$(s).classList.toggle('on',s===id);if(id)$(id).classList.add('on')}
+function show(id){try{capLabel();keysLabel()}catch(e){}for(const s of SCR)$(s).classList.toggle('on',s===id);if(id)$(id).classList.add('on')}
 function hideAll(){for(const s of SCR)$(s).classList.remove('on')}
-const SPEC=[['inten','Scare intensity','sel',[['0','Mild'],['1','Normal'],['2','Extreme']]],['calm','Reduce flashing (calm mode)','bool'],['caps','Sound captions','bool'],['vig','Comfort vignette','bool'],['light','Flashlight on','bool'],['bright','Brightness','range',.6,2,.05],['fov','Field of view','range',55,100,1],['speed','Move speed','range',.5,1.6,.05],['sens','Look sensitivity','range',.3,2.5,.05],['vol','Volume','range',0,1,.05],['bob','Head bob','bool'],['snap','VR snap turn','bool'],['snapDeg','Snap turn angle','sel',[['15','15°'],['30','30°'],['45','45°'],['60','60°']]],['unlock','All keys (unlock every room)','bool']];
+const SPEC=[['inten','Scare intensity','sel',[['0','Mild'],['1','Normal'],['2','Extreme']]],['calm','Reduce flashing (calm mode)','bool'],['caps','Subtitles (sound captions)','bool'],['vig','Comfort vignette','bool'],['light','Flashlight on','bool'],['bright','Brightness','range',.6,2,.05],['fov','Field of view','range',55,100,1],['speed','Move speed','range',.5,1.6,.05],['sens','Look sensitivity','range',.3,2.5,.05],['vol','Volume','range',0,1,.05],['bob','Head bob','bool'],['snap','VR snap turn','bool'],['snapDeg','Snap turn angle','sel',[['15','15°'],['30','30°'],['45','45°'],['60','60°']]],['unlock','All keys (unlock every room)','bool']];
 function buildSettings(){const l=$('setList');l.innerHTML='';for(const [k,lab,t,o,mn,mx,st] of SPEC){const r=document.createElement('div');r.className='row';const L=document.createElement('label');L.textContent=lab;r.appendChild(L);let e;
   if(t==='bool'){e=document.createElement('input');e.type='checkbox';e.checked=!!SET[k];e.onchange=()=>{SET[k]=e.checked;applySet();saveS()}}
   else if(t==='sel'){e=document.createElement('select');for(const [v,n] of o){const op=document.createElement('option');op.value=v;op.textContent=n;e.appendChild(op)}e.value=String(SET[k]);e.onchange=()=>{SET[k]=+e.value;applySet();saveS()}}
@@ -2206,12 +2209,30 @@ PLAN[54]=a=>{ // Pharmacy: a dispensing room, a bell at the prescription window
  const c=freeSpot(a,1.6,.6,54);if(c){const g=grp(bx(1.6,1,.6,LM(0xd0d4d0)),cy(.1,.08,LM(0xc8a040),.4,1,0));prop(a,g,c[0],0,c[1]);a.col(c[0],c[1],1.6,.6);a.int(g,'Ring the bell',()=>{snd('bell',g.position,'[Ding. "Prescription for tonight is ready," says nobody.]');flick(.5)},{once:false})}};
 
 /*END:C*/
+/*PLAN:finish*/
+/* ---------- finishing pass: 10 visual upgrades applied to every room ---------- */
+function finish(a){const W=a.W,D=a.D,H=a.H,g=a.g,used=a.axU||{N:[],S:[],E:[],W:[]},tr=LM(0x1c120a),tr2=LM(0x2a1a10),hue=((a.idx||0)*37)%360;
+ const strip=(side,h,t,y,m)=>{ // trim runs along a wall that has no side room opening
+  if(used[side].length)return;const L=side==='N'||side==='S'?W:D;const b=bx(L-.1,h,t,m,0,y,0);
+  if(side==='N')b.position.set(0,y+h/2,-D/2+t/2);else if(side==='S')b.position.set(0,y+h/2,D/2-t/2);else{b.scale.set(t,h,L-.1);b.position.set(side==='E'?W/2-t/2:-W/2+t/2,y+h/2,0)}g.add(b)};
+ for(const s of ['N','S','E','W']){strip(s,.22,.06,0,tr);strip(s,.14,.08,H-.14,tr2);strip(s,.05,.05,1.05,tr)} // 1 baseboards 2 crown molding 3 dado rail
+ for(const [x,z] of [[-1,-1],[1,-1],[-1,1],[1,1]]){if((x<0?used.W:used.E).length||(z<0?used.N:used.S).length)continue;g.add(bx(.22,H,.22,tr2,x*(W/2-.11),0,z*(D/2-.11)))} // 4 corner pilasters
+ const dm=LM(0x2a1a10);g.add(bx(.12,2.55,.08,dm,-.78,0,D/2-.06));g.add(bx(.12,2.55,.08,dm,.78,0,D/2-.06));g.add(bx(1.7,.14,.08,dm,0,2.45,D/2-.06)); // 5 door architrave
+ g.add(bx(.9,.2,.04,LM(0x9a7a30,0x201000),0,.05,D/2-.1)); // 6 brass kick plate
+ const rose=cy(.45,.08,LM(0x3a2a1a),0,H-.08,0,.45);g.add(rose);g.add(cy(.2,.1,LM(0x5a4030),0,H-.16,0,.2)); // 7 ceiling rose
+ const rg=T(128,128,(x,w,h)=>{x.fillStyle='hsl('+hue+',40%,13%)';x.fillRect(0,0,w,h);x.strokeStyle='hsl('+hue+',35%,30%)';x.lineWidth=4;x.strokeRect(6,6,w-12,h-12);x.lineWidth=2;x.strokeRect(14,14,w-28,h-28);x.fillStyle='hsl('+hue+',35%,24%)';for(let i=0;i<4;i++)for(let j=0;j<4;j++){x.save();x.translate(24+i*27,24+j*27);x.rotate(PI/4);x.fillRect(-6,-6,12,12);x.restore()}});
+ const rug=pl(Math.min(W,D)*.42,Math.min(W,D)*.3,TM(rg),0,.006,-D*.1);rug.rotation.x=-PI/2;g.add(rug); // 8 floor rug
+ const rings=[];for(const r of a.rl||[]){const p=r.g.position,ring=new THREE.Mesh(new THREE.TorusGeometry(.34,.015,6,28),BM(0xffffff,.55));ring.rotation.x=PI/2;ring.position.set(p.x,.02,p.z);g.add(ring);rings.push([r,ring])} // 9 relic floor rings
+ const gl=[];for(const r of a.ints){if(r.g||r.o===(a.door&&a.door.g))continue;const bb=new THREE.Box3().setFromObject(r.o),c=bb.getCenter(new THREE.Vector3());if(!isFinite(c.x)||bb.getSize(new THREE.Vector3()).length()>6)continue;const s=glow(0xffe8a0,.22,.5);s.position.copy(c);s.position.y=Math.min(bb.max.y+.12,2.2);g.add(s);gl.push([r,s])} // 10 interactable glimmer
+ a.tick((dt,t)=>{for(const [r,ring] of rings){ring.visible=!r.taken&&r.g.visible;ring.material.opacity=.35+.25*Math.sin(t*2.4+ring.position.x)}for(const [r,s] of gl){s.visible=r.on;s.material.opacity=.25+.25*Math.sin(t*3+s.position.x*2)}})}
+
+/*END:finish*/
 function start(fresh){if(fresh){SAVE={done:[],best:{},cur:0};saveP()}hideAll();startPlay(()=>enterHall(-1))}
 $('bCont').onclick=()=>start(false);$('bNew').onclick=()=>{if(nDone()===0||confirm('Erase progress and start over?'))start(true)};
 $('bSelP').onclick=()=>{buildSelect();G.from='sPause';show('sSel')};
 $('bSel').onclick=()=>{buildSelect();G.from='sTitle';show('sSel')};$('bSelB').onclick=()=>show(G.from==='sPause'?'sPause':'sTitle');$('bSet').onclick=()=>{buildSettings();G.from='sTitle';show('sSet')};
 $('bSetB').onclick=()=>show(G.from||'sTitle');$('bHelp').onclick=()=>show('sHelp');$('bHelpB').onclick=()=>show('sTitle');
-keysLabel();$('bKeys').onclick=tglKeys;$('bKeysP').onclick=tglKeys;
+capLabel();$('bCap').onclick=tglCap;$('bCapP').onclick=tglCap;keysLabel();$('bKeys').onclick=tglKeys;$('bKeysP').onclick=tglKeys;
 $('bRes').onclick=()=>togglePause();$('bPset').onclick=()=>{buildSettings();G.from='sPause';show('sSet')};$('bHall').onclick=()=>{hideAll();G.paused=false;if(G.mode==='level'&&G.area){G.area.open=true;SAVE.cur=G.cur;enterHall(G.cur)}};
 $('bQuit').onclick=()=>{G.paused=true;G.mode='title';$('hud').style.display='none';AU.stopDrone();show('sTitle');try{document.exitPointerLock()}catch(e){}};
 $('bWinB').onclick=()=>{G.mode='title';$('hud').style.display='none';show('sTitle')};
