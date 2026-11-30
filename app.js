@@ -17,7 +17,7 @@ const PROFILES=[
  {key:'jack',name:'Jack',c:'#3B4BC8',icon:'star',n:()=>DATA.filter(p=>!p.hidden).length+' projects'},
  {key:'faith',name:'Faith & Harmony',c:'#D6336C',icon:'heart',n:()=>PICKS.faith.length+' apps'},
  {key:'gran',name:'Gran',c:'#2F9E44',icon:'sun',n:()=>PICKS.gran.length+' apps'},
- {key:'catalog',name:'Catalog',c:'#E8590C',icon:'gamepad',href:'catalog/index.html',n:()=>'The Quiet Collection'}];
+ {key:'catalog',name:'Catalog',c:'#E8590C',icon:'gamepad',href:'catalog/index.html',n:()=>'Projects'}];
 
 let view=store('qc-view')==='list'?'list':'grid',cat='',cur=null;
 
