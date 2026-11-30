@@ -555,6 +555,19 @@ window.PROJECTS=[
 "accent": "200",
 "poster": null
 },
+{
+"id": "timeserved",
+"name": "Time Served",
+"sub": "3D incarceration simulator",
+"group": "local",
+"cat": "The Collection",
+"local": true,
+"url": "../games/timeserved/index.html",
+"desc": "A 3D simulation of life inside the US justice system, as a prisoner or a correctional officer. 50 states, 293 facilities, 500 charges. Fictional characters; not legal advice.",
+"tech": "Single HTML file, three.js r160 (CDN), keyboard, mouse, touch, gamepad; built from src/ with build.py",
+"accent": "20",
+"poster": null
+},
 
 
 
