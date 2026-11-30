@@ -178,14 +178,89 @@ function makeGrassTexture() {
 let seed = 8;
 function rand() { seed = (seed * 16807) % 2147483647; return (seed - 1) / 2147483646; }
 
-const ground = new THREE.Mesh(
-  new THREE.PlaneGeometry(WORLD, WORLD),
-  new THREE.MeshStandardMaterial({ map: makeGrassTexture(), roughness: 1 })
-);
-ground.rotation.x = -Math.PI / 2;
-ground.position.y = -0.02;   // sits just below the debug grid so lines never z-fight
-ground.receiveShadow = true;
-scene.add(ground);
+// ---------- Painted terrain: flat inside the world, hills beyond the edge ----------
+const EDGE = WORLD / 2;
+const TERR_HALF = EDGE + 240;
+function envH(x, z) {
+  const e = Math.max(Math.abs(x), Math.abs(z)) - EDGE;
+  if (e <= 0) return 0;
+  const t = Math.min(1, e / 120), f = t * t * (3 - 2 * t);
+  return f * (Math.sin(x * 0.009 + 0.6) * Math.cos(z * 0.007 - 0.2) * 26 + Math.sin((x - z) * 0.016) * 10 + 12);
+}
+const ground = (function buildTerrain() {
+  const geo = new THREE.PlaneGeometry(TERR_HALF * 2, TERR_HALF * 2, 160, 160);
+  geo.rotateX(-Math.PI / 2);
+  const pos = geo.attributes.position, cols = new Float32Array(pos.count * 3), c = new THREE.Color();
+  const gA = new THREE.Color(0.78, 0.9, 0.72), gB = new THREE.Color(0.9, 0.98, 0.84);
+  const dirt = new THREE.Color(0.7, 0.62, 0.48), rock = new THREE.Color(0.62, 0.64, 0.7);
+  for (let i = 0; i < pos.count; i++) {
+    const x = pos.getX(i), z = pos.getZ(i), h = envH(x, z);
+    pos.setY(i, h - 0.02);
+    const n = 0.5 + 0.5 * Math.sin(x * 0.05 + Math.cos(z * 0.04) * 2) * Math.cos(z * 0.06 + Math.sin(x * 0.03) * 2);
+    c.copy(gA).lerp(gB, n);
+    if (Math.max(Math.abs(x), Math.abs(z)) > EDGE) c.lerp(dirt, 0.4).lerp(rock, Math.min(1, h / 30) * 0.7);
+    cols.set([c.r, c.g, c.b], i * 3);
+  }
+  geo.setAttribute('color', new THREE.Float32BufferAttribute(cols, 3));
+  geo.computeVertexNormals();
+  const mesh = new THREE.Mesh(geo, new THREE.MeshStandardMaterial({ map: makeGrassTexture(), vertexColors: true, roughness: 1 }));
+  mesh.receiveShadow = true;
+  scene.add(mesh);
+  return mesh;
+})();
+
+// ---------- Character figures: parts merged into one geometry with per-part colour ----------
+// normalize=true: unit height, centred on the origin (instances scale it).
+// normalize=false: real units, centred on the origin (the player scales its height when crouching).
+function figure(parts, normalize) {
+  const pos = [], nor = [], col = [];
+  const m = new THREE.Matrix4(), nm = new THREE.Matrix3(), v = new THREE.Vector3(), c = new THREE.Color();
+  for (const p of parts) {
+    const g = p.g.toNonIndexed();
+    m.compose(new THREE.Vector3(p.x, p.y, p.z), new THREE.Quaternion(), new THREE.Vector3(1, 1, 1));
+    nm.getNormalMatrix(m);
+    const P = g.attributes.position, N = g.attributes.normal;
+    c.setHex(p.c);
+    for (let i = 0; i < P.count; i++) {
+      v.fromBufferAttribute(P, i).applyMatrix4(m); pos.push(v.x, v.y, v.z);
+      v.fromBufferAttribute(N, i).applyMatrix3(nm).normalize(); nor.push(v.x, v.y, v.z);
+      col.push(c.r, c.g, c.b);
+    }
+    g.dispose();
+  }
+  const geo = new THREE.BufferGeometry();
+  geo.setAttribute('position', new THREE.Float32BufferAttribute(pos, 3));
+  geo.setAttribute('normal', new THREE.Float32BufferAttribute(nor, 3));
+  geo.setAttribute('color', new THREE.Float32BufferAttribute(col, 3));
+  geo.computeBoundingBox();
+  const bb = geo.boundingBox, H = bb.max.y - bb.min.y, k = normalize ? 1 / H : 1;
+  geo.translate(-(bb.min.x + bb.max.x) / 2, -(bb.min.y + bb.max.y) / 2, -(bb.min.z + bb.max.z) / 2);
+  if (k !== 1) geo.scale(k, k, k);
+  geo.computeBoundingSphere();
+  return geo;
+}
+const CB = (w, h, d, x, y, z, c = 0xffffff) => ({ g: new THREE.BoxGeometry(w, h, d), x, y, z, c });
+const CS = (r, x, y, z, c = 0xffffff) => ({ g: new THREE.SphereGeometry(r, 12, 8), x, y, z, c });
+const CC = (r, h, x, y, z, c = 0xffffff) => ({ g: new THREE.CylinderGeometry(r, r, h, 10), x, y, z, c });
+// Player: a runner in real units (1.6 tall, feet at -0.8), facing +z.
+const RUNNER_GEO = figure([
+  CC(0.12, 0.6, -0.18, -0.5, 0, 0x334155), CC(0.12, 0.6, 0.18, -0.5, 0, 0x334155),
+  CB(0.6, 0.6, 0.36, 0, 0.1, 0, 0xff6b6b), CC(0.09, 0.55, -0.4, 0.1, 0, 0xff6b6b), CC(0.09, 0.55, 0.4, 0.1, 0, 0xff6b6b),
+  CS(0.2, 0, 0.6, 0, 0xf2c9a0), CB(0.3, 0.1, 0.05, 0, 0.62, 0.19, 0x111827),
+], false);
+// Obstacles: sentry robots, stretched to each block's footprint and height.
+const ROBOT_GEO = figure([
+  CB(0.7, 0.7, 0.5, 0, -0.15, 0), CB(0.5, 0.42, 0.42, 0, 0.3, 0),
+  CB(0.36, 0.1, 0.02, 0, 0.33, 0.22, 0x38bdf8), CC(0.02, 0.25, 0, 0.65, 0, 0x333333), CS(0.05, 0, 0.79, 0, 0xff3344),
+  CB(0.14, 0.4, 0.14, -0.28, -0.65, 0, 0x1e293b), CB(0.14, 0.4, 0.14, 0.28, -0.65, 0, 0x1e293b),
+], true);
+// Gems: small crystal spirits with a gem crown.
+const GEM_GEO = figure([
+  CS(0.3, 0, -0.1, 0, 0xffd23f), CB(0.14, 0.2, 0.14, -0.1, 0.05, 0.02, 0xfff7c2),
+  { g: new THREE.OctahedronGeometry(0.22), x: 0, y: 0.45, z: 0, c: 0xfff3a0 },
+  CS(0.04, -0.1, 0.02, 0.26, 0x1a1200), CS(0.04, 0.1, 0.02, 0.26, 0x1a1200),
+], true);
+
 
 // ---------- Spatial hash (keeps 4000 boxes cheap to query) ----------
 const cells = new Map();
@@ -230,8 +305,8 @@ function insideAnyBox(x, z, margin = 1) {
 }
 
 // ---------- Instanced obstacles ----------
-const boxGeo = new THREE.BoxGeometry(1, 1, 1);
-const boxMat = new THREE.MeshStandardMaterial({ roughness: 0.7, metalness: 0.05 });
+const boxGeo = ROBOT_GEO;
+const boxMat = new THREE.MeshStandardMaterial({ vertexColors: true, roughness: 0.7, metalness: 0.05 });
 const boxMesh = new THREE.InstancedMesh(boxGeo, boxMat, BOX_COUNT);
 boxMesh.castShadow = true;
 boxMesh.receiveShadow = true;
@@ -276,8 +351,8 @@ function surfaceHeightAt(x, z, feetY) {
 // ---------- Player ----------
 const player = new THREE.Group();
 const body = new THREE.Mesh(
-  new THREE.CapsuleGeometry(0.4, 0.8, 4, 12),
-  new THREE.MeshStandardMaterial({ color: 0xff6b6b, roughness: 0.4 })
+  RUNNER_GEO,
+  new THREE.MeshStandardMaterial({ vertexColors: true, roughness: 0.4 })
 );
 body.position.y = 0.8;
 body.castShadow = true;
@@ -329,8 +404,8 @@ function resolveCollisions() {
 }
 
 // ---------- Instanced gems ----------
-const gemGeo = new THREE.OctahedronGeometry(0.4);
-const gemMat = new THREE.MeshStandardMaterial({ color: 0xffd23f, emissive: 0x664400, emissiveIntensity: 1, metalness: 0.6, roughness: 0.2 });
+const gemGeo = GEM_GEO;
+const gemMat = new THREE.MeshStandardMaterial({ vertexColors: true, emissive: 0x664400, emissiveIntensity: 1, metalness: 0.6, roughness: 0.2 });
 const gemMesh = new THREE.InstancedMesh(gemGeo, gemMat, GEM_COUNT);
 gemMesh.castShadow = true;
 const gemData = [];
