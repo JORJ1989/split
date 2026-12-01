@@ -1496,4 +1496,104 @@ MobileMode.init({
   if (document.body) start(); else addEventListener('DOMContentLoaded', start);
 })();
 </script>
+<script id="hw-v3">
+(function(){
+'use strict';
+const LS={get(k){try{return localStorage.getItem(k)}catch(e){return null}},set(k,v){try{localStorage.setItem(k,v)}catch(e){}}};
+// ---- bug fix: skipping the ending cutscene by tap also dismissed the screen after it
+{const c=document.getElementById('c');let skipT=0;
+ c.addEventListener('pointerdown',e=>{if(performance.now()-skipT<60)e.stopImmediatePropagation()},true);
+ const e0=endCS;endCS=function(){skipT=performance.now();e0.apply(this,arguments)}}
+// ---- story captions (the cutscenes had no words, so the story was hard to follow)
+const WN=['The Woods','The Mines','The Marsh','The Foundry','The Citadel','The Reef','The Dunes','The Glacier','The Cinders'];
+const LEAVE=['The woods had never been this quiet.','Down in the mines, the dark had a pulse.','The marsh kept every footprint he left.','The Foundry still burned something that was not there.','Frost had closed over the Citadel’s windows.','The reef hummed like a lantern under water.','In the dunes, the wind knew his name.','The glacier held the stars under its ice.','Only embers were left to light the way.'];
+const CAP={0:[[50,290,'Every night the boy kept a fire, and a firefly kept him company.'],[310,470,'Then something hungry came out of the dark.'],[480,620,'It took the only light he had.'],[650,930,'So he went after it.']],
+10:[[60,290,'At the end of the road, the shadow was waiting.'],[330,540,'It was not cruel. It was only what the night becomes when no one keeps a light.'],[560,740,'The boy did not fight it. He held out his hand.'],[760,940,'The firefly came home, and the dark let go.'],[960,1060,'Morning found them both.']]};
+for(let i=1;i<=9;i++)CAP[i]=[[40,250,LEAVE[i-1]],[290,500,'The firefly blinked '+i+(i==1?' time. He counted it.':' times. He counted every one.')],[525,625,'Through the gate: '+UNI[i-1]+'.']];
+const d0=drawCS960;drawCS960=function(){d0();const c=CAP[cs.id]||[],u=cs.t;
+ for(const[a,b,s]of c){if(u<a||u>b)continue;const al=Math.min(1,(u-a)/24,(b-u)/24);
+  g.save();g.globalAlpha=al;const gr=g.createLinearGradient(0,H-170,0,H);gr.addColorStop(0,'rgba(0,0,0,0)');gr.addColorStop(1,'rgba(0,0,0,.72)');g.fillStyle=gr;g.fillRect(0,H-170,W,170);
+  g.textAlign='center';g.font='italic 25px Georgia';g.fillStyle='#f2f2ec';g.shadowColor='#000';g.shadowBlur=8;g.fillText(s,W/2,H-62);g.restore();break}};
+// ---- records: best time and fewest deaths per level
+let BEST={};try{BEST=JSON.parse(LS.get('jorj-best')||'{}')||{}}catch(e){BEST={}}
+let tm=0,dth=0,pd=0,pw=0,newBest=0,lastLi=-1;
+const fmt=f=>{const s=f/60,m=s/60|0;return m+':'+(s%60<10?'0':'')+(s%60).toFixed(1)};
+const l0=startL;startL=function(i){dth=0;l0.apply(this,arguments)};
+const ld0=load;load=function(i){ld0.apply(this,arguments);if(i!==lastLi){lastLi=i}tm=0;pd=0;pw=0;newBest=0};
+// ---- audio
+let AC=null,SND=LS.get('jorj-snd')!=='0',MG=null,DR=null,RN=null;
+function ac(){if(!SND)return null;if(!AC){try{AC=new(window.AudioContext||window.webkitAudioContext)();MG=AC.createGain();MG.gain.value=.5;MG.connect(AC.destination);
+  DR=[55,82.4].map((f,k)=>{const o=AC.createOscillator(),gn=AC.createGain();o.type=k?'triangle':'sine';o.frequency.value=f;gn.gain.value=.035;o.connect(gn);gn.connect(MG);o.start();return o});
+  const n=AC.createBuffer(1,AC.sampleRate*2,AC.sampleRate),d=n.getChannelData(0);for(let i=0;i<d.length;i++)d[i]=Math.random()*2-1;
+  const s=AC.createBufferSource();s.buffer=n;s.loop=true;const bp=AC.createBiquadFilter();bp.type='bandpass';bp.frequency.value=1800;const gn=AC.createGain();gn.gain.value=0;s.connect(bp);bp.connect(gn);gn.connect(MG);s.start();RN=gn}catch(e){AC=null}}
+ if(AC&&AC.state=='suspended')AC.resume();return AC}
+function tone(f,d,ty,v,f2){const a=ac();if(!a)return;const o=a.createOscillator(),gn=a.createGain(),n=a.currentTime;o.type=ty||'sine';o.frequency.setValueAtTime(f,n);if(f2)o.frequency.exponentialRampToValueAtTime(f2,n+d);gn.gain.setValueAtTime(v||.15,n);gn.gain.exponentialRampToValueAtTime(.0008,n+d);o.connect(gn);gn.connect(MG);o.start(n);o.stop(n+d+.02)}
+const SFX={jump:()=>tone(300,.14,'sine',.12,520),land:()=>tone(110,.1,'triangle',.14,60),die:()=>{tone(220,.5,'sawtooth',.14,40);tone(80,.6,'sine',.2,30)},pick:()=>{tone(880,.12,'sine',.12);setTimeout(()=>tone(1320,.2,'sine',.12),70)},lever:()=>tone(160,.12,'square',.08,100),win:()=>[523,659,784,1047].forEach((f,i)=>setTimeout(()=>tone(f,.4,'sine',.13),i*110)),hurt:()=>tone(400,.18,'square',.1,120)};
+const sfx=n=>{try{SFX[n]()}catch(e){}};
+['keydown','pointerdown'].forEach(ev=>addEventListener(ev,()=>{if(SND)ac()},{passive:true}));
+let pOn=1,pVy=0,pHit=0,pShd=0,pSt=0,pLv=0;
+const s0=step;step=function(){s0.apply(this,arguments);if(scr!=2||pz)return;
+ if(!done&&!dead&&!win)tm++;
+ if(dead&&!pd){dth++;sfx('die')}pd=dead;
+ if(win&&!pw){sfx('win');const b=BEST[li];if(!b||tm<b[0]){newBest=!!b;BEST[li]=[tm,Math.min(dth,b?b[1]:dth)]}else if(dth<b[1])b[1]=dth;LS.set('jorj-best',JSON.stringify(BEST))}pw=win;
+ if(p&&!dead){if(pOn&&!p.on&&p.vy<-6&&pVy>=-1)sfx('jump');if(!pOn&&p.on&&pVy>6)sfx('land');pOn=p.on;pVy=p.vy}
+ if(Q){if(Q.lv>0&&!pLv)sfx('lever');pLv=Q.lv;if(hi>0&&!pHit)sfx('hurt');pHit=hi}
+ if(shd>pShd||st>pSt&&pSt==0)sfx('pick');pShd=shd;pSt=st};
+const w0=wx;wx=function(){w0.apply(this,arguments);if(AC&&MG){const tg=SND?1:0;MG.gain.value+=((SND?.5:0)-MG.gain.value)*.05;if(RN)RN.gain.value+=((SND&&WX.ty==1?WX.a*.06:0)-RN.gain.value)*.05;
+  if(DR){const r=[55,49,58.3,43.7,61.7,51.9,65.4,46.2,41.2,36.7][wi]||55;DR[0].frequency.value+=(r-DR[0].frequency.value)*.01;DR[1].frequency.value+=(r*1.5-DR[1].frequency.value)*.01}}};
+// ---- pop: the boy, pickups, switches and the goal read more clearly
+const b0=boy;boy=function(){if(!dead){g.save();g.globalCompositeOperation='lighter';const cx2=p.x+7,cy2=p.y+p.h*.55,rg=g.createRadialGradient(cx2,cy2,4,cx2,cy2,46);rg.addColorStop(0,'rgba(255,248,225,.22)');rg.addColorStop(1,'rgba(255,248,225,0)');g.fillStyle=rg;g.fillRect(cx2-48,cy2-48,96,96);g.restore()}b0.apply(this,arguments);
+ if(!dead){g.save();g.strokeStyle='rgba(255,255,255,.5)';g.lineWidth=1;g.shadowColor='#fff';g.shadowBlur=4;g.beginPath();g.ellipse(p.x+7,p.y+p.h+1,13,3.2,0,0,7);g.stroke();g.restore()}};
+const dw0=drawWorld;drawWorld=function(){dw0.apply(this,arguments);if(!L||scr!=2)return;
+ g.save();
+ for(const k of L.pk){if(k.got)continue;const q=.5+.5*Math.sin(t*.1+k.x);g.strokeStyle='rgba(255,233,168,'+(.35+.4*q)+')';g.lineWidth=1.5;g.shadowColor='#ffe9a8';g.shadowBlur=10;g.beginPath();g.arc(k.x,k.y,13+q*5,0,7);g.stroke();
+  for(let a=0;a<3;a++){const an=t*.04+a*2.1;g.fillStyle='rgba(255,240,200,.8)';g.beginPath();g.arc(k.x+Math.cos(an)*18,k.y+Math.sin(an)*18,1.3,0,7);g.fill()}}
+ g.shadowBlur=6;g.shadowColor='#ffe9a8';g.fillStyle='rgba(255,233,168,.85)';
+ for(const i of L.it){let x,y;if(i.t=='v'&&!i.on){x=i.x;y=i.y-52}else if(i.t=='rp'&&!i.dn){x=i.x;y=i.y-90}else if(i.t=='p'&&!i.on){x=i.r[0]+i.r[2]/2;y=i.r[1]-26}else if(i.t=='s'){x=i.r[0]+i.r[2]/2;y=i.r[1]-30}else continue;
+  if(Math.abs(x-p.x)>380)continue;const b=Math.sin(t*.08+x)*4;g.beginPath();g.moveTo(x-6,y+b-6);g.lineTo(x+6,y+b-6);g.lineTo(x,y+b+3);g.closePath();g.fill()}
+ // goal beacon
+ const gx=L.goal,gy=L.gy,pu=.5+.5*Math.sin(t*.05);g.globalCompositeOperation='lighter';const lg=g.createLinearGradient(gx,gy-340,gx,gy);lg.addColorStop(0,'rgba(255,245,215,0)');lg.addColorStop(1,'rgba(255,245,215,'+(.16+.1*pu)+')');g.fillStyle=lg;g.fillRect(gx-26,gy-340,52,340);
+ g.restore()};
+// ---- HUD: timer and best on the level, records on the map
+const dr0=draw;draw=function(){dr0.apply(this,arguments);if(scr!=2||pz)return;g.save();g.textAlign='right';g.font='italic 15px Georgia';g.fillStyle='rgba(225,225,225,.6)';const b=BEST[li];g.fillText(fmt(tm)+(b?'  ·  best '+fmt(b[0]):''),W-16,26);
+ if(win&&win>8){g.textAlign='center';g.font='italic 26px Georgia';g.fillStyle='#fff';g.shadowColor='#fff';g.shadowBlur=10;g.fillText((newBest?'New best  ':'')+fmt(tm)+'  ·  '+dth+(dth==1?' death':' deaths'),W/2,H*.32)}g.restore()};
+const m0=drawMap;drawMap=function(){m0.apply(this,arguments);const b=BEST[sel];if(!b)return;g.save();g.textAlign='center';g.font='italic 15px Georgia';g.fillStyle='#bbb';g.fillText('Best '+fmt(b[0])+'  ·  fewest deaths '+b[1],W/2,148);g.restore()};
+// ---- sound toggle + backup code UI
+const KEYS=['jorj','jorj-seen','jorj-fx','jorj-hw-opt','jorj-best','jorj-snd'];
+function fnv(s){let h=2166136261;for(let i=0;i<s.length;i++){h^=s.charCodeAt(i);h=Math.imul(h,16777619)}return(h>>>0).toString(16).padStart(8,'0')}
+const b64=u=>{let s='';for(let i=0;i<u.length;i+=8192)s+=String.fromCharCode.apply(null,u.subarray(i,i+8192));return btoa(s).replace(/\+/g,'-').replace(/\//g,'_').replace(/=+$/,'')};
+const ub64=s=>{s=s.replace(/-/g,'+').replace(/_/g,'/');while(s.length%4)s+='=';const b=atob(s),u=new Uint8Array(b.length);for(let i=0;i<b.length;i++)u[i]=b.charCodeAt(i);return u};
+async function pipe(by,C,f){const s=new C(f),w=s.writable.getWriter();w.write(by);w.close();return new Uint8Array(await new Response(s.readable).arrayBuffer())}
+async function mk(){const o={};for(const k of KEYS){const v=LS.get(k);if(v!=null)o[k]=v}const j=JSON.stringify({v:1,t:Date.now(),k:o}),raw=new TextEncoder().encode(j);let pre='HW1',body=raw;
+ try{if(typeof CompressionStream!='undefined'){const z=await pipe(raw,CompressionStream,'deflate-raw');if(z.length<raw.length){pre='HW2';body=z}}}catch(e){}return pre+'.'+b64(body)+'.'+fnv(j)}
+function ok(k,v){if(typeof v!='string'||v.length>20000)return false;if(k=='jorj')return /^\d{1,2}$/.test(v)&&+v<=NL;if(k=='jorj-seen'||k=='jorj-snd')return v=='0'||v=='1';if(k=='jorj-fx')return /^\d,\d$/.test(v);
+ try{const o=JSON.parse(v);return !!o&&typeof o=='object'}catch(e){return false}}
+async function parse(txt){const p=String(txt).replace(/\s+/g,'').split('.');if(p.length!==3||(p[0]!='HW1'&&p[0]!='HW2'))return{err:'That does not look like a backup code from this game.'};
+ let by;try{by=ub64(p[1]);if(p[0]=='HW2')by=await pipe(by,DecompressionStream,'deflate-raw')}catch(e){return{err:'The code could not be read. It may be cut off.'}}
+ const j=new TextDecoder().decode(by);if(fnv(j)!==p[2])return{err:'Checksum mismatch: the code is damaged or was edited.'};
+ let o;try{o=JSON.parse(j)}catch(e){return{err:'The backup data is not valid.'}}if(!o||o.v!==1||!o.k)return{err:'The backup data is not valid.'};
+ const ks=[];for(const k in o.k){if(KEYS.indexOf(k)<0)continue;if(!ok(k,o.k[k]))return{err:'"'+k+'" in this code is not valid, so nothing was changed.'};ks.push(k)}
+ if(!ks.length)return{err:'This code contains no saves.'};return{ks,k:o.k}}
+function apply(r){const pre={};for(const k of KEYS){const v=LS.get(k);if(v!=null)pre[k]=v}LS.set('jorj-prebackup',JSON.stringify(pre));for(const k of KEYS){if(r.ks.indexOf(k)>=0)LS.set(k,r.k[k]);else if(k!='jorj-snd')try{localStorage.removeItem(k)}catch(e){}}}
+function undo(){try{const pre=JSON.parse(LS.get('jorj-prebackup'));if(!pre)return false;for(const k of KEYS)if(pre[k]!=null)LS.set(k,pre[k]);else try{localStorage.removeItem(k)}catch(e){}localStorage.removeItem('jorj-prebackup');return true}catch(e){return false}}
+const st=document.createElement('style');st.textContent='#hwb{position:fixed;left:8px;bottom:8px;display:flex;gap:6px;z-index:50;font:italic 13px Georgia}#hwb button{background:#111c;color:#aaa;border:1px solid #333;border-radius:5px;padding:5px 9px;font:inherit;cursor:pointer}#hwb button:hover{color:#fff}#hwm{position:fixed;inset:0;background:rgba(0,0,0,.86);display:none;align-items:center;justify-content:center;z-index:99;font-family:Georgia,serif}#hwm .bx{width:min(560px,92vw);background:#121212;border:1px solid #444;border-radius:8px;padding:18px;color:#ccc}#hwm h3{margin:0 0 6px;font-weight:normal;font-style:italic;font-size:22px;color:#eee}#hwm p{margin:0 0 10px;font-size:13px;color:#888}#hwm textarea{width:100%;height:110px;box-sizing:border-box;background:#080808;color:#bbb;border:1px solid #333;font:11px monospace;padding:8px;resize:none}#hwm .rw{display:flex;gap:8px;margin-top:10px;flex-wrap:wrap}#hwm button{flex:1;min-width:100px;background:#222;color:#ddd;border:1px solid #444;border-radius:5px;padding:8px;font:inherit;cursor:pointer}#hwm .ms{margin-top:8px;min-height:16px;font-size:13px;color:#e8d9a0}';document.head.appendChild(st);
+const bar=document.createElement('div');bar.id='hwb';bar.innerHTML='<button id="hwsn"></button><button id="hwsc">Save code</button>';document.body.appendChild(bar);
+const md=document.createElement('div');md.id='hwm';md.innerHTML='<div class="bx"><h3 id="hwt"></h3><p id="hwp"></p><textarea id="hwta" spellcheck="false" autocomplete="off"></textarea><div class="rw"><button id="hw1"></button><button id="hw2"></button><button id="hw4">Undo last import</button><button id="hw3">Close</button></div><div class="ms" id="hwms"></div></div>';document.body.appendChild(md);
+const $=id=>document.getElementById(id),sn=$('hwsn');const upd=()=>sn.textContent='Sound: '+(SND?'on':'off');upd();
+function setSnd(v){SND=v;LS.set('jorj-snd',v?'1':'0');upd();if(v)ac()}
+sn.onclick=()=>{setSnd(!SND);sn.blur()};
+for(const ev of['keydown','keyup'])addEventListener(ev,e=>{if(md.style.display=='flex'){e.stopImmediatePropagation();if(e.key=='Escape'&&ev=='keydown')md.style.display='none'}},true);
+addEventListener('keydown',e=>{if((e.key=='n'||e.key=='N')&&md.style.display!='flex')setSnd(!SND)});
+async function open(mode){const ta=$('hwta'),ms=$('hwms'),b1=$('hw1'),b2=$('hw2'),b4=$('hw4');md.style.display='flex';ms.textContent='';b4.style.display='none';
+ if(mode=='export'){$('hwt').textContent='Save code';$('hwp').textContent='One code with all your progress, records and settings. Paste it into this game in any browser to continue there.';ta.readOnly=true;ta.value='...';b1.textContent='Copy';b2.textContent='Switch to paste';
+  mk().then(c=>{ta.value=c});b1.onclick=async()=>{ta.select();try{await navigator.clipboard.writeText(ta.value);ms.textContent='Copied.'}catch(e){document.execCommand&&document.execCommand('copy');ms.textContent='Copied (or press Ctrl+C).'}};b2.onclick=()=>open('import')}
+ else{$('hwt').textContent='Restore from code';$('hwp').textContent='Paste a save code. It is checked first, and your current progress is kept as a safety copy.';ta.readOnly=false;ta.value='';ta.focus();b1.textContent='Restore';b2.textContent='Switch to copy';b4.style.display=LS.get('jorj-prebackup')?'':'none';
+  b1.onclick=async()=>{const r=await parse(ta.value);if(r.err){ms.textContent=r.err;return}apply(r);ms.textContent='Restored '+r.ks.length+' item(s). Reloading...';setTimeout(()=>location.reload(),500)};b2.onclick=()=>open('export');
+  b4.onclick=()=>{ms.textContent=undo()?'Previous progress restored. Reloading...':'Nothing to undo.';if(ms.textContent.startsWith('Prev'))setTimeout(()=>location.reload(),500)}}
+ $('hw3').onclick=()=>{md.style.display='none'}}
+$('hwsc').onclick=()=>{open('export');$('hwsc').blur()};
+addEventListener('keydown',e=>{if(e.key=='b'&&scr<2&&md.style.display!='flex')open('export')});
+window.HWBackup={make:mk,parse,apply,open};
+})();
+</script>
 </body></html>
