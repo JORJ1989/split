@@ -64,7 +64,7 @@ class PlayScene {
     if (this.calFlip > 0) this.calFlip = Math.max(0, this.calFlip - dt * 2);
   }
   openPause() {
-    const items = [{ label: 'Resume', act: () => Game.pop() }, { label: 'Journal and jobs', act: () => { Game.pop(); this.openJournal(0); }, hidden: () => !this.w.L.home }, { label: 'Settings', act: () => Game.push(settingsOverlay()) }, { label: 'How to play', act: () => Game.push(howToOverlay()) }, { label: "Player's Guide (PDF)", sub: 'The full guide: walkthrough, maps, recipes, settings, release notes.', act: () => openGuide() }];
+    const items = [{ label: 'Resume', act: () => Game.pop() }, { label: 'Journal and jobs', act: () => { Game.pop(); this.openJournal(0); }, hidden: () => !this.w.L.home }, { label: 'Autoplay (PC plays for you)', sub: 'The AI runs the shelter by day at 4x speed. F2 toggles it.', act: () => { Game.pop(); Game.autoplay && Game.autoplay.toggle(); }, hidden: () => !this.w.L.home }, { label: 'Settings', act: () => Game.push(settingsOverlay()) }, { label: 'How to play', act: () => Game.push(howToOverlay()) }, { label: "Player's Guide (PDF)", sub: 'The full guide: walkthrough, maps, recipes, settings, release notes.', act: () => openGuide() }];
     items.push({ label: 'Add any item', sub: 'All Unlocked: put any item in your pack or the shelter.', hidden: () => !(Game.run && Game.run.free), act: () => Game.push(itemPicker('run', this)) });
     items.push({ label: 'Save game', sub: 'Pick a slot. Load it later from the title menu or here.', hidden: () => !(Game.run && !Game.run.free && SAVEABLE[Game.run.mode]), act: () => Game.push(savesOverlay()) });
     items.push({ type: 'head', label: 'SCREEN FILTERS' }, ...filterItems());

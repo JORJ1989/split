@@ -1396,6 +1396,10 @@ window.TOOLS=[
 [
 "Pause / mute",
 "Esc or P / M"
+],
+[
+"Autoplay (shelter, by day)",
+"F2, or Pause menu > Autoplay. The AI runs the shelter at 4x speed; sorties and The Long Walk stay manual"
 ]
 ],
 "howto": [
