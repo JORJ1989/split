@@ -71,7 +71,7 @@ window.PROJECTS=[
 "group": "local",
 "cat": "The Collection",
 "local": true,
-"url": "../games/play-something/index.html",
+"url": "../games/playsomething/index.html",
 "desc": "260+ free card, casino, puzzle, word, math and arcade games in one offline app. Nothing to sign up for.",
 "tech": "Single-file HTML PWA; service worker; web manifest; Electron/Capacitor build files",
 "accent": "44",
