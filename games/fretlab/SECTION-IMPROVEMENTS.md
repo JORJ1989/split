@@ -1,0 +1,1776 @@
+# Section-by-section cleanup (ManicRulesGuitar)
+
+The app has 71 main sections plus 4 panels inside Fretboard. Done: 1 Fretboard, 2 Controls, 3 Neck Diagram Explorer, 4 Theory Decks, 5 Piano and staff view, 6 Neck Designer, 7 Melodic patterns, 8 Practice, 9 Information, 10 Chord voicings, 11 Circle of fifths, 12 Favourites, 13 Tuner, 14 Settings, 15 Guitar tab, 16 Share, export & backup, 17 Standard notation. Next: 18 Theory toolkit.
+
+# Section 1 – Fretboard
+
+
+## Header
+1. More breathing room around the section title
+2. Title, details and buttons line up on one centre line
+3. Larger, clearer section title
+4. Tuning and fret count shown as a quiet badge
+5. Export and info buttons pushed to the right edge
+6. Export button is a 40px touch target
+7. Info button matches the export button size
+8. Header highlights on hover to show it collapses
+9. Title text cannot be accidentally selected when toggling
+
+## Toolbar
+10. Even spacing between toolbar buttons
+11. Toolbar buttons align to a common height
+12. Taller toolbar buttons, easier to hit
+13. Roomier padding inside toolbar buttons
+14. Setting names are muted so values stand out
+15. Current values are bold and dark
+16. Hovering a toolbar button gives it an accent border
+17. Pressing a button gives a small physical response
+18. The open menu button is solid accent
+19. Long values are shortened with an ellipsis
+20. Settings that change the notes get a stronger outline
+21. All options button is visually secondary
+22. Master Settings looks like a secondary action
+
+## Option panel
+23. Panel has a tinted background to separate it from the neck
+24. Accent stripe marks the open panel
+25. Comfortable padding inside panels
+26. Close button sits in the top-right corner
+27. Close button positioned where people expect it
+28. Close button is a 36px target
+29. Close button turns red on hover
+30. Panel buttons share a 38px height
+31. Consistent gaps between panel buttons
+32. Tall panels scroll instead of pushing the neck away
+33. Scrolling a panel does not scroll the page behind
+34. Play stands out as the main panel action
+
+## More options
+35. More options summary looks clickable
+36. Option groups flow into tidy columns
+37. Each option group is a clean card
+38. Group titles are bold and easy to scan
+39. Each option row has room to breathe
+40. Dropdowns fill the available width
+41. Larger checkboxes
+42. Sliders are wider and use the accent colour
+43. Slider read-outs use equal-width digits
+
+## Neck
+44. Neck sits in a calm framed tray
+45. Space between the panel and the neck
+46. Swiping the neck does not trigger browser back
+47. Visible scrollbar when the neck is wider than the screen
+48. Clear focus ring on the neck for keyboard users
+49. Fret numbers are easier to read
+50. Landmark fret numbers use the accent colour
+51. String labels are bolder
+52. String-hide areas show a pointer
+53. String-hide areas light up on hover
+54. No accidental text selection while tapping frets
+55. Taps on the neck skip the grey flash and zoom delay
+
+## Legend and note details
+56. Legend items wrap with even spacing
+57. Legend entries are bordered chips that look tappable
+58. Legend chips are 36px tall
+59. Round colour dots match the round notes on the neck
+60. Hovering a legend chip highlights it
+61. Hidden notes are struck through, not just faded
+62. Note details sit in their own readable box
+
+## Phones, motion and print
+63. Phone: toolbar becomes one swipeable row
+64. Phone: toolbar buttons snap into place when swiped
+65. Phone: option groups stack in one column
+66. Phone: legend scrolls sideways to save height
+67. Phone: tighter side padding gives the neck more width
+68. Touch screens get 44px toolbar buttons
+69. Smooth hover transitions
+70. Printing hides the controls and keeps the neck
+71. Printing keeps the note colours
+
+## Plain-language tooltips
+72. Instrument button explains itself on hover
+73. Root button explains itself on hover
+74. Scale button explains itself on hover
+75. Play button explains itself on hover
+76. Strings button explains itself on hover
+77. Show button explains itself on hover
+78. Diagram button explains itself on hover
+79. Position button explains itself on hover
+80. Fret window button explains itself on hover
+81. Practice pattern button explains itself on hover
+82. Tune button explains itself on hover
+83. Export button explains itself on hover
+
+## Screen reader and keyboard
+84. Toolbar is announced as a toolbar
+85. Toolbar has a spoken name
+86. Menu buttons announce that they open something
+87. Menu buttons announce open or closed
+88. Close button has a spoken name
+89. Close button explains the Escape shortcut
+90. Legend is announced as a group
+91. Legend chips announce shown or hidden
+92. Note details are read out when they change
+93. The neck points to its instructions
+94. The section is a named landmark
+95. Arrow keys move between toolbar buttons
+96. Home and End jump to the first and last button
+97. Escape closes the open panel
+98. Sliders speak their current value
+
+## Convenience
+99. Full values appear on hover when shortened
+100. The open menu button scrolls into view on narrow screens
+
+# Section 2 – Controls
+
+The section was an empty header; these build and polish a working panel.
+
+1. A clearly titled "What to show" group
+2. A clearly titled "Key" group
+3. A clearly titled "Pattern" group
+4. A clearly titled "Neck setup" group
+5. A clearly titled "Playback" group
+6. One-tap Scales mode button
+7. One-tap Chords mode button
+8. One-tap Intervals mode button
+9. One-tap Progressions mode button
+10. One-tap Explore mode button
+11. One-tap Quiz mode button
+12. One-tap key button: C
+13. One-tap key button: C♯
+14. One-tap key button: D
+15. One-tap key button: D♯
+16. One-tap key button: E
+17. One-tap key button: F
+18. One-tap key button: F♯
+19. One-tap key button: G
+20. One-tap key button: G♯
+21. One-tap key button: A
+22. One-tap key button: A♯
+23. One-tap key button: B
+24. Scale picker, shown in Scales mode
+25. Chord picker, shown in Chords mode
+26. Interval picker, shown in Intervals mode
+27. Progression key picker, shown in Progressions mode
+28. Progression picker, shown in Progressions mode
+29. Instrument picker
+30. Tuning picker
+31. Fret count picker
+32. Note label picker
+33. Capo picker
+34. Left-handed switch
+35. Note spelling picker (sharps or flats)
+36. Fretless view switch
+37. Tab-under-diagram switch
+38. Strum style picker
+39. Drum groove picker
+40. Large Play button
+41. Stop button beside Play
+42. Tempo slider
+43. Slower tempo button (−5)
+44. Faster tempo button (+5)
+45. Direction picker
+46. Loop switch
+47. Count-in switch
+48. End-on-chord switch
+49. Surprise me button picks a random key
+50. Back to C button
+51. Previous-key button steps down a semitone
+52. Next-key button steps up a semitone
+53. Up a fifth button follows the circle of fifths
+54. Show-the-neck button scrolls back to the fretboard
+55. A plain-language summary of the current choice
+56. Summary is read out when it changes
+57. Panel has a spoken name
+58. Mode buttons announce which is selected
+59. Key buttons announce which is selected
+60. Play button explains the Space key alternative on hover
+61. Stop button explains itself on hover
+62. Random key button explains itself on hover
+63. Fifth button explains itself on hover
+64. Arrow keys move across key buttons
+65. Arrow keys move across mode buttons
+66. Settings stay in step with the toolbar and shortcuts
+67. Groups arranged in a responsive grid
+68. Current-choice summary spans the full width
+69. Summary highlighted with an accent stripe
+70. Summary uses larger bold text
+71. Each group is its own card
+72. Cards never overflow narrow screens
+73. Group titles are bold
+74. Buttons and fields wrap with even gaps
+75. Mode group spans the full width
+76. Comfortable 42px buttons
+77. Buttons have a clear border and surface
+78. Hovering a button shows an accent border
+79. Selected mode and key are solid accent
+80. Pressing a button gives feedback
+81. Strong keyboard focus ring
+82. Key buttons form an even six-column grid
+83. Key buttons use large note names
+84. Sharps are shaded like black keys
+85. Fields stack label above control
+86. Field labels are small and muted
+87. Dropdowns are 40px tall and fill the field
+88. Switches line up in a tappable row
+89. Large checkboxes in the accent colour
+90. Wide tempo slider in the accent colour
+91. Tempo number uses steady digits
+92. Play button is the most prominent
+93. Unavailable settings are hidden, not shown broken
+94. Disabled settings look disabled
+95. Phone: one column
+96. Phone: Play takes the full width
+97. Phone: mode buttons share the row evenly
+98. Touch screens get taller buttons
+99. Gentle colour transitions
+100. Printing leaves the controls out
+
+# Section 3 – Neck Diagram Explorer
+
+1. Quick group: Pattern
+2. Quick group: Diagrams and neck
+3. Quick group: Show under the diagram
+4. Quick group: Listen
+5. Quick group: More tools
+6. Key picker without opening a menu
+7. Pattern type picker without opening a menu
+8. Pattern picker without opening a menu
+9. Text on each note picker without opening a menu
+10. How many diagrams picker without opening a menu
+11. Diagram being edited picker without opening a menu
+12. Tuning picker without opening a menu
+13. First fret picker without opening a menu
+14. Last fret picker without opening a menu
+15. Note colours picker without opening a menu
+16. Note shape picker without opening a menu
+17. Position dots picker without opening a menu
+18. Reverse string order switch
+19. Fret numbers switch
+20. White neck switch
+21. Capo switch
+22. Show or hide: Pattern name
+23. Show or hide: Root note
+24. Show or hide: Note names
+25. Show or hide: Formula
+26. Show or hide: Quality
+27. Show or hide: Tonic function
+28. Show or hide: Dominant function
+29. Previous-pattern button
+30. Next-pattern button
+31. Previous key in the list
+32. Next key in the list
+33. Random-pattern button for practice
+34. Play button always visible
+35. Stop button always visible
+36. Circle of fifths loop button
+37. Tempo box beside the Play buttons
+38. One-tap diagrams in all 12 keys
+39. Reset set asks before clearing your diagrams
+40. Open string and range options
+41. Open appearance options
+42. Open custom patterns
+43. Open the slideshow
+44. Open Export Studio
+45. Switch between fit-to-width and actual size
+46. Jump to the diagram
+47. The fit choice is remembered
+48. The fit button shows whether it is on
+49. A summary line names what is on screen
+50. Summary changes are read to screen readers
+51. The quick panel has a spoken name
+52. Menu buttons get plain-language hover tips
+53. Each diagram image is described to screen readers by its pattern
+54. The scrolling diagram can be reached by keyboard
+55. Settings stay in step with the menus
+56. Quick groups in a responsive grid
+57. Summary spans the width with an accent stripe
+58. Each group is a tidy card
+59. Bold group titles
+60. Even gaps between controls
+61. Labels sit above their fields
+62. Small muted field labels
+63. Comfortable full-width fields
+64. Switches have a tappable row
+65. Large accent checkboxes
+66. Clear, roomy buttons
+67. Hover highlights a button
+68. Toggled button is solid
+69. Play is the most prominent button
+70. Strong keyboard focus ring
+71. Unavailable settings are hidden
+72. String names and fret numbers are now readable on the white neck
+73. The nut is now visible on the white neck
+74. Diagrams fill the available width
+75. Diagrams are centred
+76. Wide diagrams scroll inside their own box
+77. Each diagram is a bordered card
+78. The diagram being edited has an accent frame
+79. Diagram heading lines up neatly
+80. Diagram name is larger
+81. Pattern facts form a grid
+82. Each fact is its own tile
+83. Fact names stand apart from values
+84. Menu buttons are easier to tap
+85. Intro text keeps a readable line length
+86. Menu settings groups wrap with even gaps
+87. Menu fields have comfortable height
+88. String table uses the full width
+89. String table cells are spaced
+90. Alternate string rows are shaded
+91. String table number boxes stay compact
+92. Phone: one column
+93. Phone: Play takes a full row
+94. Phone: string table scrolls sideways
+95. Touch screens get taller buttons
+96. Printing leaves the quick panel out
+97. Gentle colour changes on buttons
+98. Disabled controls look disabled
+99. Jumping to the diagram clears the sticky header
+100. Pressing a button gives feedback
+
+# Section 4 – Theory Decks
+
+1. Quick bar above the cards
+2. Previous-deck button
+3. Next-deck button
+4. Previous key button
+5. Next key button
+6. Clear the search in one tap
+7. Reset deck group, key and search together
+8. Compact cards switch for seeing more at once
+9. Hide-descriptions switch
+10. Hide-detail-tables switch
+11. Self-test switch blurs notes until you tap a card
+12. Display switches are remembered
+13. Quick bar has a spoken name
+14. Clear search is disabled when there is nothing to clear
+15. A status line says deck, key and view
+16. Status changes are read to screen readers
+17. Fixes the doubled key label on cards ("C: C: …")
+18. Selected view is announced as pressed
+19. Deck-switching row is labelled as view tabs
+20. Previous page button has a clear name
+21. Next page button has a clear name
+22. Flash-card arrows now say Previous and Next card
+23. Each Play button names its card
+24. Each Neck button names its card
+25. Each favourite button names its card
+26. Favourite buttons announce on or off
+27. Favourite buttons explain themselves on hover
+28. All-12-keys buttons explain themselves on hover
+29. Export button explains what a CSV is for
+30. Search box says what it searches
+31. A second page control under long card grids
+32. A friendly message and way back when a search finds nothing
+33. Empty favourites offers a Browse button
+34. Flash cards show a progress bar
+35. Flash cards list their keyboard shortcuts
+36. Quiz lists its keyboard shortcuts
+37. Quiz answers are numbered
+38. Deal-game decks are arranged as a checklist
+39. Select every deal-game deck at once
+40. Clear every deal-game deck at once
+41. Deal game shows how many decks are chosen
+42. Cards can be reached with the keyboard in self-test mode
+43. Tapping a card reveals its notes in self-test mode
+44. Enter reveals the focused card in self-test mode
+45. Left arrow goes to the previous flash card
+46. Right arrow goes to the next flash card
+47. Space reveals the flash-card answer
+48. Number keys answer the quiz
+49. Slash jumps to the search box
+50. Escape clears the search box
+51. Intro keeps a readable line length
+52. View tabs and filters wrap with even gaps
+53. View tabs are bigger targets
+54. Filter labels sit above their fields
+55. Filter fields share one height
+56. Search grows to fill spare space
+57. Filter buttons match field height
+58. Quick bar is a quiet strip
+59. Quick buttons are comfortable
+60. Active switches are solid
+61. Disabled quick buttons look disabled
+62. Status line is clear and on its own row
+63. Card grid adapts to the width
+64. Cards stack their parts
+65. Card buttons line up along the bottom
+66. Card action buttons form two even columns
+67. Card action buttons are easy to tap
+68. Card names are larger
+69. Card header wraps cleanly
+70. Notes are highlighted as the key fact
+71. Detail tables use the full card width
+72. Detail rows have thin dividers
+73. Descriptions have calm line spacing
+74. Strong focus ring everywhere
+75. Page controls are centred
+76. Bottom page controls
+77. Added buttons match the app
+78. Empty states are clear and centred
+79. Flash card is centred and roomy
+80. Flash-card title is large
+81. Progress bar spans the width
+82. Shortcut hints are small and quiet
+83. Quiz answers form a two-column grid
+84. Quiz answers are large
+85. Quiz answer numbers shown
+86. Deal decks form tidy columns
+87. Each deal deck is a tappable tile
+88. Chosen deal decks are highlighted
+89. Compact: smaller cards fit more per row
+90. Hide descriptions when switched off
+91. Hide detail tables when switched off
+92. Self-test blurs notes and details
+93. Phone: one card per row
+94. Phone: filters take half rows
+95. Phone: filter fields fill their column
+96. Phone: quiz answers in one column
+97. Phone: quick bar scrolls sideways instead of stacking
+98. Phone: quick buttons keep their width
+99. Touch screens get taller buttons
+100. Printing shows cards only
+
+# Section 5 – Piano and staff view
+
+1. A clearly titled "Choose a view" group
+2. A clearly titled "Range and size" group
+3. A clearly titled "Labels and marks" group
+4. A clearly titled "Staff" group
+5. A clearly titled "Listen and save" group
+6. The piano now shows by itself the first time you open the section
+7. Choosing Hide is remembered, so it stays hidden
+8. One-tap Piano view
+9. One-tap Staff view
+10. One-tap Hide
+11. The chosen view button is highlighted and announced
+12. A line says what is shown and lists its notes
+13. That line is read out when it changes
+14. Move the range down an octave
+15. Move the range up an octave
+16. Show fewer octaves
+17. Show one more octave
+18. Return to the normal range
+19. Starting octave box on screen
+20. Number of octaves box on screen
+21. Key width (px) box on screen
+22. Key height (px) box on screen
+23. Label on the dots picker on screen
+24. Sharps or flats picker on screen
+25. Dot colours picker on screen
+26. Clef picker on screen
+27. Name under each note picker on screen
+28. Note stems picker on screen
+29. Note head shape picker on screen
+30. Mark middle C switch on screen
+31. Octave names on C keys switch on screen
+32. Names on every white key switch on screen
+33. Ring around the root switch on screen
+34. Fade unused keys switch on screen
+35. Mirror the keyboard switch on screen
+36. Stack as a chord switch on screen
+37. Wrap long staves switch on screen
+38. End bar line switch on screen
+39. Label the clef switch on screen
+40. Octave remark under staff switch on screen
+41. Light notes while playing switch on screen
+42. Play in the octave shown switch on screen
+43. Caption above the picture switch on screen
+44. Play low to high
+45. Play high to low
+46. Play up and back down
+47. Play all notes together
+48. Stop button beside the Play buttons
+49. Note spacing in time box (milliseconds)
+50. Copy the notes with one tap
+51. Save the view as a PNG picture
+52. Save the view as an SVG drawing
+53. Print the view
+54. Save, copy and play are disabled while nothing is shown
+55. Only the settings for the view on screen are shown
+56. All 100+ lab settings stay one tap away
+57. A picture description tells screen readers what is drawn
+58. A wide picture can be scrolled with the keyboard
+59. The panel has a spoken name
+60. Everything stays in step with the fretboard and key changes
+61. Dot label size box on screen
+62. Note name size box on screen
+63. Space between notes box on screen
+64. Bar line every N notes box on screen
+65. Chord spread (ms) box on screen
+66. Clef sign style picker on screen
+67. Highlight-key-under-mouse switch
+68. Save your choices to come back to
+69. Load your saved choices
+70. Put every piano and staff setting back to normal
+71. The piano fills the available width
+72. The picture is centred with a sensible largest size
+73. The staff is large enough to read
+74. The picture sits in its own bordered area
+75. Quick groups form a responsive grid
+76. Summary spans the width with an accent stripe
+77. View buttons span the width
+78. Each group is a card
+79. Bold group titles
+80. Even gaps between controls
+81. Labels sit above fields
+82. Small muted field labels
+83. Comfortable fields
+84. Tappable switch rows
+85. Large accent checkboxes
+86. Clear roomy buttons
+87. Hover highlights a button
+88. Chosen view is solid
+89. Pressing gives feedback
+90. Disabled controls look disabled
+91. Hidden groups stay hidden
+92. Strong keyboard focus ring
+93. The old lab button row is folded into the panel
+94. Caption is aligned with the picture
+95. Phone: one column
+96. Phone: piano keys stay large and scroll sideways
+97. Phone: tighter picture area
+98. Touch screens get taller buttons
+99. Gentle colour transitions
+100. Printing leaves the controls out
+
+# Section 6 – Neck Designer
+
+1. Live preview of your neck inside the section, so you see each change
+2. Preview follows key, scale, tuning and design changes
+3. Preview is a picture only, so tapping it cannot change anything
+4. Preview is described to screen readers
+5. A clearly titled "Start from a style" group
+6. A clearly titled "Markers" group
+7. A clearly titled "Labels and colours" group
+8. A clearly titled "Strings" group
+9. A clearly titled "Frets and numbers" group
+10. A clearly titled "Board" group
+11. A clearly titled "More" group
+12. All style presets in one drop-down list
+13. Previous-style button
+14. Next-style button
+15. Surprise me button on screen
+16. Save my style button on screen
+17. Reset to classic asks first
+18. Marker shape picker on screen
+19. Marker effect picker on screen
+20. Marker text picker on screen
+21. Colour palette picker on screen
+22. String style picker on screen
+23. String colour picker on screen
+24. Fret style picker on screen
+25. Fret colour picker on screen
+26. Number position picker on screen
+27. Wood and finish picker on screen
+28. Inlays picker on screen
+29. Nut picker on screen
+30. Capo picker on screen
+31. Marker size slider with its value
+32. Root size slider with its value
+33. Text size slider with its value
+34. String thickness slider with its value
+35. String spacing slider with its value
+36. Fret thickness slider with its value
+37. Neck length slider with its value
+38. Gradient markers switch
+39. Own root colour switch
+40. One colour for all switch
+41. Hide labels (quiz yourself) switch
+42. Outline the roots switch
+43. Low string on top switch
+44. Even fret spacing switch
+45. Number every fret switch
+46. Roman numerals switch
+47. Wood grain switch
+48. Instrument-style neck switch
+49. Root colour colour box
+50. Marker colour colour box
+51. Inlay colour colour box
+52. A colour box shows only when its switch is on
+53. Keep a copy of the look to compare against
+54. Remove the pinned copy
+55. Remove button is disabled when nothing is pinned
+56. Large preview switch
+57. Preview stays on screen while you scroll the settings
+58. Preview choices are remembered
+59. Preview switches show whether they are on
+60. Open the twelve note colours
+61. Open hardware options
+62. Open study filters
+63. Open the full style gallery
+64. A line names the style you last chose
+65. That line is read out when it changes
+66. The panel has a spoken name
+67. Controls stay in step with the menus and presets
+68. Preview area sits above the controls
+69. Preview has a tidy frame
+70. Preview fills the width
+71. Pinned look is marked with an accent edge
+72. Pinned and current looks are labelled
+73. Style line has an accent stripe
+74. Large preview mode
+75. Keep-in-view mode pins the preview to the top
+76. Cards are not clipped while the preview is pinned
+77. Control groups form a responsive grid
+78. Style group spans the width
+79. Each group is a card
+80. Bold group titles
+81. Even gaps between controls
+82. Labels sit above fields
+83. Small muted field labels
+84. Comfortable drop-downs
+85. Wide sliders in the accent colour
+86. Slider values use steady digits
+87. Tappable switch rows
+88. Large accent checkboxes
+89. Big colour swatches
+90. Clear roomy buttons
+91. Hover highlights a button
+92. Switched-on buttons are solid
+93. Disabled controls look disabled
+94. Hidden fields stay hidden
+95. Strong keyboard focus ring
+96. Menu buttons line up evenly
+97. Menu buttons wrap in one neat row
+98. Phone: one column
+99. Phone: preview stays large and scrolls sideways
+100. Touch screens get taller buttons
+
+# Section 7 – Melodic patterns
+
+1. A summary says which pattern, how many notes and what scale
+2. Summary is read out when it changes
+3. The pattern tab is shown on screen without opening a menu
+4. The tab preview follows pattern, scale and shape changes
+5. The tab preview is described to screen readers
+6. A clearly titled "Choose a pattern" group
+7. A clearly titled "Shape" group
+8. A clearly titled "Rhythm" group
+9. A clearly titled "Practice" group
+10. A clearly titled "Save and export" group
+11. Search box to find a pattern among hundreds
+12. Search shows how many patterns match
+13. Enter in the search box picks the first match
+14. Escape clears the search
+15. Pattern list showing the matches
+16. Previous-pattern button
+17. Next-pattern button
+18. Random-pattern button on screen
+19. Switch to type your own pattern
+20. Box for your own pattern, shown when switched on
+21. Own-pattern box is hidden until needed
+22. Direction picker on screen
+23. Octaves picker on screen
+24. Length picker on screen
+25. Fingering picker on screen
+26. Note value picker on screen
+27. Number-of-notes box, shown for a fixed length
+28. Note count box hides unless the length needs it
+29. Draw-path-on-neck switch
+30. Swing slider with its percentage
+31. Accent switch
+32. Rest switch
+33. End-on-chord switch
+34. Tempo box
+35. Slower button (−5 BPM)
+36. Faster button (+5 BPM)
+37. Half-speed button for learning
+38. Double-speed button
+39. Follow-the-metronome switch
+40. Large Play button beside the settings
+41. Step back one note
+42. Step forward one note
+43. Loop switch
+44. Count-in switch
+45. Speed-up box: BPM added each loop
+46. Speed-up limit box
+47. Play button label follows play and stop
+48. Add to chain button
+49. Name box for saving a pattern
+50. Save pattern button
+51. Copy tab button
+52. Copy notes button
+53. MIDI button
+54. All-12-keys MIDI button
+55. Whole-family MIDI button
+56. 🎬 Video export without opening a menu
+57. Guitar Pro export without opening a menu
+58. PDF export without opening a menu
+59. PNG picture export without opening a menu
+60. Send to Song player export without opening a menu
+61. Power Tab export without opening a menu
+62. Word (DOCX) export without opening a menu
+63. SVG drawing export without opening a menu
+64. Text file export without opening a menu
+65. Copy as text export without opening a menu
+66. Diagrams per page picker for printed exports
+67. Page orientation picker for printed exports
+68. Paper size picker for printed exports
+69. Show-the-neck button to follow the path
+70. A shortcut to the pattern chain
+71. Keyboard: left and right arrows step through notes
+72. The panel has a spoken name
+73. Controls stay in step with the menus
+74. Preview area has even spacing
+75. Summary has an accent stripe
+76. Tab preview has a tidy frame
+77. Tab preview is drawn large enough to read
+78. Control groups form a responsive grid
+79. Pattern chooser spans the width
+80. Each group is a card
+81. Bold group titles
+82. Even gaps between controls
+83. Labels sit above fields
+84. Small muted field labels
+85. The pattern list gets the most room
+86. Comfortable fields
+87. Wide slider in the accent colour
+88. Tappable switch rows
+89. Large accent checkboxes
+90. Clear roomy buttons
+91. Hover highlights a button
+92. Play is the most prominent button
+93. Hidden fields stay hidden
+94. Strong keyboard focus ring
+95. Disabled controls look disabled
+96. Menu buttons wrap in one neat row
+97. Phone: one column
+98. Phone: Play takes a full row
+99. Touch screens get taller buttons
+100. The old duplicate play row is folded into Practice
+
+# Section 8 – Practice
+
+1. A large tempo readout you can see from your instrument
+2. The tempo name (Andante, Allegro…) beside the number
+3. Large beat lights that follow the metronome
+4. Tap a beat light to change its accent
+5. Today’s practice minutes and streak are shown
+6. A clearly titled "Metronome" group
+7. A clearly titled "Tempo shortcuts" group
+8. A clearly titled "Backing and drone" group
+9. A clearly titled "Speed trainer" group
+10. A clearly titled "Gap click" group
+11. A clearly titled "Session timer" group
+12. A clearly titled "Progress and tools" group
+13. Large Start / Stop metronome button
+14. Metronome button says Start or Stop
+15. Tap-tempo button
+16. Tempo slider
+17. Fine tempo button − 5 BPM
+18. Fine tempo button − 1 BPM
+19. Fine tempo button + 1 BPM
+20. Fine tempo button + 5 BPM
+21. Beats-per-bar picker
+22. Subdivision picker
+23. One-tap tempo 40 (Largo)
+24. One-tap tempo 60 (Slow)
+25. One-tap tempo 80 (Andante)
+26. One-tap tempo 100 (Moderate)
+27. One-tap tempo 120 (Allegro)
+28. One-tap tempo 140 (Fast)
+29. One-tap tempo 160 (Vivace)
+30. One-tap tempo 200 (Presto)
+31. Half-tempo button for learning a hard passage
+32. Double-tempo button
+33. Random-tempo button
+34. Lowest random tempo box
+35. Highest random tempo box
+36. The current tempo shortcut is highlighted
+37. Drum groove picker
+38. Random-groove button
+39. Drone note picker for tuning your ear
+40. Bass-notes switch
+41. Count-in switch
+42. Mix slider
+43. Humanize-strum slider
+44. Speed trainer switch in its own group
+45. BPM-added box with a plain label
+46. How-often box with a plain label
+47. Top-speed box with a plain label
+48. The speed trainer explains itself in one sentence
+49. Gap-click switch to test your inner timing
+50. Bars-played box
+51. Bars-muted box
+52. The gap click explains itself
+53. A countdown for your practice session
+54. One-tap 5-minute session
+55. One-tap 10-minute session
+56. One-tap 15-minute session
+57. One-tap 25-minute session
+58. End the session early
+59. The metronome stops when the session ends
+60. Auto-stop box with a plain label
+61. Daily challenge button
+62. Practice log button
+63. Tuner button
+64. Stop-all-sound button
+65. Practice lab shortcut
+66. Keyboard: T taps the tempo, arrows change it
+67. The panel lists those keys
+68. The panel has a spoken name
+69. Controls stay in step with the menus and shortcuts
+70. Readout area has even spacing
+71. Tempo number is very large
+72. Tempo name is quiet and clear
+73. Beat lights are centred in a row
+74. Beat lights are big round targets
+75. Accented beats are filled
+76. Muted beats are dashed
+77. The sounding beat lights up
+78. Practice log line is readable
+79. Control groups form a responsive grid
+80. Each group is a card
+81. Bold group titles
+82. Even gaps between controls
+83. Labels sit above fields
+84. Small muted field labels
+85. Comfortable fields
+86. Wide sliders in the accent colour
+87. Tappable switch rows
+88. Large accent checkboxes
+89. Clear roomy buttons
+90. Hover highlights a button
+91. Selected buttons are solid
+92. Start button is the most prominent
+93. Explanations are small and quiet
+94. Session countdown is large
+95. Strong keyboard focus ring
+96. Hidden fields stay hidden
+97. Phone: one column
+98. Touch screens get taller buttons
+99. Printing leaves the controls out
+100. Pressing gives feedback
+
+# Section 9 – Information
+
+1. A jump bar to every topic in the section
+2. Jump bar lists only the topics that exist now
+3. Each heading folds its topic away or opens it
+4. Tap a heading to fold it
+5. Enter or Space folds a focused heading
+6. Folded topics stay folded when the key changes
+7. Folded topics are remembered next visit
+8. Open-all button
+9. Close-all button for a short overview
+10. Brightness ladder and notes start opened
+11. Play all the notes in order
+12. Stop the note playback
+13. Copy a plain-text summary of the key facts
+14. Copy just the note names
+15. Copy the chord names
+16. Chord copy is disabled when there are no chords
+17. Previous key without leaving the section
+18. Next key without leaving the section
+19. Next key around the circle of fifths
+20. Back to the fretboard button
+21. Print button for a study sheet
+22. A short confirmation appears after copying
+23. Note buttons say what they do
+24. Chord buttons say they show the chord
+25. Mode buttons say they jump to the mode
+26. Scale buttons say they open the scale
+27. Substitute chords say they can be tried
+28. Capo shapes say what they do
+29. Interval buttons say they isolate the interval
+30. The selected chip is announced
+31. Chord overlay picker has a spoken name
+32. Scale comparison picker has a spoken name
+33. Notes box has a helpful placeholder
+34. Notes box has a spoken name
+35. Notes box shows how much you have written
+36. Note clock picture has a spoken description
+37. Inversion table is labelled
+38. The title is marked as a heading for screen readers
+39. Shortcut: [ and ] fold or open every topic
+40. The shortcut bar has a spoken name
+41. Jump buttons have a spoken name
+42. Random key button for self-study
+43. Back to C button
+44. One-tap switch to Scales facts
+45. One-tap switch to Chords facts
+46. One-tap switch to Intervals facts
+47. Save the summary as a text file
+48. Jump to practice with a metronome
+49. Jump to the piano and staff
+50. The chords in this scale are shown on the page
+51. Chord buttons for the scale are shown
+52. The overlay-a-chord picker is shown
+53. Modes of these notes heading is shown
+54. Mode buttons are shown
+55. Parent-scale heading is shown
+56. Parent-scale explanation is shown
+57. All modes on this root are shown
+58. Brightness ladder is on the page
+59. Related scales heading is shown
+60. Related scale buttons are shown
+61. Compare-with-another-scale picker is shown
+62. Melody generator heading is shown
+63. New-phrase button is shown
+64. My notes box is on the page
+65. Chord mode: substitutions heading is shown
+66. Chord mode: suggestion buttons are shown
+67. Chord mode: inversions table is shown
+68. Chord mode: extra tool rows are shown
+69. Folded-away text under headings stays hidden
+70. Title is large and clear
+71. Note chips are evenly sized
+72. Chip rows wrap with even gaps
+73. Chip name is bold, detail is smaller below
+74. Chips highlight on hover
+75. Selected chip is clearly outlined
+76. Topic headings are separated by a rule
+77. Headings show whether they are open
+78. Closed headings point right
+79. Heading side notes are quiet
+80. Jumping to a topic clears the sticky header
+81. Description is easy to read
+82. Key facts get a quiet panel
+83. Tool rows wrap neatly
+84. Notes box is roomy and full width
+85. Word count is small
+86. Tables are spaced
+87. Shortcut bar wraps in a quiet strip
+88. Shortcut buttons are comfortable
+89. Shortcut buttons highlight on hover
+90. Disabled shortcut buttons look disabled
+91. Copy confirmation is centred
+92. Strong keyboard focus ring
+93. Phone: shortcut bars scroll sideways
+94. Phone: shortcut buttons keep their width
+95. Phone: chips fill the row evenly
+96. Touch screens get taller chips
+97. Printing shows the facts without shortcut bars
+98. Shortcut buttons highlight on hover
+99. The empty Inversions table is shown in chord mode
+100. Phone: chips use wider columns so names are not broken mid-word
+
+# Section 10 – Chord voicings
+
+1. A friendly message replaces the empty card outside chord mode
+2. The message and tools swap automatically with the mode
+3. Pick the chord root without leaving the card
+4. Pick the chord type without leaving the card
+5. The chord type list stays in step with the app
+6. The root list shows the current root
+7. Show every shape, or only open, low, middle or high ones
+8. Filter by which string carries the lowest note
+9. Filter by how many strings ring
+10. Filter by hand stretch
+11. Choose between barre and non-barre shapes
+12. Sort shapes by neck position, ease or fullness
+13. Favourites-only view
+14. Pressed state shows when favourites-only is on
+15. Clear all filters in one tap
+16. Each shape is read into fret numbers for filtering
+17. Each shape has a spoken description
+18. Hovering a shape explains it
+19. Each shape is labelled with its position
+20. Each shape is rated easy, medium or hard
+21. Barre shapes are marked
+22. Favourite shapes carry a star
+23. Selected shape is announced to screen readers
+24. Filters hide shapes that do not match
+25. Sorting reorders the shapes on screen
+26. A live count says how many shapes are showing
+27. Help appears when filters hide everything
+28. The selected shape is described in words
+29. Filters are remembered between visits
+30. Filter choices are saved as they change
+31. Remembered choices are shown in the lists
+32. Previous shape button
+33. Next shape button
+34. Random shape from the filtered list
+35. Hear only the filtered shapes, one after another
+36. Stop the playback
+37. Add or remove the selected shape as a favourite
+38. Copy the selected fingering
+39. Copy every shown fingering as a list
+40. Save the shown fingerings as a text file
+41. Memory test: hide the fret numbers
+42. The hide-numbers button shows its state
+43. Larger diagrams on demand
+44. The bigger-diagrams button shows its state
+45. Hide or show the CAGED shapes
+46. The CAGED toggle updates its label and content
+47. Jump to the neck to see the shape
+48. Arrow keys move between shapes
+49. Escape stops playback
+50. Playback stops when the card is closed
+51. Playback stops when you leave the page
+52. Messages are read out politely
+53. The tool bar is named for screen readers
+54. Buttons that need shapes are disabled when none show
+55. Tools sit in one tidy panel
+56. Hidden tool panel takes no space
+57. Tool buttons are comfortable to tap
+58. Menus are comfortable to tap
+59. Menu names sit above each menu
+60. Pressed tools are clearly filled
+61. Disabled tools look inactive
+62. Keyboard focus is obvious on tools
+63. Status line has its own space
+64. Selected-shape description stands out
+65. Empty-filter help is easy to spot
+66. Empty card message is centred
+67. Empty card button is prominent
+68. Empty card text is readable
+69. Existing top buttons line up with the tools
+70. Existing top buttons are easier to tap
+71. Shapes sit in an even grid
+72. Shape cards fill their cell
+73. Diagrams scale inside the card
+74. Fingering numbers are larger and spaced
+75. CAGED captions stay compact
+76. Hover highlights a shape
+77. Selected shape has a strong frame
+78. Focused shape has an outline
+79. Filtered shapes are fully hidden
+80. Position label is small and quiet
+81. Difficulty label is shown under the position
+82. Easy shapes have a green edge
+83. Medium shapes have an amber edge
+84. Hard shapes have a red edge
+85. Barre label is subtle
+86. Empty labels take no space
+87. Favourite star sits in the corner
+88. Headings are separated by a line
+89. Headings wrap neatly with their buttons
+90. Content has side margins
+91. Hide-numbers mode blanks the fingerings
+92. Hide-numbers mode reveals on the selected shape
+93. Bigger mode widens the grid
+94. Bigger mode enlarges the diagrams
+95. Phone: fingering numbers stay on one line
+96. Phone: three shapes fit across
+97. Phone: bigger mode shows two across
+98. Phone: menus share the width two per row
+99. Phone: tool buttons share the width
+100. Printing leaves out the tools
+
+# Section 11 – Circle of fifths
+
+1. Every key on the circle can be reached with the keyboard
+2. Each key is announced as a button
+3. Each key has a spoken name with its signature
+4. Hovering a key shows its signature
+5. Enter or Space chooses the focused key
+6. Arrow keys walk around the circle
+7. The chosen key is marked as pressed
+8. The chosen key gets a bold ring
+9. The two neighbouring keys are outlined
+10. The relative key is outlined with dashes
+11. The other keys can be dimmed to focus on the family
+12. The key is named in the middle of the circle
+13. The signature is shown under it
+14. The notes of the key are listed with correct spelling
+15. Sharps or flats are named in order
+16. The relative key is named
+17. The parallel key is named
+18. The key a fifth up is named
+19. The key a fourth up is named
+20. All seven chords of the key are shown
+21. Common progressions are spelled out in the key
+22. A memory tip for the sharp and flat order
+23. Hear the scale of the chosen key
+24. Hear the home chord
+25. Tap any chord to hear it
+26. Tap a progression to hear it
+27. Stop button for sound and tours
+28. Escape also stops
+29. Closing the card stops sound
+30. Leaving the page stops sound
+31. Step clockwise by a fifth
+32. Step anticlockwise by a fourth
+33. Jump to the relative major or minor
+34. Jump to the parallel key
+35. Pick a random key
+36. Return to C major
+37. Take an automatic tour round the circle
+38. The tour button shows when a tour is running
+39. Quiz: how many sharps or flats?
+40. Quiz: find the relative key
+41. Quiz: which key is a fifth up?
+42. Quiz answers are checked at once
+43. Next question button
+44. Close the quiz and bring the answers back
+45. Facts hide during a quiz so answers are not given away
+46. Show or hide the inner minor ring
+47. Focus mode on the key family
+48. Larger circle on demand
+49. Option buttons show their state
+50. Options are remembered
+51. Options are saved as they change
+52. Copy the key facts
+53. Save a table of all keys
+54. Jump to the neck to see the key
+55. Messages are announced politely
+56. Tool bar is named for screen readers
+57. Circle and details sit side by side and centred
+58. Circle is larger and easier to hit
+59. Bigger mode enlarges the circle
+60. Circle never overflows a narrow screen
+61. Key letters are bolder
+62. Hover highlights a key
+63. Keyboard focus is obvious on keys
+64. Chosen key has a heavy ring
+65. Neighbour keys have an accent ring
+66. Relative key has a dashed ring
+67. Focus mode dims unrelated keys
+68. Centre key name is large
+69. Centre signature is small and quiet
+70. Minor ring can be hidden
+71. Quiz hides the centre and side answers
+72. Key heading is large
+73. Hint text has comfortable line spacing
+74. Tools sit in one tidy panel
+75. Tool buttons are comfortable to tap
+76. Pressed options are filled
+77. Button focus is obvious
+78. Messages keep a steady line
+79. Facts are set in a grid
+80. Hidden facts take no space
+81. Each fact is a small card
+82. Fact names are quiet
+83. Fact values are bold
+84. Chords and progressions span the full width
+85. Chord buttons are generous
+86. Chord names are large
+87. Roman numerals sit underneath
+88. Home chord is picked out
+89. Progression buttons are left aligned
+90. Quiz is a framed panel
+91. Hidden quiz takes no space
+92. Quiz answers are big targets
+93. Right answer turns green
+94. Wrong answer turns red
+95. Phone: tools share the width
+96. Phone: circle fills the screen width
+97. Phone: details are centred under the circle
+98. Phone: facts in two columns
+99. Phone: progressions stack
+100. Printing leaves out the tools
+
+# Section 12 – Favourites
+
+1. A big “Save this view” button on the card
+2. Saving the same view twice is prevented
+3. The button names what will be saved
+4. A counter shows how full the list is
+5. A warning appears when the list is almost full
+6. A helpful empty message explains how to start
+7. The empty message only shows when the list is empty
+8. List tools stay hidden until something is saved
+9. Search saved favourites by name
+10. Filter by type
+11. Sort newest, oldest, by name or by type
+12. Clear search and filters in one tap
+13. Matching favourites stay and others hide
+14. Sorting reorders the list on screen
+15. A message appears when the search finds nothing
+16. The count includes how many are showing
+17. Each card spells out its type in words
+18. Each type has its own colour stripe
+19. Cards are numbered for quick reference
+20. Each card says what tapping it does
+21. Delete buttons name the favourite they remove
+22. The last opened favourite is highlighted
+23. Opening a card is confirmed in words
+24. Newest card is brought into view after saving
+25. Delete buttons stay hidden until you choose Edit
+26. The Edit button shows when editing
+27. Every deletion is remembered for undo
+28. Undo the last deletion
+29. Undo is only offered when there is something to restore
+30. Delete everything needs a second press to confirm
+31. Delete all only appears while editing
+32. Delete key removes the focused favourite
+33. Arrow keys move between favourites
+34. Open the previous favourite
+35. Open the next favourite
+36. Open a random favourite
+37. Play through favourites as a practice tour
+38. Choose how long each tour stop lasts
+39. The tour button turns into a stop button
+40. Closing the card ends the tour
+41. Escape ends the tour
+42. Switching away from the page ends the tour
+43. Moving buttons are disabled when nothing shows
+44. Copy the list as text
+45. Save the list as a text file
+46. Back up favourites to a file
+47. Restore favourites from a backup file
+48. Jump to the neck to see the opened view
+49. Switch between tiles and a one-per-line list
+50. The list-view button shows its state
+51. Larger cards for easy tapping
+52. The large-cards button shows its state
+53. View choices are remembered
+54. View choices are saved when changed
+55. Messages are announced politely
+56. Tool bar is named for screen readers
+57. Tools sit in one tidy panel
+58. Tool buttons are comfortable to tap
+59. Save button is the clear main action
+60. Pressed options are filled
+61. Disabled buttons look inactive
+62. Hidden controls take no space
+63. Restore looks like the other buttons
+64. Restore’s file box is hidden
+65. Delete all is marked as destructive
+66. Tour pace menu reads inline
+67. Search and filters share one row
+68. Search box is roomy
+69. Filter menus are easy to tap
+70. Filter menu names are quiet
+71. An empty list hides the tools that need favourites
+72. Count and messages share a line
+73. Messages stand out from the count
+74. Empty message is a welcoming box
+75. Empty message heading is clear
+76. No-results note is easy to spot
+77. Cards sit in an even grid
+78. Each card and its delete button stay together
+79. Filtered cards are fully hidden
+80. Scale cards have a blue stripe
+81. Chord cards have a green stripe
+82. Interval cards have a purple stripe
+83. Progression cards have an orange stripe
+84. Card body fills the space
+85. Long names wrap instead of overflowing
+86. The type is shown in plain words
+87. Plain type words are legible
+88. Card numbers sit in the corner
+89. Delete buttons are hidden outside editing
+90. Editing shows large delete buttons
+91. Numbers move aside while editing
+92. The opened favourite is framed
+93. Keyboard focus is obvious
+94. List view shows one favourite per line
+95. Large view makes cards taller
+96. Large view enlarges names
+97. Content has side margins
+98. Phone: tool buttons share the width
+99. Phone: cards two across
+100. Phone: search takes a full line
+
+# Section 13 – Tuner
+
+1. Fixed: the card has its own Start button (opening it showed only the title)
+2. The same button stops the tuner
+3. A status line says whether the microphone is listening
+4. A privacy line says sound stays on this device
+5. A blocked or missing microphone gets plain next steps
+6. Closing the card switches the microphone off
+7. Leaving the browser tab switches the microphone off
+8. The card header shows when the microphone is on
+9. A large note readout
+10. The note follows what you play
+11. A plain instruction: tune up, tune down or in tune
+12. Direction uses words and arrows, not colour alone
+13. How far out you are is shown in cents
+14. The frequency is shown beside it
+15. A wide gauge with a marked in-tune zone
+16. The gauge pointer moves with the pitch
+17. The gauge is labelled flat, centre and sharp
+18. The whole readout changes when you are in tune
+19. The last reading stays for a moment as the note fades
+20. A hint appears if nothing is heard for a while
+21. Screen readers hear the advice, not every flicker
+22. One large button for every string
+23. Buttons run from the low string to the high one
+24. Each button shows its note and octave
+25. Each button shows its target frequency
+26. The chosen string is highlighted
+27. An Auto button finds the nearest string by itself
+28. Auto shows when it is on
+29. In Auto the string you are playing is outlined
+30. A string is ticked off after holding in tune for a second
+31. Ticked strings stay marked
+32. A progress line counts the tuned strings
+33. Finishing all strings is announced
+34. Reset the ticks to tune again
+35. Changing tuning or pitch clears old ticks
+36. A chime confirms each tuned string (can be turned off)
+37. A buzz on phones when a string is tuned (can be turned off)
+38. Optionally move to the next string once one is tuned
+39. Choose how strict “in tune” is
+40. The green zone matches your strictness
+41. Choose whether the reading holds after the note stops
+42. Hear the chosen string
+43. Tapping a string can also sound it
+44. Play all strings in order
+45. A steady drone of the chosen string to tune by ear
+46. The drone button shows when it is sounding
+47. The drone follows the string you pick
+48. Stop silences every reference tone
+49. Change the tuning without leaving the card
+50. The tuning list matches the app’s
+51. Set concert pitch (A4) in the card
+52. The pitch box shows the current value
+53. One-tap pitch presets: 432, 440 and 442
+54. The preset in use is highlighted
+55. Copy the tuning as text
+56. Keyboard: Space starts or stops, 0 is Auto, 1–9 pick strings
+57. A Large display option for reading from a music stand
+58. The large display applies at once
+59. The older tuner controls stay available under a switch
+60. Classic controls are hidden until asked for
+61. A short “How to tune” guide
+62. Your tuner options are remembered
+63. Panel has comfortable margins
+64. Start button is the clear main action
+65. Buttons are comfortable to tap
+66. Chosen options are filled
+67. Rows of buttons wrap tidily
+68. Status has an indicator dot
+69. The dot turns green while listening
+70. Privacy line is quiet
+71. Readout sits in its own frame
+72. Note name is very large
+73. Advice is bold
+74. Cents and frequency sit side by side with steady digits
+75. In tune turns the frame green
+76. Out of tune tints the frame
+77. A held reading looks faded
+78. Gauge track
+79. In-tune zone is centred and green
+80. Pointer is easy to see
+81. Scale labels spread under the gauge
+82. String buttons form an even row
+83. String buttons stack their details
+84. String note is prominent
+85. String details are small
+86. The detected string has a thick outline
+87. Tuned strings are green with a tick
+88. Progress line and bar share a row
+89. Progress bar stretches
+90. Fields keep label and control together
+91. Tuning menu does not overflow
+92. Option switches have room
+93. Help box stands out
+94. Keyboard focus is clearly visible
+95. A live microphone is marked on the card edge
+96. Classic controls tuck away
+97. Large display enlarges the note
+98. Phone: string buttons three across
+99. Phone: main buttons fill the width
+100. Motion is reduced for those who ask
+
+# Section 14 – Settings
+
+1. All settings are laid out in the card, not tucked behind five dropdown buttons
+2. A search box finds any setting by name or description
+3. A count says how many settings match
+4. A Clear button empties the search
+5. Category buttons replace the cryptic group names
+6. The category you last used opens next time
+7. A “Changed” category lists only what differs from the defaults
+8. An “All” category shows everything on one page
+9. Theme, with a plain explanation
+10. Accent colour picker
+11. One tap returns the accent colour to the original
+12. Text size shows its value as a percentage
+13. Font choice
+14. Line spacing
+15. Compact layout
+16. Colour-blind palette
+17. Pinned header on phones
+18. Tip of the day
+19. Number of frets
+20. Board size
+21. Marker shape
+22. Marker size shows its value
+23. Neck finish
+24. Inlay style
+25. Left-handed neck
+26. Roman fret numbers
+27. Faint other notes
+28. Names on faint notes
+29. Faint note strength
+30. Hide fret numbers
+31. Hide string names
+32. Hover crosshair
+33. Tuning
+34. Marker labels
+35. Sharp or flat spelling
+36. Solfège names
+37. German note names
+38. Nashville numbers
+39. Chord symbol style
+40. Plain accidentals
+41. Scale list order
+42. A visible Mute all sound switch
+43. Instrument sound, loaded when you open the list
+44. One tap plays a test note so you can hear your choice
+45. Sustain
+46. Reverb as a percentage
+47. Tone brightness
+48. Stereo spread
+49. Concert pitch
+50. Strum style
+51. Strum speed
+52. Scale tempo
+53. Scales follow the metronome
+54. Bass style
+55. Metronome click sound
+56. Metronome click volume
+57. Screen flash on the beat
+58. Vibrate on the beat
+59. Reduce motion
+60. Large touch targets
+61. High-visibility focus
+62. Screen-reader announcements
+63. Speak tapped notes
+64. Keep the screen awake
+65. One section open at a time
+66. MIDI keyboard input
+67. The optional content switch is clearly labelled
+68. Controls stay in step with changes made elsewhere in the app
+69. Changed settings are marked “Changed”
+70. Each changed setting has its own Default button
+71. The Changed button shows how many there are
+72. The card header says how many settings you have changed
+73. Reset just the category you are looking at, after confirming
+74. Undo the last change or reset
+75. Copy a readable list of your changes
+76. Save your settings to a file
+77. Load settings from that file, with Undo
+78. Profiles are explained and saved in place
+79. Load or delete a saved profile from the same place
+80. The previous controls stay available under a switch
+81. Press / inside the card to jump to search; Escape clears it
+82. A saved-automatically note answers “do I need to save?”
+83. The card has comfortable margins
+84. Search box is wide
+85. Category buttons wrap neatly
+86. The current category is filled
+87. Buttons and inputs are easy to tap
+88. Settings flow into columns that fit the screen
+89. Each setting has its own tile
+90. Explanations are smaller and quiet
+91. Checkboxes are large
+92. Changed settings have a thicker accent edge
+93. “Changed” is written, not only coloured
+94. Default buttons appear only when useful
+95. Tools and profiles wrap tidily
+96. Profile heading and note take full lines
+97. Messages are easy to see
+98. One column on narrow phones
+99. Keyboard focus is clearly outlined
+100. The header count is small and quiet
+
+# Section 15 – Guitar tab
+
+1. A “At a glance” panel describes the tab on screen
+2. It says how many notes and chords there are
+3. It says how many bars long the tab is
+4. It says how long one play-through takes at this tempo
+5. It gives the lowest and highest fret used
+6. It lists which strings are used
+7. It suggests a hand position
+8. It warns when the hand has to stretch or shift
+9. It says how many open strings there are
+10. It warns when some notes do not fit on the neck
+11. A “Step through” panel to learn one note at a time
+12. A large readout shows the current string and fret
+13. The note names are shown with it
+14. It previews what comes next
+15. It shows how far through you are
+16. A First button goes back to the start
+17. A Back button moves one note back
+18. A Next button moves one note on
+19. A Last button jumps to the end
+20. A Hear button replays the current note
+21. The stepped note is highlighted on the tab
+22. The tab scrolls to keep the stepped note in view
+23. Clicking a note on the tab selects and plays it
+24. Arrow keys step through; Home and End jump
+25. A “Practice a part” panel with its own player
+26. Choose the first bar to practise
+27. Choose the last bar to practise
+28. A button selects every bar again
+29. Practise just the bar you have stepped to
+30. Move the chosen part on to the following bars
+31. Slow the part down to a percentage of the tempo
+32. Choose how many times it repeats
+33. A one-bar count-in gives you time to get ready
+34. A metronome click can play along
+35. The speed can rise by 5% after each repeat
+36. A pause between repeats to reset your hand
+37. Mute the notes and play them yourself over the click
+38. One button starts and stops the practice loop
+39. That button shows when the loop is running
+40. A status line shows the repeat number and speed
+41. Starting the app’s Play button stops the practice loop first
+42. Closing the card or leaving the page stops everything
+43. Escape stops the loop
+44. A “Tempo” panel next to the practice tools
+45. Slow down by 5 BPM
+46. Speed up by 5 BPM
+47. One-tap tempos: 60, 90, 120 and 150
+48. Half the current tempo
+49. Tap a button in time to set the tempo
+50. A “View” panel for how the tab looks
+51. Choose the size of the tab
+52. Wrap the tab onto several lines so nothing runs off screen
+53. Choose how many bars go on each wrapped line
+54. Wrapped lines follow every change to the tab
+55. Bar numbers label each wrapped line
+56. Hide the rhythm stems for a cleaner page
+57. A dark paper option for playing at night
+58. Fill the screen with the tab for a music stand
+59. Keep the screen awake while practising
+60. A “Save and share” panel gathers every export
+61. Copy the tab with its title, tuning and tempo
+62. Download the tab as a text file
+63. Copy just the note names in order
+64. Copy a string-and-fret list for beginners
+65. Download the tab picture as SVG
+66. Download the tab picture as PNG
+67. Print a clean page with the tab
+68. Share the tab through your device’s share sheet
+69. A “How to read tab” panel for newcomers
+70. It explains lines, numbers and rhythm in plain words
+71. It explains the keyboard shortcuts
+72. A quick quiz: name the fret you see
+73. Panels remember whether you left them open
+74. Your practice and view choices are remembered
+75. The new panels have comfortable margins
+76. Each panel is clearly framed
+77. Panel headings are bold and easy to tap
+78. Panel contents wrap tidily
+79. Buttons and lists are easy to tap
+80. Chosen buttons are filled
+81. Information lines are easy to scan
+82. Empty information lines take no space
+83. The current string and fret are large
+84. Note names sit just under it
+85. Fields keep their label beside the control
+86. Checkboxes are large
+87. Quiz answers form a neat grid
+88. Help text keeps a readable width
+89. Wrapped lines sit on cream paper
+90. Bar numbers are small and clear
+91. The highlighted note has a bold outline
+92. Highlighted numbers turn red too
+93. Notes on the tab show they can be clicked
+94. Hidden stems leave only strings and numbers
+95. Dark paper turns the tab light-on-dark
+96. Full screen keeps a solid background and scrolls
+97. Messages are bold
+98. Keyboard focus is clearly outlined
+99. Phones get full-width fields
+100. Phones get a four-column quiz grid
+
+# Section 16 – Share, export & backup
+
+1. The most common jobs are one tap away at the top
+2. Every result is announced in one clear message line
+3. A search box finds an export or backup action
+4. A message explains when a search finds nothing
+5. Backing up has its own panel, open first
+6. It says when you last made a backup here
+7. It reminds you when the last backup is over two weeks old
+8. It says how much is stored on this device
+9. A new full backup includes everything the app saved here
+10. The backup file name carries the date
+11. The app’s original backup is still offered, explained
+12. A plain reminder says to keep a copy somewhere else
+13. Restoring has its own panel
+14. A visible button chooses a backup file
+15. You can also drop a backup file onto the panel
+16. The file is checked and described before anything changes
+17. It says when the backup was made and what is in it
+18. Nothing is restored until you press Restore
+19. Your current data is kept so a restore can be undone
+20. An Undo restore button appears after restoring
+21. A file that is not a backup is refused in plain words
+22. Only this app’s own entries can be restored
+23. Sharing the current view has its own panel
+24. It names what you would be sharing
+25. Copy a link that opens this view
+26. It warns when the link only works on this device
+27. Share through your device’s share sheet
+28. Start an email with the link in it
+29. Copy the view as Markdown for notes and forums
+30. Copy a short settings code
+31. The code appears in a box you can read and select
+32. The box follows the code the app produces
+33. Paste from the clipboard with one button
+34. Load a code or a full shared link
+35. Go back to the view you had before loading
+36. Empty the code box
+37. Copy the view name and its code together
+38. Save the settings code as a small text file
+39. Open a saved code file back into the box
+40. It shows how long the code in the box is
+41. Copy the plain address of the app, without a view
+42. Pictures and files have their own panel
+43. Save the neck as a PNG picture
+44. Save the neck as an SVG drawing
+45. Save a MIDI file
+46. Print a sheet, or save it as PDF
+47. Open the Export Studio
+48. Open image settings
+49. Open export settings
+50. Get a copy of the app to use offline
+51. Your own lists have their own panel
+52. Save favourites to a file
+53. Bring favourites back from that file
+54. Save the practice log as a spreadsheet file
+55. Save notes and journal as text
+56. Erasing is kept apart, in a panel that starts closed
+57. A warning explains that erasing cannot be undone
+58. Clear only the practice log
+59. Clear only favourites
+60. Clear only notes and journal
+61. Reset only layout and look
+62. Reset only drills, cards and learning path
+63. Reset everything, with a clear question first
+64. Every erase asks you to confirm, naming what goes
+65. Erase buttons are marked as risky in words
+66. A back-up-first button sits beside the erase buttons
+67. A “What is saved, and where” panel
+68. It says data stays on this device
+69. It explains backup, link and code in plain words
+70. It lists each saved entry with its size
+71. Copy the list of saved entries
+72. Download a readable summary of what is saved
+73. The card header shows how old your backup is
+74. Panels remember whether you left them open
+75. Press / to search and Escape to clear
+76. Keyboard: Ctrl or ⌘ + Enter in the box loads the code
+77. The previous controls stay available under a switch
+78. The card has comfortable margins
+79. Common jobs sit in a row across the top
+80. Main actions are filled and large
+81. Search box is wide and easy to type in
+82. Panels are clearly framed
+83. Panel headings are bold and easy to tap
+84. Actions flow into columns
+85. Each action is a tile with its explanation
+86. Action buttons fill their tile
+87. Explanations are small and quiet
+88. Notes and status lines span the panel
+89. Empty status lines take no space
+90. The code box fills the width
+91. The drop area is dashed and obvious
+92. It lights up while a file is over it
+93. The restore check stands out
+94. Risky buttons have a red edge
+95. Long entry names wrap
+96. Messages are bold
+97. The classic switch is understated
+98. Keyboard focus is clearly outlined
+99. The tile you are on is highlighted
+100. Phones use a single column
+
+# Section 17 – Standard notation
+
+1. An “About this music” panel describes what is on the staff
+2. It names the music on screen
+3. It says how many notes and chords there are
+4. It says how many bars of 4/4 it fills
+5. It says how long it lasts at this tempo
+6. It gives the lowest and highest note with octave
+7. It explains the key signature in words
+8. It explains that guitar music sounds an octave lower than written
+9. It lists the different note names used
+10. It says which note lengths appear
+11. A “Step through” panel reads one note at a time
+12. A large readout names the current note
+13. It says how long that note lasts
+14. It says where to find the pitch on the guitar
+15. It previews the next note
+16. It shows how far through you are
+17. A First button returns to the start
+18. A Back button moves one note back
+19. A Next button moves one note on
+20. A Last button jumps to the end
+21. A Hear button replays the note
+22. The chosen note stays highlighted on the staff
+23. The staff scrolls to keep that note in view
+24. Clicking a note on the staff selects and plays it
+25. Arrow keys step; Home and End jump
+26. A “Practice a part” panel has its own player
+27. Choose the first bar
+28. Choose the last bar
+29. One button selects every bar
+30. Practise only the bar you stepped to
+31. Play at a percentage of the tempo
+32. Move the part on to the following bars
+33. Choose the number of repeats
+34. A one-bar count-in
+35. A metronome click alongside
+36. Get 5% faster after each repeat
+37. Silent mode lets you sight-read over the click
+38. Rest a bar between repeats
+39. Keep the screen awake while practising
+40. One button starts and stops practising
+41. The button shows when practice is running
+42. A status line shows the count and repeat
+43. The app’s Play and tabs stop practice first
+44. Closing the card or leaving the page stops sound
+45. Escape stops practice
+46. A “Tempo” panel with quick choices
+47. Slow down by 5
+48. Speed up by 5
+49. Presets: 60, 90, 120 and 150
+50. Halve the tempo in one tap
+51. Tap the tempo
+52. A “View” panel for reading comfort
+53. Choose the size of the music
+54. Hide the names to practise sight-reading
+55. Colour each pitch to spot patterns
+56. Mark every key note with a thicker outline
+57. Dark paper for night practice
+58. Full screen for a music stand
+59. A “Save and share” panel gathers exports
+60. Copy the note names in order
+61. Copy the facts about this music
+62. Download the notes as a spreadsheet file
+63. Copy the music as ABC text
+64. Download an ABC file
+65. Download the staff as SVG
+66. Download the staff as PNG
+67. Download a MIDI file of exactly what is written
+68. Print a clean page of just the music
+69. Share the ABC text with another app
+70. A “Read the staff” panel helps beginners
+71. It explains lines, spaces, clefs and stems
+72. A reading quiz highlights a note and asks its name
+73. The quiz keeps your score
+74. It lists the keyboard shortcuts
+75. Panels remember whether they were open
+76. Practice and view choices are remembered
+77. The panels have comfortable margins
+78. Each panel is framed
+79. Panel headings are bold and easy to tap
+80. Contents wrap tidily
+81. Buttons and lists are easy to tap
+82. Active buttons are filled
+83. Facts are easy to scan
+84. Empty lines take no space
+85. The current note is large
+86. Labels stay with their control
+87. Checkboxes are large
+88. Quiz answers form a grid
+89. Help text keeps a readable width
+90. The chosen note turns red
+91. Notes show they can be clicked
+92. Key notes have an outline
+93. Covering names hides the lyrics under the staff
+94. The step readout is hidden during a quiz
+95. Dark paper inverts the music
+96. Full screen keeps a solid background
+97. Messages are bold
+98. Keyboard focus is clearly outlined
+99. Phones get full-width lists
+100. Phones get a four-column quiz

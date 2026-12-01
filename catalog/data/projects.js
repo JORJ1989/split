@@ -1,5 +1,18 @@
 window.PROJECTS=[
 {
+"id": "fretlab",
+"name": "ManicRulesGuitar",
+"sub": "",
+"group": "local",
+"cat": "The Collection",
+"local": true,
+"url": "../games/fretlab/index.html",
+"desc": "Fretboard trainer for guitar, bass, banjo, mandolin, ukulele and more: scales, chords, intervals, tab, notation, a tuner, jam tools, lessons and theory games. Works offline.",
+"tech": "Static HTML and JavaScript; Web Audio; localStorage; service worker; GPL-3.0",
+"accent": "215",
+"poster": "posters/fretlab.webp"
+},
+{
 "id": "polyglot",
 "name": "Polyglot",
 "sub": "",
