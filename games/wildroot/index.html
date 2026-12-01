@@ -12722,4 +12722,149 @@ setInterval(()=>{if(D.on&&G&&P&&!P.dead){if(P.hp<35)P.hp=100;if(G.sleeping&&P.en
 })();
 
 </script>
+<script id="wr-menu">
+/* Wildroot title / death menu upgrades (50) — appended; wraps showTitle, saveGame */
+(function(){
+'use strict';
+const LS=(k,v)=>{try{if(v===undefined)return localStorage.getItem(k);localStorage.setItem(k,v)}catch(e){return null}};
+let storageOK=true;try{localStorage.setItem('wr_t','1');localStorage.removeItem('wr_t')}catch(e){storageOK=false}
+const MODEK=['story','survival','sandbox'];
+const ALL=()=>{const a=[...document.querySelectorAll('#title .cards [data-mode]')].map(e=>e.dataset.mode);return a.length?a:MODEK};
+const ICON={story:'📖',survival:'🔥',sandbox:'🛠️'};const CH0=[];
+const CHIPS={story:['Gentle needs','12 chapters','Rescue ending'],survival:['Full difficulty','One life','Save erased on death'],sandbox:['No needs','All plans','Full kit']};
+// 15 remember selection
+try{const r=JSON.parse(LS('wr_sel')||'null');if(r){if(MODES[r.mode])ui.mode=r.mode;if(CHARS.some(c=>c.id===r.char))ui.char=r.char;if(r.density>=25&&r.density<=200)ui.density=r.density;if(typeof r.seed==='string')ui.seed=r.seed.slice(0,24)}}catch(e){}
+const persist=()=>LS('wr_sel',JSON.stringify({mode:ui.mode,char:ui.char,density:ui.density,seed:ui.seed}));
+// 16 save metadata via saveGame wrapper
+const _save=saveGame;
+saveGame=function(silent){const ok=_save(silent);try{if(ok&&G){LS('wr_meta_'+G.mode,JSON.stringify({day:dayNum(),ch:P&&P.ch?P.ch.name:'',t:Date.now()}));LS('wr_last',G.mode)}}catch(e){}return ok};
+const meta=m=>{try{return JSON.parse(LS('wr_meta_'+m)||'null')}catch(e){return null}};
+const ago=t=>{const s=Math.max(0,(Date.now()-t)/1000|0);if(s<60)return'just now';if(s<3600)return(s/60|0)+' min ago';if(s<86400)return(s/3600|0)+' h ago';return(s/86400|0)+' d ago'};
+// CSS
+const css=document.createElement('style');css.textContent=`
+#title{animation:wrIn .35s ease-out}@keyframes wrIn{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:none}}
+@media (prefers-reduced-motion:reduce){#title,.card{animation:none!important;transition:none!important}}
+.card:focus-visible,#title button:focus-visible,#title input:focus-visible,#death button:focus-visible{outline:3px solid #ffe28a;outline-offset:2px}
+.card .wr-ic{float:right;font-size:20px}
+.card .wr-chips{display:flex;flex-wrap:wrap;gap:4px;margin-top:6px}
+.card .wr-chip{font-size:10px;border:1px solid var(--line);padding:1px 5px;border-radius:9px;color:var(--dim)}
+.card .wr-meta{color:var(--accent);margin-top:5px;font-size:11px}
+.card .wr-last{position:absolute;top:-8px;left:8px;background:var(--accent);color:#111;font-size:10px;padding:0 6px;border-radius:8px;font-weight:700}
+.card{position:relative}
+#wr-sum{margin:8px 0 2px;font-size:13px;color:var(--ink);text-align:center}
+#wr-sum b{color:var(--accent)}
+#wr-tools{display:flex;gap:6px;flex-wrap:wrap;justify-content:center;margin:2px 0}
+#wr-tools button,#wr-conf button{font-size:12px;padding:4px 10px}
+#wr-conf{display:none;margin:8px 0;padding:8px 12px;border:2px solid #c8a030;background:#2a2410;color:var(--ink);font-size:13px;text-align:center}
+#wr-conf.on{display:block}
+#wr-warn{background:#5a2a20;color:#fff;font-size:12px;padding:4px 10px;margin-bottom:6px}
+#wr-help{position:fixed;inset:0;z-index:99;background:rgba(0,0,0,.78);display:none;align-items:center;justify-content:center}
+#wr-help.on{display:flex}
+#wr-help div{background:var(--panel);border:2px solid var(--accent);padding:18px 26px;max-width:460px;font-size:13px;line-height:1.9;color:var(--ink)}
+#wr-help kbd{background:#000;border:1px solid var(--line);padding:0 6px;border-radius:3px;color:var(--accent)}
+#title .row{flex-wrap:wrap;justify-content:center}
+#wr-act{position:sticky;bottom:0;background:linear-gradient(transparent,#0b0f09 40%);padding-top:10px;width:100%}
+@media (max-width:640px){.card,.card[data-char]{width:100%!important;max-width:420px}#title h1{font-size:34px}#title .row{flex-direction:column;align-items:stretch}#title input[type=range]{width:100%!important}}
+@media (pointer:coarse){#title button,#death button{min-height:46px;font-size:16px}.card{padding:14px}}
+#wr-rec{color:var(--dim);font-size:12px;margin-top:6px}
+`;document.head.appendChild(css);
+const help=document.createElement('div');help.id='wr-help';help.setAttribute('role','dialog');help.setAttribute('aria-label','Menu shortcuts');
+help.innerHTML='<div><b>Menu shortcuts</b><br><kbd>1</kbd>–<kbd>9</kbd> or <kbd>←</kbd><kbd>→</kbd> mode · <kbd>Shift</kbd>+<kbd>←</kbd><kbd>→</kbd> character<br><kbd>Enter</kbd> continue (or new) · <kbd>N</kbd> new game · <kbd>C</kbd> continue<br><kbd>R</kbd> random seed · <kbd>X</kbd> surprise me · <kbd>[</kbd><kbd>]</kbd> density<br><kbd>Del</kbd> delete selected save · <kbd>H</kbd> this help · <kbd>Esc</kbd> close<br><span style="color:var(--dim)">On the death screen: <kbd>R</kbd> respawn · <kbd>N</kbd> new world · <kbd>M</kbd> menu</span></div>';
+document.body.appendChild(help);help.addEventListener('click',()=>help.classList.remove('on'));
+const onTitle=()=>typeof screen!=='undefined'&&screen==='title'&&!$('title').classList.contains('hidden');
+const sd=()=>$('seedIn');
+function rerender(keep){const f=document.activeElement;const k=f&&f.dataset?(f.dataset.mode?'m'+f.dataset.mode:f.dataset.char?'c'+f.dataset.char:''):'';
+  if(sd())ui.seed=sd().value;if($('denIn'))ui.density=+$('denIn').value;showTitle();
+  if(k){const el=$('title').querySelector(k[0]==='m'?`[data-mode="${k.slice(1)}"]`:`[data-char="${k.slice(1)}"]`);if(el)el.focus()}}
+function selMode(m){ui.mode=m;persist();rerender()}
+function selChar(i){const n=CHARS.length;ui.char=CHARS[(i+n)%n].id;persist();rerender()}
+function dens(v){v=Math.max(25,Math.min(200,v));ui.density=v;const d=$('denIn');if(d){d.value=v;d.dispatchEvent(new Event('input'))}persist();sum()}
+function sum(){const s=$('wr-sum');if(!s)return;const c=CHARS.find(c=>c.id===ui.char)||CHARS[0];const seed=(sd()&&sd().value.trim())||'random';
+  s.innerHTML=`Ready: <b>${MODES[ui.mode][0]}</b> · <b>${c.name}</b> · items <b>${ui.density}%</b> · seed <b>${seed.slice(0,24)}</b>`;document.title='Wildroot — '+MODES[ui.mode][0]}
+function startNewGuard(){ // 18 confirm overwrite
+  if(hasSave(ui.mode)&&!startNewGuard.ok){const c=$('wr-conf');c.classList.add('on');c.querySelector('button.yes').focus();return}
+  startNewGuard.ok=false;persist();startNew()}
+function cont(){if(hasSave(ui.mode)){if(loadGame(ui.mode)){beginPlay();toast('Welcome back.','good')}else toast('Could not load that save.','bad')}}
+function del(){if(!hasSave(ui.mode))return;const c=$('wr-conf');c.dataset.act='del';c.querySelector('span').textContent='Delete the '+MODES[ui.mode][0]+' save permanently?';c.classList.add('on');c.querySelector('button.yes').focus()}
+const _show=showTitle;
+showTitle=function(){
+  _show();const T=$('title');if(!T)return;
+  if(!storageOK)T.insertAdjacentHTML('afterbegin','<div id="wr-warn">Saving is blocked in this browser — progress will not be kept.</div>'); // 49
+  const last=LS('wr_last');
+  T.querySelectorAll('.cards [data-mode]').forEach((c,i)=>{const m=c.dataset.mode;if(!MODES[m])return;
+    c.tabIndex=0;c.setAttribute('role','button');c.setAttribute('aria-pressed',m===ui.mode);c.setAttribute('aria-label',MODES[m][0]+(hasSave(m)?', save found':'')); // 3,26
+    c.insertAdjacentHTML('afterbegin',`<span class="wr-ic" aria-hidden="true">${ICON[m]||'🌲'}</span>`); // 21
+    c.insertAdjacentHTML('beforeend',`<div class="wr-chips">${(CHIPS[m]||[]).map(x=>`<span class="wr-chip">${x}</span>`).join('')}</div>`); // 20
+    const mt=meta(m);if(hasSave(m)){c.querySelectorAll('.perk').forEach(p=>p.remove());c.insertAdjacentHTML('beforeend',`<div class="wr-meta">● Save: ${mt?`Day ${mt.day} · ${mt.ch} · ${ago(mt.t)}`:'found'}</div>`)} // 16,17
+    if(last===m&&hasSave(m))c.insertAdjacentHTML('afterbegin','<span class="wr-last">LAST PLAYED</span>'); // 39
+    c.title='Press '+(i+1)+' to select'; // 
+  });
+  T.querySelectorAll('[data-char]').forEach(c=>{c.tabIndex=0;c.setAttribute('role','button');c.setAttribute('aria-pressed',c.dataset.char===ui.char)}); // 27
+  const goNew=$('goNew'),goC=$('goCont'),row=goNew&&goNew.closest('.row');
+  if(row){row.id='wr-act';
+    if(!goC){row.insertAdjacentHTML('beforeend','<button id="goContOff" disabled title="No save for this mode yet" style="font-size:18px;padding:10px 22px;opacity:.4">Continue</button>')} // 32
+    else{const mt=meta(ui.mode);if(mt)goC.textContent+=' · Day '+mt.day} // 31
+    row.insertAdjacentHTML('beforebegin','<div id="wr-conf" role="alertdialog"><span>This will replace your saved game in this mode. Start a new one?</span> <button class="yes primary">Yes, start new</button> <button class="no">Cancel</button></div><div id="wr-sum" aria-live="polite"></div>'); // 22,23,18
+    row.insertAdjacentHTML('beforebegin',`<div id="wr-tools"><button id="wr-rseed" title="R">🎲 Random seed</button><button id="wr-cseed">⧉ Copy seed</button><button id="wr-xseed">✕ Clear seed</button><button id="wr-rchar">🧍 Random character</button><button id="wr-sur" title="X">✨ Surprise me</button><button id="wr-dpre1">Sparse</button><button id="wr-dpre2">Normal</button><button id="wr-dpre3">Lush</button>${hasSave(ui.mode)?'<button id="wr-del" title="Delete">🗑 Delete save</button>':''}<button id="wr-hlp">? Shortcuts</button></div>`); // 10,12,13,28,29,25,19
+  }
+  const s=sd();if(s){s.maxLength=24;s.setAttribute('aria-label','World seed');s.addEventListener('input',()=>{s.value=s.value.replace(/[^\w \-]/g,'');ui.seed=s.value;persist();sum()});s.addEventListener('keydown',e=>{if(e.key==='Enter'){e.preventDefault();startNewGuard()}if(e.key==='Escape')s.blur()})} // 45,46,24
+  const d=$('denIn');if(d){d.setAttribute('aria-label','Item density');d.addEventListener('input',()=>{ui.density=+d.value;persist();sum()});d.addEventListener('dblclick',()=>dens(100))} // 47
+  T.insertAdjacentHTML('beforeend',`<div id="wr-rec">${rec()}<br>Press <b>H</b> for menu shortcuts</div>`); // 30,43
+  sum();
+};
+const rec=()=>{const b=+(LS('wr_best')||0);return b?`Longest life: ${b} day${b>1?'s':''}`:'No record yet'};
+// click extras
+document.addEventListener('click',e=>{const t=e.target;if(!t.id&&!t.closest('#wr-conf'))return;
+  if(t.id==='wr-rseed'){sd().value=String(1+Math.floor(Math.random()*999999));ui.seed=sd().value;persist();sum()}
+  else if(t.id==='wr-cseed'){const v=sd().value.trim();if(!v){toast('No seed to copy yet.','bad');return}try{navigator.clipboard.writeText(v);toast('Seed copied.','good')}catch(x){sd().select();toast('Press Ctrl+C to copy.','bad')}}
+  else if(t.id==='wr-xseed'){sd().value='';ui.seed='';persist();sum()}
+  else if(t.id==='wr-rchar'){selChar(Math.floor(Math.random()*CHARS.length))}
+  else if(t.id==='wr-sur'){surprise()}
+  else if(t.id==='wr-dpre1')dens(40);else if(t.id==='wr-dpre2')dens(100);else if(t.id==='wr-dpre3')dens(140);
+  else if(t.id==='wr-del')del();
+  else if(t.id==='wr-hlp')help.classList.add('on');
+  else if(t.classList&&t.classList.contains('yes')){const c=$('wr-conf');if(c.dataset.act==='del'){deleteSave(ui.mode);LS('wr_meta_'+ui.mode,'');c.dataset.act='';rerender();toast('Save deleted.','good')}else{startNewGuard.ok=true;c.classList.remove('on');startNewGuard()}}
+  else if(t.classList&&t.classList.contains('no')){const c=$('wr-conf');c.classList.remove('on');c.dataset.act='';const g=$('goNew');if(g)g.focus()}
+  else if(t.id==='goCont'){persist()}
+},false);
+// capture: guard New Game button
+document.addEventListener('click',e=>{if(e.target.id==='goNew'){e.stopImmediatePropagation();e.preventDefault();startNewGuard()}},true);
+// 33 double click starts
+document.addEventListener('dblclick',e=>{const c=e.target.closest&&e.target.closest('#title [data-mode]');if(c&&onTitle()){hasSave(ui.mode)?cont():startNewGuard()}});
+function surprise(){{const A=ALL();ui.mode=A[Math.random()*A.length|0]};ui.char=CHARS[Math.random()*CHARS.length|0].id;ui.density=[60,100,130,160][Math.random()*4|0];ui.seed=String(1+Math.floor(Math.random()*999999));persist();showTitle()}
+// keyboard
+document.addEventListener('keydown',e=>{
+  if(help.classList.contains('on')){if(e.key==='Escape'||e.key==='?'||e.key==='Enter'){help.classList.remove('on');e.preventDefault()}return}
+  const dead=!$('death').classList.contains('hidden');
+  const tag=(e.target.tagName||'');if(tag==='INPUT'&&e.target.type==='text')return;
+  if(dead&&!e.ctrlKey&&!e.metaKey){const k=e.key.toLowerCase();const map={r:'respawn',n:'dNew',m:'dMenu'};if(map[k]&&$(map[k])){e.preventDefault();$(map[k]).click()}return}
+  if(!onTitle()||e.ctrlKey||e.metaKey||e.altKey)return;
+  const A=ALL(),k=e.key,i=A.indexOf(ui.mode),ci=CHARS.findIndex(c=>c.id===ui.char);
+  if(k.toLowerCase()==='h'){help.classList.add('on');e.preventDefault()}
+  else if(k==='Escape'){$('wr-conf')&&$('wr-conf').classList.remove('on')}
+  else if(/^[1-9]$/.test(k)&&ALL()[+k-1]){selMode(ALL()[+k-1])}
+  else if(k==='ArrowRight'&&e.shiftKey){selChar(ci+1);e.preventDefault()}
+  else if(k==='ArrowLeft'&&e.shiftKey){selChar(ci-1);e.preventDefault()}
+  else if(k==='ArrowRight'){selMode(A[(i+1)%A.length]);e.preventDefault()}
+  else if(k==='ArrowLeft'){selMode(A[(i-1+A.length)%A.length]);e.preventDefault()}
+  else if(k==='Enter'&&tag!=='BUTTON'){e.preventDefault();hasSave(ui.mode)?cont():startNewGuard()}
+  else if(k==='Enter'&&e.target.classList&&e.target.classList.contains('card')){}
+  else if(k===' '&&e.target.classList&&e.target.classList.contains('card')){e.preventDefault();e.target.click()}
+  else if(k.toLowerCase()==='n'){startNewGuard()}
+  else if(k.toLowerCase()==='c'){cont()}
+  else if(k.toLowerCase()==='r'){$('wr-rseed')&&$('wr-rseed').click()}
+  else if(k.toLowerCase()==='x'){surprise()}
+  else if(k==='['){dens(ui.density-5)}
+  else if(k===']'){dens(ui.density+5)}
+  else if(k==='Delete'){del()}
+});
+// Enter on a focused card selects it
+document.addEventListener('keydown',e=>{if(e.key==='Enter'&&onTitle()&&e.target.classList&&e.target.classList.contains('card')){e.preventDefault();e.target.click()}},true);
+// 43 record & death focus
+const _sd=showDeath;
+showDeath=function(){_sd();try{if(G&&G.mode==='survival'){const d=dayNum();if(d>+(LS('wr_best')||0)){LS('wr_best',String(d))}}}catch(e){}
+  const r=$('respawn')||$('dNew');if(r)r.focus();const dd=$('death');if(dd&&!dd.querySelector('.wr-k'))dd.insertAdjacentHTML('beforeend',`<p class="wr-k" style="color:var(--dim);font-size:12px">${rec()} · keys: ${$('respawn')?'R respawn · ':''}N new world · M menu</p>`)}; // 41,42
+if(typeof screen!=='undefined'&&screen==='title'){persist();showTitle()}
+})();
+</script>
 </body></html>
