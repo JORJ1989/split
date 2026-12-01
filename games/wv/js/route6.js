@@ -48,6 +48,14 @@ export function initRoute(G) {
     }
     legs = out;
   }
+  // drivable path from the player to a point, in local metres, or null when the roads are not loaded
+  function pathTo(x, z) {
+    const me = G.pos(); let sg = ''; for (const t of world.tiles.values()) if (t.pieces && t.group) sg += t.key + ';';
+    if (sg !== gsig || !graph) { graph = build(); gsig = sg; lastKey = ''; }
+    const a = nearest(graph, me.x, me.z), b = nearest(graph, x, z); if (a < 0 || b < 0) return null;
+    if (Math.hypot(graph.xs[a] - me.x, graph.zs[a] - me.z) > 80 || Math.hypot(graph.xs[b] - x, graph.zs[b] - z) > 120) return null;
+    const p = astar(graph, a, b); return p ? [[me.x, me.z]].concat(p, [[x, z]]) : null;
+  }
   function update(dt) { rt -= dt; if (rt <= 0) { rt = 1.2; try { plan(); } catch (e) { legs = []; if (!window.__routeWarned) { window.__routeWarned = 1; console.warn('route plan failed', e && e.message); } } } }
   // draws in minimap world space; sc is the minimap scale (so line widths stay constant on screen)
   function draw(ctx, sc) {
@@ -59,5 +67,5 @@ export function initRoute(G) {
     legs.forEach((L, i) => { const c = LEG_COLORS[i % LEG_COLORS.length], p = L.to, r = 9 / sc; ctx.fillStyle = c; ctx.strokeStyle = '#10181a'; ctx.lineWidth = 2.5 / sc; ctx.beginPath(); ctx.arc(p.x, p.z, r, 0, 7); ctx.fill(); ctx.stroke();
       ctx.save(); ctx.translate(p.x, p.z); ctx.rotate(-(G.miniRot ? G.miniRot() : 0)); ctx.fillStyle = '#10181a'; ctx.font = `700 ${12 / sc}px Archivo, sans-serif`; ctx.textAlign = 'center'; ctx.textBaseline = 'middle'; ctx.fillText(String(i + 1), 0, 0); ctx.restore(); });
   }
-  return { update, draw, legs: () => legs };
+  return { update, draw, pathTo, legs: () => legs };
 }

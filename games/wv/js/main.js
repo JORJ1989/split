@@ -12,6 +12,7 @@ import { initStart } from './start.js';
 import { initExtras } from './extras6.js';
 import { initHouse } from './house6.js';
 import { initRoute } from './route6.js';
+import { initRide } from './ride6.js';
 import './roadfx6.js';
 import { initPhone, initGas } from './phone6.js';
 
@@ -534,11 +535,11 @@ function frame(now) {
   }
   let fwd = 0;
   if (trail && state === 'play' && !pending) trailTick();
-  if (state === 'play' && !pending) { XT.update(dt); HS.update(dt); ROUTE.update(dt); GAS.update(dt); PH.update(dt); }
+  if (state === 'play' && !pending) { XT.update(dt); HS.update(dt); ROUTE.update(dt); GAS.update(dt); PH.update(dt); RIDE.update(dt); }
   if (state === 'play' && S.mode === 'walk') walker.visible = camMode !== 2;
   if (state === 'play' && !pending && !g5.paused) {
     const n = dt > 0.025 ? 2 : 1;
-    if (MD.active()) fwd = MD.step(dt); else for (let i = 0; i < n; i++) { fwd = drive(dt / n); if (S.mode === 'walk') walk(dt / n); }
+    if (MD.active()) fwd = MD.step(dt); else if (RIDE.active() && S.mode === 'drive') fwd = RIDE.step(dt); else for (let i = 0; i < n; i++) { fwd = drive(dt / n); if (S.mode === 'walk') walk(dt / n); }
     S.fwd = fwd;
     life.update(dt, me.x, me.z, me.y);
     grass.update(me.x, me.z, camera);
@@ -762,7 +763,7 @@ addEventListener('keydown', e => { const o = $('trailPick'); if (o && !o.hidden 
 g5 = initGame5({ pauseMenu: (box, resume) => {
     const bar = document.createElement('div'); bar.style.cssText = 'display:flex;flex-wrap:wrap;gap:8px;margin:10px 0';
     const add = (t, f) => { const b = document.createElement('button'); b.className = 'btn'; b.textContent = t; b.onclick = () => { resume(); f && setTimeout(f, 30); }; bar.appendChild(b); };
-    add('▶ Resume'); add('🗺️ Map, search & routes', () => atlas.open(here())); add('🧭 Modes & weather', () => MD.openMenu());
+    add('▶ Resume'); add('🗺️ Map, search & routes', () => atlas.open(here())); add('🧭 Modes & weather', () => MD.openMenu()); add('🚗 Ride along', () => { toast('Pick a start and end on the map, then press Ride along', 3600); atlas.open(here()); });
     add(soundOn ? '🔊 Sound on' : '🔈 Sound off', () => toggleSound()); add('⏩ Time-lapse', () => toast(sky.toggleLapse(), 1200)); add('🎥 Camera', () => { camMode = (camMode + 1) % CAM_NAMES.length; toast('Camera: ' + CAM_NAMES[camMode], 900); });
     add('🚀 Speed ×' + SPEEDMUL, () => cycleSpeed()); add('🏃 Walk speed ×' + WALKMUL, () => cycleWalk()); add(autoWalk ? '🚶 Auto-walk: on' : '🚶 Auto-walk: off', () => { autoWalk = !autoWalk; toast(autoWalk ? 'Auto-walk on: hold nothing, just steer' : 'Auto-walk off', 1400); }); add(S.mode === 'walk' ? '🚚 Get back in (F)' : '🚶 Get out and walk (F)', () => toggleFoot()); add(window.__jobsOn ? '💼 Jobs: on' : '💼 Jobs: off', () => { window.__jobsOn = !window.__jobsOn; try { localStorage.setItem('rr.jobs', window.__jobsOn ? '1' : '0'); } catch (e) { } toast(window.__jobsOn ? 'Jobs on: press J or click a business' : 'Jobs off', 1600); }); add(XT.X.say ? '💬 NPC chat: on' : '💬 NPC chat: off', () => { XT.setSay(!XT.X.say); toast(XT.X.say ? 'NPC chat bubbles on' : 'NPC chat bubbles off', 1400); }); add('🥾 Walk a trail', () => openTrailPicker()); add('📱 Phone', () => PH.open()); add('🔨 Build a shack / shop', () => HS.openShop()); add('🏚️ Go home', () => { const h = HS.nearest(); if (h) travel(h.lon, h.lat, h.n); else toast('You have not built a shack yet', 1600); }); add('🛟 Back on the road', () => rescue('Back on the road')); add('🏠 Start menu', () => location.reload());
     const wx = [['live', 'Real weather'], ['clear', 'Clear'], ['fair', 'Fair'], ['cloudy', 'Partly cloudy'], ['overcast', 'Overcast'], ['rain', 'Rain'], ['storm', 'Thunderstorm'], ['fog', 'Fog'], ['snow', 'Snow']];
@@ -806,6 +807,7 @@ const atlas = new Atlas({
   onWaypoints: l => MD.setWaypoints(l),
   onLapse: (lon, lat, label) => { atlas.close(); if (MD.air) MD.setMode('delivery', true); travel(lon, lat, label); MD.travelled(); MD.lapseAfterSpawn = true; },
   onClose: () => { if (atlas.onCloseTitle && state === 'title') atlas.onCloseTitle(); },
+  onRide: r => { atlas.close(); if (state !== 'play') { toast('Start the game first, then pick a ride', 1800); return; } RIDE.start(r); },
   onSpin: (lon, lat, label) => { atlas.close(); if (state === 'title') { $('title').hidden = true; state = 'play'; postSpawn = {}; } if (MD.air) MD.setMode('delivery', true); ST.look(lon, lat, label); },
 });
 let postSpawn = null, ST = null;
@@ -823,6 +825,10 @@ ST = initStart({ saved: () => { try { return JSON.parse(localStorage.getItem('rr
 const XT = initExtras({ scene, world, life, camera, S, P, ENV, sky, makePerson, animatePerson, toast, MD });
 const missionPts = () => { const out = []; if (job) { if (job.stage === 'pickup') out.push(job.a, job.b); else out.push(job.b); } const J = MD.mjob; if (J) { if (J.kind === 'route' && J.stops) { for (let i = J.stage; i < J.stops.length && out.length < 5; i++) out.push(J.stops[i].o); } else { if (J.a) out.push(J.a); if (J.b) out.push(J.b); } } return out.filter(p => p && p.x === p.x && p.z === p.z).slice(0, 5); };
 const ROUTE = initRoute({ world, pos, missionPts, miniRot: () => Math.PI + (S.mode === 'drive' ? S.h : P.h) });
+let rideOn = false;
+const RIDE = initRide({ world, S, toast, ll2w: (lon, lat) => { const [fx, fy] = lonlatToTile(lon, lat); return [(fx - world.ox) * TS, (fy - world.oy) * TS]; }, w2ll: (x, z) => tileToLonLat(world.ox + x / TS, world.oy + z / TS), pos, localPath: (x, z) => ROUTE.pathTo(x, z),
+  cycleCam: () => { camMode = (camMode + 1) % CAM_NAMES.length; toast('Camera: ' + CAM_NAMES[camMode], 900); }, setRideActive: v => { rideOn = v; }, inAir: () => !!MD.air || !!MD.free || !!MD.active(), mode: () => S.mode, toggleFoot: () => { S.vx = S.vz = 0; toggleFoot(); },
+  travel: (lon, lat, label) => travel(lon, lat, label), pending: () => !!pending, state: () => state, noteSafe: (x, z) => { safe = { x, z }; } });
 const GAS = initGas({ world, scene, S, P, toast, DRIVE, fuel: () => (g5 && g5.data ? g5.data.fuel : 1), addFuel: n => { if (g5 && g5.data) g5.data.fuel = Math.min(1, g5.data.fuel + n); }, chime });
 const PH = initPhone({ toast, S, P, chime, state: () => state, paused: () => g5.paused, activeJob: () => !!job || !!MD.mjob, inAir: () => !!MD.air || !!MD.free,
   startJob: () => { if (MD.mode === 'delivery') newJob(); else MD.newServiceJob(); }, cancelJob: () => { if (job) cancelJob(); else if (MD.mjob) MD.endJob && MD.endJob(null, 'Job cancelled'); },
@@ -853,7 +859,7 @@ loadJSON(CFG.map).then(d => {
   const coarse = matchMedia('(pointer:coarse)').matches; let sg = null; try { sg = localStorage.getItem('rr.gfx'); } catch (e) {}
   if (!q && sg && GFX.some(g => g.id === sg)) applyGfx(GFX.find(g => g.id === sg)); else setDetail(q ? Math.min(3, +q[1]) : d0 !== null ? Math.min(3, +d0) : coarse ? 1 : 2); }
 TU = initTouch({ keys, onKey: (code, down = true) => document.body.dispatchEvent(new KeyboardEvent(down ? 'keydown' : 'keyup', { code, bubbles: true })), toggleFoot });
-window.__rr = { PH, ROUTE, GAS, HS, camera, XT, setGfx, GFX, listTrails, startTrail, openTrailPicker, getTrail: () => trail, g5, MD, atlas, job: () => job, setDetail: d => setDetail(d), ll2w: (lon, lat) => { const [fx, fy] = lonlatToTile(lon, lat); return [(fx - world.ox) * TS, (fy - world.oy) * TS]; }, view: null, S, P, world, life, travel, keys, setCam: m => camMode = m, CAM_NAMES, begin, toggleFoot, newJob, sky, ENV, fps: 0, renderer, TS };
+window.__rr = { RIDE, w2ll, PH, ROUTE, GAS, HS, camera, XT, setGfx, GFX, listTrails, startTrail, openTrailPicker, getTrail: () => trail, g5, MD, atlas, job: () => job, setDetail: d => setDetail(d), ll2w: (lon, lat) => { const [fx, fy] = lonlatToTile(lon, lat); return [(fx - world.ox) * TS, (fy - world.oy) * TS]; }, view: null, S, P, world, life, travel, keys, setCam: m => camMode = m, CAM_NAMES, begin, toggleFoot, newJob, sky, ENV, fps: 0, renderer, TS };
 let fpsN = 0, fpsT = performance.now(); let govLow = 0, govSteps = 0;
 setInterval(() => { const n = performance.now(); window.__rr.fps = Math.round(fpsN * 1000 / (n - fpsT)); fpsN = 0; fpsT = n;
   // v6.2 adaptive quality: two slow samples in a row (and the tab is visible) steps the detail preset down once, up to two steps

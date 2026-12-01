@@ -39,3 +39,9 @@
 - Mission route: while any job or mission is active the minimap draws the drivable path to each waypoint along the loaded roads, one colour per leg (yellow, blue, pink, green, purple) with numbered stops. Mouse wheel on the minimap zooms its range.
 - Gas: stations already refuelled you when you stop at one. Added red gas cans placed beside roads near you (more of them when the tank is low); drive or walk to one for +30% fuel. They show as red squares on the minimap.
 - 15 road upgrades: asphalt speckle, tonal patchwork, tar cracks, repair patches, polished wheel paths, oil drips, gritty edges, lighter crown, paving seams, darker lane edges, worn and chipped line paint, sun-bleached paint, manhole covers, kerb storm grates, reflective road studs on main roads.
+
+## v6.4 – Ride along
+- New **ride along** (autopilot) mode: on the map, press 🅰 *Ride along: start here* on a place, then select a destination and press 🚗 *Ride along to here* (start defaults to where you are). Also under Pause → 🚗 Ride along.
+- If the start is far away you are taken there first. Short rides follow the exact local roads; long rides follow the atlas road route across towns.
+- Ride bar shows destination, progress, distance and ETA, with speed ×1/×2/×4/×8, camera cycle and Stop. Slows for curves and the arrival, then hands the wheel back.
+- Not available while flying or in free-roam; walking mode puts you back in the truck first.

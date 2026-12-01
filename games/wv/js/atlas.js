@@ -67,6 +67,8 @@ export class Atlas {
     { const c = document.createElement('span'); c.id = 'atlasCoord'; c.style.cssText = 'position:absolute;right:12px;top:64px;font:600 12px system-ui;color:#f4ecdc;background:rgba(14,26,30,.7);padding:3px 8px;border-radius:8px'; $('atlas').appendChild(c); }
     btn('routeBtn', '🧭 Find route').onclick = () => this.planRoute();
     btn('wpClr', '✕ Clear route').onclick = () => { this.route = null; this.routeInfo = null; this.wps = []; this.listWps(); cb.onWaypoints && cb.onWaypoints(this.wps); this.draw(); };
+    btn('rideA', '🅰 Ride along: start here').onclick = () => { if (!this.sel) return; this.rideA = { lon: this.sel.lon, lat: this.sel.lat, name: this.sel.name }; $('atlasHint').textContent = 'Ride start set: ' + this.sel.name + '. Now pick the destination and press 🚗 Ride along to here.'; };
+    btn('rideB', '🚗 Ride along to here').onclick = () => { if (!this.sel) return; const st = this.rideA ? [this.rideA.lon, this.rideA.lat] : this.me; if (!st) { $('atlasHint').textContent = 'Pick a start first (🅰 Ride along: start here).'; return; } const l = this.leg(st, [this.sel.lon, this.sel.lat]); if (!l) { $('atlasHint').textContent = 'No road route found between those two places.'; return; } cb.onRide && cb.onRide({ start: st, startName: this.rideA ? this.rideA.name : 'your position', end: [this.sel.lon, this.sel.lat], name: this.sel.name, pts: l.pts, mi: l.mi, h: l.h }); this.rideA = null; };
     btn('spinBtn', '🔄 Street view & spin').onclick = () => { if (this.sel) cb.onSpin && cb.onSpin(this.sel.lon, this.sel.lat, this.sel.name); };
     btn('lapseBtn', '🍂 Time-lapse here').onclick = () => { if (this.sel) cb.onLapse && cb.onLapse(this.sel.lon, this.sel.lat, this.sel.name); };
     { const d = document.createElement('div'); d.id = 'wpList'; $('atlas').appendChild(d); }
@@ -138,7 +140,7 @@ export class Atlas {
     if (near) { lon = near.p[0] / 1e5; lat = near.p[1] / 1e5; name = near.p[2]; }
     if (!name && this.z > 9000) { const [mx, my] = this.proj(lon, lat); let best = null; for (const d of this.det.values()) if (d) for (const [cls, pts, nm] of d) { if (!nm || cls > 4) continue; for (let i = 0; i < pts.length - 1; i++) { const [ax, ay] = this.proj(...pts[i]), [bx, by] = this.proj(...pts[i + 1]); const vx = bx - ax, vy = by - ay, l2 = vx * vx + vy * vy || 1, t = Math.max(0, Math.min(1, ((mx - ax) * vx + (my - ay) * vy) / l2)), dd = Math.hypot(mx - ax - t * vx, my - ay - t * vy); if (dd < 18 && (!best || dd < best.d)) best = { d: dd, nm }; } } if (best) name = best.nm + ' (street)'; }
     this.sel = { lon, lat, name: name || `${lat.toFixed(3)}°, ${lon.toFixed(3)}°` };
-    $('atlasHint').textContent = this.sel.name; $('goBtn').hidden = false; $('wpBtn').hidden = false; $('lapseBtn').hidden = false; $('spinBtn').hidden = false; $('saveBtn').hidden = false; this.draw();
+    $('atlasHint').textContent = this.sel.name; $('goBtn').hidden = false; $('wpBtn').hidden = false; $('lapseBtn').hidden = false; $('spinBtn').hidden = false; $('saveBtn').hidden = false; if (!this.onTitleMode) { $('rideA').hidden = false; $('rideB').hidden = false; } this.draw();
   }
   search(q) {
     const r = $('results'); r.innerHTML = ''; q = q.trim().toLowerCase(); if (!q) { for (const sp of getSaved().slice(0, 8)) { const b = document.createElement('button'); b.className = 'alt'; b.textContent = '⭐ ' + sp.name; b.onclick = () => { this.cx = sp.lon; this.cy = sp.lat; this.z = Math.max(this.z, 900); r.innerHTML = ''; this.pick(sp.lon, sp.lat, sp.name); }; r.appendChild(b); } return; } if (!this.names) return;
