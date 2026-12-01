@@ -581,6 +581,19 @@ window.PROJECTS=[
 "accent": "170",
 "poster": null
 },
+{
+"id": "lockdownii",
+"name": "LockDown II",
+"sub": "Ashen Windows 2.2",
+"group": "local",
+"cat": "The Collection",
+"local": true,
+"url": "../games/lockdownii/index.html",
+"desc": "A quiet survival drama about neighbours sharing one landing through a long winter. Includes The Pod jail sim, A Year Inside, visiting room and The Long Walk platformer. Everything drawn and sounded in code; works offline.",
+"tech": "Single HTML file, canvas, no network; keyboard, gamepad and touch; built from src/ with build.sh",
+"accent": "30",
+"poster": null
+},
 
 
 
