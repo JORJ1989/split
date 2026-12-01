@@ -10,6 +10,7 @@ import { initGame5 } from './game5.js';
 import { initModes } from './modes5.js';
 import { initStart } from './start.js';
 import { initExtras } from './extras6.js';
+import { initHouse } from './house6.js';
 
 const $ = id => document.getElementById(id);
 const STARTS = [
@@ -80,7 +81,12 @@ const beacon = new THREE.Group();
 const keys = {};
 const KM = { ArrowUp: 'up', KeyW: 'up', ArrowDown: 'down', KeyS: 'down', ArrowLeft: 'left', KeyA: 'left', ArrowRight: 'right', KeyD: 'right', Space: 'hb', ShiftLeft: 'run', ShiftRight: 'run' };
 let camMode = 0, state = 'title', lowGfx = false, orbitA = 0;
-const CAM_NAMES = ['Chase', 'High chase', 'Hood', 'Cinematic', 'Orbit', 'Overhead', 'Drone', 'Side tracking'];
+const CAM_NAMES = ['Chase', 'High chase', 'Hood', 'Cinematic', 'Orbit', 'Overhead', 'Drone', 'Side tracking',
+  'Bumper', 'Roof', 'Low wide chase', 'Far chase', 'Left shoulder', 'Right shoulder', 'Front, looking back', 'Wheel level', 'Top-down', 'Helicopter follow', 'Slow orbit', 'Fast orbit',
+  'Dolly side pan', 'Trackside', 'Rear view', 'Dash cam wide', 'Lagging drone', 'Low-angle cinematic', 'Isometric', 'Satellite'];
+const CAMFOV = { 3: 48, 5: 50, 8: 72, 9: 68, 10: 75, 11: 55, 15: 76, 16: 55, 22: 70, 23: 86, 25: 42, 26: 34, 27: 50 };
+const AIR_CAMS = ['Chase', 'Cockpit', 'High chase', 'Wing view', 'Tail close', 'Above', 'Orbit', 'Front view', 'Passenger window', 'Nose low'];
+let camStatic = null, camSlow = false, camT = 0;
 addEventListener('keydown', e => {
   const tg = e.target && e.target.tagName;
   if (tg === 'INPUT' || tg === 'SELECT' || tg === 'TEXTAREA') {
@@ -93,7 +99,7 @@ addEventListener('keydown', e => {
   if (atlas.isOpen) return;
   if (MD.onKey(e)) { e.preventDefault(); return; }
   if (g5.onKey(e)) { e.preventDefault(); return; }
-  if (e.code === 'KeyC') { camMode = (camMode + 1) % CAM_NAMES.length; toast('Camera: ' + CAM_NAMES[camMode], 900); }
+  if (e.code === 'KeyC') { camMode = (camMode + 1) % (MD.air ? AIR_CAMS.length : CAM_NAMES.length); toast('Camera: ' + (MD.air ? AIR_CAMS : CAM_NAMES)[camMode], 900); }
   if (e.code === 'KeyR') rescue('Back on the road');
   if (e.code === 'KeyN') toggleSound();
   if (e.code === 'KeyT') toast(sky.toggleLapse(), 1200);
@@ -235,7 +241,8 @@ function toggleFoot() {
 }
 
 // ---------- jobs ----------
-let job = null, cash = 0, deliveries = 0;
+let job = null, cash = 0, deliveries = 0, unlimited = false;
+const spend = n => { if (unlimited) return true; if (cash < n) return false; cash -= n; save(); return true; };
 try { cash = +localStorage.getItem('rr-cash') || 0; deliveries = +localStorage.getItem('rr-del') || 0; } catch (e) { }
 function save() { try { localStorage.setItem('rr-cash', cash); localStorage.setItem('rr-del', deliveries); } catch (e) { } }
 function pos() { const f = MD && MD.focus(); return f || (S.mode === 'drive' ? S : P); }
@@ -296,6 +303,7 @@ function drawCompass() {
 // ---------- minimap ----------
 const mini = $('mini').getContext('2d');
 const pass2Cars = true;
+function drawMiniHouses(me) { try { for (const hs of HS.houses()) { if (hs.x === undefined) continue; mini.fillStyle = '#ffc23d'; mini.strokeStyle = '#1b1405'; mini.lineWidth = 6; mini.fillRect(hs.x - 7, hs.z - 6, 14, 12); mini.strokeRect(hs.x - 7, hs.z - 6, 14, 12); } } catch (e) { } }
 function drawMini() {
   const W = 380, me = pos(), R = 320, sc = W / 2 / R;
   mini.save(); mini.fillStyle = '#5c5a3c'; mini.fillRect(0, 0, W, W);
@@ -322,6 +330,7 @@ function drawMini() {
       mini.beginPath(); p.pts.forEach((q, i) => mini[i ? 'lineTo' : 'moveTo'](q[0] + ox, q[1] + oz)); mini.stroke();
     }
   }
+  drawMiniHouses(me);
   if (pass2Cars) { mini.fillStyle = '#f2f0e8'; for (const c of life.cars) { mini.beginPath(); mini.arc(c.obj.position.x, c.obj.position.z, 3.2 / sc, 0, 7); mini.fill(); } mini.fillStyle = '#c8302a'; for (const tr of life.trains) for (const c of tr.cars) { mini.beginPath(); mini.arc(c.position.x, c.position.z, 4 / sc, 0, 7); mini.fill(); } }
   mini.restore();
   // v4 map polish: street names and route shields on the minimap, kept upright, nearest roads first
@@ -519,7 +528,7 @@ function frame(now) {
   }
   let fwd = 0;
   if (trail && state === 'play' && !pending) trailTick();
-  if (state === 'play' && !pending) XT.update(dt);
+  if (state === 'play' && !pending) { XT.update(dt); HS.update(dt); }
   if (state === 'play' && S.mode === 'walk') walker.visible = camMode !== 2;
   if (state === 'play' && !pending && !g5.paused) {
     const n = dt > 0.025 ? 2 : 1;
@@ -588,7 +597,7 @@ function frame(now) {
       if (ex.st) bits.push([ex.hn, ex.st, ex.ci].filter(Boolean).join(' '));
       $('bizN').textContent = p.n; $('bizS').textContent = bits.join(' · '); $('biz').classList.add('on');
     } else $('biz').classList.remove('on');
-    $('cash').textContent = `$${cash} · ${deliveries} ${deliveries === 1 ? 'delivery' : 'deliveries'}`;
+    $('cash').textContent = `${unlimited ? '$∞' : '$' + cash} · ${deliveries} ${deliveries === 1 ? 'delivery' : 'deliveries'}`;
     const gh = world.heightAt(me.x, me.z); $('envl').textContent = sky.label() + (isNaN(gh) ? '' : ` · ${Math.round(gh * 3.281).toLocaleString()} ft`);
     // speed limit and route shield of the road you are on
     let sg = '';
@@ -629,11 +638,39 @@ function frame(now) {
       else if (camMode === 6) { want = new THREE.Vector3(S.x + (-fx * 160 + fz * 60) * tz, S.y + 120 * tz, S.z + (-fz * 160 - fx * 60) * tz); look = new THREE.Vector3(S.x + fx * 40, S.y, S.z + fz * 40); }
       else { want = new THREE.Vector3(S.x + fz * 14 - fx * 2, S.y + 3, S.z - fx * 14 - fz * 2); look = new THREE.Vector3(S.x + fx * 3, S.y + 1.2, S.z + fz * 3); }
     }
+    if (camMode >= 8 && !MD.air && !MD.free) { // v6 camera rigs 8..27, shared by driving and walking
+      camT += dt; const B = S.mode === 'walk' ? { x: P.x, y: P.y, z: P.z, h: P.h, k: 0.55 } : { x: S.x, y: S.y, z: S.z, h: S.h, k: 1 };
+      const ty = TU ? TU.yaw : 0, fx = Math.sin(B.h + ty), fz = Math.cos(B.h + ty), rx = fz, rz = -fx, k = B.k, V = (a, b, c) => new THREE.Vector3(a, b, c); camSlow = false;
+      const at = (f, r, u) => V(B.x + fx * f * k + rx * r * k, B.y + u * (S.mode === 'walk' ? 0.8 : 1), B.z + fz * f * k + rz * r * k), tgt = (f, u) => V(B.x + fx * f, B.y + u * (S.mode === 'walk' ? 0.8 : 1), B.z + fz * f);
+      const orb = (R, u, sp) => V(B.x + Math.sin(camT * sp) * R * k, B.y + u, B.z + Math.cos(camT * sp) * R * k);
+      switch (camMode) {
+        case 8: want = at(2.2, 0, 0.9); look = tgt(30, 1); break;
+        case 9: want = at(0.3, 0, 2.7); look = tgt(25, 1.8); break;
+        case 10: want = at(-9, 0, 1.1); look = tgt(15, 1.2); break;
+        case 11: want = at(-32, 0, 12); look = tgt(10, 1); break;
+        case 12: want = at(-7, -3.5, 2.6); look = tgt(8, 1.4); break;
+        case 13: want = at(-7, 3.5, 2.6); look = tgt(8, 1.4); break;
+        case 14: want = at(10, 0, 2.8); look = tgt(0, 1.4); break;
+        case 15: want = at(-1.6, 1.3, 0.45); look = tgt(20, 0.8); break;
+        case 16: want = at(-3, 0, 45); look = tgt(3, 0); break;
+        case 17: want = at(-22, 0, 35); look = tgt(4, 0.5); break;
+        case 18: want = orb(40, 14, 0.12); look = tgt(0, 1.5); break;
+        case 19: want = orb(14, 4, 0.6); look = tgt(0, 1.4); break;
+        case 20: { if (!camStatic || Math.hypot(camStatic.x - B.x, camStatic.z - B.z) > 60 || ((camStatic.x - B.x) * fx + (camStatic.z - B.z) * fz) < -10) camStatic = at(28, 14, 3); want = camStatic.clone(); look = tgt(0, 1.4); break; }
+        case 21: { if (!camStatic || ((camStatic.x - B.x) * fx + (camStatic.z - B.z) * fz) < -6 || Math.hypot(camStatic.x - B.x, camStatic.z - B.z) > 130) camStatic = at(55, 12, 3); want = camStatic.clone(); look = tgt(0, 1.2); break; }
+        case 22: want = at(0.5, 0, 2.2); look = tgt(-20, 1.8); break;
+        case 23: want = at(0.8, 0, 1.5); look = tgt(25, 1.2); break;
+        case 24: want = at(-14, 0, 9); look = tgt(6, 1); camSlow = true; break;
+        case 25: want = at(-12, 4, 0.5); look = tgt(0, 1.5); break;
+        case 26: want = V(B.x - 35 * k, B.y + 35 * k, B.z - 35 * k); look = tgt(0, 0.5); break;
+        default: want = at(0, 0, 220); look = tgt(0.1, 0);
+      }
+    } else if (camStatic) camStatic = null;
     { const dv = ST.view(dt); if (dv) { want = dv.pos.clone(); look = dv.look.clone(); } }
     const gh = world.heightAt(want.x, want.z); if (gh === gh && camMode !== 2) want.y = Math.max(want.y, gh + 1.5);
     if (camInit && (camPos.distanceTo(want) > 90 || !(camPos.x === camPos.x))) camInit = false; // teleport, new location or lost camera: snap instead of flying across the map
     if (!(want.x === want.x && want.y === want.y && want.z === want.z)) { want.set(S.x, S.y + 5, S.z - 10); look.set(S.x, S.y + 1, S.z); }
-    const k = camMode === 2 || !camInit ? 1 : 1 - Math.exp(-dt * (7 + Math.min(8, Math.abs(S.fwd || 0) * 0.15)));
+    const k = camMode === 2 || !camInit ? 1 : camSlow ? 1 - Math.exp(-dt * 1.6) : 1 - Math.exp(-dt * (7 + Math.min(8, Math.abs(S.fwd || 0) * 0.15)));
     camPos.lerp(want, k); camLook.lerp(look, camMode === 2 || !camInit ? 1 : 1 - Math.exp(-dt * 8)); camInit = true;
   }
   if (window.__rr && __rr.view) { const v = __rr.view; camPos.set(v.x, v.y, v.z); camLook.set(v.lx, v.ly, v.lz); }
@@ -641,7 +678,7 @@ function frame(now) {
   // camera collision: keep the chase camera out of buildings
   if (state === 'play' && camMode !== 2 && !mdView && !(window.__rr && __rr.view)) { const cc = world.collide(camPos.x, camPos.z, 0.6, camPos.y - 2); if (cc.hit) { camPos.x = cc.x; camPos.z = cc.z; } }
   // speed widens the field of view a little
-  const spdNow = Math.abs(S.mode === 'drive' ? S.fwd || 0 : P.v); camera.fov += ((camMode === 3 ? 48 : camMode === 5 ? 50 : 62) + Math.min(20, spdNow * 0.3) - camera.fov) * Math.min(1, dt * 3); camera.updateProjectionMatrix();
+  const spdNow = Math.abs(S.mode === 'drive' ? S.fwd || 0 : P.v); camera.fov += (((MD.air ? 62 : CAMFOV[camMode]) ?? 62) + Math.min(20, spdNow * 0.3) - camera.fov) * Math.min(1, dt * 3); camera.updateProjectionMatrix();
   { const sp = Math.abs(S.fwd || 0), rough = state === 'play' && S.mode === 'drive' && !S.onRoad && S.vy === 0 ? Math.min(1, sp / 15) : 0; shakeT += dt * 30;
     camera.position.copy(camPos); camera.lookAt(camLook); g5.camera(camera); bumpK *= Math.exp(-dt * 6); camera.position.y += Math.sin(shakeT * 3.1) * 0.12 * bumpK; camera.position.y += Math.sin(shakeT * 1.7) * 0.06 * rough; camera.position.x += Math.sin(shakeT * 2.3) * 0.04 * rough; } sea.position.x = camPos.x; sea.position.z = camPos.z;
   { const [lon, lat] = here(), gh = world.heightAt(camPos.x, camPos.z), ct = world.get(world.center[0], world.center[1]);
@@ -683,14 +720,16 @@ function startTrail(e, reverse) {
   const dist = [0]; for (let i = 1; i < pts.length; i++) dist.push(dist[i - 1] + Math.hypot(pts[i][0] - pts[i - 1][0], pts[i][1] - pts[i - 1][1]));
   if (MD.air) MD.setMode('delivery', true); if (MD.free) MD.toggleFree(false);
   if (S.mode === 'drive') { S.vx = S.vz = 0; S.mode = 'walk'; if (audio) audio.g.gain.value = 0; }
-  P.x = a[0]; P.z = a[1]; P.h = Math.atan2(pts[Math.min(3, pts.length - 1)][0] - a[0], pts[Math.min(3, pts.length - 1)][1] - a[1]); P.vy = 0; P.y = world.heightAt(P.x, P.z); if (!(P.y === P.y)) P.y = S.y;
+  P.x = a[0]; P.z = a[1]; P.h = Math.atan2(pts[Math.min(3, pts.length - 1)][0] - a[0], pts[Math.min(3, pts.length - 1)][1] - a[1]); P.vy = 0; P.v = 0; P.swim = false; P.y = world.heightAt(P.x, P.z); const settle = !(P.y === P.y); if (settle) P.y = S.y;
+  S.x = P.x; S.z = P.z; S.vx = S.vz = 0; try { world.update(P.x, P.z); } catch (e) { }
   walker.visible = true; camInit = false; camMode = 0;
-  trail = { name: e.name, pts, dist, total: dist[dist.length - 1] };
+  trail = { name: e.name, pts, dist, total: dist[dist.length - 1], settle };
   setBeacon({ x: b[0], z: b[1] }, 0x6fe08a); toast('🥾 ' + e.name + ' · ' + g5.fmtDist(trail.total), 2600);
 }
 function stopTrail(msg) { trail = null; beacon.visible = false; if (msg) toast(msg, 2200); $('mode').innerHTML = 'On foot · <kbd>F</kbd> vehicle · <kbd>M</kbd> atlas'; }
 function trailTick() {
   if (!trail || S.mode !== 'walk') { if (trail && S.mode !== 'walk') stopTrail(); return; }
+  if (trail.settle) { const y = world.heightAt(P.x, P.z); if (y === y) { P.y = y; trail.settle = false; camInit = false; } else { P.vy = 0; return; } }
   let bi = 0, bd = 1e9; for (let i = 0; i < trail.pts.length; i++) { const d = Math.hypot(trail.pts[i][0] - P.x, trail.pts[i][1] - P.z); if (d < bd) { bd = d; bi = i; } }
   const left = trail.total - trail.dist[bi], end = trail.pts[trail.pts.length - 1];
   $('mode').innerHTML = `🥾 ${trail.name} · ${g5.fmtDist(left)} to go${bd > 25 ? ' · off the trail' : ''}`;
@@ -719,7 +758,7 @@ g5 = initGame5({ pauseMenu: (box, resume) => {
     const add = (t, f) => { const b = document.createElement('button'); b.className = 'btn'; b.textContent = t; b.onclick = () => { resume(); f && setTimeout(f, 30); }; bar.appendChild(b); };
     add('▶ Resume'); add('🗺️ Map, search & routes', () => atlas.open(here())); add('🧭 Modes & weather', () => MD.openMenu());
     add(soundOn ? '🔊 Sound on' : '🔈 Sound off', () => toggleSound()); add('⏩ Time-lapse', () => toast(sky.toggleLapse(), 1200)); add('🎥 Camera', () => { camMode = (camMode + 1) % CAM_NAMES.length; toast('Camera: ' + CAM_NAMES[camMode], 900); });
-    add('🚀 Speed ×' + SPEEDMUL, () => cycleSpeed()); add('🏃 Walk speed ×' + WALKMUL, () => cycleWalk()); add(autoWalk ? '🚶 Auto-walk: on' : '🚶 Auto-walk: off', () => { autoWalk = !autoWalk; toast(autoWalk ? 'Auto-walk on: hold nothing, just steer' : 'Auto-walk off', 1400); }); add('🥾 Walk a trail', () => openTrailPicker()); add('🛟 Back on the road', () => rescue('Back on the road')); add('🏠 Start menu', () => location.reload());
+    add('🚀 Speed ×' + SPEEDMUL, () => cycleSpeed()); add('🏃 Walk speed ×' + WALKMUL, () => cycleWalk()); add(autoWalk ? '🚶 Auto-walk: on' : '🚶 Auto-walk: off', () => { autoWalk = !autoWalk; toast(autoWalk ? 'Auto-walk on: hold nothing, just steer' : 'Auto-walk off', 1400); }); add('🥾 Walk a trail', () => openTrailPicker()); add('🔨 Build a shack / shop', () => HS.openShop()); add('🏚️ Go home', () => { const h = HS.nearest(); if (h) travel(h.lon, h.lat, h.n); else toast('You have not built a shack yet', 1600); }); add('🛟 Back on the road', () => rescue('Back on the road')); add('🏠 Start menu', () => location.reload());
     const wx = [['live', 'Real weather'], ['clear', 'Clear'], ['fair', 'Fair'], ['cloudy', 'Partly cloudy'], ['overcast', 'Overcast'], ['rain', 'Rain'], ['storm', 'Thunderstorm'], ['fog', 'Fog'], ['snow', 'Snow']];
     const dd = MD.date || new Date(), iso = `${dd.getFullYear()}-${String(dd.getMonth() + 1).padStart(2, '0')}-${String(dd.getDate()).padStart(2, '0')}`;
     const cur = MD.live ? 'live' : sky.weather, hh = ENV.hour || 12, fmtH = h => `${Math.floor(h) % 12 || 12}:${String(Math.floor((h % 1) * 60)).padStart(2, '0')} ${h % 24 < 12 ? 'AM' : 'PM'}`;
@@ -746,9 +785,9 @@ g5 = initGame5({ pauseMenu: (box, resume) => {
       tg.appendChild(xs); }
     box.insertBefore(tg, box.children[2] || null); box.insertBefore(bar, box.children[2] || null);
   }, S, P, keys, world, life, scene, camera, truck, ENV, beacon, toast, chime, audio: () => audio, soundOn: () => soundOn, playing: () => state === 'play' && !pending, job: () => job,
-  addCash: n => { cash += n; save(); }, limit: () => curLimit, shake: k => { bumpK = Math.max(bumpK, k); } });
-MD = initModes({ S, P, keys, world, life, scene, camera, renderer, truck, ENV, sky, grass, DRIVE, toast, chime, makePerson, toggleFoot, g5,
-  audio: () => audio, soundOn: () => soundOn, TU: () => TU, pos, here, fmtDist: d => g5.fmtDist(d), addCash: n => { cash += n; save(); },
+  addCash: n => { if (!unlimited) { cash += n; save(); } }, limit: () => curLimit, shake: k => { bumpK = Math.max(bumpK, k); } });
+MD = initModes({ getCam: () => camMode, S, P, keys, world, life, scene, camera, renderer, truck, ENV, sky, grass, DRIVE, toast, chime, makePerson, toggleFoot, g5,
+  audio: () => audio, soundOn: () => soundOn, TU: () => TU, pos, here, fmtDist: d => g5.fmtDist(d), addCash: n => { if (!unlimited) { cash += n; save(); } },
   ll2w: (lon, lat) => { const [fx, fy] = lonlatToTile(lon, lat); return [(fx - world.ox) * TS, (fy - world.oy) * TS]; },
   setBeacon: (p, c) => setBeacon(p, c), hideBeacon: () => { beacon.visible = false; }, rescue: m => { safe = null; rescue(m); }, setCam: m => { camMode = m; },
   atlasWps: l => atlas.setWaypoints && atlas.setWaypoints(l, true), ready: () => state === 'play' && !pending });
@@ -771,8 +810,14 @@ function begin(lon, lat, label, o = {}) {
   $('mode').innerHTML = 'Driving · <kbd>J</kbd> job · <kbd>M</kbd> atlas';
 }
 function setSound(on) { if (soundOn !== on) toggleSound(); }
-ST = initStart({ snapCam: () => { camInit = false; }, world, S, P, keys, camera, truck, sky, ENV, MD, toast, atlas, startList, begin, travel, pending: () => !!pending, ll2w: (lon, lat) => { const [fx, fy] = lonlatToTile(lon, lat); return [(fx - world.ox) * TS, (fy - world.oy) * TS]; }, setCam: m => { camMode = m; }, setSound, toggleFoot, get walker() { return walker; } });
+ST = initStart({ saved: () => { try { return JSON.parse(localStorage.getItem('rr.save') || 'null'); } catch (e) { return null; } }, snapCam: () => { camInit = false; }, world, S, P, keys, camera, truck, sky, ENV, MD, toast, atlas, startList, begin, travel, pending: () => !!pending, ll2w: (lon, lat) => { const [fx, fy] = lonlatToTile(lon, lat); return [(fx - world.ox) * TS, (fy - world.oy) * TS]; }, setCam: m => { camMode = m; }, setSound, toggleFoot, get walker() { return walker; } });
 const XT = initExtras({ scene, world, life, camera, S, P, ENV, sky, makePerson, animatePerson, toast, MD });
+const w2ll = (x, z) => tileToLonLat(world.ox + x / TS, world.oy + z / TS);
+const HS = initHouse({ scene, world, S, P, toast, ll2w: (lon, lat) => { const [fx, fy] = lonlatToTile(lon, lat); return [(fx - world.ox) * TS, (fy - world.oy) * TS]; }, w2ll, spend, cash: () => cash, unlimited: () => unlimited, here, ENV, sleep: () => { }, refreshMap: () => { try { atlas.houses = HS.houses(); } catch (e) { } } });
+atlas.houses = HS.houses();
+window.__setUnlimited = v => { unlimited = !!v; };
+mini.canvas.style.pointerEvents = 'auto'; mini.canvas.style.cursor = 'pointer'; mini.canvas.title = 'Open the full map';
+mini.canvas.addEventListener('click', () => { if (state === 'play') atlas.open(here()); });
 // title backdrop: first start city
 { const [, lon, lat] = startList[0]; const [fx, fy] = lonlatToTile(lon, lat); world.setOrigin(Math.floor(fx), Math.floor(fy)); const [x, z] = world.toLocal(fx, fy); S.x = x; S.z = z; world.update(x, z); setInterval(() => { if (state === 'title') world.update(S.x, S.z); }, 200); }
 loadJSON(CFG.map).then(d => {
@@ -786,6 +831,6 @@ loadJSON(CFG.map).then(d => {
   const coarse = matchMedia('(pointer:coarse)').matches; let sg = null; try { sg = localStorage.getItem('rr.gfx'); } catch (e) {}
   if (!q && sg && GFX.some(g => g.id === sg)) applyGfx(GFX.find(g => g.id === sg)); else setDetail(q ? Math.min(3, +q[1]) : d0 !== null ? Math.min(3, +d0) : coarse ? 1 : 2); }
 TU = initTouch({ keys, onKey: (code, down = true) => document.body.dispatchEvent(new KeyboardEvent(down ? 'keydown' : 'keyup', { code, bubbles: true })), toggleFoot });
-window.__rr = { XT, setGfx, GFX, listTrails, startTrail, openTrailPicker, getTrail: () => trail, g5, MD, atlas, job: () => job, setDetail: d => setDetail(d), ll2w: (lon, lat) => { const [fx, fy] = lonlatToTile(lon, lat); return [(fx - world.ox) * TS, (fy - world.oy) * TS]; }, view: null, S, P, world, life, travel, keys, setCam: m => camMode = m, CAM_NAMES, begin, toggleFoot, newJob, sky, ENV, fps: 0, renderer, TS };
+window.__rr = { HS, camera, XT, setGfx, GFX, listTrails, startTrail, openTrailPicker, getTrail: () => trail, g5, MD, atlas, job: () => job, setDetail: d => setDetail(d), ll2w: (lon, lat) => { const [fx, fy] = lonlatToTile(lon, lat); return [(fx - world.ox) * TS, (fy - world.oy) * TS]; }, view: null, S, P, world, life, travel, keys, setCam: m => camMode = m, CAM_NAMES, begin, toggleFoot, newJob, sky, ENV, fps: 0, renderer, TS };
 let fpsN = 0, fpsT = performance.now(); setInterval(() => { const n = performance.now(); window.__rr.fps = Math.round(fpsN * 1000 / (n - fpsT)); fpsN = 0; fpsT = n; }, 2000);
 requestAnimationFrame(frame);

@@ -15,3 +15,10 @@
 - First person: eye height, head bob/sway, drag-to-look; walk speed ×1–×100 toggle with sub-stepped collisions.
 - Christmas mode (pause menu): light strings on buildings, spiral lights on tall trees, 10 kinds of inflatables/scenes, night switch, snowfall levels up to blizzard, snow that sticks to the ground.
 - Atlas: places-of-note layer, saved places, reverse route.
+
+## Build a shack, money, map and fixes
+- Build-a-shack (house6.js): buy from the lumber yard and hardware store (pause menu: Build a shack / shop), build on open flat ground you can afford, walk inside (collision, floor, roof hides), storage chest, sleep, save game. Shacks show on the minimap and atlas (🏠); "Go home" warps to the nearest one; "Continue saved game" on the start page.
+- Start menu: Unlimited money option; start now asks "Real time and date or Morning?" (real time stays the default).
+- Click the minimap to open the full map (pan, rotate, warp).
+- Trails now warp you to the trail start and wait for ground to load; WASD/arrows walk, Shift runs.
+- Map names for landmarks and places of note are symbols with the name on hover; job card is half size at the top of the screen.

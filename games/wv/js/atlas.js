@@ -24,6 +24,9 @@ export class Atlas {
       if (pts.size === 1) { drag = [e.clientX, e.clientY]; moved = 0; }
       else if (pts.size === 2) { const [a, b] = [...pts.values()]; pinch = Math.hypot(a[0] - b[0], a[1] - b[1]); twist = Math.atan2(b[1] - a[1], b[0] - a[0]); drag = null; moved = 99; }
     });
+    const tip = document.createElement('div'); tip.style.cssText = 'position:fixed;z-index:30;pointer-events:none;padding:4px 9px;border-radius:8px;background:rgba(16,24,26,.92);color:#fffaf0;font:600 13px Archivo,sans-serif;display:none;white-space:nowrap'; document.body.appendChild(tip);
+    cv.addEventListener('pointermove', e => { if (e.pointerType !== 'mouse') return; let best = null, bd = 11; const chk = (arr, nm) => { for (const p of arr) { const [x, y] = this.proj(p[0] / 1e5, p[1] / 1e5), d = Math.hypot(x - e.clientX, y - e.clientY); if (d < bd) { bd = d; best = nm(p); } } }; if (this.z > 250) chk(LM, p => '⭐ ' + p[2]); if (this.z > 700 && this.showNotable !== false) chk(NT, p => p[2]); if (this.houses) for (const hs of this.houses) { const [x, y] = this.proj(hs.lon, hs.lat), d = Math.hypot(x - e.clientX, y - e.clientY); if (d < bd) { bd = d; best = '🏠 ' + hs.n; } } if (best) { tip.textContent = best; tip.style.display = 'block'; tip.style.left = e.clientX + 12 + 'px'; tip.style.top = e.clientY + 12 + 'px'; } else tip.style.display = 'none'; });
+    cv.addEventListener('pointerleave', () => { tip.style.display = 'none'; });
     cv.addEventListener('pointermove', e => {
       if (e.pointerType === 'mouse' && !pts.size) { const [lo, la] = this.unproj(e.clientX, e.clientY); const h = $('atlasCoord'); if (h) h.textContent = `${la.toFixed(5)}°, ${lo.toFixed(5)}°`; }
       if (!pts.has(e.pointerId)) return; pts.set(e.pointerId, [e.clientX, e.clientY]);
@@ -209,12 +212,13 @@ export class Atlas {
     // state names
     g.font = "16px 'Archivo Black'"; g.fillStyle = 'rgba(255,250,240,.35)';
     if (this.z < 400) for (const s of this.d.states) { let mx = 0, my = 0, n = 0, x = s.r[0][0], y = s.r[0][1]; for (let i = 2; i < s.r[0].length; i += 2) { x += s.r[0][i]; y += s.r[0][i + 1]; mx += x; my += y; n++; } const [px, py] = this.proj(mx / n / 1e4, my / n / 1e4); g.fillText(s.n.toUpperCase(), px - 50, py); }
+    if (this.houses) for (const hs of this.houses) { const [x, y] = this.proj(hs.lon, hs.lat); if (x < -20 || y < -20 || x > W + 20 || y > H + 20) continue; g.font = '18px sans-serif'; g.textAlign = 'center'; g.fillText('🏠', x, y + 6); g.textAlign = 'start'; }
     if (this.z > 700 && this.showNotable !== false) { g.font = '11px Archivo'; for (const p of NT) { const [x, y] = this.proj(p[0] / 1e5, p[1] / 1e5); if (x < -20 || y < -20 || x > W + 20 || y > H + 20) continue; g.fillStyle = NK[p[5]] || '#d8d2c4'; g.strokeStyle = '#10181a'; g.lineWidth = 1.5; g.beginPath(); g.arc(x, y, 4, 0, 7); g.fill(); g.stroke();
-      if (this.z > 2200) { const w = g.measureText(p[2]).width, b = [x + 7, y - 7, x + 10 + w, y + 7]; if (!boxes.some(o => !(b[2] < o[0] || b[0] > o[2] || b[3] < o[1] || b[1] > o[3]))) { boxes.push(b); g.lineWidth = 3; g.strokeStyle = 'rgba(14,26,30,.9)'; g.strokeText(p[2], x + 8, y); g.fillStyle = '#fffaf0'; g.fillText(p[2], x + 8, y); } } } }
+    } }
     // landmarks (zoomed in past state level)
     if (this.z > 250) { g.font = "600 12px Archivo"; for (const p of LM) { const [x, y] = this.proj(p[0] / 1e5, p[1] / 1e5); if (x < -20 || y < -20 || x > W + 20 || y > H + 20) continue;
       g.fillStyle = '#ffc23d'; g.strokeStyle = '#1b1405'; g.lineWidth = 1.5; g.beginPath(); for (let i = 0; i < 10; i++) { const r = i % 2 ? 3 : 7.5, a = i * Math.PI / 5 - Math.PI / 2; g[i ? 'lineTo' : 'moveTo'](x + Math.cos(a) * r, y + Math.sin(a) * r); } g.closePath(); g.fill(); g.stroke();
-      if (this.z > 700) { const w = g.measureText(p[2]).width, b = [x + 9, y - 8, x + 13 + w, y + 8]; if (!boxes.some(o => !(b[2] < o[0] || b[0] > o[2] || b[3] < o[1] || b[1] > o[3]))) { boxes.push(b); g.lineWidth = 3; g.strokeStyle = 'rgba(20,30,30,.9)'; g.strokeText(p[2], x + 11, y); g.fillStyle = '#ffd98a'; g.fillText(p[2], x + 11, y); } } } }
+    } }
     // scale bar in miles, bottom left
     { const mi = 1609.34, degPerMi = mi / 111320 / Math.cos(this.cy * Math.PI / 180), pxPerMi = degPerMi * this.z; const steps = [0.1, 0.25, 0.5, 1, 2, 5, 10, 20, 50, 100]; let m = steps.find(v => v * pxPerMi > 70) || 100;
       const L = m * pxPerMi, x0 = W - L - 26, y0 = H - 78; g.fillStyle = 'rgba(14,26,30,.7)'; g.fillRect(x0 - 8, y0 - 22, L + 16, 32); g.strokeStyle = '#fffaf0'; g.lineWidth = 2; g.beginPath(); g.moveTo(x0, y0 - 4); g.lineTo(x0, y0); g.lineTo(x0 + L, y0); g.lineTo(x0 + L, y0 - 4); g.stroke();

@@ -43,6 +43,7 @@ export function initStart(G) {
     <div class="grid2">
       <label>Vehicle<select id="oMode">${opt(MODES.map(m => [m.id, `${m.icon} ${m.name}`]), saved.mode || 'delivery')}</select></label>
       <label>Start<select id="oFoot"><option value="0">In the vehicle</option><option value="1"${saved.foot === '1' ? ' selected' : ''}>On foot</option></select></label>
+      <label>Money<select id="oMoney"><option value="0">Earn it (normal)</option><option value="1">♾ Unlimited money</option></select></label>
       <label>Time of day<select id="oTime">${opt(TIMES, saved.time || 'now')}</select></label>
       <label>Season<select id="oSeason">${opt(SEASONS, saved.season || 'now')}</select></label>
       <label>Weather<select id="oWx">${opt(WX, saved.wx || 'live')}</select></label>
@@ -151,24 +152,34 @@ export function initStart(G) {
 
   // ---------- start ----------
   function opts() {
-    const o = { mode: $('oMode').value, foot: $('oFoot').value === '1', time: $('oTime').value, season: $('oSeason').value, wx: $('oWx').value, cam: +$('oCam').value, gfx: +$('oGfx').value, snd: $('oSnd').value === '1', lapse: $('oLapse').value === '1' };
+    const o = { mode: $('oMode').value, foot: $('oFoot').value === '1', time: $('oTime').value, season: $('oSeason').value, wx: $('oWx').value, cam: +$('oCam').value, gfx: +$('oGfx').value, snd: $('oSnd').value === '1', unlimited: $('oMoney').value === '1', lapse: $('oLapse').value === '1' };
     try { localStorage.setItem('rr.start', JSON.stringify({ state: $('stS').value, city: sel.city && sel.city.n, mode: o.mode, foot: o.foot ? '1' : '0', time: o.time, season: o.season, wx: o.wx, cam: o.cam, gfx: o.gfx, snd: o.snd ? '1' : '0', lapse: o.lapse ? '1' : '0' })); } catch (e) {}
     return o;
+  }
+  // when the time of day is left on "Real time", ask once per start whether to begin in the morning instead
+  function askTime(go) {
+    if ($('oTime').value !== 'now') return go();
+    const d = document.createElement('div'); d.className = 'ov'; d.style.zIndex = 12;
+    d.innerHTML = '<div class="panel" style="max-width:380px;text-align:center"><h2>Time of day</h2><p class="small">Start with your real local time and date, or begin on a bright morning?</p><div style="display:flex;gap:8px;justify-content:center;margin-top:10px"><button class="btn" id="tqNow">Real time and date</button><button class="btn alt" id="tqAm">☀️ Morning</button></div></div>';
+    document.body.appendChild(d); const fin = m => { d.remove(); if (m) $('oTime').value = '9'; go(); if (m) $('oTime').value = 'now'; };
+    d.querySelector('#tqNow').onclick = () => fin(false); d.querySelector('#tqAm').onclick = () => fin(true); d.querySelector('#tqNow').focus();
   }
   $('stS').onchange = () => { $('stCf').value = ''; $('stLf').value = ''; fillCities(); };
   $('stCf').oninput = () => { fillCities(); }; $('stC').onchange = () => { $('stLf').value = ''; pickCity(); };
   $('stLf').oninput = () => renderSpots(); $('stL').onchange = pickSpot;
-  $('stGo').onclick = () => { const s = sel.spot || sel.city; if (!s) { toast('Pick a city first', 1200); return; } G.begin(s.lon, s.lat, (s.n || '').replace(/ · .*$/, '').replace('⭐ ', ''), opts()); };
+  $('stGo').onclick = () => { const s = sel.spot || sel.city; if (!s) { toast('Pick a city first', 1200); return; } askTime(() => G.begin(s.lon, s.lat, (s.n || '').replace(/ · .*$/, '').replace('⭐ ', ''), opts())); };
   $('stMap').onclick = () => { const c = sel.spot || sel.city; $('title').hidden = true; $('goBtn').textContent = 'Start here'; atlas.onCloseTitle = () => { $('title').hidden = false; $('goBtn').textContent = 'Travel here'; }; atlas.open(c ? [c.lon, c.lat] : null); };
   $('stDemo').onclick = () => G.begin(sel.city ? sel.city.lon : -81.6326, sel.city ? sel.city.lat : 38.3498, '', Object.assign(opts(), { demo: true, demoAt: +$('stDemoAt').value || 0 }));
   { const all = LANDMARKS.map(l => ({ name: l[0], kind: '3D-modelled landmarks' })).concat(NOTABLE.map(l => ({ name: l[0], kind: l[3] }))); $('stDemoAt').innerHTML = jumpOptions(all, 0); $('stDemo').textContent = `🎬 Demo mode: tour all ${all.length} landmarks`; }
+  { const sv = G.saved && G.saved(); if (sv) { const b = document.createElement('button'); b.className = 'alt'; b.textContent = '💾 Continue saved game'; b.onclick = () => G.begin(sv.lon, sv.lat, 'Saved game', Object.assign(opts(), { time: String(sv.hour ?? 'now') })); $('stGo').parentNode.appendChild(b); } }
   const q = $('stQuick'); q.innerHTML = '<option value="">Quick start…</option>' + G.startList.map(([n], i) => `<option value="${i}">${esc(n)}</option>`).join('');
-  q.onchange = () => { const s = G.startList[+q.value]; if (s) G.begin(s[1], s[2], s[0], opts()); q.value = ''; };
+  q.onchange = () => { const s = G.startList[+q.value]; if (s) askTime(() => G.begin(s[1], s[2], s[0], opts())); q.value = ''; };
   $('oWx').onchange = $('oTime').onchange = () => { };
 
   // ---------- apply options once the player is on the ground ----------
   function apply(o) {
     if (o.snd === false) G.setSound(false);
+    if (o.unlimited) window.__setUnlimited && window.__setUnlimited(true);
     if (o.season && o.season !== 'now') { const [m, d] = o.season.split('/').map(Number); MD.applyDate(new Date(new Date().getFullYear(), m - 1, d, 12), true); }
     if (o.time && o.time !== 'now') { ENV.hour = +o.time; }
     if (o.wx && o.wx !== 'live') { MD.live = false; sky.weather = o.wx; sky.wT = 1e7; }

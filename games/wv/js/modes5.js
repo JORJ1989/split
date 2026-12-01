@@ -24,6 +24,7 @@ export const MODES = [
 
 export function initModes(G) {
   const S = G.S, scene = G.scene, world = G.world;
+  let aircamT = 0;
   const M = { mode: 'delivery', free: null, air: null, wps: [], live: true, lapse: 0, mjob: null, sirenOn: false };
   const down = new Set(); addEventListener('keydown', e => down.add(e.code)); addEventListener('keyup', e => down.delete(e.code)); addEventListener('blur', () => down.clear());
   const k = c => down.has(c);
@@ -408,7 +409,7 @@ export function initModes(G) {
     endJob(pay, `${J.icon || '✅'} ${J.title} complete · ${stars}${tip ? ` · tip $${tip}` : ''}${fine > 1 ? ` · speeding fine $${Math.round(fine)}` : ''} (${e.jobs} jobs, $${Math.round(e.earned)} this career)`);
   }
   // click a business in the world: offers work from it
-  { const card = mk('bizCard', 'hud card', ''); card.style.cssText = 'position:fixed;left:50%;bottom:90px;transform:translateX(-50%);z-index:4;display:none;pointer-events:auto;text-align:center;max-width:min(92vw,420px)';
+  { const card = mk('bizCard', 'hud card', ''); card.style.cssText = 'position:fixed;left:50%;top:56px;transform:translateX(-50%) scale(.55);transform-origin:top center;z-index:4;display:none;pointer-events:auto;text-align:center;max-width:min(92vw,420px)';
     const rc = new THREE.Raycaster(), ndc = new THREE.Vector2(); let dn = null;
     const hide = () => { card.style.display = 'none'; };
     const cvs = G.renderer.domElement;
@@ -548,8 +549,22 @@ export function initModes(G) {
     if (M.cine && !M.free && !M.lapse) return cineView(camPos, camLook, dt);
     if (M.free) { const F = M.free; camPos.set(F.x, F.y, F.z); camLook.set(F.x - Math.sin(F.yaw) * Math.cos(F.pitch), F.y + Math.sin(F.pitch), F.z - Math.cos(F.yaw) * Math.cos(F.pitch)); return true; }
     if (M.lapse && M.lapseAt && M.lapseCam !== false) { lapseOrbit += dt * 0.05; const p = M.lapseAt, gy = world.heightAt(p.x, p.z) || 0; camPos.set(p.x + Math.sin(lapseOrbit) * 160, gy + 70, p.z + Math.cos(lapseOrbit) * 160); camLook.set(p.x, gy + 10, p.z); return true; }
-    if (M.air) { const A = M.air, TU = G.TU(), yo = TU ? TU.yaw : 0, zm = TU ? TU.zoom : 1, back = (A.kind === 'plane' ? 22 : 18) * zm, fx = Math.sin(A.h + yo), fz = Math.cos(A.h + yo);
-      const want = new THREE.Vector3(A.x - fx * back, A.y + (A.kind === 'plane' ? 6 : 7) * zm - Math.sin(A.pitch) * back * 0.6, A.z - fz * back); camPos.lerp(want, Math.min(1, 1 - Math.exp(-dt * 14))); camLook.set(A.x + fx * 10, A.y + 2, A.z + fz * 10); return true; }
+    if (M.air) { const A = M.air, TU = G.TU(), yo = TU ? TU.yaw : 0, zm = TU ? TU.zoom : 1, cm = (G.getCam ? G.getCam() : 0) % 10, plane = A.kind === 'plane', h = A.h + yo, cp = Math.cos(A.pitch), fx = Math.sin(h) * cp, fy = Math.sin(A.pitch), fz = Math.cos(h) * cp, rx = Math.cos(h), rz = -Math.sin(h);
+      const V = (x, y, z) => new THREE.Vector3(x, y, z); let want, look, snap = false; aircamT += dt;
+      const bk = (d, u) => V(A.x - Math.sin(h) * d * zm, A.y + u * zm - Math.sin(A.pitch) * d * 0.6, A.z - Math.cos(h) * d * zm);
+      switch (cm) {
+        case 1: want = V(A.x + fx * (plane ? 2.4 : 1.8), A.y + fy * 2 + (plane ? 1.15 : 1.3), A.z + fz * (plane ? 2.4 : 1.8)); look = V(want.x + fx * 60, want.y + fy * 60, want.z + fz * 60); snap = true; break;
+        case 2: want = bk(plane ? 44 : 36, 18); look = V(A.x + fx * 12, A.y, A.z + fz * 12); break;
+        case 3: want = V(A.x + rx * (plane ? 7 : 5), A.y + 0.8, A.z + rz * (plane ? 7 : 5)); look = V(A.x + fx * 14, A.y, A.z + fz * 14); snap = true; break;
+        case 4: want = bk(8, 2.6); look = V(A.x + fx * 6, A.y + 1, A.z + fz * 6); break;
+        case 5: want = V(A.x - Math.sin(h) * 6, A.y + 70 * zm, A.z - Math.cos(h) * 6); look = V(A.x, A.y, A.z); break;
+        case 6: want = V(A.x + Math.sin(aircamT * 0.4) * 36 * zm, A.y + 9, A.z + Math.cos(aircamT * 0.4) * 36 * zm); look = V(A.x, A.y + 1, A.z); break;
+        case 7: want = V(A.x + Math.sin(h) * 46 * zm + rx * 9, A.y + 4, A.z + Math.cos(h) * 46 * zm + rz * 9); look = V(A.x, A.y + 1, A.z); break;
+        case 8: want = V(A.x + rx * 1.3, A.y + 0.85, A.z + rz * 1.3); look = V(want.x + rx * 50, want.y - 4, want.z + rz * 50); snap = true; break;
+        case 9: want = V(A.x + fx * 3.2, A.y + fy * 3.2 - 0.6, A.z + fz * 3.2); look = V(want.x + fx * 50, want.y + fy * 50 - 3, want.z + fz * 50); snap = true; break;
+        default: want = bk(plane ? 22 : 18, plane ? 6 : 7); look = V(A.x + fx * 10, A.y + 2, A.z + fz * 10);
+      }
+      if (snap) camPos.copy(want); else camPos.lerp(want, Math.min(1, 1 - Math.exp(-dt * 14))); camLook.copy(look); return true; }
     return false;
   };
   // start: today's date and real weather once the player has a position

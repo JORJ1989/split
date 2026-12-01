@@ -289,6 +289,7 @@ export class World {
     let y = this.heightAt(x, z), deck = false;
     if (isNaN(y)) return { y: NaN, deck };
     y += 0.12;
+    if (this.floorAt) { const f = this.floorAt(x, z, cy); if (f !== null && f === f) return { y: f, deck: true }; }
     const fx = x / TS + this.ox, fy = z / TS + this.oy;
     for (let dx = -1; dx <= 1; dx++) for (let dy = -1; dy <= 1; dy++) {
       const t = this.get(Math.floor(fx) + dx, Math.floor(fy) + dy); if (!t || !t.decks) continue;
@@ -339,6 +340,11 @@ export class World {
           nx = ox + r.x + ex * rad; nz = oz + r.z + ez * rad; hit = [ex, ez];
         }
       }
+    }
+    if (this.extraSegs && this.extraSegs.length) for (const s of this.extraSegs) {
+      if (y > s[4] + 0.5) continue;
+      const r = segDist(nx, nz, s[0], s[1], s[2], s[3]);
+      if (r.d < rad) { const ex = (nx - r.x) / (r.d || 1), ez = (nz - r.z) / (r.d || 1); nx = r.x + ex * rad; nz = r.z + ez * rad; hit = [ex, ez]; }
     }
     return { x: nx, z: nz, hit };
   }
