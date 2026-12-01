@@ -24,5 +24,19 @@ window.TOOLS=[
 {id:"lanternwoods",name:"Lantern Woods",url:"../games/lanternwoods/index.html",img:"img/lanternwoods.webp",tags:["Game", "Adventure", "Offline"],
  desc:"A farm sim about having too many jobs: a 2.5-year story, missions, mazes and an almanac."},
 {id:"timeserved",name:"Time Served",url:"../games/timeserved/index.html",img:"img/timeserved.webp",tags:["Game", "Simulation", "3D"],
- desc:"A 3D incarceration simulator demo: live a day in a cell block in first person."}
+ desc:"A 3D incarceration simulator demo: live a day in a cell block in first person."},
+{id:"meow",name:"Cat Quest",url:"../games/meow/index.html",img:"img/meow.webp",tags:["Game", "Platformer", "Arcade"],
+ desc:"Cat platformer, endless runner and a set of 3D mini-games: jewels, maze, pong, pac and frogger."},
+{id:"neon-borough",name:"Neon Borough",url:"../games/neon-borough/index.html",img:"img/neon-borough.webp",tags:["Game", "Adventure", "Offline"],
+ desc:"1993 taxi jobs, friends and city activities in the neon harbour city of Baybell. One pigeon, twenty-five bad ideas."},
+{id:"threadbare",name:"Threadbare",url:"../games/threadbare/index.html",img:"img/threadbare.webp",tags:["Game", "Platformer", "Offline"],
+ desc:"A lost rabbit, a cut thread and a house of stories in a moonlit silhouette platformer, with save slots and faction unlocks."},
+{id:"wv",name:"Ridgeline Roads",url:"../games/wv/index.html",img:"img/wv.webp",tags:["Game", "Simulation", "3D"],
+ desc:"Drive or walk across West Virginia, Kentucky, Maryland, Ohio, Pennsylvania and Virginia in a 3D world built from OpenStreetMap, with real elevation, jobs and weather."},
+{id:"pew",name:"Pew!-Pew!",url:"../games/arenaduel.html",img:"img/pew.webp",tags:["Game", "Arcade", "Offline"],
+ desc:"Neon arena shooter with quick match, training, tournaments, modes, wardrobe and a profile."},
+{id:"cardarcade",name:"Card Arcade",url:"../games/cardarcade/index.html",img:"img/cardarcade.webp",tags:["Game", "Arcade", "Cards"],
+ desc:"94 offline card and board games, 28 card tricks and a card-duel system."},
+{id:"granstudy",name:"Gran's Study Time",url:"../games/granstudy/index.html",img:"img/granstudy.webp",tags:["Learn", "Kids", "Offline"],
+ desc:"Free, ad-free, private study tools for kids: math practice, spelling games and the Elk River Bandit game, all working offline."}
 ];

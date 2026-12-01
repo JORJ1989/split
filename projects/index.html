@@ -154,7 +154,7 @@ const tabs=[...document.querySelectorAll('.menu button')];
 function show(v){tabs.forEach(b=>b.setAttribute('aria-selected',b.dataset.v===v));document.querySelectorAll('.view').forEach(s=>s.hidden=s.id!=='v-'+v);try{history.replaceState(null,'','#'+v)}catch(e){}}
 tabs.forEach(b=>b.addEventListener('click',()=>{if(location.hash.startsWith('#app/'))history.replaceState(null,'','#'+b.dataset.v);show(b.dataset.v)}));
 let filt='',q='',fi=0,timer;
-const cats=['Game','Survival','Puzzle','Platformer','Adventure','Arcade','Simulation','3D','Learn','Offline','Music','Productivity','Languages','Reading','Reference'];
+const cats=['Game','Survival','Puzzle','Platformer','Adventure','Arcade','Cards','Simulation','3D','Kids','Learn','Offline','Music','Productivity','Languages','Reading','Reference'];
 function match(t){return (!filt||t.tags.includes(filt))&&(!q||(t.name+' '+t.desc+' '+t.tags.join(' ')).toLowerCase().includes(q))}
 function feat(i){fi=i;const t=T[i];$('#hero').href='#app/'+t.id;$('#hero img').src=t.img;$('#hero img').alt=t.name;$('#hero .t').textContent=t.name;
  $('#side').innerHTML=`<h3>${esc(t.name)}</h3><p>${esc(t.desc)}</p><div class="tags">${t.tags.map(x=>`<span>${esc(x)}</span>`).join('')}</div><div class="btns"><a class="btnG" href="#app/${t.id}">Learn more</a><button class="btnB" data-lib="${t.id}">View in Library</button></div>`;
