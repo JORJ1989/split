@@ -1137,6 +1137,28 @@ window.TOOLS=[
 }
 },
 {
+"id": "tidewright",
+"name": "Tidewright",
+"url": "../games/tidewright/index.html",
+"img": "img/tidewright.webp",
+"kind": "Game",
+"tags": [
+"Game",
+"Atmospheric",
+"Survival",
+"Offline"
+],
+"desc": "Light the lamp: an atmospheric lighthouse tide-keeping game. Keep the lamp lit until dawn.",
+"long": "Tidewright is an atmospheric single-file game. You keep the lamp lit until dawn while the drowned come for the rock. Headphones are recommended, and a short load screen kindles the lamp before the title menu. It is one self-contained HTML page.",
+"feats": [
+"Keep the lamp lit until dawn",
+"Atmospheric lamp-light visuals and sound",
+"Headphones recommended",
+"Saving when browser storage is available",
+"Single self-contained page"
+]
+},
+{
 "id": "3dshell01",
 "name": "3dShell01",
 "url": "../games/3dshell01/index.html",
