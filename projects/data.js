@@ -8,5 +8,21 @@ window.TOOLS=[
 {id:"polyglot",name:"Polyglot",url:"../games/polyglot/index.html",img:"img/polyglot.webp",tags:["Languages","Learn","Offline"],
  desc:"Learn Spanish, French, Italian, German, Portuguese and Dutch side by side: 50 lessons, a 6,000-word dictionary, spaced-repetition review, 20 games and conjugation tables. Works offline."},
 {id:"pocketreference",name:"Pocket Ref",url:"../games/pocketreference/index.html",img:"img/pocketreference.webp",tags:["Reference","Technical","Mobile"],
- desc:"Pocket Technical Reference: a mobile-friendly technical reference with 38 chapters of textbooks, a menu and settings."}
+ desc:"Pocket Technical Reference: a mobile-friendly technical reference with 38 chapters of textbooks, a menu and settings."},
+{id:"playsomething",name:"Play Something!",url:"../games/playsomething/index.html",img:"img/playsomething.webp",tags:["Game", "Arcade", "Offline"],
+ desc:"260+ card, casino, puzzle, word, math and arcade games in one app. No sign-up, no ads, just play."},
+{id:"lockdownii",name:"LockDown II",url:"../games/lockdownii/index.html",img:"img/lockdownii.webp",tags:["Game", "Survival", "Offline"],
+ desc:"A quiet survival drama about neighbours sharing one landing through a long winter, plus The Pod jail sim, A Year Inside and The Long Walk platformer. Works offline."},
+{id:"elkriverbandit",name:"Elk River Bandit",url:"../games/elkriverbandit/index.html",img:"img/elkriverbandit.webp",tags:["Game", "Platformer", "Offline"],
+ desc:"Play a raccoon trash bandit who runs, jumps and spells its way down a river."},
+{id:"hollow-woods",name:"Hollow Woods",url:"../games/hollow-woods/index.html",img:"img/hollow-woods.webp",tags:["Game", "Puzzle", "Offline"],
+ desc:"Limbo-style silhouette platformer: sneak and run, vines, zoom, story mode, 10 worlds and 75 levels."},
+{id:"hollow-woods-ii",name:"Hollow Woods II",url:"../games/hollow-woods-ii/index.html",img:"img/hollow-woods-ii.webp",tags:["Game", "Puzzle", "Offline"],
+ desc:"Silhouette puzzle platformer: 50 levels in 5 worlds with weather, ropes, levers and three save slots."},
+{id:"wildroot",name:"Wildroot",url:"../games/wildroot/index.html",img:"img/wildroot.webp",tags:["Game", "Survival", "Offline"],
+ desc:"2D survival game with story, survival, sandbox and chronicle modes, crafting, farming and a guided demo."},
+{id:"lanternwoods",name:"Lantern Woods",url:"../games/lanternwoods/index.html",img:"img/lanternwoods.webp",tags:["Game", "Adventure", "Offline"],
+ desc:"A farm sim about having too many jobs: a 2.5-year story, missions, mazes and an almanac."},
+{id:"timeserved",name:"Time Served",url:"../games/timeserved/index.html",img:"img/timeserved.webp",tags:["Game", "Simulation", "3D"],
+ desc:"A 3D incarceration simulator demo: live a day in a cell block in first person."}
 ];
