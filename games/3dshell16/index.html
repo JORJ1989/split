@@ -2480,13 +2480,48 @@ tog('mute','audio','Switches','Mute everything (M)','',false,v=>{muted=!!v;});
 tog('muteBlur','audio','Switches','Mute when the tab is hidden','',true,()=>{});
 act('sndTest','audio','Test','Play test sound','Plays the horn so you can check the volume.','Play',()=>{initAudio();playHonk();});
 // --- Camera
-sel('view','camera','View','Default camera','The view used when you start driving.',1,()=>[0,1,2,3,4,5,6,7,8,9,10,11,12,13,14,15,16].map(i=>[i,VIEWS[i]]),()=>{});
+const ALLVIEWS=['Zoomed out', 'Chase', 'Zoomed in', 'Hood', 'Driver seat', 'In front of car', 'Bumper', 'Roof', 'Top-down', 'Isometric', 'Cinematic orbit', 'Side tracking', 'Low wheel', 'Drone chase', 'Passenger seat', 'TV trackside', 'Walking first person', 'Ground crawl', 'Hero low angle', 'Over the shoulder, close', 'Wide establishing shot', 'Crane rise', 'Figure-eight sweep', 'Spiral out', 'Passing shot', 'Front left three-quarter', 'Front right three-quarter', 'High lagging tower', 'Telephoto from far behind', 'Wide-angle close chase', 'Look-ahead high POV', 'Pendulum swing'];
+
+// ---- Auto-walk: the walker follows your waypoints or roads by itself and cycles the ticked camera views ----
+const AWK={on:false,a:null,b:null,still:{x:0,z:0,t:0},tNext:15,warned:false};
+const awViews=()=>{const l=[];for(let i=0;i<ALLVIEWS.length;i++)if(SET['awv'+i]!==false)l.push(i);return l;};
+const AWG='Auto-walk views: tick the ones to cycle through';
+act('awToggle','camera','Auto-walk','Start or stop auto-walk (N)','Walks by itself along your waypoints or the roads, and changes view on a timer. Press S or back to stop.','Start / stop',()=>awToggle());
+sel('awSrc','camera','Auto-walk','Where to walk','Waypoints are the ones you place on the map (Tab).','auto',[['auto','Waypoint if set, else roads'],['wander','Roads only'],['waypoint','Follow my waypoints']],()=>{AWK.a=null;});
+sel('awSecs','camera','Auto-walk','Change view every','','15',[['5','5 seconds'],['10','10 seconds'],['15','15 seconds'],['30','30 seconds'],['60','60 seconds']],v=>{AWK.tNext=Math.min(AWK.tNext,+v);});
+tog('awCycle','camera','Auto-walk','Change views while walking','Off keeps the current view.',true,()=>{});
+for(let i=0;i<ALLVIEWS.length;i++)tog('awv'+i,'camera',AWG,(i+1)+'. '+ALLVIEWS[i],'',true,()=>{});
+act('awAll','camera',AWG,'Tick all views','','All',()=>{for(let i=0;i<ALLVIEWS.length;i++)setOpt('awv'+i,true);});
+act('awNone','camera',AWG,'Untick all views','','None',()=>{for(let i=0;i<ALLVIEWS.length;i++)setOpt('awv'+i,false);});
+act('awNew','camera',AWG,'Only the 15 new views','','Only new',()=>{for(let i=0;i<ALLVIEWS.length;i++)setOpt('awv'+i,i>=17);});
+function awToggle(){if(AWK.on){awStop();return;}
+ if(!(PS&&PS.v&&PS.v.kind==='foot')){if(typeof toggleWalk==='function')toggleWalk();if(!(PS&&PS.v&&PS.v.kind==='foot')){flash('Get out of the vehicle first (E), then start auto-walk',2.2);return;}}
+ AWK.on=true;AWK.a=null;AWK.warned=false;AWK.tNext=+SET.awSecs||15;WK.auto=true;const l=awViews();if(SET.awCycle&&l.length&&!l.includes(camMode))setView(l[0]);flash('Auto-walk ON · press S to stop',2.2);}
+function awStop(m){if(!AWK.on)return;AWK.on=false;WK.auto=false;flash(m||'Auto-walk OFF',1.2);}
+function awHeading(dt){const S=PS;let tx=null,tz=null;
+ if(SET.awSrc!=='wander'&&WPS[0]&&Math.hypot(WPS[0].x-S.x,WPS[0].z-S.z)>8){
+  if(routePts.length>1){let bi=0,bd=1e18;for(let i=0;i<routePts.length;i++){const d=(routePts[i].x-S.x)**2+(routePts[i].z-S.z)**2;if(d<bd){bd=d;bi=i;}}let j=bi;while(j<routePts.length-1&&Math.hypot(routePts[j].x-S.x,routePts[j].z-S.z)<7)j++;tx=routePts[j].x;tz=routePts[j].z;}
+  else{tx=WPS[0].x;tz=WPS[0].z;}}
+ else if(SET.awSrc==='waypoint'&&!AWK.warned){AWK.warned=true;flash('No waypoint to follow. Place one on the map (Tab). Walking the roads meanwhile.',3);}
+ if(tx===null){// wander along the road network, taking the straightest way on at junctions
+  if(!AWK.b||Math.hypot(AWK.b.x-S.x,AWK.b.z-S.z)<3.5){
+   if(!AWK.b){const n=nearestNode(S.x,S.z);if(!n)return null;AWK.a={x:S.x,z:S.z,id:-1};AWK.b=n;}
+   else{const n=AWK.b,h0=Math.atan2(n.x-AWK.a.x,n.z-AWK.a.z);let best=null,bs=1e9;
+    for(const s of n.adj){const o=s.a===n?s.b:s.a;if(Math.hypot(o.x-n.x,o.z-n.z)<1)continue;const back=o.id===AWK.a.id;let sc=Math.abs(wrapA(Math.atan2(o.x-n.x,o.z-n.z)-h0))+Math.random()*0.5+(back?3.5:0);if(sc<bs){bs=sc;best=o;}}
+    if(!best){AWK.b=null;return null;}AWK.a=n;AWK.b=best;}}
+  tx=AWK.b.x;tz=AWK.b.z;}
+ else AWK.b=null;
+ return Math.atan2(tx-S.x,tz-S.z);}
+window.__sd={AWK,awToggle,awViews,SET,get PS(){return PS},get camMode(){return camMode},setView:m=>setView(m),get WPS(){return WPS}};
+function awUpdate(dt){if(!AWK.on)return;if(!(PS&&PS.v&&PS.v.kind==='foot')||state!=='play'){if(!(PS&&PS.v&&PS.v.kind==='foot'))awStop('Auto-walk OFF');return;}
+ if(SET.awCycle){const l=awViews();AWK.tNext-=dt;if(AWK.tNext<=0){AWK.tNext=+SET.awSecs||15;if(l.length>1||(l.length===1&&l[0]!==camMode)){const nx=l.find(i=>i>camMode);setView(nx!==undefined?nx:l[0]);}}}}
+sel('view','camera','View','Default camera','The view used when you start driving.',1,()=>ALLVIEWS.map((n,i)=>[i,n]),()=>{});
 rng('fov','camera','View','Field of view','Added to every camera view.',0,-20,30,1,v=>(v>0?'+':'')+v+'°',()=>{});
 rng('fovSpeed','camera','View','Speed zoom effect','How much the view widens as you go faster.',1,0,2,0.1,x1,()=>{});
 rng('camSoft','camera','Feel','Camera smoothing','Higher = lazier, cinematic follow.',1,0.3,2.5,0.05,fx,()=>{if(typeof CT!=='undefined')CT.camSoft=SET.camSoft;});
 act('viewNext','camera','Actions','Next camera view','Same as pressing C.','Switch',()=>{setView((camMode+1)%VIEWS.length);});
 act('viewReset','camera','Actions','Re-centre camera','Resets look direction and camera position.','Reset',()=>{CT.camInit=false;camReset&&camReset();});
-sel('viewDirect','camera','View','Switch to view now','Jump straight to any of the 17 views.',1,()=>[0,1,2,3,4,5,6,7,8,9,10,11,12,13,14,15,16].map(i=>[i,VIEWS[i]]),v=>{if(typeof camMode!=='undefined'&&+v!==camMode&&state!=='splash')setView(+v);},{volatile:true,get:()=>camMode});
+sel('viewDirect','camera','View','Switch to view now','Jump straight to any of the 32 views.',1,()=>ALLVIEWS.map((n,i)=>[i,n]),v=>{if(typeof camMode!=='undefined'&&+v!==camMode&&state!=='splash')setView(+v);},{volatile:true,get:()=>camMode});
 // --- Controls
 rng('steer','controls','Steering','Steering sensitivity','',1,0.4,2,0.05,fx,()=>{if(typeof CT!=='undefined')CT.sens=SET.steer;});
 rng('gpDead','controls','Gamepad','Stick dead zone','Ignore small stick drift.',0.12,0,0.4,0.01,v=>v.toFixed(2),()=>{});
@@ -2801,7 +2836,7 @@ let curVPick=curV;
 
 // ================= CAMERA =================
 const camPos=new THREE.Vector3(),camLook=new THREE.Vector3();
-function updateCamera(dt){ctlCamera(dt);}
+function updateCamera(dt){ctlCamera(dt);awUpdate(dt);}
 
 // ================= DRIVING CONTROLS v1.3 (100 smoothness improvements, tagged /*C#*/) =================
 const CTRL_IMPROVEMENTS=["Cruise control on X holds the current speed", "Losing window focus clears held keys", "Pausing clears held keys so nothing sticks on resume", "Cruise speed adjusts 5 km/h per press with + and -", "Input keys release when the tab loses focus", "Gamepad stick dead zone", "Gamepad stick response curve", "Analogue triggers drive throttle and brake", "Analogue stick steering", "Gamepad handbrake button", "Gamepad bumper also honks", "Input timestep is clamped so a frame hitch cannot jump the controls", "Gamepad d-pad up toggles cruise", "Analogue triggers are low-pass filtered", "Handbrake auto-releases when pulling away on full assists", "Throttle and brake together cancel throttle", "Planes and boats use a slower throttle ramp", "Throttle ramps up smoothly", "Throttle eases off smoothly", "Throttle pedal curve gives finer control at the low end", "Throttle eases during gear shifts", "Wet-weather launch throttle cap", "Launch throttle cap at standstill", "Brake ramps in progressively", "Brake releases smoothly", "Reverse engages with a gentler pedal ramp", "Keyboard steering response curve", "A quick key tap at speed gives a small steering nudge", "Steering is halved at a standstill", "Steering shrinks with speed", "Gentler steering below 3 m/s", "Heavy vehicles steer slower and bikes faster", "Steering rate slows with speed", "Self-centring steering that speeds up with speed", "Faster steering when reversing direction", "Steering snaps to an exact centre detent", "Handbrake ramps on", "Handbrake ramps off", "Cruise control cancels on brake or handbrake", "Cruise holds speed with proportional throttle", "Throttle lift for 0.35 s after a crash so the car does not re-launch into the wall", "Soft stop eases the brake in the last 2 m/s to remove the final jolt", "Releasing every pedal never creeps the car forward on its own", "Counter-steer assist nudges against a slide above 35 km/h", "Steering is held steady for 0.15 s when a key is tapped at speed so tiny taps are not twitchy", "Steering is limited in reverse above 8 m/s", "Gamepad rumble on collisions and wheel slip", "Cruise drops on sharp steering", "Auto-hold keeps the car still when stopped", "Trail-brake limiter keeps grip while braking and turning hard", "Gamepad rumble when the tyres slide", "Throttle is halved while the handbrake is pulled at speed", "Brake pressure is limited on wet surfaces to avoid lock-up", "A wrecked vehicle accepts no throttle", "ABS pulses the brake under hard braking", "Traction control cuts throttle on wheelspin", "Physics runs in 90 Hz substeps", "Grip limit scales with weather", "Handbrake raises the grip limit", "Yaw-rate limit per substep", "Filtered yaw-rate measurement", "Excess yaw becomes a slide instead of a snap", "Stability control damps high-speed yaw", "Body roll scales with vehicle height", "Body roll follows cornering force", "Body pitch follows acceleration", "Roll and pitch are low-pass filtered", "Pitch jolt on impact", "Slip value is low-pass filtered", "Tyre smoke while sliding", "Look-behind key B blends smoothly", "Chase camera follows velocity direction", "Camera yaw resets cleanly after respawn", "Camera yaw smoothing", "Comfort setting scales camera follow speed", "Reverse camera blend", "Camera dips when braking", "Camera pulls back when accelerating", "Camera FOV widens with speed", "Camera distance and height grow with speed", "Camera position smoothing per vehicle type", "Camera snaps on the first frame after spawn", "Camera kept above the ground", "Look-ahead distance grows with speed", "Look-ahead flips when looking back", "Look target smoothing", "Camera rolls into corners", "Camera slides sideways slightly when the car drifts", "Cockpit lean in corners", "Cockpit camera follows tightly", "Cockpit camera counter-rolls with the body", "FOV changes are smoothed", "Screen shake is reduced at low speed", "Screen shake decays smoothly", "Sky dome follows the camera", "HUD shows ABS state", "HUD shows traction control state", "HUD shows handbrake state", "Speedometer reads a smoothed speed so the digits do not flicker", "Input smoothing state shown in the debug overlay"];
@@ -2921,7 +2956,7 @@ function cockpitRig(dt,S,v,L,H,W,y0,spd,sf){
  CT.tf=(camMode===14?72:76)+sf*12;CT.nearT=0.08;/*C:Cockpit FOV widens with speed*/
  return true;}
 function camExtra(m,dt,S,v,fx,fz,L,H,W,y0,spd,sf){
- const snap=!CT.camInit;CT.camInit=true;const rx=Math.cos(S.h),rz=-Math.sin(S.h);
+ const TT=performance.now()/1000;const snap=!CT.camInit;CT.camInit=true;const rx=Math.cos(S.h),rz=-Math.sin(S.h);
  let px=S.x,py=y0+3,pz=S.z,lx=S.x,ly=y0+1,lz=S.z,k=1-Math.exp(-dt*12),fv=70;camera.up.set(0,1,0);
  switch(m){
  case 6:{const o=L/2+0.25;px=S.x+fx*o;pz=S.z+fz*o;py=y0+0.42;lx=px+fx*30;lz=pz+fz*30;ly=y0+0.55;k=1-Math.exp(-dt*40);fv=82+sf*10;CT.nearT=0.08;break;}/*Bumper*/
@@ -2935,6 +2970,21 @@ function camExtra(m,dt,S,v,fx,fz,L,H,W,y0,spd,sf){
  case 15:{const rel=(CT.tvx-S.x)*fx+(CT.tvz-S.z)*fz,dist=Math.hypot(CT.tvx-S.x,CT.tvz-S.z);
   if(snap||rel<-22||dist>170){const sd=Math.random()<0.5?-1:1,ahead=70+spd*1.6;CT.tvx=S.x+fx*ahead+rx*sd*(14+Math.random()*6);CT.tvz=S.z+fz*ahead+rz*sd*(14+Math.random()*6);}
   px=CT.tvx;pz=CT.tvz;py=y0+2.4;lx=S.x+fx*spd*0.1;lz=S.z+fz*spd*0.1;ly=y0+H*0.5;const d2=Math.max(12,Math.hypot(px-S.x,pz-S.z));fv=clamp(2*Math.atan(6.5/d2)*57.3,12,55);k=1;break;}/*TV trackside*/
+ case 17:{px=S.x-fx*4;pz=S.z-fz*4;py=y0+0.35;lx=S.x+fx*18;lz=S.z+fz*18;ly=y0+0.5;fv=80;k=1-Math.exp(-dt*10);break;}
+ case 18:{px=S.x-fx*(L*0.9+4)+rx*2;pz=S.z-fz*(L*0.9+4)+rz*2;py=y0+0.5;lx=S.x;lz=S.z;ly=y0+H*1.2;fv=55;k=1-Math.exp(-dt*8);break;}
+ case 19:{px=S.x-fx*2.4+rx*0.8;pz=S.z-fz*2.4+rz*0.8;py=y0+Math.max(H,1.6)+0.2;lx=S.x+fx*14;lz=S.z+fz*14;ly=y0+1.2;fv=60;k=1-Math.exp(-dt*12);break;}
+ case 20:{px=S.x-fx*60+rx*25;pz=S.z-fz*60+rz*25;py=y0+30;lx=S.x;lz=S.z;ly=y0+1;fv=58;k=1-Math.exp(-dt*2.5);break;}
+ case 21:{px=S.x-fx*12;pz=S.z-fz*12;py=y0+6+10*(0.5+0.5*Math.sin(TT*0.25));lx=S.x+fx*4;lz=S.z+fz*4;ly=y0+1;fv=62;k=1-Math.exp(-dt*5);break;}
+ case 22:{px=S.x+Math.sin(TT*0.3)*18;pz=S.z+Math.sin(TT*0.6)*10;py=y0+5;lx=S.x;lz=S.z;ly=y0+1.2;fv=58;k=1-Math.exp(-dt*4);break;}
+ case 23:{const R=8+20*(0.5+0.5*Math.sin(TT*0.1));px=S.x+Math.sin(TT*0.35)*R;pz=S.z+Math.cos(TT*0.35)*R;py=y0+3+R*0.25;lx=S.x;lz=S.z;ly=y0+1.2;fv=58;k=1-Math.exp(-dt*5);break;}
+ case 24:{const rel=(CT.tvx-S.x)*fx+(CT.tvz-S.z)*fz,d=Math.hypot(CT.tvx-S.x,CT.tvz-S.z);if(snap||rel<-4||d>90||!isFinite(d)){CT.tvx=S.x+fx*32+rx*7;CT.tvz=S.z+fz*32+rz*7;}px=CT.tvx;pz=CT.tvz;py=y0+1.8;lx=S.x;lz=S.z;ly=y0+1.2;fv=45;k=1;break;}
+ case 25:{px=S.x+fx*7-rx*5;pz=S.z+fz*7-rz*5;py=y0+1.8;lx=S.x;lz=S.z;ly=y0+H*0.6;fv=60;k=1-Math.exp(-dt*9);break;}
+ case 26:{px=S.x+fx*7+rx*5;pz=S.z+fz*7+rz*5;py=y0+1.8;lx=S.x;lz=S.z;ly=y0+H*0.6;fv=60;k=1-Math.exp(-dt*9);break;}
+ case 27:{px=S.x-fx*18+rx*10;pz=S.z-fz*18+rz*10;py=y0+30;lx=S.x+fx*5;lz=S.z+fz*5;ly=y0;fv=55;k=1-Math.exp(-dt*1.6);break;}
+ case 28:{px=S.x-fx*90;pz=S.z-fz*90;py=y0+6;lx=S.x;lz=S.z;ly=y0+1.3;fv=30;k=1-Math.exp(-dt*3);break;}
+ case 29:{px=S.x-fx*3;pz=S.z-fz*3;py=y0+1.6;lx=S.x+fx*10;lz=S.z+fz*10;ly=y0+1.2;fv=100;k=1-Math.exp(-dt*10);break;}
+ case 30:{px=S.x;pz=S.z;py=y0+3.6;lx=S.x+fx*40;lz=S.z+fz*40;ly=y0+0.5;fv=80;k=1-Math.exp(-dt*10);break;}
+ case 31:{const a=Math.sin(TT*0.4)*1.2,R=11;px=S.x-fx*Math.cos(a)*R+rx*Math.sin(a)*R;pz=S.z-fz*Math.cos(a)*R+rz*Math.sin(a)*R;py=y0+3.2;lx=S.x+fx*2;lz=S.z+fz*2;ly=y0+1.3;fv=66;k=1-Math.exp(-dt*6);break;}
  }
  if(snap||k>=1){camera.position.set(px,py,pz);}else{camera.position.x+=(px-camera.position.x)*k;camera.position.y+=(py-camera.position.y)*k;camera.position.z+=(pz-camera.position.z)*k;}
  const kl=snap?1:1-Math.exp(-dt*(m===13?3:m===8?6:12));CT.ltx=snap?lx:CT.ltx+(lx-CT.ltx)*kl;CT.lty=snap?ly:CT.lty+(ly-CT.lty)*kl;CT.ltz=snap?lz:CT.ltz+(lz-CT.ltz)*kl;
@@ -3322,7 +3372,7 @@ const _setView=setView;setView=function(m){if(m===16&&!(PS&&PS.v&&PS.v.kind==='f
 const _stepPhysics=stepPhysics;stepPhysics=function(S,dt,inp){if(S===PS&&S.v.kind==='foot'){const c=S.v.cal;if(!c.vmax0)c.vmax0=c.vmax;
   const wantSprint=!!(keys.ShiftLeft||keys.ShiftRight)&&WK.stam>(WK.sprint?0:20)&&inp.thr>0&&!WK.crouch;WK.sprint=wantSprint;
   let mult=WK.sprint?1:0.5;if(WK.crouch)mult=0.27;if(inp.brk>0&&S.vF<=0.1)mult*=0.6;if(WK.wade)mult*=0.55;
-  if(WK.auto&&inp.thr<=0)inp=Object.assign({},inp,{thr:1});
+  if(AWK.on){if(inp.brk>0||keys.KeyS||keys.ArrowDown){awStop();}else{const th=awHeading(1/60);if(th!==null&&!inp.steer)S.h+=clamp(wrapA(th-S.h),-3.2*dt,3.2*dt);inp=Object.assign({},inp,{thr:1,steer:inp.steer});}}else if(WK.auto&&inp.thr<=0)inp=Object.assign({},inp,{thr:1});
   c.vmax=c.vmax0*mult;
   if(camMode===16){const sx=inp.steer;inp=Object.assign({},inp,{steer:0});const sp=c.vmax*0.8;S.x+=Math.cos(S.h)*sx*sp*dt;S.z-=Math.sin(S.h)*sx*sp*dt;}
   _stepPhysics(S,dt,inp);return;}
@@ -3336,7 +3386,7 @@ addEventListener('keydown',e=>{if(!walkMode()||e.repeat)return;
  else if(e.code==='KeyZ'){WK.emIdx=((WK.emIdx||0)+1)%3;WK.emKind=EMOTES[WK.emIdx];WK.emT=2.2;if(WK.emKind==='wave')greetPeds();}
  else if(e.code==='KeyY'){WK.emKind='yell';WK.emT=1.4;blip('sawtooth',420,0.3,0.07);flash('You yell!',0.8);stareBubbles();}
  else if(e.code==='KeyL'){WK.lightOn=!WK.lightOn;}
- else if(e.code==='KeyN'){WK.auto=!WK.auto;flash('Auto-walk '+(WK.auto?'ON':'OFF'),1);}});
+ else if(e.code==='KeyN'){awToggle();}});
 function greetPeds(){let n=0;for(const P of peds){if(!P.active||n>=3)continue;if(Math.hypot(P.g.position.x-PS.x,P.g.position.z-PS.z)<18){try{bubbleSet(P,pick(['Hey there!','Howdy!','Morning!','Hi!']));P.bubT2=3;n++;}catch(_){}}}}
 function stareBubbles(){for(const P of peds){if(P.active&&Math.hypot(P.g.position.x-PS.x,P.g.position.z-PS.z)<25){try{if(P.state==='idle'||Math.random()<0.3)bubbleSet(P,pick(['Whoa!','Huh?','Easy there!','What?!']));}catch(_){}}}}
 function runnerHud(on){let h=WK.hud;if(!h){h=WK.hud=document.createElement('div');h.style.cssText='position:fixed;left:50%;bottom:22px;transform:translateX(-50%);z-index:5;color:#fff;font:12px monospace;text-shadow:0 0 4px #000;text-align:center;pointer-events:none;display:none';document.body.appendChild(h);
@@ -3733,7 +3783,7 @@ function drawMini(){if(!mctx)return;const g=mctx,W=220,c=110;g.fillStyle='#16221
   for(const w of WPS){const q=T(w.x,w.z);const out=q[0]<6||q[0]>W-6||q[1]<6||q[1]>W-6;const px=clamp(q[0],8,W-8),py=clamp(q[1],8,W-8);g.fillStyle=w.col;g.strokeStyle='#000';g.lineWidth=2;g.beginPath();if(out){g.arc(px,py,6,0,6.283);}else{g.moveTo(px,py);g.lineTo(px-6,py-14);g.lineTo(px+6,py-14);g.closePath();g.arc(px,py-16,6,0,6.283);}g.fill();g.stroke();}}
  g.fillStyle='#fff';g.beginPath();g.moveTo(c,c-8);g.lineTo(c-5,c+5);g.lineTo(c+5,c+5);g.fill();g.strokeStyle='#2a323d';g.lineWidth=2;g.strokeRect(1,1,W-2,W-2);}
 const _tp=[0,0];
-const VIEWS=['Zoomed out','Chase','Zoomed in','Hood','Driver seat','In front of car','Bumper','Roof','Top-down','Isometric','Cinematic orbit','Side tracking','Low wheel','Drone chase','Passenger seat','TV trackside','Walking first person'];function setView(m){camMode=m;CT.camInit=false;flash('View: '+VIEWS[m]+'  (1-0 / C / V; right-mouse look in the car)',1.8);if(typeof viewLbl==='function')viewLbl();}
+const VIEWS=ALLVIEWS;function setView(m){camMode=m;CT.camInit=false;flash('View: '+VIEWS[m]+'  (1-0 / C / V; right-mouse look in the car)',1.8);if(typeof viewLbl==='function')viewLbl();}
 const BTOT=new Set(BIRDS.flat().map(b=>b.n)).size,PTOT=new Set(PLANTS.flat()).size;
 function hudInfo(){const S=PS;roadDist(S.x,S.z,25);const lim=roadSeg?roadSeg.limit:0;const hrs=(dayT*24)%24;const hh=Math.floor(hrs),mm=Math.floor((hrs-hh)*60);
  setHTML('info',`<b style="color:#ff8a1f;font-size:16px">$${SAVE.money}</b> · ${raceMode?'Race Track':(CLEN&&roadSeg&&roadSeg.nm&&roadDist(S.x,S.z,25)<8?roadSeg.nm:QN[quarter(S.x,S.z)])}${lim&&!raceMode?' · Limit '+(useKph?Math.round(lim*1.609)+' km/h':lim+' mph'):''}<br>
