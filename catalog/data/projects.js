@@ -1,5 +1,18 @@
 window.PROJECTS=[
 {
+"id": "gsd",
+"name": "GSD",
+"sub": "",
+"group": "local",
+"cat": "The Collection",
+"local": true,
+"url": "../games/gsd/index.html",
+"desc": "Offline workspace of 200 apps: docs, sheets, slides, notes, tasks, contacts, invoices and more, with an editor tool library and one-click backup. Works offline.",
+"tech": "Vanilla HTML, CSS and JavaScript; no build step; IndexedDB and localStorage; no network access",
+"accent": "260",
+"poster": "posters/gsd.webp"
+},
+{
 "id": "fretlab",
 "name": "ManicRulesGuitar",
 "sub": "",
@@ -1192,22 +1205,6 @@ window.PROJECTS=[
 "desc": "Logo editor that styles the Bardel name with letter styles, subtitles and motion effects, then exports images, animation or video.",
 "tech": "Export: PNG, JPG, GIF, FLV, MP4, ZIP; WAV intro · JORJ2026/logo · JavaScript",
 "updated": "2026-11-21T13:52:00Z",
-"accent": null,
-"poster": null,
-"hidden": false
-},
-{
-"id": "gsd",
-"name": "GSD",
-"sub": "",
-"group": "linked",
-"cat": "Work",
-"local": false,
-"url": "https://jorj2026.github.io/gsd/",
-"repo": "https://github.com/JORJ2026/gsd",
-"desc": "Task and notes tool with New, Pinned, Save all and Load saved, plus a Ctrl K shortcut and a settings page.",
-"tech": "Hash-routed client-side JavaScript app · JORJ2026/gsd · JavaScript",
-"updated": "2026-11-28T09:52:00Z",
 "accent": null,
 "poster": null,
 "hidden": false
