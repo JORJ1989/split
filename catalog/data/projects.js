@@ -1,5 +1,18 @@
 window.PROJECTS=[
 {
+"id": "polyglot",
+"name": "Polyglot",
+"sub": "",
+"group": "local",
+"cat": "The Collection",
+"local": true,
+"url": "../games/polyglot/index.html",
+"desc": "Learn Spanish, French, Italian, German, Portuguese and Dutch side by side: 50 lessons with 26 chapters each, a 6,000-word dictionary, spaced-repetition review, 20 games and conjugation tables. Works offline.",
+"tech": "Single HTML file; vanilla JS; localStorage; no network access; backup and restore",
+"accent": "235",
+"poster": "posters/polyglot.webp"
+},
+{
 "id": "bible-verses",
 "name": "Bible Verses",
 "sub": "",
