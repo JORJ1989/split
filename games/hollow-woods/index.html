@@ -1555,7 +1555,7 @@ const dw0=drawWorld;drawWorld=function(){dw0.apply(this,arguments);if(!L||scr!=2
  const gx=L.goal,gy=L.gy,pu=.5+.5*Math.sin(t*.05);g.globalCompositeOperation='lighter';const lg=g.createLinearGradient(gx,gy-340,gx,gy);lg.addColorStop(0,'rgba(255,245,215,0)');lg.addColorStop(1,'rgba(255,245,215,'+(.16+.1*pu)+')');g.fillStyle=lg;g.fillRect(gx-26,gy-340,52,340);
  g.restore()};
 // ---- HUD: timer and best on the level, records on the map
-const dr0=draw;draw=function(){dr0.apply(this,arguments);if(scr!=2||pz)return;g.save();g.textAlign='right';g.font='italic 15px Georgia';g.fillStyle='rgba(225,225,225,.6)';const b=BEST[li];g.fillText(fmt(tm)+(b?'  ·  best '+fmt(b[0]):''),W-16,26);
+const dr0=draw;draw=function(){dr0.apply(this,arguments);if(scr!=2||pz)return;g.save();g.textAlign='left';g.font='italic 15px Georgia';g.fillStyle='rgba(225,225,225,.6)';const b=BEST[li];g.fillText(fmt(tm)+(b?'  ·  best '+fmt(b[0]):''),16,26);
  if(win&&win>8){g.textAlign='center';g.font='italic 26px Georgia';g.fillStyle='#fff';g.shadowColor='#fff';g.shadowBlur=10;g.fillText((newBest?'New best  ':'')+fmt(tm)+'  ·  '+dth+(dth==1?' death':' deaths'),W/2,H*.32)}g.restore()};
 const m0=drawMap;drawMap=function(){m0.apply(this,arguments);const b=BEST[sel];if(!b)return;g.save();g.textAlign='center';g.font='italic 15px Georgia';g.fillStyle='#bbb';g.fillText('Best '+fmt(b[0])+'  ·  fewest deaths '+b[1],W/2,148);g.restore()};
 // ---- sound toggle + backup code UI
