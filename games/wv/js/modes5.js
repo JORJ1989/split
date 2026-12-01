@@ -15,6 +15,11 @@ export const MODES = [
   { id: 'taxi', name: 'Taxi', icon: '🚕', paint: 0xf2c418 },
   { id: 'plane', name: 'Plane', icon: '🛩️', fly: 'plane' },
   { id: 'heli', name: 'Helicopter', icon: '🚁', fly: 'heli' },
+  // v6 work modes: multi-stop route jobs
+  { id: 'bus', name: 'City bus', icon: '🚌', paint: 0xf2b705 },
+  { id: 'shuttle', name: 'Airport shuttle', icon: '🚐', paint: 0x2f6fd0 },
+  { id: 'limo', name: 'Limo driver', icon: '🚘', paint: 0x15161a },
+  { id: 'trucker', name: 'Truck driver', icon: '🚛', paint: 0xb3261e },
 ];
 
 export function initModes(G) {
@@ -244,7 +249,7 @@ export function initModes(G) {
     if (m.paint) { if (!G.paintLocked) paint0 = body.color.getHex(); body.color.setHex(m.paint); G.paintLocked = true; } else if (G.paintLocked) { body.color.setHex(paint0); G.paintLocked = false; }
     if (m.fly) { if (S.mode === 'walk') G.toggleFoot(); startFlying(m.fly); }
     $('fly').classList.toggle('on', !!m.fly);
-    if (!quiet) notify(`${m.icon} ${m.name}${m.emerg ? ' · J for a call, X for lights and siren' : m.id === 'taxi' ? ' · J to find a fare' : ''}`, 2200);
+    if (!quiet) notify(`${m.icon} ${m.name}${m.emerg ? ' · J for a call, X for lights and siren' : m.id === 'taxi' ? ' · J to find a fare' : ROUTE_MODES.includes(m.id) ? ' · J to start your route' : ''}`, 2200);
     if (G.onMode) G.onMode(id);
   }
   // sirens: a wail for police and fire, a hi-lo for the ambulance
@@ -277,6 +282,7 @@ export function initModes(G) {
     else if (id === 'fire') { const a = poi(me, 300, 1800, p => p.c !== 'Landmark'); if (!a) return notify('No calls nearby. Head into a town.', 1400); M.mjob = { kind: 'fire', stage: 'respond', a, t0: performance.now(), par: 40 + Math.hypot(a.x - me.x, a.z - me.z) / 14, fire: 1, text: ['Structure fire', 'Kitchen fire', 'Brush fire', 'Barn fire'][Math.floor(Math.random() * 4)] }; }
     else if (id === 'ambulance') { const a = poi(me, 300, 1600); if (!a) return notify('No calls nearby. Head into a town.', 1400); M.mjob = { kind: 'ambulance', stage: 'respond', a, t0: performance.now(), par: 40 + Math.hypot(a.x - me.x, a.z - me.z) / 14, cond: 1, text: ['Chest pains', 'Fall injury', 'Breathing difficulty', 'Car accident'][Math.floor(Math.random() * 4)] }; }
     else if (id === 'taxi') { const a = poi(me, 150, 1000); if (!a) return notify('No fares around here. Head into a town.', 1400); M.mjob = { kind: 'taxi', stage: 'respond', a, t0: performance.now(), par: 30 + Math.hypot(a.x - me.x, a.z - me.z) / 12, text: 'Fare waiting', smooth: 1 }; }
+    else if (ROUTE_MODES.includes(id)) return startRoute(id);
     else return false;
     G.setBeacon(M.mjob.a, id === 'police' ? 0x3a6aff : id === 'fire' ? 0xff4a2a : id === 'ambulance' ? 0xff3a5a : 0xffd23a);
     notify(`${MODES.find(m => m.id === id).icon} ${M.mjob.text} · ${M.mjob.a.p.n}`, 2200); G.chime(520);
@@ -325,8 +331,103 @@ export function initModes(G) {
         if (dA < 14 && v < 1) { if (person) person.visible = false; const b = poi(me, 500, 3500); if (!b) return endJob(null, 'Fare cancelled'); J.b = b; J.stage = 'ride'; J.t1 = now; J.dist = 0; G.setBeacon(b, 0xffd23a); notify(`"${b.p.n}, please"`, 1800); } }
       else { J.dist += v * dt; const dB = Math.hypot(J.b.x - me.x, J.b.z - me.z), fare = 3 + J.dist / 1609.34 * 2.4 + (now - J.t1) / 60000 * 0.4; line = 'Fare to ' + J.b.p.n; sub = `${G.fmtDist(dB)} · meter $${fare.toFixed(2)} · ride ${J.smooth > 0.85 ? '★★★★★' : J.smooth > 0.6 ? '★★★★' : J.smooth > 0.4 ? '★★★' : '★★'}`;
         if (dB < 14 && v < 1.5) { const tip = J.smooth > 0.8 ? Math.round(fare * 0.2) : 0; endJob(Math.round(fare + tip), `🚕 Fare paid $${fare.toFixed(2)}${tip ? ` + $${tip} tip` : ''}`); } } }
+    else if (J.kind === 'route') { const rr = stepRoute(dt, J, me, v, dv, el); if (rr) { line = rr[0]; sub = rr[1]; } }
+    if (J.par && el > J.par * 4 + 120 && M.mjob === J) endJob(null, 'Job expired · too slow');
     if (M.mjob) { $('mcard').classList.add('on'); $('mcard').innerHTML = `<span style="opacity:.75">${MODES.find(m => m.id === M.mode).icon} ${MODES.find(m => m.id === M.mode).name}</span><b>${line}</b>${sub}`; }
   }
+
+  // ---------- v6 route jobs: bus, airport shuttle, limo, truck driver, and missions taken from any business you click ----------
+  const ROUTE_MODES = ['bus', 'shuttle', 'limo', 'trucker'];
+  const ptxt = p => `${p.c || ''} ${p.v || ''} ${p.n || ''}`;
+  const RX = { food: /restaurant|fast_food|cafe|ice_cream|bar|pub|bakery|food/i, shop: /shop|supermarket|convenience|pharmacy|mall|market|store|hardware|variety/i, hotel: /hotel|motel|inn\b|lodge|resort|guest_house|hostel/i, school: /school|college|kindergarten|university/i, office: /office|bank|post_office|townhall|government|courthouse|library/i, indus: /industrial|warehouse|factory|quarry|mine|depot|logistics|storage|plant|works|yard/i, med: /hospital|clinic|doctor|dentist|pharmacy|veterinary/i, fuel: /fuel|gas/i, airport: /airport|aerodrome|terminal|airfield/i, sight: /view|park|monument|memorial|museum|fall|peak|attraction|garden|castle|fort|theatre|gallery/i };
+  const fm = n => G.fmtDist(n);
+  function chain(from, n, a, b, filts) { const out = []; let cur = from; for (let i = 0; i < n; i++) { let o = poi(cur, a, b, filts && filts[i] ? p => filts[i].test(ptxt(p)) : null); if (!o && filts && filts[i]) o = poi(cur, a, b * 1.5); if (!o) break; out.push(o); cur = o; } return out; }
+  const stat = (k, pay) => { try { const d = JSON.parse(localStorage.getItem('rr.shift') || '{}'), e = d[k] || { jobs: 0, earned: 0 }; e.jobs++; e.earned += pay; d[k] = e; localStorage.setItem('rr.shift', JSON.stringify(d)); return e; } catch (e) { return { jobs: 1, earned: pay }; } };
+  function mkRoute(o) { // o: {sub, title, stops:[{o, act, label, dwell, pax}], pay0, per, par, comfortK, cargo, rate}
+    if (!o.stops.length) return false;
+    let dist = 0, cur = G.pos(); for (const st of o.stops) { dist += Math.hypot(st.o.x - cur.x, st.o.z - cur.z); cur = st.o; }
+    M.mjob = Object.assign({ kind: 'route', stage: 0, t0: performance.now(), comfort: 1, speedT: 0, dwell: 0, pax: 0, boarded: 0, bumps: 0, comfortK: 1, rate: 0, a: o.stops[0].o, text: o.title }, o, { par: o.par || (40 + dist / 10 + o.stops.length * 6) });
+    G.setBeacon(o.stops[0].o, 0xffd23a); notify(`${o.icon || '🚌'} ${o.title} · ${o.stops.length} stops · ${o.stops[0].label}`, 2600); G.chime(520); return true;
+  }
+  function startRoute(id) {
+    const me = G.pos();
+    if (id === 'bus') { const st = chain(me, 6, 250, 1000); if (st.length < 3) return notify('No bus route here. Head into a town.', 1600); const stops = st.map((o, i) => ({ o, act: 'bus', label: `Bus stop: ${o.p.n || 'Main St'}`, dwell: 3, pax: 2 + Math.floor(Math.random() * 7) }));
+      return mkRoute({ mode: 'bus', icon: '🚌', title: 'Route ' + (10 + Math.floor(Math.random() * 80)), stops, pay0: 35, per: 16, fare: 1.75, comfortK: 1 }); }
+    if (id === 'shuttle') { const ap = poi(me, 0, 9000, p => RX.airport.test(ptxt(p))); if (!ap) return notify('No airport near enough. Use the atlas (M) to travel to Yeager, North Central WV, Pittsburgh or Charleston airport.', 3200);
+      const h = chain(ap, 4, 300, 4500, [RX.hotel, RX.hotel, RX.hotel, RX.hotel]); if (!h.length) return notify('No hotels near this airport.', 1600);
+      const stops = [{ o: ap, act: 'pick', label: 'Airport arrivals: load passengers', dwell: 5, pax: 6 }].concat(h.map(o => ({ o, act: 'drop', label: `Drop at ${o.p.n || 'hotel'}`, dwell: 3, pax: -2 })), [{ o: ap, act: 'stop', label: 'Back to the airport', dwell: 2, pax: 0 }]);
+      return mkRoute({ mode: 'shuttle', icon: '🚐', title: 'Airport shuttle', stops, pay0: 60, per: 22, fare: 6 }); }
+    if (id === 'limo') { const st = chain(me, 3, 200, 3200, [RX.hotel, RX.sight, RX.food]); if (st.length < 2) return notify('No VIP bookings nearby.', 1500);
+      const labs = ['Pick up the VIP', 'Scenic stop: ' , 'Dinner reservation: ']; const stops = st.map((o, i) => ({ o, act: i ? 'stop' : 'pick', label: labs[i] + (i ? (o.p.n || 'stop') : (o.p.n || 'hotel')), dwell: i === 1 ? 6 : 4, pax: i ? 0 : 2 }));
+      return mkRoute({ mode: 'limo', icon: '🚘', title: 'Limo booking', stops, pay0: 120, per: 60, comfortK: 2.2, tip: true }); }
+    if (id === 'trucker') { const a = poi(me, 150, 2500, p => RX.indus.test(ptxt(p))) || poi(me, 150, 2500); if (!a) return notify('No freight nearby. Head into a town.', 1500);
+      const b = poi(a, 2200, 7500, p => RX.shop.test(ptxt(p)) || RX.indus.test(ptxt(p))) || poi(a, 1500, 8000); if (!b) return notify('No delivery address found.', 1500);
+      const cargo = ['Steel coils', 'Lumber', 'Auto parts', 'Coal', 'Groceries', 'Furniture', 'Chemicals (handle gently!)', 'Glass panes'][Math.floor(Math.random() * 8)], d = Math.hypot(b.x - a.x, b.z - a.z);
+      return mkRoute({ mode: 'trucker', icon: '🚛', title: 'Haul: ' + cargo, stops: [{ o: a, act: 'pick', label: `Load ${cargo} at ${a.p.n || 'the yard'}`, dwell: 5 }, { o: b, act: 'drop', label: `Deliver to ${b.p.n || 'the customer'}`, dwell: 5 }], pay0: 90 + d * 0.06, per: 40, comfortK: 1.4, cargo: cargo, par: 50 + d / 13 + Math.hypot(a.x - me.x, a.z - me.z) / 11 }); }
+    return false;
+  }
+  function bizMission(o) { // a mission for the business you clicked
+    const t = ptxt(o.p), name = o.p.n || 'this business', me = G.pos(); let r = false;
+    const far = (from, a, b, rx) => poi(from, a, b, rx ? p => rx.test(ptxt(p)) : null) || poi(from, a, b * 1.6);
+    if (M.mjob) endJob(null, 'Previous job dropped');
+    if (RX.food.test(t) || RX.shop.test(t)) { const d = far(o, 400, 2600); if (d) r = mkRoute({ mode: 'biz', icon: '🛵', title: `${name}: delivery order`, stops: [{ o, act: 'pick', label: `Collect the order at ${name}`, dwell: 3 }, { o: d, act: 'drop', label: `Deliver to ${d.p.n || 'the customer'}`, dwell: 3 }], pay0: 24, per: 12, comfortK: 1, tip: true, cargo: 'hot order', rate: 1 }); }
+    else if (RX.hotel.test(t)) { const d = far(o, 800, 6000, RX.airport) ; if (d) r = mkRoute({ mode: 'biz', icon: '🚐', title: `${name}: guest transfer`, stops: [{ o, act: 'pick', label: `Pick up guests at ${name}`, dwell: 4, pax: 3 }, { o: d, act: 'drop', label: `Drop at ${d.p.n || 'the destination'}`, dwell: 3, pax: -3 }], pay0: 55, per: 28, comfortK: 1.6, tip: true }); }
+    else if (RX.school.test(t)) { const st = chain(o, 3, 300, 1800); if (st.length) r = mkRoute({ mode: 'biz', icon: '🚌', title: `${name}: school run`, stops: [{ o, act: 'pick', label: `Load students at ${name}`, dwell: 5, pax: 12 }].concat(st.map(x => ({ o: x, act: 'drop', label: 'Drop students: ' + (x.p.n || 'stop'), dwell: 3, pax: -4 }))), pay0: 50, per: 20, comfortK: 1.8 }); }
+    else if (RX.med.test(t)) { const d = far(o, 600, 4000, RX.med); if (d) r = mkRoute({ mode: 'biz', icon: '🧪', title: `${name}: lab samples`, stops: [{ o, act: 'pick', label: `Collect samples at ${name}`, dwell: 3 }, { o: d, act: 'drop', label: `Deliver to ${d.p.n || 'the lab'}`, dwell: 3 }], pay0: 60, per: 25, comfortK: 2, cargo: 'samples' }); }
+    else if (RX.office.test(t)) { const d = far(o, 500, 3500, RX.office); if (d) r = mkRoute({ mode: 'biz', icon: '📨', title: `${name}: courier run`, stops: [{ o, act: 'pick', label: `Collect documents at ${name}`, dwell: 3 }, { o: d, act: 'drop', label: `Hand over at ${d.p.n || 'the recipient'}`, dwell: 3 }], pay0: 32, per: 14, comfortK: 0.8 }); }
+    else if (RX.indus.test(t)) { const d = far(o, 2000, 7000, RX.shop); if (d) r = mkRoute({ mode: 'biz', icon: '🚛', title: `${name}: freight`, stops: [{ o, act: 'pick', label: `Load freight at ${name}`, dwell: 5 }, { o: d, act: 'drop', label: `Deliver to ${d.p.n || 'the customer'}`, dwell: 5 }], pay0: 110, per: 40, comfortK: 1.4, cargo: 'freight' }); }
+    else { const d = far(o, 400, 3000); if (d) r = mkRoute({ mode: 'biz', icon: '📦', title: `${name}: parcel`, stops: [{ o, act: 'pick', label: `Collect the parcel at ${name}`, dwell: 3 }, { o: d, act: 'drop', label: `Deliver to ${d.p.n || 'the address'}`, dwell: 3 }], pay0: 28, per: 14, comfortK: 1 }); }
+    if (!r) notify('No work available from there right now.', 1600);
+    return r;
+  }
+  function stepRoute(dt, J, me, v, dv, el) {
+    const st = J.stops[J.stage]; if (!st) return; J.a = st.o; const dA = Math.hypot(st.o.x - me.x, st.o.z - me.z);
+    if (dv > 3 * (J.comfortK > 1.5 ? 1 : 1.6)) J.comfort -= dv / (80 / J.comfortK); if (dv > 9) J.bumps++;
+    const lim = G.limit && G.limit(); if (lim && v * 2.237 > lim + 10 && S.onRoad) J.speedT += dt;
+    const here = dA < 18 && v < 1.6; let tail = '';
+    if (here) { J.dwell += dt; tail = ` · ${st.act === 'pick' || st.act === 'bus' ? 'boarding' : 'stopped'} ${Math.max(0, Math.ceil(st.dwell - J.dwell))}s`;
+      if (J.dwell >= st.dwell) { J.dwell = 0;
+        if (st.act === 'bus') { const out = Math.min(J.pax, Math.floor(J.pax * 0.5)), inn = st.pax; J.pax = J.pax - out + inn; J.boarded += inn; }
+        else if (st.pax) { J.pax = Math.max(0, J.pax + st.pax); if (st.pax > 0) J.boarded += st.pax; }
+        J.stage++; G.chime(660);
+        if (J.stage >= J.stops.length) return finishRoute(J, el);
+        const nx = J.stops[J.stage]; G.setBeacon(nx.o, nx.act === 'drop' ? 0x3fd3c6 : 0xffd23a); notify(`Next: ${nx.label}`, 1800); } }
+    else J.dwell = Math.max(0, J.dwell - dt);
+    J.line = `${J.title} · stop ${J.stage + 1}/${J.stops.length}`;
+    J.sub = `${st.label} · ${fm(dA)}${tail}${J.sub0 || ''}`;
+    const q = J.comfortK > 1.2 ? (J.cargo ? 'cargo' : 'comfort') : '', qv = Math.max(0, Math.round(J.comfort * 100));
+    J.sub += `${J.pax ? ` · ${J.pax} on board` : ''} · ${q ? q + ' ' + qv + '%' : ''}${J.speedT > 0.5 ? ' · slow down!' : ''}`;
+    return [J.line, J.sub];
+    if (J.cargo && J.comfort <= 0) endJob(null, `${J.cargo} ruined · job failed`);
+  }
+  function finishRoute(J, el) {
+    const base = J.pay0 + J.per * J.stops.length + (J.fare || 0) * J.boarded, early = Math.max(0, J.par - el) * 0.4, q = Math.max(0.3, Math.min(1, J.comfort));
+    const fine = Math.min(base * 0.4, J.speedT * 2.5); let pay = Math.round((base + early) * (J.comfortK > 1.2 ? q : 0.6 + 0.4 * q) - fine);
+    const tip = J.tip && J.comfort > 0.7 ? Math.round(pay * 0.15) : 0; pay = Math.max(10, pay + tip);
+    const e = stat(J.mode || 'route', pay); const stars = q > 0.85 ? '★★★★★' : q > 0.65 ? '★★★★' : q > 0.45 ? '★★★' : '★★';
+    endJob(pay, `${J.icon || '✅'} ${J.title} complete · ${stars}${tip ? ` · tip $${tip}` : ''}${fine > 1 ? ` · speeding fine $${Math.round(fine)}` : ''} (${e.jobs} jobs, $${Math.round(e.earned)} this career)`);
+  }
+  // click a business in the world: offers work from it
+  { const card = mk('bizCard', 'hud card', ''); card.style.cssText = 'position:fixed;left:50%;bottom:90px;transform:translateX(-50%);z-index:4;display:none;pointer-events:auto;text-align:center;max-width:min(92vw,420px)';
+    const rc = new THREE.Raycaster(), ndc = new THREE.Vector2(); let dn = null;
+    const hide = () => { card.style.display = 'none'; };
+    const cvs = G.renderer.domElement;
+    cvs.addEventListener('pointerdown', e => { dn = [e.clientX, e.clientY, performance.now()]; });
+    cvs.addEventListener('pointerup', e => {
+      if (!dn || !G.ready() || M.air || M.free || M.menu || $('g5pan').classList.contains('on')) { dn = null; return; }
+      const moved = Math.hypot(e.clientX - dn[0], e.clientY - dn[1]), dt0 = performance.now() - dn[2]; dn = null; if (moved > 8 || dt0 > 450) return;
+      const r = cvs.getBoundingClientRect(); ndc.set((e.clientX - r.left) / r.width * 2 - 1, -((e.clientY - r.top) / r.height) * 2 + 1); rc.setFromCamera(ndc, G.camera);
+      const o0 = rc.ray.origin, d0 = rc.ray.direction; let hit = null, prev = 0;
+      for (let t = 4; t < 700; t += t < 120 ? 2 : 8) { const x = o0.x + d0.x * t, y = o0.y + d0.y * t, z = o0.z + d0.z * t, h = world.heightAt(x, z); if (h === h && y < h + 0.5) { hit = { x, z }; break; } prev = t; }
+      if (!hit) return hide();
+      let best = null; for (const o of G.life.allPois()) { if (!o.p.n) continue; const d = Math.hypot(o.x - hit.x, o.z - hit.z); if (d < 38 && (!best || d < best.d)) best = { d, o }; }
+      if (!best) { card.style.display = 'none'; notify('Click a named business or building to get work from it', 1400); return; }
+      const o = best.o, rd = world.nearestRoad(o.x, o.z, p => G.DRIVE.has(p.type)), spot = { x: rd ? rd.x : o.x, z: rd ? rd.z : o.z, p: o.p };
+      card.innerHTML = `<b style="font:17px 'Archivo Black',sans-serif">${(o.p.n || '').replace(/</g, '&lt;')}</b><br><span style="opacity:.8">${(o.p.cat || o.p.v || '').toString().replace(/</g, '&lt;')} · ${fm(Math.hypot(o.x - G.pos().x, o.z - G.pos().z))} away</span><div style="display:flex;gap:8px;justify-content:center;margin-top:8px"><button class="btn" id="bzGo" style="padding:8px 14px">📋 Take a job here</button><button class="btn alt" id="bzX" style="padding:8px 14px">✕</button></div>`;
+      card.style.display = 'block'; card.querySelector('#bzX').onclick = hide; card.querySelector('#bzGo').onclick = () => { hide(); bizMission(spot); };
+    });
+    addEventListener('keydown', e => { if (e.code === 'Escape') hide(); });
+    setInterval(() => { if (!G.ready()) hide(); }, 1500); }
   // ---------- waypoints ----------
   M.setWaypoints = list => { M.wps = list.slice(); if (M.wps.length) notify(`🧭 Route set · ${M.wps.length} waypoint${M.wps.length > 1 ? 's' : ''} · first: ${M.wps[0].name}`, 2000); else notify('Route cleared', 900); };
   const wpBeacon = new THREE.Mesh(new THREE.CylinderGeometry(2, 2, 220, 16, 1, true), new THREE.MeshBasicMaterial({ color: 0x5ab0ff, transparent: true, opacity: 0.3, depthWrite: false, blending: THREE.AdditiveBlending, fog: false })); wpBeacon.visible = false; scene.add(wpBeacon);

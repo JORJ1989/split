@@ -1,10 +1,16 @@
 // Road atlas overlay: states, counties, major roads, towns; search and click-to-travel.
 const $ = id => document.getElementById(id);
 import { LANDMARKS } from './life3.js';
+import { NOTABLE } from './places500.js';
 import { CFG, RT, loadJSON, tileToLonLat, lonlatToTile } from './world.js';
-const PTN = ['City', 'Town', 'Village', 'Hamlet', 'Suburb', 'Neighbourhood', 'Landmark'];
+const PTN = ['City', 'Town', 'Village', 'Hamlet', 'Suburb', 'Neighbourhood', 'Landmark', 'Place of note'];
 // v4: modelled landmarks appear on the atlas as gold stars, and can be searched by any word in their name
 const LM = LANDMARKS.map(l => [Math.round(l[1] * 1e5), Math.round(l[2] * 1e5), l[0], 6, 0]);
+// v6: 526 more places of note (peaks, falls, museums, parks, dams, bridges, historic sites) drawn as coloured dots and searchable
+const NK = { Peak: '#c9b28a', Waterfall: '#5ab0ff', Park: '#6fe08a', 'Nature reserve': '#6fe08a', Museum: '#ff9ad5', Attraction: '#ffc23d', Viewpoint: '#ffc23d', Dam: '#9aa6b2', Bridge: '#9aa6b2', Campground: '#8fd16a', University: '#c79bff', Airport: '#e9e4da' };
+const NT = NOTABLE.map(n => [Math.round(n[1] * 1e5), Math.round(n[2] * 1e5), n[0], 7, 0, n[3]]);
+const SAVED_KEY = 'rr.saved';
+const getSaved = () => { try { return JSON.parse(localStorage.getItem(SAVED_KEY) || '[]'); } catch (e) { return []; } };
 export class Atlas {
   constructor(cb) {
     this.cb = cb; this.d = null; this.cv = $('atlasC'); this.g = this.cv.getContext('2d');
@@ -19,6 +25,7 @@ export class Atlas {
       else if (pts.size === 2) { const [a, b] = [...pts.values()]; pinch = Math.hypot(a[0] - b[0], a[1] - b[1]); twist = Math.atan2(b[1] - a[1], b[0] - a[0]); drag = null; moved = 99; }
     });
     cv.addEventListener('pointermove', e => {
+      if (e.pointerType === 'mouse' && !pts.size) { const [lo, la] = this.unproj(e.clientX, e.clientY); const h = $('atlasCoord'); if (h) h.textContent = `${la.toFixed(5)}°, ${lo.toFixed(5)}°`; }
       if (!pts.has(e.pointerId)) return; pts.set(e.pointerId, [e.clientX, e.clientY]);
       if (pts.size >= 2 && pinch) { const [a, b] = [...pts.values()], d = Math.hypot(a[0] - b[0], a[1] - b[1]); if (d > 10) { const [lon, lat] = this.unproj((a[0] + b[0]) / 2, (a[1] + b[1]) / 2); this.zoom(d / pinch, lon, lat); pinch = d; } const an = Math.atan2(b[1] - a[1], b[0] - a[0]); let da = an - twist; if (da > Math.PI) da -= 2 * Math.PI; if (da < -Math.PI) da += 2 * Math.PI; if (Math.abs(da) < 1) this.rot += da; twist = an; this.draw(); return; }
       if (!drag) return; const dx = e.clientX - drag[0], dy = e.clientY - drag[1]; moved += Math.abs(dx) + Math.abs(dy);
@@ -51,12 +58,16 @@ export class Atlas {
     const info = $('atlasInfo'), btn = (id, txt) => { const b = document.createElement('button'); b.id = id; b.textContent = txt; b.hidden = true; b.className = 'alt2'; info.appendChild(b); return b; };
     const st = document.createElement('style'); st.textContent = '#atlasInfo .alt2{margin-left:6px}#wpList{position:absolute;left:12px;bottom:12px;max-width:min(360px,60vw);font:600 12px system-ui;color:#f4ecdc;background:rgba(14,26,30,.8);border-radius:10px;padding:8px 10px;display:none}#wpList.on{display:block}#wpList ol{margin:4px 0 0;padding-left:18px}'; document.head.appendChild(st);
     btn('wpBtn', '📍 Add waypoint').onclick = () => { if (!this.sel || this.wps.length >= 12) return; this.wps.push({ lon: this.sel.lon, lat: this.sel.lat, name: this.sel.name }); this.listWps(); cb.onWaypoints && cb.onWaypoints(this.wps); this.draw(); };
+    btn('saveBtn', '⭐ Save place').onclick = () => { if (!this.sel) return; const a = getSaved().filter(x => x.name !== this.sel.name); a.unshift({ lon: this.sel.lon, lat: this.sel.lat, name: this.sel.name }); try { localStorage.setItem(SAVED_KEY, JSON.stringify(a.slice(0, 40))); } catch (e) {} $('atlasHint').textContent = 'Saved: ' + this.sel.name + ' (search with an empty box to see saved places)'; };
+    btn('revBtn', '⇅ Reverse route').onclick = () => { this.wps = (this.me ? [{ lon: this.me[0], lat: this.me[1], name: 'Start' }] : []).concat(this.wps).reverse(); if (this.me && this.wps.length) { const f = this.wps.pop(); } this.route = null; this.routeInfo = null; this.listWps(); cb.onWaypoints && cb.onWaypoints(this.wps); this.planRoute(); };
+    btn('notBtn', '◉ Places of note: on').hidden = false; $('notBtn').onclick = () => { this.showNotable = this.showNotable === false; $('notBtn').textContent = '◉ Places of note: ' + (this.showNotable === false ? 'off' : 'on'); this.draw(); };
+    { const c = document.createElement('span'); c.id = 'atlasCoord'; c.style.cssText = 'position:absolute;right:12px;top:64px;font:600 12px system-ui;color:#f4ecdc;background:rgba(14,26,30,.7);padding:3px 8px;border-radius:8px'; $('atlas').appendChild(c); }
     btn('routeBtn', '🧭 Find route').onclick = () => this.planRoute();
     btn('wpClr', '✕ Clear route').onclick = () => { this.route = null; this.routeInfo = null; this.wps = []; this.listWps(); cb.onWaypoints && cb.onWaypoints(this.wps); this.draw(); };
     btn('spinBtn', '🔄 Street view & spin').onclick = () => { if (this.sel) cb.onSpin && cb.onSpin(this.sel.lon, this.sel.lat, this.sel.name); };
     btn('lapseBtn', '🍂 Time-lapse here').onclick = () => { if (this.sel) cb.onLapse && cb.onLapse(this.sel.lon, this.sel.lat, this.sel.name); };
     { const d = document.createElement('div'); d.id = 'wpList'; $('atlas').appendChild(d); }
-    $('search').addEventListener('input', () => this.search($('search').value));
+    $('search').addEventListener('input', () => this.search($('search').value)); $('search').addEventListener('focus', () => { if (!$('search').value) this.search(''); });
     $('search').addEventListener('keydown', e => { if (e.key === 'Enter') { const b = $('results').querySelector('button'); if (b) b.click(); } });
     addEventListener('keydown', e => { if (this.isOpen && e.code === 'KeyM' && e.target.tagName !== 'INPUT') { e.stopImmediatePropagation(); this.close(); } }, true);
     addEventListener('resize', () => this.isOpen && this.draw());
@@ -120,25 +131,26 @@ export class Atlas {
   close() { this.isOpen = false; $('atlas').classList.remove('on'); $('results').innerHTML = ''; $('search').value = ''; $('search').blur(); this.cb.onClose(); }
   pick(lon, lat, name) {
     let near = null;
-    if (!name && this.d) for (const p of (this.z > 250 ? LM : []).concat(this.d.places)) { const [x, y] = this.proj(p[0] / 1e5, p[1] / 1e5), [mx, my] = this.proj(lon, lat); const d = Math.hypot(x - mx, y - my); if (d < 14 && (!near || d < near.d)) near = { d, p }; }
+    if (!name && this.d) for (const p of (this.z > 250 ? LM : []).concat(this.z > 700 ? NT : []).concat(this.d.places)) { const [x, y] = this.proj(p[0] / 1e5, p[1] / 1e5), [mx, my] = this.proj(lon, lat); const d = Math.hypot(x - mx, y - my); if (d < 14 && (!near || d < near.d)) near = { d, p }; }
     if (near) { lon = near.p[0] / 1e5; lat = near.p[1] / 1e5; name = near.p[2]; }
     if (!name && this.z > 9000) { const [mx, my] = this.proj(lon, lat); let best = null; for (const d of this.det.values()) if (d) for (const [cls, pts, nm] of d) { if (!nm || cls > 4) continue; for (let i = 0; i < pts.length - 1; i++) { const [ax, ay] = this.proj(...pts[i]), [bx, by] = this.proj(...pts[i + 1]); const vx = bx - ax, vy = by - ay, l2 = vx * vx + vy * vy || 1, t = Math.max(0, Math.min(1, ((mx - ax) * vx + (my - ay) * vy) / l2)), dd = Math.hypot(mx - ax - t * vx, my - ay - t * vy); if (dd < 18 && (!best || dd < best.d)) best = { d: dd, nm }; } } if (best) name = best.nm + ' (street)'; }
     this.sel = { lon, lat, name: name || `${lat.toFixed(3)}°, ${lon.toFixed(3)}°` };
-    $('atlasHint').textContent = this.sel.name; $('goBtn').hidden = false; $('wpBtn').hidden = false; $('lapseBtn').hidden = false; $('spinBtn').hidden = false; this.draw();
+    $('atlasHint').textContent = this.sel.name; $('goBtn').hidden = false; $('wpBtn').hidden = false; $('lapseBtn').hidden = false; $('spinBtn').hidden = false; $('saveBtn').hidden = false; this.draw();
   }
   search(q) {
-    const r = $('results'); r.innerHTML = ''; q = q.trim().toLowerCase(); if (!q || !this.names) return;
+    const r = $('results'); r.innerHTML = ''; q = q.trim().toLowerCase(); if (!q) { for (const sp of getSaved().slice(0, 8)) { const b = document.createElement('button'); b.className = 'alt'; b.textContent = '⭐ ' + sp.name; b.onclick = () => { this.cx = sp.lon; this.cy = sp.lat; this.z = Math.max(this.z, 900); r.innerHTML = ''; this.pick(sp.lon, sp.lat, sp.name); }; r.appendChild(b); } return; } if (!this.names) return;
     const lmh = LM.filter(p => p[2].toLowerCase().split(/[\s']+/).some(w => w.startsWith(q)) || p[2].toLowerCase().startsWith(q)).map(p => [p[2], p]);
-    const hits = lmh.concat(this.names.filter(([n]) => n.startsWith(q)).sort((a, b) => a[1][3] - b[1][3] || b[1][4] - a[1][4])).slice(0, 8);
+    const nth = NT.filter(p => p[2].toLowerCase().split(/[\s'\-]+/).some(w => w.startsWith(q)) || p[2].toLowerCase().startsWith(q)).slice(0, 6).map(p => [p[2], p]);
+    const hits = lmh.concat(nth).concat(this.names.filter(([n]) => n.startsWith(q)).sort((a, b) => a[1][3] - b[1][3] || b[1][4] - a[1][4])).slice(0, 8);
     for (const [, p] of hits) {
-      const b = document.createElement('button'); b.className = 'alt'; b.textContent = `${p[2]} · ${PTN[p[3]]}${this.stateOf(p) ? ', ' + this.stateOf(p) : ''}`;
+      const b = document.createElement('button'); b.className = 'alt'; b.textContent = `${p[2]} · ${PTN[p[3]]}${p[5] ? ' · ' + p[5] : ''}${this.stateOf(p) ? ', ' + this.stateOf(p) : ''}`;
       b.onclick = () => { this.cx = p[0] / 1e5; this.cy = p[1] / 1e5; this.z = Math.max(this.z, 900); r.innerHTML = ''; this.pick(this.cx, this.cy, p[2]); };
       r.appendChild(b);
     }
   }
   setWaypoints(l, quiet) { this.wps = l.slice(); if (!l.length) { this.route = null; this.routeInfo = null; } this.listWps(); if (this.isOpen) this.draw(); }
   listWps() {
-    const el = $('wpList'); $('wpClr').hidden = !this.wps.length; $('routeBtn').hidden = !this.wps.length; el.classList.toggle('on', this.wps.length > 0); if (!this.wps.length) return;
+    const el = $('wpList'); $('wpClr').hidden = !this.wps.length; $('routeBtn').hidden = !this.wps.length; $('revBtn').hidden = this.wps.length < 2; el.classList.toggle('on', this.wps.length > 0); if (!this.wps.length) return;
     let tot = 0, prev = this.me; for (const w of this.wps) { if (prev) tot += Math.hypot((w.lon - prev[0]) * Math.cos(w.lat * Math.PI / 180), w.lat - prev[1]) * 69.05; prev = [w.lon, w.lat]; }
     const fh = h => `${Math.floor(h)} h ${String(Math.round((h % 1) * 60)).padStart(2, '0')} min`, R = this.routeInfo;
     el.innerHTML = `Route · ${this.wps.length} stop${this.wps.length > 1 ? 's' : ''} · ${R ? `<b>${R.mi.toFixed(R.mi < 10 ? 1 : 0)} mi by road · about ${fh(R.h)}</b>` : `about ${tot.toFixed(tot < 10 ? 1 : 0)} mi straight-line (press 🧭 Find route)`}<ol>${this.wps.map((w, i) => { const l = this.legs && this.legs[i]; return `<li>${w.name}${R ? (l ? ` · ${l.mi.toFixed(1)} mi, ${fh(l.h)}` : ' · no road route found') : ''}</li>`; }).join('')}</ol>`;
@@ -197,6 +209,8 @@ export class Atlas {
     // state names
     g.font = "16px 'Archivo Black'"; g.fillStyle = 'rgba(255,250,240,.35)';
     if (this.z < 400) for (const s of this.d.states) { let mx = 0, my = 0, n = 0, x = s.r[0][0], y = s.r[0][1]; for (let i = 2; i < s.r[0].length; i += 2) { x += s.r[0][i]; y += s.r[0][i + 1]; mx += x; my += y; n++; } const [px, py] = this.proj(mx / n / 1e4, my / n / 1e4); g.fillText(s.n.toUpperCase(), px - 50, py); }
+    if (this.z > 700 && this.showNotable !== false) { g.font = '11px Archivo'; for (const p of NT) { const [x, y] = this.proj(p[0] / 1e5, p[1] / 1e5); if (x < -20 || y < -20 || x > W + 20 || y > H + 20) continue; g.fillStyle = NK[p[5]] || '#d8d2c4'; g.strokeStyle = '#10181a'; g.lineWidth = 1.5; g.beginPath(); g.arc(x, y, 4, 0, 7); g.fill(); g.stroke();
+      if (this.z > 2200) { const w = g.measureText(p[2]).width, b = [x + 7, y - 7, x + 10 + w, y + 7]; if (!boxes.some(o => !(b[2] < o[0] || b[0] > o[2] || b[3] < o[1] || b[1] > o[3]))) { boxes.push(b); g.lineWidth = 3; g.strokeStyle = 'rgba(14,26,30,.9)'; g.strokeText(p[2], x + 8, y); g.fillStyle = '#fffaf0'; g.fillText(p[2], x + 8, y); } } } }
     // landmarks (zoomed in past state level)
     if (this.z > 250) { g.font = "600 12px Archivo"; for (const p of LM) { const [x, y] = this.proj(p[0] / 1e5, p[1] / 1e5); if (x < -20 || y < -20 || x > W + 20 || y > H + 20) continue;
       g.fillStyle = '#ffc23d'; g.strokeStyle = '#1b1405'; g.lineWidth = 1.5; g.beginPath(); for (let i = 0; i < 10; i++) { const r = i % 2 ? 3 : 7.5, a = i * Math.PI / 5 - Math.PI / 2; g[i ? 'lineTo' : 'moveTo'](x + Math.cos(a) * r, y + Math.sin(a) * r); } g.closePath(); g.fill(); g.stroke();

@@ -8,6 +8,7 @@ import { decorateV4, update3 } from './life3.js';
 export { openNow };
 
 const col = h => new THREE.Color(h);
+export const HOOKS = { decorate: null };
 const lam = (c, o = {}) => new THREE.MeshLambertMaterial(Object.assign({ color: c }, o));
 const basic = (c, o = {}) => new THREE.MeshBasicMaterial(Object.assign({ color: c }, o));
 const Q = 4096;
@@ -522,6 +523,21 @@ export function makePerson(seed, outfit, type, team, umbrella) {
   const armL = bxm(0.14, 0.66, 0.16, shirt, -0.36, 1.2, 0), armR = bxm(0.14, 0.66, 0.16, shirt, 0.36, 1.2, 0);
   for (const a of [armL, armR]) { a.geometry.translate(0, -0.3, 0); a.position.y = 1.52; }
   g.add(legL, legR, torso, head, armL, armR); g.userData.limbs = [legL, legR, armL, armR];
+  // v6 people: skin tones, face, neck, hands, shoes, belt, hair styles, glasses, beards, build and height variety, torso sway
+  { const tones = [0xf1c9a5, 0xe6b48c, 0xd29b72, 0xb97d55, 0x8c5a38, 0x6a4128], skinM = lam(tones[Math.floor(r(30) * tones.length)]), dark = lam(0x14110f), shoe = lam([0x1c1c1c, 0x3a2a1c, 0xe8e8e4, 0x2a3a5a][Math.floor(r(31) * 4)]);
+    head.material = skinM; head.scale.set(0.95, 1.08, 1);
+    g.add(bxm(0.1, 0.1, 0.1, skinM, 0, 1.62, 0));
+    for (const sx of [-0.06, 0.06]) g.add(bxm(0.035, 0.035, 0.02, dark, sx, 1.78, 0.155));
+    g.add(bxm(0.05, 0.05, 0.04, skinM, 0, 1.73, 0.17));
+    for (const a2 of [armL, armR]) a2.add(bxm(0.12, 0.12, 0.13, skinM, 0, -0.62, 0));
+    for (const l2 of [legL, legR]) l2.add(bxm(0.23, 0.1, 0.36, shoe, 0, -0.81, 0.06));
+    g.add(bxm(0.58, 0.07, 0.32, lam(0x2a2018), 0, 0.9, 0));
+    const hr = HAIR[Math.floor(r(24) * HAIR.length)], st = r(40);
+    if (!O || !O.hat) { if (st < 0.3) g.add(bxm(0.38, 0.26, 0.1, hr, 0, 1.78, -0.15)); else if (st < 0.45) { g.add(bxm(0.1, 0.34, 0.1, hr, 0, 1.66, -0.2)); } else if (st < 0.55) { g.add(bxm(0.04, 0.22, 0.38, hr, -0.19, 1.74, 0), bxm(0.04, 0.22, 0.38, hr, 0.19, 1.74, 0)); } }
+    if (r(41) < 0.18) g.add(bxm(0.2, 0.1, 0.06, hr, 0, 1.69, 0.15));
+    if (r(42) < 0.14) g.add(bxm(0.22, 0.045, 0.02, dark, 0, 1.78, 0.17));
+    if (!O || !O.scale) { const h0 = 0.93 + r(43) * 0.14, w0 = 0.94 + r(44) * 0.14; g.scale.set(h0 * w0, h0, h0 * w0); }
+    g.userData.torso = torso; g.userData.head = head; }
   if (!O || !O.hat) { const hair = bxm(0.36, r(23) < 0.3 ? 0.3 : 0.14, 0.36, HAIR[Math.floor(r(24) * HAIR.length)], 0, 1.86, -0.04); hair.castShadow = false; g.add(hair); }
   if (umbrella) { const u = new THREE.Mesh(UMB_GEO, lam([0x111111, 0x2a4a8a, 0xc82a2a, 0x2a6a3a, 0xe8c040][Math.floor(r(25) * 5)])); u.position.set(0.2, 2.25, 0); u.userData.shared = true; g.add(u); g.add(bxm(0.03, 0.9, 0.03, VM.dark, 0.2, 1.8, 0)); }
   if (O) {
@@ -538,7 +554,8 @@ export function makePerson(seed, outfit, type, team, umbrella) {
   return g;
 }
 const HAIR = [0x2a1a10, 0x4a3020, 0x8a6a3a, 0xd8c090, 0x1a1a1a, 0x9a9a98].map(c => lam(c)), UMB_GEO = new THREE.ConeGeometry(0.75, 0.35, 8);
-export function animatePerson(g, phase, amt) { const [a, b, c, d] = g.userData.limbs, s = Math.sin(phase) * amt; a.rotation.x = s; b.rotation.x = -s; c.rotation.x = -s * 0.8; d.rotation.x = s * 0.8; }
+export function animatePerson(g, phase, amt) { const [a, b, c, d] = g.userData.limbs, s = Math.sin(phase) * amt; a.rotation.x = s; b.rotation.x = -s; c.rotation.x = -s * 0.8; d.rotation.x = s * 0.8;
+  const T = g.userData.torso, H = g.userData.head; if (T) { T.rotation.y = Math.sin(phase) * amt * 0.18; T.position.y = 1.22 + Math.abs(Math.cos(phase)) * amt * 0.03; if (H) { H.position.y = 1.76 + Math.abs(Math.cos(phase)) * amt * 0.035; H.rotation.y = -Math.sin(phase) * amt * 0.1; } c.rotation.z = -0.04 - amt * 0.05; d.rotation.z = 0.04 + amt * 0.05; } }
 // ---------------------------------------------------------------- animals
 function quad4(g, mat, body, legH, len, headY, headZ, headS) {
   g.add(bxm(body[0], body[1], body[2], mat, 0, legH + body[1] / 2, 0), bxm(headS[0], headS[1], headS[2], mat, 0, headY, headZ));
@@ -1229,6 +1246,7 @@ function decorate(life, t) {
   for (const k of Object.keys(SB)) SB[k].mesh(SIGM[k], grp, false);
   if (wires.length) { const g = new THREE.BufferGeometry(); g.setAttribute('position', new THREE.Float32BufferAttribute(wires, 3)); grp.add(new THREE.LineSegments(g, PM.wire)); }
   t.nTrees = nTree;
+  if (HOOKS.decorate) try { HOOKS.decorate(t, grp, H, nearRoad); } catch (e) { console.warn('extras decorate failed', t.key, e); }
 }
 const LAMP_GEO = new THREE.SphereGeometry(0.18, 8, 6);
 const FUEL_LIGHT = T(part(bx(15, 0.05, 9, 0, 4.95, 0), 0xfff6e0));

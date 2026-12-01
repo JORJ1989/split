@@ -9,6 +9,7 @@ import { Grass } from './grass.js';
 import { initGame5 } from './game5.js';
 import { initModes } from './modes5.js';
 import { initStart } from './start.js';
+import { initExtras } from './extras6.js';
 
 const $ = id => document.getElementById(id);
 const STARTS = [
@@ -135,6 +136,10 @@ function setDetail(d) { applyGfx(GFX.find(g => g.id === BASE_IDS[d])); }
 function setGfx(id) { const g = GFX.find(x => x.id === id); if (g) { applyGfx(g); toast('Graphics: ' + g.name, 1400); } }
 addEventListener('keyup', e => { if (KM[e.code]) keys[KM[e.code]] = false; });
 addEventListener('blur', () => { for (const k in keys) keys[k] = false; });
+// first-person look: drag the mouse (or swipe) to turn and look up/down; when driving in first person the view springs back
+canvas.addEventListener('pointermove', e => { if (state !== 'play' || camMode !== 2 || atlas.isOpen || ST.isDemo() || !(e.buttons & 1) || e.pointerType === 'touch') return;
+  if (S.mode === 'walk') { P.h -= e.movementX * 0.004; fpPitch = Math.max(-1.2, Math.min(1.2, fpPitch - e.movementY * 0.004)); } else { fpYaw = Math.max(-2.6, Math.min(2.6, fpYaw - e.movementX * 0.005)); fpPitch = Math.max(-0.6, Math.min(0.6, fpPitch - e.movementY * 0.003)); } });
+canvas.addEventListener('pointerup', () => { fpYaw = 0; });
 // focus helpers: buttons must not keep focus (Space would re-press them); clicking the game gives it the keyboard, even inside an iframe
 addEventListener('pointerdown', e => { try { window.focus(); } catch (x) {} }, true);
 addEventListener('click', e => { const b = e.target.closest && e.target.closest('button'); if (b && state === 'play' && !b.closest('#atlas')) b.blur(); }, true);
@@ -366,9 +371,16 @@ function drive(dt) {
   }
   const steerIn = S.mode === 'drive' ? Math.max(-1, Math.min(1, (keys.left ? 1 : 0) - (keys.right ? 1 : 0) + (TU ? TU.steer : 0))) : 0;
   S.steer += (steerIn - S.steer) * Math.min(1, dt * 7);
-  const yaw = S.steer * Math.min(1, Math.abs(fwd) / 5) * (keys.hb ? 3 : 2.0) * (1 - Math.min(Math.abs(fwd), 50) / 100) * Math.sign(fwd);
+  const yaw = S.steer * Math.min(1, Math.abs(fwd) / 3) * (keys.hb ? 3 : 2.0) * (1 - Math.min(Math.abs(fwd), 50) / 100) * Math.sign(fwd);
   if (grounded) S.h += yaw * dt;
-  const k = Math.exp(-(grounded ? keys.hb && S.mode === 'drive' ? 1.6 : 11 : 0) * dt); latx *= k; latz *= k;
+  // grip: wet roads and snow cut it, gravel and forest floor too (v6)
+  const grip = Math.max(0.35, 1 - (sky.wet || 0) * 0.3 - Math.min(0.3, (ENV.snowCover ? ENV.snowCover.value : 0) * 0.35) - (S.onRoad ? 0 : 0.15));
+  const k = Math.exp(-(grounded ? keys.hb && S.mode === 'drive' ? 1.6 : 11 * grip : 0) * dt); latx *= k; latz *= k;
+  if (grounded && S.mode === 'drive' && !S.onRoad) { const cv = world.coverAt(S.x, S.z); if (cv === 2 || cv === 10 || cv === 11) fwd -= fwd * 0.35 * dt; } // forest floor, orchards and vineyards drag more
+  if (S.mode === 'drive' && grounded && !keys.up && !keys.down && Math.abs(fwd) < 0.4 && !TU?.fwd) fwd = 0; // hill-hold: no creeping when you let go
+  if (fwd < -9) fwd = -9; // reverse speed cap
+  // stuck watchdog: throttle held, going nowhere for 4 s → tow back to the road
+  if (S.mode === 'drive' && (keys.up || keys.down) && Math.hypot(S.vx, S.vz) < 0.4 && grounded) { S.stuck = (S.stuck || 0) + dt; if (S.stuck > 4) { S.stuck = 0; rescue('Stuck? Towed back to the road'); } } else S.stuck = 0;
   S.vx = Math.sin(S.h) * fwd + latx; S.vz = Math.cos(S.h) * fwd + latz;
   let nx = S.x + S.vx * dt, nz = S.z + S.vz * dt;
   const c = world.collide(nx, nz, 2.1, S.y);
@@ -391,20 +403,30 @@ function drive(dt) {
   if (!S.deck && wl === wl && S.y < wl - 1.2 && S.mode === 'drive') { S.vx = S.vz = 0; rescue('Splash! Towed back to the road'); }
   return fwd;
 }
+let autoWalk = false, WALKMUL = 1, fpPitch = 0, fpYaw = 0;
+const WALKS = [1, 2, 5, 10, 25, 50, 100];
+function cycleWalk() { WALKMUL = WALKS[(WALKS.indexOf(WALKMUL) + 1) % WALKS.length]; toast('Walk speed ×' + WALKMUL + (WALKMUL > 10 ? ' (tiles must load as you go)' : ''), 1500); }
 function walk(dt) {
-  const run = keys.run, sp = (P.swim ? 2.4 : run ? 11 : 3.2) * Math.sqrt(SPEEDMUL);
+  const run = keys.run, sp = (P.swim ? 2.4 : run ? 11 : 3.2) * Math.sqrt(SPEEDMUL) * WALKMUL;
   const turn = (keys.left ? 1 : 0) - (keys.right ? 1 : 0) + (TU ? TU.steer : 0); P.h += Math.max(-1, Math.min(1, turn)) * 3.4 * dt;
-  const mv = Math.max(-0.6, Math.min(1, (keys.up ? 1 : 0) - (keys.down ? 0.7 : 0) + (TU ? (TU.fwd > 0 ? TU.fwd : TU.fwd * 0.6) : 0)));
+  const mv = autoWalk ? 1 : Math.max(-0.6, Math.min(1, (keys.up ? 1 : 0) - (keys.down ? 0.7 : 0) + (TU ? (TU.fwd > 0 ? TU.fwd : TU.fwd * 0.6) : 0)));
+  { const ahead = world.surface(P.x + Math.sin(P.h) * 1.2, P.z + Math.cos(P.h) * 1.2, P.y + 0.6).y; if (ahead === ahead && P.vy === 0) { const sl = (ahead - P.y) / 1.2; sp *= sl > 0.25 ? Math.max(0.45, 1 - (sl - 0.25) * 0.9) : sl < -0.3 ? 1.1 : 1; } // uphill slows, downhill helps
+  const wl0 = world.waterLevelAt(P.x, P.z); if (wl0 === wl0 && !P.swim && P.y < wl0 + 0.5) sp *= 0.7; } // wading
   P.v += (mv * sp - P.v) * Math.min(1, dt * 12);
-  let nx = P.x + Math.sin(P.h) * P.v * dt, nz = P.z + Math.cos(P.h) * P.v * dt;
-  const c = world.collide(nx, nz, 0.45, P.y); nx = c.x; nz = c.z;
-  const g = world.surface(nx, nz, P.y + 0.6); if (g.y !== g.y) return;
-  P.x = nx; P.z = nz;
+  // sub-steps so fast walking (up to ×100) cannot tunnel through walls or trees
+  const nSub = Math.max(1, Math.min(60, Math.ceil(Math.abs(P.v * dt) / 0.9))); let g = null;
+  for (let i = 0; i < nSub; i++) {
+    let nx = P.x + Math.sin(P.h) * P.v * dt / nSub, nz = P.z + Math.cos(P.h) * P.v * dt / nSub;
+    const c = world.collide(nx, nz, 0.45, P.y); nx = c.x; nz = c.z;
+    const gg = world.surface(nx, nz, P.y + 0.6); if (gg.y !== gg.y) { if (!g) return; P.v *= 0.2; break; }
+    P.x = nx; P.z = nz; g = gg; if (nSub > 1 && P.vy === 0) P.y = gg.y;
+  }
   const wl = world.waterLevelAt(P.x, P.z);
   P.swim = wl === wl && g.y < wl - 1.0 && !g.deck;
   if (P.swim) { P.y += (wl - 1.2 - P.y) * Math.min(1, dt * 4); P.vy = 0; }
   else {
-    if (keys.hb && P.vy === 0 && Math.abs(P.y - g.y) < 0.3) P.vy = 7;
+    P.air = (P.vy === 0 && Math.abs(P.y - g.y) < 0.3) ? 0 : (P.air || 0) + dt;
+    if (keys.hb && (P.vy === 0 && Math.abs(P.y - g.y) < 0.3 || (P.vy < 0 && P.air < 0.12))) { P.vy = 7; P.air = 1; } // coyote time: jump just after leaving a ledge
     if (P.vy !== 0 || P.y > g.y + 0.3) { P.vy -= 22 * dt; if (P.vy === 0) P.vy = -0.001; P.y += P.vy * dt; if (P.y <= g.y) { P.y = g.y; P.vy = 0; } }
     else P.y = g.y;
   }
@@ -497,6 +519,8 @@ function frame(now) {
   }
   let fwd = 0;
   if (trail && state === 'play' && !pending) trailTick();
+  if (state === 'play' && !pending) XT.update(dt);
+  if (state === 'play' && S.mode === 'walk') walker.visible = camMode !== 2;
   if (state === 'play' && !pending && !g5.paused) {
     const n = dt > 0.025 ? 2 : 1;
     if (MD.active()) fwd = MD.step(dt); else for (let i = 0; i < n; i++) { fwd = drive(dt / n); if (S.mode === 'walk') walk(dt / n); }
@@ -509,7 +533,7 @@ function frame(now) {
     const fx = Math.sin(S.h), fz = Math.cos(S.h), y = S.y, g = (x, z) => { const v = world.surface(x, z, y).y; return v === v ? v : y; };
     const sf = g(S.x + fx * 1.6, S.z + fz * 1.6), sb = g(S.x - fx * 1.6, S.z - fz * 1.6), sl = g(S.x + fz, S.z - fx), sr = g(S.x - fz, S.z + fx);
     const tp = S.vy === 0 ? Math.atan2(sb - sf, 3.2) : S.pitch, trl = S.vy === 0 ? Math.atan2(sl - sr, 2) : S.roll;
-    S.pitch += (tp - S.pitch) * Math.min(1, dt * 12); S.roll += (trl - S.roll) * Math.min(1, dt * 12);
+    S.pitch += (Math.max(-0.6, Math.min(0.6, tp)) - S.pitch) * Math.min(1, dt * 12); S.roll += (Math.max(-0.5, Math.min(0.5, trl)) - S.roll) * Math.min(1, dt * 12);
     // ride height: keep the body clear of the road/terrain in dips, on crests and across camber, so it never sinks into the surface
     if (!(S.y === S.y)) S.y = sf === sf ? sf : 0;
     const wantLift = Math.min(1.2, 0.07 + Math.max(0, (sf + sb) / 2 - S.y, (sl + sr) / 2 - S.y, Math.max(sf, sb, sl, sr) - S.y - 0.9));
@@ -589,9 +613,14 @@ function frame(now) {
     let want, look;
     if (S.mode === 'walk') {
       const ty = TU ? TU.yaw : 0, tz = TU && camMode !== 2 ? TU.zoom : 1, fx = Math.sin(P.h + ty), fz = Math.cos(P.h + ty), back = (camMode === 1 ? 9 : camMode === 2 ? 0.3 : 4.5) * tz, up = (camMode === 1 ? 4 : camMode === 2 ? 1.65 : 2.2) * (camMode === 2 ? 1 : Math.sqrt(tz));
-      want = new THREE.Vector3(P.x - fx * back, P.y + up, P.z - fz * back); look = new THREE.Vector3(P.x + fx * (camMode === 2 ? 10 : 2), P.y + (camMode === 2 ? 1.6 : 1.5), P.z + fz * (camMode === 2 ? 10 : 2));
+      if (camMode === 2) { // first person: eye height, head bob and side sway from the stride, mouse/touch look up and down
+        const mv = Math.min(1, Math.abs(P.v) / 3), bob = Math.abs(Math.sin(P.phase)) * 0.05 * mv, sway = Math.sin(P.phase) * 0.025 * mv, rx = Math.cos(P.h + ty), rz = -Math.sin(P.h + ty);
+        want = new THREE.Vector3(P.x + fx * 0.12 + rx * sway, P.y + 1.62 + bob + (P.swim ? -0.5 : 0), P.z + fz * 0.12 + rz * sway);
+        look = new THREE.Vector3(want.x + fx * 10, want.y + Math.tan(fpPitch) * 10, want.z + fz * 10);
+      } else {
+      want = new THREE.Vector3(P.x - fx * back, P.y + up, P.z - fz * back); look = new THREE.Vector3(P.x + fx * 2, P.y + 1.5, P.z + fz * 2); }
     } else {
-      const ty = TU && camMode <= 3 ? TU.yaw : 0, tz = TU && camMode !== 2 ? TU.zoom : 1, fx = Math.sin(S.h + ty), fz = Math.cos(S.h + ty);
+      const ty = (TU && camMode <= 3 ? TU.yaw : 0) + (camMode === 2 ? fpYaw : 0), tz = TU && camMode !== 2 ? TU.zoom : 1, fx = Math.sin(S.h + ty), fz = Math.cos(S.h + ty);
       if (camMode <= 3) {
         const cfg = [[-11, 4.6, 5], [-24, 10, 8], [0.6, 2.4, 20], [-7.5, 1.4, 12]][camMode];
         want = new THREE.Vector3(S.x + fx * cfg[0] * tz, S.y + cfg[1] * (camMode === 2 ? 1 : Math.sqrt(tz)), S.z + fz * cfg[0] * tz); look = new THREE.Vector3(S.x + fx * cfg[2], S.y + (camMode === 2 ? 2 : camMode === 3 ? 2.2 : 1.6), S.z + fz * cfg[2]);
@@ -604,7 +633,7 @@ function frame(now) {
     const gh = world.heightAt(want.x, want.z); if (gh === gh && camMode !== 2) want.y = Math.max(want.y, gh + 1.5);
     if (camInit && (camPos.distanceTo(want) > 90 || !(camPos.x === camPos.x))) camInit = false; // teleport, new location or lost camera: snap instead of flying across the map
     if (!(want.x === want.x && want.y === want.y && want.z === want.z)) { want.set(S.x, S.y + 5, S.z - 10); look.set(S.x, S.y + 1, S.z); }
-    const k = camMode === 2 || !camInit ? 1 : 1 - Math.exp(-dt * 7);
+    const k = camMode === 2 || !camInit ? 1 : 1 - Math.exp(-dt * (7 + Math.min(8, Math.abs(S.fwd || 0) * 0.15)));
     camPos.lerp(want, k); camLook.lerp(look, camMode === 2 || !camInit ? 1 : 1 - Math.exp(-dt * 8)); camInit = true;
   }
   if (window.__rr && __rr.view) { const v = __rr.view; camPos.set(v.x, v.y, v.z); camLook.set(v.lx, v.ly, v.lz); }
@@ -690,7 +719,7 @@ g5 = initGame5({ pauseMenu: (box, resume) => {
     const add = (t, f) => { const b = document.createElement('button'); b.className = 'btn'; b.textContent = t; b.onclick = () => { resume(); f && setTimeout(f, 30); }; bar.appendChild(b); };
     add('▶ Resume'); add('🗺️ Map, search & routes', () => atlas.open(here())); add('🧭 Modes & weather', () => MD.openMenu());
     add(soundOn ? '🔊 Sound on' : '🔈 Sound off', () => toggleSound()); add('⏩ Time-lapse', () => toast(sky.toggleLapse(), 1200)); add('🎥 Camera', () => { camMode = (camMode + 1) % CAM_NAMES.length; toast('Camera: ' + CAM_NAMES[camMode], 900); });
-    add('🚀 Speed ×' + SPEEDMUL, () => cycleSpeed()); add('🥾 Walk a trail', () => openTrailPicker()); add('🛟 Back on the road', () => rescue('Back on the road')); add('🏠 Start menu', () => location.reload());
+    add('🚀 Speed ×' + SPEEDMUL, () => cycleSpeed()); add('🏃 Walk speed ×' + WALKMUL, () => cycleWalk()); add(autoWalk ? '🚶 Auto-walk: on' : '🚶 Auto-walk: off', () => { autoWalk = !autoWalk; toast(autoWalk ? 'Auto-walk on: hold nothing, just steer' : 'Auto-walk off', 1400); }); add('🥾 Walk a trail', () => openTrailPicker()); add('🛟 Back on the road', () => rescue('Back on the road')); add('🏠 Start menu', () => location.reload());
     const wx = [['live', 'Real weather'], ['clear', 'Clear'], ['fair', 'Fair'], ['cloudy', 'Partly cloudy'], ['overcast', 'Overcast'], ['rain', 'Rain'], ['storm', 'Thunderstorm'], ['fog', 'Fog'], ['snow', 'Snow']];
     const dd = MD.date || new Date(), iso = `${dd.getFullYear()}-${String(dd.getMonth() + 1).padStart(2, '0')}-${String(dd.getDate()).padStart(2, '0')}`;
     const cur = MD.live ? 'live' : sky.weather, hh = ENV.hour || 12, fmtH = h => `${Math.floor(h) % 12 || 12}:${String(Math.floor((h % 1) * 60)).padStart(2, '0')} ${h % 24 < 12 ? 'AM' : 'PM'}`;
@@ -704,6 +733,17 @@ g5 = initGame5({ pauseMenu: (box, resume) => {
     tg.querySelector('#pmW').onchange = e => { const v = e.target.value; if (v === 'live') MD.live = true; else { MD.live = false; sky.weather = v; sky.wT = 1e7; } };
     tg.querySelector('#pmL').onchange = e => { sky.rate = e.target.checked ? 900 : 1; };
     { const gs = document.createElement('label'); gs.style.cssText = 'display:flex;flex-direction:column;gap:4px'; gs.innerHTML = 'Graphics mode<select id="pmG" style="padding:9px;border-radius:8px">' + ['Lite', 'Standard', 'Upscaled'].map(gr => `<optgroup label="${gr === 'Lite' ? 'Lite: loads faster, less detail' : gr === 'Upscaled' ? 'Upscaled: sharper, more detail and polish (needs a strong GPU)' : 'Standard to Ultra'}">` + GFX.filter(g => g.grp === gr).map(g => `<option value="${g.id}"${g.id === GFXID ? ' selected' : ''}>${g.name}</option>`).join('') + '</optgroup>').join('') + '</select>'; gs.querySelector('select').onchange = e => setGfx(e.target.value); tg.appendChild(gs); }
+    { const xs = document.createElement('div'); xs.style.cssText = 'grid-column:1/-1;border-top:1px solid rgba(255,250,240,.15);padding-top:8px;display:grid;grid-template-columns:repeat(auto-fit,minmax(170px,1fr));gap:10px';
+      const X = XT.X, dens = X.snowLock !== null ? Math.round(X.snowLock * 100) : Math.round(ENV.snowCover.value * 100);
+      xs.innerHTML = `<label style="display:flex;gap:8px;align-items:center"><input type="checkbox" id="pxX"${X.xmas ? ' checked' : ''}> 🎄 Christmas mode (lights, inflatables, scenes)</label>
+        <label style="display:flex;gap:8px;align-items:center"><input type="checkbox" id="pxN"${X.holdNight ? ' checked' : ''}> 🌙 Make it night</label>
+        <label style="display:flex;flex-direction:column;gap:4px">Snowfall<select id="pxS" style="padding:9px;border-radius:8px">${[[0, 'Off'], [0.2, 'Flurries'], [0.4, 'Light'], [0.6, 'Moderate'], [0.85, 'Heavy'], [1, 'Blizzard']].map(([v, n]) => `<option value="${v}"${(sky.weather === 'snow' ? X.dens : 0) === v ? ' selected' : ''}>${n}</option>`).join('')}</select></label>
+        <label style="display:flex;flex-direction:column;gap:4px">Snow on the ground · <b id="pxGt">${dens}%</b><input type="range" id="pxG" min="0" max="100" value="${dens}"></label>
+        <label style="display:flex;gap:8px;align-items:center"><input type="checkbox" id="pxP"${X.npcOn ? ' checked' : ''}> 🧑 Chatty townspeople</label>`;
+      xs.querySelector('#pxX').onchange = e => XT.setXmas(e.target.checked); xs.querySelector('#pxN').onchange = e => XT.setNight(e.target.checked);
+      xs.querySelector('#pxS').onchange = e => XT.setSnowfall(+e.target.value); xs.querySelector('#pxP').onchange = e => XT.setNpcs(e.target.checked);
+      xs.querySelector('#pxG').oninput = e => { XT.setSnowGround(+e.target.value / 100); xs.querySelector('#pxGt').textContent = e.target.value + '%'; ENV.snowCover.value = +e.target.value / 100; };
+      tg.appendChild(xs); }
     box.insertBefore(tg, box.children[2] || null); box.insertBefore(bar, box.children[2] || null);
   }, S, P, keys, world, life, scene, camera, truck, ENV, beacon, toast, chime, audio: () => audio, soundOn: () => soundOn, playing: () => state === 'play' && !pending, job: () => job,
   addCash: n => { cash += n; save(); }, limit: () => curLimit, shake: k => { bumpK = Math.max(bumpK, k); } });
@@ -732,6 +772,7 @@ function begin(lon, lat, label, o = {}) {
 }
 function setSound(on) { if (soundOn !== on) toggleSound(); }
 ST = initStart({ snapCam: () => { camInit = false; }, world, S, P, keys, camera, truck, sky, ENV, MD, toast, atlas, startList, begin, travel, pending: () => !!pending, ll2w: (lon, lat) => { const [fx, fy] = lonlatToTile(lon, lat); return [(fx - world.ox) * TS, (fy - world.oy) * TS]; }, setCam: m => { camMode = m; }, setSound, toggleFoot, get walker() { return walker; } });
+const XT = initExtras({ scene, world, life, camera, S, P, ENV, sky, makePerson, animatePerson, toast, MD });
 // title backdrop: first start city
 { const [, lon, lat] = startList[0]; const [fx, fy] = lonlatToTile(lon, lat); world.setOrigin(Math.floor(fx), Math.floor(fy)); const [x, z] = world.toLocal(fx, fy); S.x = x; S.z = z; world.update(x, z); setInterval(() => { if (state === 'title') world.update(S.x, S.z); }, 200); }
 loadJSON(CFG.map).then(d => {
@@ -745,6 +786,6 @@ loadJSON(CFG.map).then(d => {
   const coarse = matchMedia('(pointer:coarse)').matches; let sg = null; try { sg = localStorage.getItem('rr.gfx'); } catch (e) {}
   if (!q && sg && GFX.some(g => g.id === sg)) applyGfx(GFX.find(g => g.id === sg)); else setDetail(q ? Math.min(3, +q[1]) : d0 !== null ? Math.min(3, +d0) : coarse ? 1 : 2); }
 TU = initTouch({ keys, onKey: (code, down = true) => document.body.dispatchEvent(new KeyboardEvent(down ? 'keydown' : 'keyup', { code, bubbles: true })), toggleFoot });
-window.__rr = { setGfx, GFX, listTrails, startTrail, openTrailPicker, getTrail: () => trail, g5, MD, atlas, job: () => job, setDetail: d => setDetail(d), ll2w: (lon, lat) => { const [fx, fy] = lonlatToTile(lon, lat); return [(fx - world.ox) * TS, (fy - world.oy) * TS]; }, view: null, S, P, world, life, travel, keys, setCam: m => camMode = m, CAM_NAMES, begin, toggleFoot, newJob, sky, ENV, fps: 0, renderer, TS };
+window.__rr = { XT, setGfx, GFX, listTrails, startTrail, openTrailPicker, getTrail: () => trail, g5, MD, atlas, job: () => job, setDetail: d => setDetail(d), ll2w: (lon, lat) => { const [fx, fy] = lonlatToTile(lon, lat); return [(fx - world.ox) * TS, (fy - world.oy) * TS]; }, view: null, S, P, world, life, travel, keys, setCam: m => camMode = m, CAM_NAMES, begin, toggleFoot, newJob, sky, ENV, fps: 0, renderer, TS };
 let fpsN = 0, fpsT = performance.now(); setInterval(() => { const n = performance.now(); window.__rr.fps = Math.round(fpsN * 1000 / (n - fpsT)); fpsN = 0; fpsT = n; }, 2000);
 requestAnimationFrame(frame);
