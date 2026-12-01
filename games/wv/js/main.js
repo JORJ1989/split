@@ -109,7 +109,7 @@ addEventListener('keydown', e => {
   if (e.code === 'KeyH') { honk(); }
   if (e.code === 'KeyL') { headOn = headOn === null ? !(ENV.night > 0.3) : !headOn; toast(headOn ? 'Headlights on' : 'Headlights off', 800); }
   if (e.code === 'KeyF') toggleFoot();
-  if (e.code === 'KeyJ') job ? cancelJob() : newJob();
+  if (e.code === 'KeyJ') { if (!window.__jobsOn && !job) toast('Jobs are off. Turn them on in the pause menu (Esc)', 2200); else job ? cancelJob() : newJob(); }
   if (e.code === 'KeyM') atlas.open(here());
   if (e.code === 'KeyG') { setDetail(BASE_IDS.includes(GFXID) ? (BASE_IDS.indexOf(GFXID) + 1) % 4 : 2); toast('Detail: ' + DETAIL_NAMES[DETAIL] + ' · ' + DETAIL_HINT[DETAIL], 1600); }
 });
@@ -758,7 +758,7 @@ g5 = initGame5({ pauseMenu: (box, resume) => {
     const add = (t, f) => { const b = document.createElement('button'); b.className = 'btn'; b.textContent = t; b.onclick = () => { resume(); f && setTimeout(f, 30); }; bar.appendChild(b); };
     add('▶ Resume'); add('🗺️ Map, search & routes', () => atlas.open(here())); add('🧭 Modes & weather', () => MD.openMenu());
     add(soundOn ? '🔊 Sound on' : '🔈 Sound off', () => toggleSound()); add('⏩ Time-lapse', () => toast(sky.toggleLapse(), 1200)); add('🎥 Camera', () => { camMode = (camMode + 1) % CAM_NAMES.length; toast('Camera: ' + CAM_NAMES[camMode], 900); });
-    add('🚀 Speed ×' + SPEEDMUL, () => cycleSpeed()); add('🏃 Walk speed ×' + WALKMUL, () => cycleWalk()); add(autoWalk ? '🚶 Auto-walk: on' : '🚶 Auto-walk: off', () => { autoWalk = !autoWalk; toast(autoWalk ? 'Auto-walk on: hold nothing, just steer' : 'Auto-walk off', 1400); }); add('🥾 Walk a trail', () => openTrailPicker()); add('🔨 Build a shack / shop', () => HS.openShop()); add('🏚️ Go home', () => { const h = HS.nearest(); if (h) travel(h.lon, h.lat, h.n); else toast('You have not built a shack yet', 1600); }); add('🛟 Back on the road', () => rescue('Back on the road')); add('🏠 Start menu', () => location.reload());
+    add('🚀 Speed ×' + SPEEDMUL, () => cycleSpeed()); add('🏃 Walk speed ×' + WALKMUL, () => cycleWalk()); add(autoWalk ? '🚶 Auto-walk: on' : '🚶 Auto-walk: off', () => { autoWalk = !autoWalk; toast(autoWalk ? 'Auto-walk on: hold nothing, just steer' : 'Auto-walk off', 1400); }); add(S.mode === 'walk' ? '🚚 Get back in (F)' : '🚶 Get out and walk (F)', () => toggleFoot()); add(window.__jobsOn ? '💼 Jobs: on' : '💼 Jobs: off', () => { window.__jobsOn = !window.__jobsOn; try { localStorage.setItem('rr.jobs', window.__jobsOn ? '1' : '0'); } catch (e) { } toast(window.__jobsOn ? 'Jobs on: press J or click a business' : 'Jobs off', 1600); }); add(XT.X.say ? '💬 NPC chat: on' : '💬 NPC chat: off', () => { XT.setSay(!XT.X.say); toast(XT.X.say ? 'NPC chat bubbles on' : 'NPC chat bubbles off', 1400); }); add('🥾 Walk a trail', () => openTrailPicker()); add('🔨 Build a shack / shop', () => HS.openShop()); add('🏚️ Go home', () => { const h = HS.nearest(); if (h) travel(h.lon, h.lat, h.n); else toast('You have not built a shack yet', 1600); }); add('🛟 Back on the road', () => rescue('Back on the road')); add('🏠 Start menu', () => location.reload());
     const wx = [['live', 'Real weather'], ['clear', 'Clear'], ['fair', 'Fair'], ['cloudy', 'Partly cloudy'], ['overcast', 'Overcast'], ['rain', 'Rain'], ['storm', 'Thunderstorm'], ['fog', 'Fog'], ['snow', 'Snow']];
     const dd = MD.date || new Date(), iso = `${dd.getFullYear()}-${String(dd.getMonth() + 1).padStart(2, '0')}-${String(dd.getDate()).padStart(2, '0')}`;
     const cur = MD.live ? 'live' : sky.weather, hh = ENV.hour || 12, fmtH = h => `${Math.floor(h) % 12 || 12}:${String(Math.floor((h % 1) * 60)).padStart(2, '0')} ${h % 24 < 12 ? 'AM' : 'PM'}`;
@@ -775,11 +775,14 @@ g5 = initGame5({ pauseMenu: (box, resume) => {
     { const xs = document.createElement('div'); xs.style.cssText = 'grid-column:1/-1;border-top:1px solid rgba(255,250,240,.15);padding-top:8px;display:grid;grid-template-columns:repeat(auto-fit,minmax(170px,1fr));gap:10px';
       const X = XT.X, dens = X.snowLock !== null ? Math.round(X.snowLock * 100) : Math.round(ENV.snowCover.value * 100);
       xs.innerHTML = `<label style="display:flex;gap:8px;align-items:center"><input type="checkbox" id="pxX"${X.xmas ? ' checked' : ''}> 🎄 Christmas mode (lights, inflatables, scenes)</label>
+        <label style="display:flex;flex-direction:column;gap:4px">Light style<select id="pxLs" style="padding:9px;border-radius:8px">${[['calm', 'Calm, slow glow'], ['steady', 'Steady'], ['twinkle', 'Twinkle'], ['wave', 'Slow waves']].map(([v, n]) => `<option value="${v}"${X.style === v ? ' selected' : ''}>${n}</option>`).join('')}</select></label>
+        <label style="display:flex;flex-direction:column;gap:4px">Light colours<select id="pxLp" style="padding:9px;border-radius:8px"><option value="-1"${X.pal < 0 ? ' selected' : ''}>A different theme on every house</option>${XT.THEMES.map((t, i) => `<option value="${i}"${X.pal === i ? ' selected' : ''}>${t[0]}</option>`).join('')}</select></label>
+        <label style="display:flex;flex-direction:column;gap:4px">Glow brightness<input type="range" id="pxLb" min="30" max="160" value="${Math.round(X.bright * 100)}"></label>
         <label style="display:flex;gap:8px;align-items:center"><input type="checkbox" id="pxN"${X.holdNight ? ' checked' : ''}> 🌙 Make it night</label>
         <label style="display:flex;flex-direction:column;gap:4px">Snowfall<select id="pxS" style="padding:9px;border-radius:8px">${[[0, 'Off'], [0.2, 'Flurries'], [0.4, 'Light'], [0.6, 'Moderate'], [0.85, 'Heavy'], [1, 'Blizzard']].map(([v, n]) => `<option value="${v}"${(sky.weather === 'snow' ? X.dens : 0) === v ? ' selected' : ''}>${n}</option>`).join('')}</select></label>
         <label style="display:flex;flex-direction:column;gap:4px">Snow on the ground · <b id="pxGt">${dens}%</b><input type="range" id="pxG" min="0" max="100" value="${dens}"></label>
         <label style="display:flex;gap:8px;align-items:center"><input type="checkbox" id="pxP"${X.npcOn ? ' checked' : ''}> 🧑 Chatty townspeople</label>`;
-      xs.querySelector('#pxX').onchange = e => XT.setXmas(e.target.checked); xs.querySelector('#pxN').onchange = e => XT.setNight(e.target.checked);
+      xs.querySelector('#pxX').onchange = e => XT.setXmas(e.target.checked); xs.querySelector('#pxLs').onchange = e => XT.setStyle(e.target.value); xs.querySelector('#pxLp').onchange = e => XT.setTheme(+e.target.value); xs.querySelector('#pxLb').oninput = e => XT.setBright(+e.target.value / 100); xs.querySelector('#pxN').onchange = e => XT.setNight(e.target.checked);
       xs.querySelector('#pxS').onchange = e => XT.setSnowfall(+e.target.value); xs.querySelector('#pxP').onchange = e => XT.setNpcs(e.target.checked);
       xs.querySelector('#pxG').oninput = e => { XT.setSnowGround(+e.target.value / 100); xs.querySelector('#pxGt').textContent = e.target.value + '%'; ENV.snowCover.value = +e.target.value / 100; };
       tg.appendChild(xs); }
@@ -812,12 +815,15 @@ function begin(lon, lat, label, o = {}) {
 function setSound(on) { if (soundOn !== on) toggleSound(); }
 ST = initStart({ saved: () => { try { return JSON.parse(localStorage.getItem('rr.save') || 'null'); } catch (e) { return null; } }, snapCam: () => { camInit = false; }, world, S, P, keys, camera, truck, sky, ENV, MD, toast, atlas, startList, begin, travel, pending: () => !!pending, ll2w: (lon, lat) => { const [fx, fy] = lonlatToTile(lon, lat); return [(fx - world.ox) * TS, (fy - world.oy) * TS]; }, setCam: m => { camMode = m; }, setSound, toggleFoot, get walker() { return walker; } });
 const XT = initExtras({ scene, world, life, camera, S, P, ENV, sky, makePerson, animatePerson, toast, MD });
+window.__jobsOn = false; try { window.__jobsOn = localStorage.getItem('rr.jobs') === '1'; } catch (e) { }
 const w2ll = (x, z) => tileToLonLat(world.ox + x / TS, world.oy + z / TS);
 const HS = initHouse({ scene, world, S, P, toast, ll2w: (lon, lat) => { const [fx, fy] = lonlatToTile(lon, lat); return [(fx - world.ox) * TS, (fy - world.oy) * TS]; }, w2ll, spend, cash: () => cash, unlimited: () => unlimited, here, ENV, sleep: () => { }, refreshMap: () => { try { atlas.houses = HS.houses(); } catch (e) { } } });
 atlas.houses = HS.houses();
 window.__setUnlimited = v => { unlimited = !!v; };
 mini.canvas.style.pointerEvents = 'auto'; mini.canvas.style.cursor = 'pointer'; mini.canvas.title = 'Open the full map';
 mini.canvas.addEventListener('click', () => { if (state === 'play') atlas.open(here()); });
+{ const fb = document.createElement('button'); fb.id = 'footBtn'; fb.className = 'btn'; fb.style.cssText = 'position:fixed;right:12px;bottom:218px;z-index:3;padding:8px 12px;font-size:13px;display:none'; fb.onclick = e => { e.stopPropagation(); toggleFoot(); fb.blur(); }; document.body.appendChild(fb);
+  setInterval(() => { fb.style.display = state === 'play' && !atlas.isOpen ? 'block' : 'none'; const t = S.mode === 'walk' ? '🚚 Get back in (F)' : '🚶 Get out and walk (F)'; if (fb.textContent !== t) fb.textContent = t; }, 400); }
 // title backdrop: first start city
 { const [, lon, lat] = startList[0]; const [fx, fy] = lonlatToTile(lon, lat); world.setOrigin(Math.floor(fx), Math.floor(fy)); const [x, z] = world.toLocal(fx, fy); S.x = x; S.z = z; world.update(x, z); setInterval(() => { if (state === 'title') world.update(S.x, S.z); }, 200); }
 loadJSON(CFG.map).then(d => {

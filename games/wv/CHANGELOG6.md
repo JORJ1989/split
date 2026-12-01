@@ -22,3 +22,8 @@
 - Click the minimap to open the full map (pan, rotate, warp).
 - Trails now warp you to the trail start and wait for ground to load; WASD/arrows walk, Shift runs.
 - Map names for landmarks and places of note are symbols with the name on hover; job card is half size at the top of the screen.
+
+## Calm Christmas lights, water, toggles
+- Christmas mode rebuilt around calm displays: 14 colour themes (a different one per house, or pick one), slow glowing halos, light styles (calm / steady / twinkle / slow waves) and glow brightness in the pause menu; icicle drops, corner strands, tree wraps, lit roadside poles with swags, light arches over roads, ground light pools, 11 composed scenes and 15 new displays (glowing deer, sleigh, polar bear, angel, snowflakes, lamp posts and more).
+- Water: new shader (layered domain-warped swells, whitecaps, sun glitter, sky reflection, turquoise shallows, drifting shore foam, rain rings, ice on lakes in snow). Waterfalls are now animated falls with a plunge pool, rising spray and rocks.
+- Jobs and NPC chat bubbles are off by default; toggles in the pause menu. "Get out and walk (F)" button on screen and in the pause menu.

@@ -415,6 +415,7 @@ export function initModes(G) {
     const cvs = G.renderer.domElement;
     cvs.addEventListener('pointerdown', e => { dn = [e.clientX, e.clientY, performance.now()]; });
     cvs.addEventListener('pointerup', e => {
+      if (!window.__jobsOn) { dn = null; return; }
       if (!dn || !G.ready() || M.air || M.free || M.menu || $('g5pan').classList.contains('on')) { dn = null; return; }
       const moved = Math.hypot(e.clientX - dn[0], e.clientY - dn[1]), dt0 = performance.now() - dn[2]; dn = null; if (moved > 8 || dt0 > 450) return;
       const r = cvs.getBoundingClientRect(); ndc.set((e.clientX - r.left) / r.width * 2 - 1, -((e.clientY - r.top) / r.height) * 2 + 1); rc.setFromCamera(ndc, G.camera);
@@ -523,7 +524,7 @@ export function initModes(G) {
     if (M.lapse && c === 'Escape') { startLapse(0); return true; }
     if (M.air) { if (c === 'KeyF') { if (M.air.ground || M.air.y - (world.heightAt(M.air.x, M.air.z) || 0) < 3) stopFlying(false); else { notify('Bailing out · parachute open', 1200); stopFlying(false); } return true; } if (['KeyJ', 'KeyQ', 'KeyE', 'KeyK', 'KeyR'].includes(c)) return true; }
     const m = MODES.find(x => x.id === M.mode);
-    if (c === 'KeyJ' && M.mode !== 'delivery' && !m.fly) { if (M.mjob) endJob(null, 'Call cancelled'); else newServiceJob(); return true; }
+    if (c === 'KeyJ' && M.mode !== 'delivery' && !m.fly) { if (!window.__jobsOn && !M.mjob) { notify('Jobs are off. Turn them on in the pause menu (Esc)', 2200); return true; } if (M.mjob) endJob(null, 'Call cancelled'); else newServiceJob(); return true; }
     if (c === 'KeyX' && m.emerg) { M.sirenOn = !M.sirenOn; if (M.sirenOn) startSiren(); else stopSiren(); notify(M.sirenOn ? 'Lights and siren on' : 'Lights and siren off', 700); return true; }
     return false;
   };

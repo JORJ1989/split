@@ -175,29 +175,54 @@ for (const k of ['wall', 'brick', 'store', 'siding', 'glass']) {
   };
   m.needsUpdate = true;
 }
-// animated ripples on all water
+// animated water (v6.1): layered swells and ripples, whitecaps, sun glitter, sky reflection with Fresnel, shallow turquoise near the
+// shore with drifting foam bands, rain rings, and ice on lakes when the ground is snowy
 MAT.water.onBeforeCompile = sh => {
-  sh.uniforms.uTime = ENV.time;
-  sh.vertexShader = sh.vertexShader.replace('#include <common>', '#include <common>\nvarying vec3 vWP;').replace('#include <begin_vertex>', '#include <begin_vertex>\nvWP = position;');
-  sh.fragmentShader = sh.fragmentShader.replace('#include <common>', '#include <common>\nuniform float uTime;\nvarying vec3 vWP;')
+  sh.uniforms.uTime = ENV.time; sh.uniforms.uSnow = ENV.snowCover; sh.uniforms.uWet = ENV.wet; sh.uniforms.uSkyCol = ENV.skyCol;
+  sh.vertexShader = sh.vertexShader.replace('#include <common>', '#include <common>\nvarying vec3 vWP; varying vec2 vInfo; attribute vec2 aInfo;').replace('#include <begin_vertex>', '#include <begin_vertex>\nvWP = position; vInfo = aInfo;');
+  sh.fragmentShader = sh.fragmentShader.replace('#include <common>', `#include <common>
+    uniform float uTime; uniform vec3 uSkyCol; uniform float uSnow; uniform float uWet; varying vec3 vWP; varying vec2 vInfo;
+    float wH(vec2 p) { return fract(sin(dot(p, vec2(127.1, 311.7))) * 43758.5453); }
+    float wN(vec2 p) { vec2 i = floor(p), f = fract(p); f = f * f * (3.0 - 2.0 * f); return mix(mix(wH(i), wH(i + vec2(1.0, 0.0)), f.x), mix(wH(i + vec2(0.0, 1.0)), wH(i + vec2(1.0, 1.0)), f.x), f.y); }
+    float wF(vec2 p) { return wN(p) * 0.5 + wN(p * 2.03 + 7.1) * 0.25 + wN(p * 4.1 + 3.3) * 0.125; }`)
     .replace('#include <normal_fragment_maps>', `#include <normal_fragment_maps>
-    // v4: six wave trains at uneven angles and scales instead of a regular grid, so sun glitter breaks up naturally;
-    // small ripples fade with distance (they would only alias into a checkerboard far away) while long swells remain
-    float dist = length(vViewPosition), near = clamp(90.0 / dist, 0.0, 1.0);
+    float dist = length(vViewPosition), near = clamp(90.0 / dist, 0.0, 1.0), far = clamp(dist / 900.0, 0.0, 1.0);
+    float ice = (vInfo.y > 0.5 ? smoothstep(0.7, 0.95, uSnow) : 0.0);
     vec2 P = vWP.xz, g = vec2(0.0);
-    vec2 d1 = vec2(0.82, 0.57), d2 = vec2(-0.37, 0.93), d3 = vec2(0.97, -0.24), d4 = vec2(-0.71, -0.70), d5 = vec2(0.28, 0.96), d6 = vec2(-0.94, 0.33);
-    g += d1 * cos(dot(P, d1) * 0.11 + uTime * 0.7) * 0.6;
-    g += d2 * cos(dot(P, d2) * 0.17 + uTime * 0.9) * 0.5;
-    g += (d3 * cos(dot(P, d3) * 0.43 + uTime * 1.6) * 0.4 + d4 * cos(dot(P, d4) * 0.61 + uTime * 1.9) * 0.35) * (0.35 + 0.65 * near);
-    g += (d5 * cos(dot(P, d5) * 1.37 + uTime * 2.7) * 0.3 + d6 * cos(dot(P, d6) * 1.91 + uTime * 3.1) * 0.25) * near;
-    normal = normalize(normal + (viewMatrix * vec4(g.x * 0.06, 0.0, g.y * 0.06, 0.0)).xyz);`)
-    // v5: Fresnel sky reflection: water at a glancing angle mirrors the sky and turns opaque, looking down it stays clear
+    // domain-warped swells so the wave pattern never looks like a grid
+    vec2 Pw = P + vec2(wF(P * 0.02 + uTime * 0.03), wF(P * 0.02 - uTime * 0.025)) * 6.0;
+    vec2 d1 = vec2(0.82, 0.57), d2 = vec2(-0.37, 0.93), d3 = vec2(0.97, -0.24), d4 = vec2(-0.71, -0.70), d5 = vec2(0.28, 0.96), d6 = vec2(-0.94, 0.33), d7 = vec2(0.55, -0.83), d8 = vec2(-0.2, -0.98);
+    g += d1 * cos(dot(Pw, d1) * 0.09 + uTime * 0.6) * 0.7;
+    g += d2 * cos(dot(Pw, d2) * 0.15 + uTime * 0.85) * 0.55;
+    g += d7 * cos(dot(Pw, d7) * 0.27 + uTime * 1.1) * 0.45;
+    g += (d3 * cos(dot(Pw, d3) * 0.43 + uTime * 1.6) * 0.4 + d4 * cos(dot(Pw, d4) * 0.61 + uTime * 1.9) * 0.35) * (0.35 + 0.65 * near);
+    g += (d5 * cos(dot(Pw, d5) * 1.37 + uTime * 2.7) * 0.3 + d6 * cos(dot(Pw, d6) * 1.91 + uTime * 3.1) * 0.25 + d8 * cos(dot(Pw, d8) * 2.9 + uTime * 3.7) * 0.18) * near;
+    float wind = 0.5 + 0.5 * wN(P * 0.01 + uTime * 0.02);
+    // rain rings
+    float rain = clamp(uWet * 1.4, 0.0, 1.0) * near;
+    if (rain > 0.02) { vec2 cp = P * 0.55, ci = floor(cp), cf = fract(cp) - 0.5; float ph = fract(uTime * 0.9 + wH(ci) * 6.0), rr = length(cf - (vec2(wH(ci + 3.1), wH(ci + 9.7)) - 0.5) * 0.5); float ring = smoothstep(0.07, 0.0, abs(rr - ph * 0.5)) * (1.0 - ph); g += normalize(cf + 0.001) * ring * 3.5 * rain; }
+    g *= (1.0 - ice * 0.9);
+    normal = normalize(normal + (viewMatrix * vec4(g.x * 0.06 * (0.8 + 0.5 * wind), 0.0, g.y * 0.06 * (0.8 + 0.5 * wind), 0.0)).xyz);
+    float day = clamp(dot(uSkyCol, vec3(0.33)) * 1.9, 0.0, 1.0);
+    // shallow water near shores turns clear turquoise, deeper water darker and bluer
+    diffuseColor.rgb = mix(diffuseColor.rgb, diffuseColor.rgb * vec3(0.85, 1.05, 1.1) + vec3(0.02, 0.08, 0.07), clamp(vInfo.x * 0.55, 0.0, 0.55));
+    diffuseColor.rgb *= 0.92 + 0.16 * wF(P * 0.004 + 4.0);
+    diffuseColor.rgb = mix(diffuseColor.rgb, vec3(0.78, 0.88, 0.93), ice);
+    // whitecaps on wind-driven crests (open water) and drifting foam bands along every shore
+    float crest = smoothstep(0.62, 0.9, wF(Pw * 0.33 + uTime * vec2(0.22, 0.17))) * near * (vInfo.y > 0.5 ? 0.5 : 0.18) * wind * (1.0 - ice);
+    float band = vInfo.x * smoothstep(0.35, 0.8, wF(P * 0.9 + vec2(uTime * 0.25, -uTime * 0.2))) * (0.5 + 0.5 * sin(vInfo.x * 8.0 - uTime * 1.2));
+    diffuseColor.rgb = mix(diffuseColor.rgb, vec3(0.93, 0.97, 0.98), clamp(crest + band * 0.55, 0.0, 0.75));`)
     .replace('#include <opaque_fragment>', `float fres = pow(1.0 - clamp(dot(normalize(vViewPosition), normal), 0.0, 1.0), 4.0);
-    outgoingLight = mix(outgoingLight, uSkyCol * (0.75 + 0.25 * fres), fres * 0.7);
-    diffuseColor.a = mix(diffuseColor.a, 1.0, fres);
+    // sky reflection carries a soft horizon gradient and drifting cloud smudges
+    float cl = smoothstep(0.45, 0.8, wF(vWP.xz * 0.012 + uTime * 0.01));
+    vec3 refl = uSkyCol * (0.75 + 0.25 * fres) + (vec3(0.9, 0.93, 0.97) * 0.18 * cl) * day;
+    outgoingLight = mix(outgoingLight, refl, fres * 0.7 * (1.0 - ice * 0.6));
+    // sun glitter: tiny moving sparkles where the surface faces the light
+    float sp = step(0.987, wH(floor(vWP.xz * 3.0 + vec2(uTime * 0.6, uTime * 0.4)) + floor(uTime * 2.0))) * near * day * (1.0 - ice);
+    outgoingLight += vec3(1.0, 0.96, 0.86) * sp * 0.9;
+    outgoingLight = mix(outgoingLight, outgoingLight * 0.7 + vec3(0.04, 0.05, 0.06), far * 0.2);
+    diffuseColor.a = mix(diffuseColor.a, 1.0, max(fres, ice));
     #include <opaque_fragment>`);
-  sh.uniforms.uSkyCol = ENV.skyCol;
-  sh.fragmentShader = sh.fragmentShader.replace('uniform float uTime;', 'uniform float uTime; uniform vec3 uSkyCol;');
 };
 // ground detail texture tiles seamlessly per tile (48 repeats per tile)
 MAT.terrain.onBeforeCompile = sh => {
@@ -512,7 +537,7 @@ const WTMP = new THREE.Color();
 const WC = { sea: col(0x23506a), lake: col(0x2a5c78), river: col(0x2f6a66), foam: col(0xc8d8d4) };
 function buildWater(t, grp) {
   if (!t.wl) return;
-  const P = [], C = [], I = [];
+  const P = [], C = [], I = [], AI = [];
   for (let j = 0; j < G; j++) for (let i = 0; i < G; i++) {
     const l = t.wl[j * G + i]; if (l !== l) continue;
     const b = P.length / 3, x0 = i * CELL, z0 = j * CELL;
@@ -522,10 +547,10 @@ function buildWater(t, grp) {
     // instead of showing a ring of pale 30 m squares
     for (const [vi, vj] of [[i, j], [i + 1, j], [i, j + 1], [i + 1, j + 1]]) {
       let land = 0; for (const [a, bb] of [[vi - 1, vj - 1], [vi, vj - 1], [vi - 1, vj], [vi, vj]]) if (a >= 0 && bb >= 0 && a < G && bb < G && t.wl[bb * G + a] !== t.wl[bb * G + a]) land++;
-      const c = land ? WTMP.copy(base).lerp(WC.foam, 0.12 + land * 0.05) : base; C.push(c.r, c.g, c.b);
+      const c = land ? WTMP.copy(base).lerp(WC.foam, 0.12 + land * 0.05) : base; C.push(c.r, c.g, c.b); AI.push(Math.min(1, land * 0.4), base === WC.river ? 0 : 1);
     }
   }
-  const geo = new THREE.BufferGeometry(); geo.setAttribute('position', new THREE.Float32BufferAttribute(P, 3)); geo.setAttribute('color', new THREE.Float32BufferAttribute(C, 3)); geo.setIndex(I); geo.computeVertexNormals();
+  const geo = new THREE.BufferGeometry(); geo.setAttribute('position', new THREE.Float32BufferAttribute(P, 3)); geo.setAttribute('color', new THREE.Float32BufferAttribute(C, 3)); geo.setAttribute('aInfo', new THREE.Float32BufferAttribute(AI, 2)); geo.setIndex(I); geo.computeVertexNormals();
   const m = new THREE.Mesh(geo, MAT.water); m.receiveShadow = true; grp.add(m);
 }
 

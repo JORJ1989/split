@@ -1,6 +1,7 @@
 // Context-aware life: trees, street furniture, landmarks, traffic, trains, boats, planes, people and wildlife.
 // Everything here is chosen from what the map says is at a place: land cover, mapped props, POIs, road class,
 // region (coalfields, Amish country, horse country, elk range, coast, Lake Erie), elevation, season and time of day.
+import { makeFall } from './water6.js';
 import * as THREE from './three.module.min.js';
 import { TS, CFG, G, CELL, DRIVE, WALK, rnd, segDist, ENV, PROPS, decode, resample, Hw, coverOf, weatherize } from './world.js';
 import { decorateMore, update2, plateMat, teamAt, breedAt, ponyLand, openNow, T2 } from './life2.js';
@@ -1177,8 +1178,9 @@ function decorate(life, t) {
       case 'peak': P.add(TPL.cairn, x, y, z, 0, 1); break;
       case 'waterfall': {
         const gx = H(x + 3, z) - H(x - 3, z), gz = H(x, z + 3) - H(x, z - 3), a = Math.atan2(-gx, -gz);
-        P.add(TPL.cascade, x, y - 12, z, a + Math.PI / 2, 1);
-        smokeAt(x + Math.sin(a) * 4, y - 11, z + Math.cos(a) * 4, 1.5); break;
+        let low = y; for (let dd = 3; dd <= 40; dd += 3) { const hh = H(x + Math.sin(a) * dd, z + Math.cos(a) * dd); if (hh === hh && hh < low) low = hh; }
+        const drop = Math.max(6, Math.min(30, y - low + 1)); grp.add(makeFall(x, y, z, a, drop, H));
+        smokeAt(x + Math.sin(a) * 4, y - drop + 1, z + Math.cos(a) * 4, 1.5); break;
       }
       case 'farm': case 'greengrocer': {
         if (!r || r.d > 120 || t.urban) break;
