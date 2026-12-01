@@ -1135,5 +1135,385 @@ window.TOOLS=[
 "Hunters and hazards are heard before they are seen."
 ]
 }
+},
+{
+"id": "3dshell01",
+"name": "3dShell01",
+"url": "../games/3dshell01/index.html",
+"img": "img/3dshell01.webp",
+"kind": "Shell",
+"hidden": true,
+"tags": [
+"Shell",
+"Shells Not Worked",
+"3D"
+],
+"desc": "3D arena: chain orbs, grab power-ups and dodge blocks in classic, time attack or zen mode.",
+"long": "3D arena: chain orbs, grab power-ups and dodge blocks in classic, time attack or zen mode. This shell is kept as an unfinished experiment and is hidden from the main lists by default.",
+"feats": [
+"Early 3D shell",
+"Kept for reference",
+"Opens as a standalone page"
+]
+},
+{
+"id": "3dshell02",
+"name": "3dShell02 (Maze)",
+"url": "../games/3dshell02/index.html",
+"img": "img/3dshell02.webp",
+"kind": "Shell",
+"hidden": true,
+"tags": [
+"Shell",
+"Shells Not Worked",
+"3D"
+],
+"desc": "First-person labyrinth: collect four golden crystals and avoid the wraiths with three lives.",
+"long": "First-person labyrinth: collect four golden crystals and avoid the wraiths with three lives. This shell is kept as an unfinished experiment and is hidden from the main lists by default.",
+"feats": [
+"Early 3D shell",
+"Kept for reference",
+"Opens as a standalone page"
+]
+},
+{
+"id": "3dshell03",
+"name": "3dShell03",
+"url": "../games/3dshell03/index.html",
+"img": "img/3dshell03.webp",
+"kind": "Shell",
+"hidden": true,
+"tags": [
+"Shell",
+"Shells Not Worked",
+"3D"
+],
+"desc": "3D arena (JUST 5): collect 20 gems against the clock, jump, dash and crouch, and avoid the drones.",
+"long": "3D arena (JUST 5): collect 20 gems against the clock, jump, dash and crouch, and avoid the drones. This shell is kept as an unfinished experiment and is hidden from the main lists by default.",
+"feats": [
+"Early 3D shell",
+"Kept for reference",
+"Opens as a standalone page"
+]
+},
+{
+"id": "3dshell04",
+"name": "3dShell04",
+"url": "../games/3dshell04/index.html",
+"img": "img/3dshell04.webp",
+"kind": "Shell",
+"hidden": true,
+"tags": [
+"Shell",
+"Shells Not Worked",
+"3D"
+],
+"desc": "3D arena (JUST 5): collect 20 gems against the clock, jump, dash and crouch, and avoid the drones.",
+"long": "3D arena (JUST 5): collect 20 gems against the clock, jump, dash and crouch, and avoid the drones. This shell is kept as an unfinished experiment and is hidden from the main lists by default.",
+"feats": [
+"Early 3D shell",
+"Kept for reference",
+"Opens as a standalone page"
+]
+},
+{
+"id": "3dshell05",
+"name": "3dShell05",
+"url": "../games/3dshell05/index.html",
+"img": "img/3dshell05.webp",
+"kind": "Shell",
+"hidden": true,
+"tags": [
+"Shell",
+"Shells Not Worked",
+"3D"
+],
+"desc": "3D block builder (XIi): place, stack, rotate and remove shapes on a grid while walking around them.",
+"long": "3D block builder (XIi): place, stack, rotate and remove shapes on a grid while walking around them. This shell is kept as an unfinished experiment and is hidden from the main lists by default.",
+"feats": [
+"Early 3D shell",
+"Kept for reference",
+"Opens as a standalone page"
+]
+},
+{
+"id": "3dshell06",
+"name": "3dShell06",
+"url": "../games/3dshell06/index.html",
+"img": "img/3dshell06.webp",
+"kind": "Shell",
+"hidden": true,
+"tags": [
+"Shell",
+"Shells Not Worked",
+"3D"
+],
+"desc": "3D grid game (Game XI): step around a large field collecting gems, and place or remove blocks.",
+"long": "3D grid game (Game XI): step around a large field collecting gems, and place or remove blocks. This shell is kept as an unfinished experiment and is hidden from the main lists by default.",
+"feats": [
+"Early 3D shell",
+"Kept for reference",
+"Opens as a standalone page"
+]
+},
+{
+"id": "3dshell07",
+"name": "3dShell07",
+"url": "../games/3dshell07/index.html",
+"img": "img/3dshell07.webp",
+"kind": "Shell",
+"hidden": true,
+"tags": [
+"Shell",
+"Shells Not Worked",
+"3D"
+],
+"desc": "3D arena (Game X): collect orbs, dodge drifting blocks, jump, sprint and crouch with three hearts.",
+"long": "3D arena (Game X): collect orbs, dodge drifting blocks, jump, sprint and crouch with three hearts. This shell is kept as an unfinished experiment and is hidden from the main lists by default.",
+"feats": [
+"Early 3D shell",
+"Kept for reference",
+"Opens as a standalone page"
+]
+},
+{
+"id": "3dshell08",
+"name": "3dShell08",
+"url": "../games/3dshell08/index.html",
+"img": "img/3dshell08.webp",
+"kind": "Shell",
+"hidden": true,
+"tags": [
+"Shell",
+"Shells Not Worked",
+"3D"
+],
+"desc": "3D arena (Game VI): explore a large field of obstacles and collect 100 gems to win.",
+"long": "3D arena (Game VI): explore a large field of obstacles and collect 100 gems to win. This shell is kept as an unfinished experiment and is hidden from the main lists by default.",
+"feats": [
+"Early 3D shell",
+"Kept for reference",
+"Opens as a standalone page"
+]
+},
+{
+"id": "3dshell09",
+"name": "3dShell09",
+"url": "../games/3dshell09/index.html",
+"img": "img/3dshell09.webp",
+"kind": "Shell",
+"hidden": true,
+"tags": [
+"Shell",
+"Shells Not Worked",
+"3D"
+],
+"desc": "3D survival shooter (Game IX): fight off waves of enemies with fire, auto-fire and dash.",
+"long": "3D survival shooter (Game IX): fight off waves of enemies with fire, auto-fire and dash. This shell is kept as an unfinished experiment and is hidden from the main lists by default.",
+"feats": [
+"Early 3D shell",
+"Kept for reference",
+"Opens as a standalone page"
+]
+},
+{
+"id": "3dshell10",
+"name": "3dShell10",
+"url": "../games/3dshell10/index.html",
+"img": "img/3dshell10.webp",
+"kind": "Shell",
+"hidden": true,
+"tags": [
+"Shell",
+"Shells Not Worked",
+"3D"
+],
+"desc": "3D survival shooter (Game VII): hold out against growing swarms with fire, auto-fire and dash.",
+"long": "3D survival shooter (Game VII): hold out against growing swarms with fire, auto-fire and dash. This shell is kept as an unfinished experiment and is hidden from the main lists by default.",
+"feats": [
+"Early 3D shell",
+"Kept for reference",
+"Opens as a standalone page"
+]
+},
+{
+"id": "3dshell11",
+"name": "3dShell11",
+"url": "../games/3dshell11/index.html",
+"img": "img/3dshell11.webp",
+"kind": "Shell",
+"hidden": true,
+"tags": [
+"Shell",
+"Shells Not Worked",
+"3D"
+],
+"desc": "3D collect-a-thon (Game VIII): run and jump across a huge field and gather 250 gems to win.",
+"long": "3D collect-a-thon (Game VIII): run and jump across a huge field and gather 250 gems to win. This shell is kept as an unfinished experiment and is hidden from the main lists by default.",
+"feats": [
+"Early 3D shell",
+"Kept for reference",
+"Opens as a standalone page"
+]
+},
+{
+"id": "3dshell12",
+"name": "3dShell12 (Maze)",
+"url": "../games/3dshell12/index.html",
+"img": "img/3dshell12.webp",
+"kind": "Shell",
+"hidden": true,
+"tags": [
+"Shell",
+"Shells Not Worked",
+"3D"
+],
+"desc": "3D maze (Drift Labyrinth): find the glowing light to descend, with toggleable rain, fog, snow, smoke and trippy moods.",
+"long": "3D maze (Drift Labyrinth): find the glowing light to descend, with toggleable rain, fog, snow, smoke and trippy moods. This shell is kept as an unfinished experiment and is hidden from the main lists by default.",
+"feats": [
+"Early 3D shell",
+"Kept for reference",
+"Opens as a standalone page"
+]
+},
+{
+"id": "3dshell13",
+"name": "3dShell13 (First Person)",
+"url": "../games/3dshell13/index.html",
+"img": "img/3dshell13.webp",
+"kind": "Shell",
+"hidden": true,
+"tags": [
+"Shell",
+"Shells Not Worked",
+"3D"
+],
+"desc": "First-person sandbox: walk through a jail cell, a house and horror, Christmas and outdoor maps, moving and reading objects.",
+"long": "First-person sandbox: walk through a jail cell, a house and horror, Christmas and outdoor maps, moving and reading objects. This shell is kept as an unfinished experiment and is hidden from the main lists by default.",
+"feats": [
+"Early 3D shell",
+"Kept for reference",
+"Opens as a standalone page"
+]
+},
+{
+"id": "3dshell14",
+"name": "3dShell14 (Car)",
+"url": "../games/3dshell14/index.html",
+"img": "img/3dshell14.webp",
+"kind": "Shell",
+"hidden": true,
+"tags": [
+"Shell",
+"Shells Not Worked",
+"3D"
+],
+"desc": "Open-world driving sim: rideshare fares, duty missions, race track and about 117 vehicles across four quarters of a map.",
+"long": "Open-world driving sim: rideshare fares, duty missions, race track and about 117 vehicles across four quarters of a map. This shell is kept as an unfinished experiment and is hidden from the main lists by default.",
+"feats": [
+"Early 3D shell",
+"Kept for reference",
+"Opens as a standalone page"
+]
+},
+{
+"id": "3dshell15",
+"name": "3dShell15 (Car)",
+"url": "../games/3dshell15/index.html",
+"img": "img/3dshell15.webp",
+"kind": "Shell",
+"hidden": true,
+"tags": [
+"Shell",
+"Shells Not Worked",
+"3D"
+],
+"desc": "Open-world driving sim: rideshare fares, duty missions, race track and about 117 vehicles across four quarters of a map.",
+"long": "Open-world driving sim: rideshare fares, duty missions, race track and about 117 vehicles across four quarters of a map. This shell is kept as an unfinished experiment and is hidden from the main lists by default.",
+"feats": [
+"Early 3D shell",
+"Kept for reference",
+"Opens as a standalone page"
+]
+},
+{
+"id": "3dshell16",
+"name": "Sunday Driver",
+"url": "../games/3dshell16/index.html",
+"img": "img/3dshell16.webp",
+"kind": "Shell",
+"hidden": true,
+"tags": [
+"Shell",
+"Shells Not Worked",
+"3D"
+],
+"desc": "Open-world driving sim with the Clendenin, WV map from OpenStreetMap, plus Haunted House X: 15 scary rooms joined by a hallway, VR ready.",
+"long": "Open-world driving sim with the Clendenin, WV map from OpenStreetMap, plus Haunted House X: 15 scary rooms joined by a hallway, VR ready. This shell is kept as an unfinished experiment and is hidden from the main lists by default.",
+"feats": [
+"Early 3D shell",
+"Kept for reference",
+"Opens as a standalone page"
+]
+},
+{
+"id": "3dshell17",
+"name": "3dShell17 (OSM City)",
+"url": "../games/3dshell17/index.html",
+"img": "img/3dshell17.webp",
+"kind": "Shell",
+"hidden": true,
+"tags": [
+"Shell",
+"Shells Not Worked",
+"3D"
+],
+"desc": "Drive or walk a real OpenStreetMap city, fully offline in one file. Touch stick and buttons, keyboard and gamepad.",
+"long": "Drive or walk a real OpenStreetMap city, fully offline in one file. Touch stick and buttons, keyboard and gamepad. This shell is kept as an unfinished experiment and is hidden from the main lists by default.",
+"feats": [
+"Early 3D shell",
+"Kept for reference",
+"Opens as a standalone page"
+]
+},
+{
+"id": "3dshell18",
+"name": "The 20' Room",
+"url": "../games/3dshell18/index.html",
+"img": "img/3dshell18.webp",
+"kind": "Shell",
+"hidden": true,
+"tags": [
+"Shell",
+"Shells Not Worked",
+"3D"
+],
+"desc": "Explore a 20-foot room and a set of themed scenes: haunted house, scary room, flooded basement, attic, carnival tent and Christmas village.",
+"long": "Explore a 20-foot room and a set of themed scenes: haunted house, scary room, flooded basement, attic, carnival tent and Christmas village. This shell is kept as an unfinished experiment and is hidden from the main lists by default.",
+"feats": [
+"Early 3D shell",
+"Kept for reference",
+"Opens as a standalone page"
+]
+},
+{
+"id": "3dshell19",
+"name": "3dShell19 (OSM City 2)",
+"url": "../games/3dshell19/index.html",
+"img": "img/3dshell19.webp",
+"kind": "Shell",
+"hidden": true,
+"tags": [
+"Shell",
+"Shells Not Worked",
+"3D"
+],
+"desc": "Drive or walk a second real OpenStreetMap town (Elk River Road area), fully offline in one file. Touch stick and buttons, keyboard and gamepad.",
+"long": "Drive or walk a second real OpenStreetMap town (Elk River Road area), fully offline in one file. Touch stick and buttons, keyboard and gamepad. This shell is kept as an unfinished experiment and is hidden from the main lists by default.",
+"feats": [
+"Early 3D shell",
+"Kept for reference",
+"Opens as a standalone page"
+]
 }
 ];
