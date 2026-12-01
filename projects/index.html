@@ -61,6 +61,21 @@ h2{color:var(--hi);font:400 14px/1 Arial,sans-serif;text-transform:uppercase;let
 .lm b{display:block;font:300 28px Arial;color:var(--hi);margin-bottom:6px}
 .foot{position:fixed;left:0;right:0;bottom:0;height:30px;background:var(--top);border-top:1px solid #000;display:flex;align-items:center;justify-content:space-between;padding:0 16px;color:var(--dim);font-size:11px}
 @media (max-width:980px){.gh-in,.sub,main{margin-left:12px;margin-right:12px;max-width:none}.feat{grid-template-columns:1fr}.side{border-radius:0 0 2px 2px}.cols{grid-template-columns:1fr}.row{grid-template-columns:repeat(2,1fr)}.lib{grid-template-columns:1fr;height:auto}.ls{min-height:200px}.lm{min-height:260px}.sbox input{width:110px}.acct span{display:none}.menu button{padding:8px 8px;font-size:12px}}
+.cap img,.cap{display:block;width:100%}.cap{position:relative;overflow:hidden;border:0;background:var(--panel);cursor:pointer;transition:transform .12s,box-shadow .12s}
+.cap img{aspect-ratio:460/215;object-fit:cover}.cap:hover{transform:scale(1.03);box-shadow:0 6px 14px #000a}
+.cap .nm{position:absolute;left:0;right:0;bottom:0;padding:18px 8px 6px;background:linear-gradient(transparent,#000c);color:#fff;font-size:12px;text-align:left}
+.row{grid-template-columns:repeat(3,1fr)}
+.hero img{width:100%;height:100%;object-fit:cover;border-radius:2px;display:block}.hero{overflow:hidden;position:relative}
+.hero .t{position:absolute;left:0;right:0;bottom:0;padding:40px 16px 14px;background:linear-gradient(transparent,#000d);color:#fff;font:300 26px Arial}
+.side h3{color:var(--hi);font:400 20px Arial;line-height:1.2}.side .tags{display:flex;flex-wrap:wrap;gap:4px}.side .tags span{background:#ffffff1a;color:#9fc7e3;font-size:11px;padding:2px 7px;border-radius:2px}
+.side .btns{margin-top:auto;display:flex;gap:8px}.dots i{cursor:pointer}.dots i.on{background:#ffffffaa}
+.list a.on{background:#ffffff1f;color:var(--hi)}
+.ls .it{display:flex;gap:10px;align-items:center;padding:6px 12px;cursor:pointer;border:0;background:none;width:100%;text-align:left;color:var(--ink)}
+.ls .it:hover{background:#ffffff12}.ls .it.on{background:#3d4450;color:var(--hi)}.ls .it img{width:26px;height:26px;border-radius:2px;object-fit:cover}
+.det{padding:0;display:block!important;text-align:left!important;overflow:auto}.det .banner{width:100%;aspect-ratio:640/250;object-fit:cover;display:block}
+.det .bd{padding:18px 24px}.det h1{font:300 34px Arial;color:var(--hi);margin-bottom:10px}.det .tags{display:flex;gap:6px;margin:10px 0 18px}.det .tags span{background:#ffffff1a;color:#9fc7e3;font-size:12px;padding:2px 8px;border-radius:2px}
+.det .btnG{font-size:18px;padding:10px 34px;display:inline-block}.det p{max-width:620px;color:var(--ink)}
+@media (max-width:980px){.row{grid-template-columns:repeat(2,1fr)}}
 </style></head><body>
 <header class="gh"><div class="gh-in">
  <a class="logo" href="./"><i></i>PROJECTS</a>
@@ -74,22 +89,18 @@ h2{color:var(--hi);font:400 14px/1 Arial,sans-serif;text-transform:uppercase;let
 </div></header>
 
 <section class="view" id="v-store">
- <div class="sub"><button>Your Store</button><button>New &amp; Noteworthy</button><button>Categories</button><button>Points Shop</button><button>News</button><button>Labs</button><span class="grow"></span>
-  <label class="sbox"><input type="search" placeholder="search" aria-label="Search the store"><button aria-label="Search">&#128269;</button></label></div>
+ <div class="sub"><button data-f="">All Tools</button><button data-f="Learn">Learn</button><button data-f="Offline">Offline</button><span class="grow"></span>
+  <label class="sbox"><input id="sq" type="search" placeholder="search" aria-label="Search the store"><button aria-label="Search">&#128269;</button></label></div>
  <main>
+  <div id="featwrap">
   <h2>Featured &amp; Recommended</h2>
-  <div class="feat">
-   <div class="hero"><div><b>Nothing featured yet</b>Projects will appear here.</div></div>
-   <div class="side"><p>Title, description and tags show up here when a project is featured.</p></div>
-  </div>
-  <div class="dots" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i></div>
+  <div class="feat"><a class="hero" id="hero" href="#"><img alt=""><div class="t"></div></a>
+   <div class="side" id="side"></div></div>
+  <div class="dots" id="dots"></div></div>
   <div class="cols">
-   <div>
-    <div class="shelf"><h2>Special Offers</h2><div class="row"><div class="cap"></div><div class="cap"></div><div class="cap"></div><div class="cap"></div></div><p class="empty">No projects yet.</p></div>
-    <div class="shelf"><h2>New &amp; Trending</h2><div class="row"><div class="cap"></div><div class="cap"></div><div class="cap"></div><div class="cap"></div></div><p class="empty">No projects yet.</p></div>
-   </div>
+   <div><div class="shelf"><h2 id="shelfT">Tools</h2><div class="row" id="row"></div><p class="empty" id="emp" hidden>No tools match.</p></div></div>
    <aside>
-    <div class="shelf"><h2>Browse by Category</h2><div class="list"><a href="#">Action</a><a href="#">Adventure</a><a href="#">Puzzle</a><a href="#">Simulation</a><a href="#">Strategy</a><a href="#">Tools</a></div></div>
+    <div class="shelf"><h2>Browse by Category</h2><div class="list" id="cats"></div></div>
     <div class="shelf"><h2>Your Account</h2><div class="list"><a href="../">Back to start</a><a href="../legacy/">Legacy page</a></div></div>
    </aside>
   </div>
@@ -97,27 +108,47 @@ h2{color:var(--hi);font:400 14px/1 Arial,sans-serif;text-transform:uppercase;let
 </section>
 
 <section class="view" id="v-lib" hidden>
- <main>
-  <div class="lib">
-   <div class="ls">
-    <div class="t"><input type="search" placeholder="Search your library" aria-label="Search your library"></div>
-    <h3>All</h3><div class="none">Nothing here yet.</div>
-    <h3>Favorites</h3><div class="none">Nothing here yet.</div>
-   </div>
-   <div class="lm"><div><b>Your library is empty</b>Projects you add will be listed on the left.</div></div>
-  </div>
- </main>
+ <main><div class="lib">
+  <div class="ls"><div class="t"><input id="lq" type="search" placeholder="Search your library" aria-label="Search your library"></div><h3>Tools</h3><div id="ll"></div></div>
+  <div class="lm det" id="det"></div>
+ </div></main>
 </section>
 
 <section class="view" id="v-com" hidden><main><div class="shelf"><h2>Community</h2><p class="empty">Nothing here yet.</p></div></main></section>
 <section class="view" id="v-prof" hidden><main><div class="shelf"><h2>Jack</h2><p class="empty">Nothing here yet.</p></div></main></section>
 
 <footer class="foot"><span>Projects</span><span>&#9679; Online</span></footer>
+<script src="data.js"></script>
 <script>
+const T=window.TOOLS,$=s=>document.querySelector(s),esc=t=>String(t).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
 const tabs=[...document.querySelectorAll('.menu button')];
 function show(v){tabs.forEach(b=>b.setAttribute('aria-selected',b.dataset.v===v));document.querySelectorAll('.view').forEach(s=>s.hidden=s.id!=='v-'+v);try{history.replaceState(null,'','#'+v)}catch(e){}}
 tabs.forEach(b=>b.addEventListener('click',()=>show(b.dataset.v)));
+let filt='',q='',fi=0,timer;
+const cats=['Learn','Offline','Music','Productivity','Languages','Reading','Reference'];
+function match(t){return (!filt||t.tags.includes(filt))&&(!q||(t.name+' '+t.desc+' '+t.tags.join(' ')).toLowerCase().includes(q))}
+function feat(i){fi=i;const t=T[i];$('#hero').href=t.url;$('#hero img').src=t.img;$('#hero img').alt=t.name;$('#hero .t').textContent=t.name;
+ $('#side').innerHTML=`<h3>${esc(t.name)}</h3><p>${esc(t.desc)}</p><div class="tags">${t.tags.map(x=>`<span>${esc(x)}</span>`).join('')}</div><div class="btns"><a class="btnG" href="${t.url}">Open</a><button class="btnB" data-lib="${t.id}">View in Library</button></div>`;
+ [...$('#dots').children].forEach((d,j)=>d.classList.toggle('on',j===i))}
+$('#dots').innerHTML=T.map((_,i)=>`<i data-i="${i}" role="button" aria-label="Show tool ${i+1}"></i>`).join('');
+$('#dots').addEventListener('click',e=>{const d=e.target.closest('[data-i]');if(d){feat(+d.dataset.i);rot()}});
+function rot(){clearInterval(timer);timer=setInterval(()=>feat((fi+1)%T.length),6500)}
+$('#side').addEventListener('click',e=>{const b=e.target.closest('[data-lib]');if(b){pick(b.dataset.lib);show('lib')}});
+function shelf(){const L=T.filter(match);$('#row').innerHTML=L.map(t=>`<a class="cap" href="${t.url}" title="${esc(t.name)}"><img src="${t.img}" alt="${esc(t.name)}" loading="lazy"><span class="nm">${esc(t.name)}</span></a>`).join('');
+ $('#emp').hidden=!!L.length;$('#shelfT').textContent=filt?filt:'Tools';$('#featwrap').hidden=!!(filt||q)}
+function cat(){$('#cats').innerHTML=`<a href="#" data-c="" class="${filt?'':'on'}">All Tools (${T.length})</a>`+cats.map(c=>{const n=T.filter(t=>t.tags.includes(c)).length;return n?`<a href="#" data-c="${c}" class="${filt===c?'on':''}">${c} (${n})</a>`:''}).join('')}
+$('#cats').addEventListener('click',e=>{const a=e.target.closest('[data-c]');if(a){e.preventDefault();filt=a.dataset.c;cat();shelf()}});
+document.querySelectorAll('.sub [data-f]').forEach(b=>b.addEventListener('click',()=>{filt=b.dataset.f;cat();shelf()}));
+$('#sq').addEventListener('input',e=>{q=e.target.value.trim().toLowerCase();shelf()});
+let sel=T[0].id;
+function lib(){const lq=$('#lq').value.trim().toLowerCase();$('#ll').innerHTML=T.filter(t=>!lq||t.name.toLowerCase().includes(lq)).map(t=>`<button class="it ${t.id===sel?'on':''}" data-id="${t.id}"><img src="${t.img}" alt="">${esc(t.name)}</button>`).join('')||'<div class="none">No matches.</div>';
+ const t=T.find(x=>x.id===sel);$('#det').innerHTML=t?`<img class="banner" src="${t.img}" alt=""><div class="bd"><h1>${esc(t.name)}</h1><a class="btnG" href="${t.url}">&#9654; OPEN</a><div class="tags">${t.tags.map(x=>`<span>${esc(x)}</span>`).join('')}</div><p>${esc(t.desc)}</p></div>`:''}
+function pick(id){sel=id;lib()}
+$('#ll').addEventListener('click',e=>{const b=e.target.closest('[data-id]');if(b)pick(b.dataset.id)});
+$('#lq').addEventListener('input',lib);
 document.querySelectorAll('a[href="#"]').forEach(a=>a.addEventListener('click',e=>e.preventDefault()));
+$('#hero').addEventListener('mouseenter',()=>clearInterval(timer));$('#hero').addEventListener('mouseleave',rot);
+cat();shelf();feat(0);rot();lib();
 const h=location.hash.slice(1);if(['store','lib','com','prof'].includes(h))show(h);
 </script>
 </body></html>
