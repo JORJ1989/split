@@ -6,45 +6,40 @@
 <meta name="theme-color" content="#131210" media="(prefers-color-scheme: dark)">
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,500;9..144,700&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="style.css">
-</head><body>
-<div id="splash" aria-hidden="true"><div class="sp-in"><div class="sp-dots"><i style="--c:#3B4BC8"></i><i style="--c:#D6336C"></i><i style="--c:#2F9E44"></i><i style="--c:#E8590C"></i></div><div class="sp-t">Jack’s Projects</div><button class="sp-reset" id="spReset" type="button">Reset all data</button></div></div>
-<script>try{if(sessionStorage.getItem('jp-splash'))document.documentElement.classList.add('nosplash')}catch(e){}</script>
-<div class="aura" aria-hidden="true"></div>
-<div class="wrap">
- <header class="top">
-  <button class="pill" id="back" type="button" hidden><span data-ic="chev"></span>Profiles</button>
-  <div class="who" id="who" hidden><span class="av" id="whoAv"></span><span id="whoName"></span></div>
-  <button class="pill icon" id="gear" type="button" aria-label="Details" aria-pressed="false" hidden><span data-ic="gear"></span></button>
- </header>
-
- <section id="pick">
-  <h1 class="title">Jack’s Projects</h1>
-  <p class="lede">Who’s here?</p>
-  <div class="people" id="profiles"></div>
- </section>
-
- <section id="home" hidden>
-  <div class="bar" id="bar">
-   <label class="sbox"><span data-ic="search"></span><input id="q" type="search" placeholder="Search" aria-label="Search" autocomplete="off"></label>
-   <div class="seg" role="group" aria-label="View"><button id="vGrid" aria-label="Grid"><span data-ic="grid"></span></button><button id="vList" aria-label="List"><span data-ic="list"></span></button></div>
-  </div>
-  <div class="chips" id="chips"></div>
-  <div id="list"></div>
- </section>
-
- <section id="details" hidden>
-  <div class="tw"><table><thead><tr><th>App</th><th>Category</th><th>What it does</th><th>Technical reference</th></tr></thead><tbody id="rows"></tbody></table></div>
- </section>
-
- <footer class="site-foot">
-  <a href="https://jorj2026.github.io/play/" target="_blank" rel="noopener">Play Something!</a>
-  <a href="games/meow/" target="_blank" rel="noopener">Cat Games</a>
-  <a href="https://jorj2026.github.io/granstudy/" target="_blank" rel="noopener">Gran’s Study App</a>
-  <a href="https://jorj2026.github.io/bible/" target="_blank" rel="noopener">Bible Verses</a>
-  <a href="https://jorj2026.github.io/gsd/" target="_blank" rel="noopener">Tools</a>
-  <button class="reset-all" id="resetAll" type="button">Reset all data</button>
- </footer>
-</div>
-<script src="icons.js"></script><script src="data.js"></script><script src="app.js"></script>
+<style>
+:root{--bg:#F4EEE6;--ink:#1d1a16;--dim:#6f665b;--card:#fffaf3;--line:#e2d8c9;--a:#3B4BC8;--b:#D6336C;--c:#2F9E44;--d:#E8A317}
+@media (prefers-color-scheme:dark){:root{--bg:#131210;--ink:#f3ece1;--dim:#a39a8c;--card:#1d1b18;--line:#34302a}}
+*{box-sizing:border-box;margin:0}
+html,body{height:100%}
+body{background:var(--bg);color:var(--ink);font:16px/1.5 Inter,system-ui,sans-serif;display:grid;place-items:center;padding:24px;
+ background-image:radial-gradient(60vmax 40vmax at 15% 10%,color-mix(in srgb,var(--a) 14%,transparent),transparent 70%),radial-gradient(50vmax 40vmax at 90% 95%,color-mix(in srgb,var(--b) 12%,transparent),transparent 70%)}
+main{width:min(760px,100%);text-align:center}
+.dots{display:flex;gap:8px;justify-content:center;margin-bottom:22px}
+.dots i{width:12px;height:12px;border-radius:50%;background:var(--c);animation:bob 2.4s ease-in-out infinite}
+.dots i:nth-child(2){animation-delay:.15s}.dots i:nth-child(3){animation-delay:.3s}.dots i:nth-child(4){animation-delay:.45s}
+@keyframes bob{50%{transform:translateY(-6px)}}
+h1{font:700 clamp(38px,8vw,64px)/1.05 Fraunces,Georgia,serif;letter-spacing:-.02em}
+.lede{color:var(--dim);margin:10px 0 34px;font-size:18px}
+.btns{display:grid;grid-template-columns:1fr 1fr;gap:16px}
+.btn{display:flex;flex-direction:column;align-items:flex-start;gap:6px;text-align:left;text-decoration:none;color:inherit;background:var(--card);border:1.5px solid var(--line);border-radius:22px;padding:26px 24px 24px;min-height:190px;position:relative;overflow:hidden;transition:transform .16s,border-color .16s,box-shadow .16s}
+.btn:hover,.btn:focus-visible{transform:translateY(-4px);border-color:var(--k);box-shadow:0 14px 30px -14px var(--k);outline:none}
+.btn:focus-visible{outline:3px solid var(--k);outline-offset:3px}
+.btn .ic{width:44px;height:44px;border-radius:14px;background:color-mix(in srgb,var(--k) 16%,transparent);display:grid;place-items:center;color:var(--k);font-size:22px;margin-bottom:auto}
+.btn b{font:700 28px/1.1 Fraunces,Georgia,serif}
+.btn span.d{color:var(--dim);font-size:14.5px}
+.btn .go{position:absolute;right:20px;top:20px;color:var(--k);font-size:20px;transition:transform .16s}
+.btn:hover .go{transform:translateX(4px)}
+.legacy{--k:var(--a)}.new{--k:var(--b)}
+@media (max-width:560px){.btns{grid-template-columns:1fr}.btn{min-height:150px}}
+@media (prefers-reduced-motion:reduce){.dots i,.btn,.btn .go{animation:none;transition:none}}
+</style></head><body>
+<main>
+ <div class="dots" aria-hidden="true"><i style="--c:#3B4BC8;background:#3B4BC8"></i><i style="background:#D6336C"></i><i style="background:#2F9E44"></i><i style="background:#E8A317"></i></div>
+ <h1>Jack’s Projects</h1>
+ <p class="lede">Choose where to start.</p>
+ <div class="btns">
+  <a class="btn legacy" href="legacy/"><span class="go" aria-hidden="true">→</span><span class="ic" aria-hidden="true">◷</span><b>Legacy</b><span class="d">The original projects page, exactly as it was.</span></a>
+  <a class="btn new" href="new/"><span class="go" aria-hidden="true">→</span><span class="ic" aria-hidden="true">✦</span><b>New</b><span class="d">The next version of the hub. Coming soon.</span></a>
+ </div>
+</main>
 </body></html>
