@@ -51,7 +51,8 @@ export class Atlas {
     const info = $('atlasInfo'), btn = (id, txt) => { const b = document.createElement('button'); b.id = id; b.textContent = txt; b.hidden = true; b.className = 'alt2'; info.appendChild(b); return b; };
     const st = document.createElement('style'); st.textContent = '#atlasInfo .alt2{margin-left:6px}#wpList{position:absolute;left:12px;bottom:12px;max-width:min(360px,60vw);font:600 12px system-ui;color:#f4ecdc;background:rgba(14,26,30,.8);border-radius:10px;padding:8px 10px;display:none}#wpList.on{display:block}#wpList ol{margin:4px 0 0;padding-left:18px}'; document.head.appendChild(st);
     btn('wpBtn', '📍 Add waypoint').onclick = () => { if (!this.sel || this.wps.length >= 12) return; this.wps.push({ lon: this.sel.lon, lat: this.sel.lat, name: this.sel.name }); this.listWps(); cb.onWaypoints && cb.onWaypoints(this.wps); this.draw(); };
-    btn('wpClr', '✕ Clear route').onclick = () => { this.wps = []; this.listWps(); cb.onWaypoints && cb.onWaypoints(this.wps); this.draw(); };
+    btn('routeBtn', '🧭 Find route').onclick = () => this.planRoute();
+    btn('wpClr', '✕ Clear route').onclick = () => { this.route = null; this.routeInfo = null; this.wps = []; this.listWps(); cb.onWaypoints && cb.onWaypoints(this.wps); this.draw(); };
     btn('spinBtn', '🔄 Street view & spin').onclick = () => { if (this.sel) cb.onSpin && cb.onSpin(this.sel.lon, this.sel.lat, this.sel.name); };
     btn('lapseBtn', '🍂 Time-lapse here').onclick = () => { if (this.sel) cb.onLapse && cb.onLapse(this.sel.lon, this.sel.lat, this.sel.name); };
     { const d = document.createElement('div'); d.id = 'wpList'; $('atlas').appendChild(d); }
@@ -59,6 +60,41 @@ export class Atlas {
     $('search').addEventListener('keydown', e => { if (e.key === 'Enter') { const b = $('results').querySelector('button'); if (b) b.click(); } });
     addEventListener('keydown', e => { if (this.isOpen && e.code === 'KeyM' && e.target.tagName !== 'INPUT') { e.stopImmediatePropagation(); this.close(); } }, true);
     addEventListener('resize', () => this.isOpen && this.draw());
+  }
+  // ---------- v6 road routing over the atlas road network (motorways, trunk, primary, secondary roads) ----------
+  graph() {
+    if (this.G) return this.G; const roads = this.d.roads, nodes = [], idx = new Map(), adj = [];
+    const node = (x, y) => { const k = (x + 2e6) * 1e6 + (y + 1e6); let i = idx.get(k); if (i === undefined) { i = nodes.length; idx.set(k, i); nodes.push([x, y]); adj.push([]); } return i; };
+    const SPD = [65, 50, 40];
+    for (const r of roads) {
+      let x = r[1], y = r[2], a = node(x, y); const sp = SPD[r[0]] || 35, c = Math.cos(y / 1e4 * Math.PI / 180);
+      for (let i = 3; i < r.length; i += 2) { const px = x, py = y; x += r[i]; y += r[i + 1]; const b = node(x, y), mi = Math.hypot((x - px) * c, y - py) * 1e-4 * 69.05, w = mi / sp; adj[a].push(b, w, mi); adj[b].push(a, w, mi); a = b; }
+    }
+    const cell = new Map(); nodes.forEach((n, i) => { const k = Math.floor(n[0] / 1000) * 10000 + Math.floor(n[1] / 1000); let a = cell.get(k); if (!a) cell.set(k, a = []); a.push(i); });
+    return this.G = { nodes, adj, cell };
+  }
+  snap(lon, lat) {
+    const g = this.graph(), X = lon * 1e4, Y = lat * 1e4, cx = Math.floor(X / 1000), cy = Math.floor(Y / 1000); let best = -1, bd = 1e18;
+    for (let r = 0; r < 6 && best < 0; r++) for (let i = cx - r; i <= cx + r; i++) for (let j = cy - r; j <= cy + r; j++) { if (Math.max(Math.abs(i - cx), Math.abs(j - cy)) !== r) continue; const a = g.cell.get(i * 10000 + j); if (!a) continue; for (const n of a) { const d = (g.nodes[n][0] - X) ** 2 + (g.nodes[n][1] - Y) ** 2; if (d < bd) { bd = d; best = n; } } }
+    return best;
+  }
+  leg(a, b) { // Dijkstra with a binary heap; returns {pts, mi, h} or null
+    const g = this.graph(), s = this.snap(a[0], a[1]), t = this.snap(b[0], b[1]); if (s < 0 || t < 0) return null;
+    const dist = new Float64Array(g.nodes.length).fill(1e18), prev = new Int32Array(g.nodes.length).fill(-1), heap = [[0, s]]; dist[s] = 0;
+    const push = it => { heap.push(it); let i = heap.length - 1; while (i > 0) { const p = (i - 1) >> 1; if (heap[p][0] <= heap[i][0]) break; [heap[p], heap[i]] = [heap[i], heap[p]]; i = p; } };
+    const pop = () => { const top = heap[0], last = heap.pop(); if (heap.length) { heap[0] = last; let i = 0; for (;;) { let l = 2 * i + 1, r = l + 1, m = i; if (l < heap.length && heap[l][0] < heap[m][0]) m = l; if (r < heap.length && heap[r][0] < heap[m][0]) m = r; if (m === i) break; [heap[m], heap[i]] = [heap[i], heap[m]]; i = m; } } return top; };
+    while (heap.length) { const [d, u] = pop(); if (u === t) break; if (d > dist[u]) continue; const A = g.adj[u]; for (let i = 0; i < A.length; i += 3) { const v = A[i], nd = d + A[i + 1]; if (nd < dist[v]) { dist[v] = nd; prev[v] = u; push([nd, v]); } } }
+    if (dist[t] >= 1e17) return null;
+    const path = []; for (let u = t; u !== -1; u = prev[u]) path.push(u); path.reverse();
+    let mi = 0; const pts = [a]; for (let i = 0; i < path.length; i++) { const n = g.nodes[path[i]]; pts.push([n[0] / 1e4, n[1] / 1e4]); if (i) { const p = g.nodes[path[i - 1]]; mi += Math.hypot((n[0] - p[0]) * Math.cos(n[1] / 1e4 * Math.PI / 180), n[1] - p[1]) * 1e-4 * 69.05; } }
+    pts.push(b); const e0 = g.nodes[s], e1 = g.nodes[t]; mi += miles(a[0], a[1], e0[0] / 1e4, e0[1] / 1e4) + miles(b[0], b[1], e1[0] / 1e4, e1[1] / 1e4);
+    return { pts, mi, h: dist[t] + (miles(a[0], a[1], e0[0] / 1e4, e0[1] / 1e4) + miles(b[0], b[1], e1[0] / 1e4, e1[1] / 1e4)) / 25 };
+  }
+  planRoute() {
+    const stops = (this.me ? [this.me] : []).concat(this.wps.map(w => [w.lon, w.lat])); if (stops.length < 2) { $('atlasHint').textContent = 'Add at least one waypoint or destination first (pick a spot, then 📍 Add waypoint).'; return; }
+    this.route = []; this.legs = []; let tot = 0, th = 0;
+    for (let i = 0; i < stops.length - 1; i++) { const l = this.leg(stops[i], stops[i + 1]); if (!l) { this.legs.push(null); continue; } this.route.push(l.pts); this.legs.push(l); tot += l.mi; th += l.h; }
+    this.routeInfo = { mi: tot, h: th }; this.listWps(); this.draw();
   }
   k() { return 1 / Math.cos(this.cy * Math.PI / 180); }
   // v6: the map can be rotated (this.rot, radians). Labels stay upright; roads and outlines turn.
@@ -100,11 +136,12 @@ export class Atlas {
       r.appendChild(b);
     }
   }
-  setWaypoints(l, quiet) { this.wps = l.slice(); this.listWps(); if (this.isOpen) this.draw(); }
+  setWaypoints(l, quiet) { this.wps = l.slice(); if (!l.length) { this.route = null; this.routeInfo = null; } this.listWps(); if (this.isOpen) this.draw(); }
   listWps() {
-    const el = $('wpList'); $('wpClr').hidden = !this.wps.length; el.classList.toggle('on', this.wps.length > 0); if (!this.wps.length) return;
+    const el = $('wpList'); $('wpClr').hidden = !this.wps.length; $('routeBtn').hidden = !this.wps.length; el.classList.toggle('on', this.wps.length > 0); if (!this.wps.length) return;
     let tot = 0, prev = this.me; for (const w of this.wps) { if (prev) tot += Math.hypot((w.lon - prev[0]) * Math.cos(w.lat * Math.PI / 180), w.lat - prev[1]) * 69.05; prev = [w.lon, w.lat]; }
-    el.innerHTML = `Route · ${this.wps.length} stop${this.wps.length > 1 ? 's' : ''} · about ${tot.toFixed(tot < 10 ? 1 : 0)} mi straight-line<ol>${this.wps.map(w => `<li>${w.name}</li>`).join('')}</ol>`;
+    const fh = h => `${Math.floor(h)} h ${String(Math.round((h % 1) * 60)).padStart(2, '0')} min`, R = this.routeInfo;
+    el.innerHTML = `Route · ${this.wps.length} stop${this.wps.length > 1 ? 's' : ''} · ${R ? `<b>${R.mi.toFixed(R.mi < 10 ? 1 : 0)} mi by road · about ${fh(R.h)}</b>` : `about ${tot.toFixed(tot < 10 ? 1 : 0)} mi straight-line (press 🧭 Find route)`}<ol>${this.wps.map((w, i) => { const l = this.legs && this.legs[i]; return `<li>${w.name}${R ? (l ? ` · ${l.mi.toFixed(1)} mi, ${fh(l.h)}` : ' · no road route found') : ''}</li>`; }).join('')}</ol>`;
   }
   // street-level detail: once zoomed in, every road from the game's own map tiles is drawn, coloured by class
   detail(g, W, H) {
@@ -169,12 +206,14 @@ export class Atlas {
       const L = m * pxPerMi, x0 = W - L - 26, y0 = H - 78; g.fillStyle = 'rgba(14,26,30,.7)'; g.fillRect(x0 - 8, y0 - 22, L + 16, 32); g.strokeStyle = '#fffaf0'; g.lineWidth = 2; g.beginPath(); g.moveTo(x0, y0 - 4); g.lineTo(x0, y0); g.lineTo(x0 + L, y0); g.lineTo(x0 + L, y0 - 4); g.stroke();
       g.fillStyle = '#fffaf0'; g.font = '600 12px Archivo'; g.textBaseline = 'alphabetic'; g.fillText(m + (m === 1 ? ' mile' : ' miles'), x0, y0 - 8); g.textBaseline = 'middle'; }
     { const cx0 = 38, cy0 = 150; g.save(); g.translate(cx0, cy0); g.fillStyle = 'rgba(14,26,30,.75)'; g.beginPath(); g.arc(0, 0, 24, 0, 7); g.fill(); g.rotate(this.rot); g.fillStyle = '#ff5c5c'; g.beginPath(); g.moveTo(0, -20); g.lineTo(6, 2); g.lineTo(-6, 2); g.closePath(); g.fill(); g.fillStyle = '#fffaf0'; g.beginPath(); g.moveTo(0, 20); g.lineTo(6, 2); g.lineTo(-6, 2); g.closePath(); g.fill(); g.restore(); }
+    if (this.route && this.route.length) for (const [w, c] of [[7, 'rgba(255,255,255,.9)'], [4, '#2f7df6']]) { g.strokeStyle = c; g.lineWidth = w; g.lineJoin = 'round'; g.lineCap = 'round'; for (const pts of this.route) { g.beginPath(); pts.forEach((q, i) => { const [px, py] = this.proj(q[0], q[1]); i ? g.lineTo(px, py) : g.moveTo(px, py); }); g.stroke(); } }
     const mark = (ll, c) => { if (!ll) return; const [x, y] = this.proj(ll[0], ll[1]); g.fillStyle = c; g.strokeStyle = '#111'; g.lineWidth = 2; g.beginPath(); g.arc(x, y, 7, 0, 7); g.fill(); g.stroke(); };
     if (this.wps.length) { g.strokeStyle = '#5ab0ff'; g.lineWidth = 3; g.setLineDash([8, 6]); g.beginPath(); let first = true; for (const q of (this.me ? [this.me] : []).concat(this.wps.map(w => [w.lon, w.lat]))) { const [x, y] = this.proj(q[0], q[1]); first ? g.moveTo(x, y) : g.lineTo(x, y); first = false; } g.stroke(); g.setLineDash([]);
       this.wps.forEach((w, i) => { const [x, y] = this.proj(w.lon, w.lat); g.fillStyle = '#5ab0ff'; g.strokeStyle = '#0b1a2a'; g.lineWidth = 2; g.beginPath(); g.arc(x, y, 10, 0, 7); g.fill(); g.stroke(); g.fillStyle = '#0b1a2a'; g.font = '800 12px Archivo'; g.textAlign = 'center'; g.fillText(String(i + 1), x, y + 1); g.textAlign = 'left'; }); }
     mark(this.me, '#3fd3c6'); if (this.sel) mark([this.sel.lon, this.sel.lat], '#ff5c5c');
   }
 }
+const miles = (a, b, c, d) => Math.hypot((c - a) * Math.cos((b + d) / 2 * Math.PI / 180), d - b) * 69.05;
 export function inRings(rings, lon, lat) {
   let inside = false; const X = lon * 1e4, Y = lat * 1e4;
   for (const r of rings) {

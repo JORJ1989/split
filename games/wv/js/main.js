@@ -104,20 +104,35 @@ addEventListener('keydown', e => {
   if (e.code === 'KeyF') toggleFoot();
   if (e.code === 'KeyJ') job ? cancelJob() : newJob();
   if (e.code === 'KeyM') atlas.open(here());
-  if (e.code === 'KeyG') { setDetail((DETAIL + 1) % 4); toast('Detail: ' + DETAIL_NAMES[DETAIL] + ' · ' + DETAIL_HINT[DETAIL], 1600); }
+  if (e.code === 'KeyG') { setDetail(BASE_IDS.includes(GFXID) ? (BASE_IDS.indexOf(GFXID) + 1) % 4 : 2); toast('Detail: ' + DETAIL_NAMES[DETAIL] + ' · ' + DETAIL_HINT[DETAIL], 1600); }
 });
 // v4 detail levels: G cycles Low → Standard → High → Ultra. High (the desktop default) draws full detail out twice as far as v3;
 // Ultra doubles the fully-decorated area again. Phones and tablets start on Standard. Choice is remembered; ?detail=0..3 overrides.
 const DETAIL_NAMES = ['Low', 'Standard', 'High', 'Ultra'], DETAIL_HINT = ['fastest, shorter view', 'balanced', 'twice the detail range', 'maximum detail, needs a strong GPU'];
 let DETAIL = 2;
-function setDetail(d) {
-  DETAIL = d; lowGfx = d === 0; ENV.low = lowGfx; ENV.detail = d;
-  CFG.buildRadius = [1, 2, 3, 4][d]; CFG.nearRadius = [1, 1, 1, 2][d]; CFG.decoScale = [0.35, 1, 1.5, 2][d];
-  postFx.enabled = d > 0; grass.setDetail(d); renderer.shadowMap.enabled = d > 0; sky.setShadowRange([150, 150, 220, 300][d], d >= 2 ? 4096 : 2048);
-  renderer.setPixelRatio(d === 0 ? 1 : Math.min(devicePixelRatio, [1, 1.5, 1.75, 2][d]));
+// v6 graphics modes: 25 presets. [id, name, group, base d, buildRadius, nearRadius, decoScale, post, grass level, shadow map (0 = off), shadow range, pixel ratio cap, supersample?]
+const GFX = [
+  ['potato', 'Potato (fastest load)', 'Lite', 0, 1, 1, 0.12, 0, 0, 0, 100, 0.5], ['tiny', 'Tiny', 'Lite', 0, 1, 1, 0.2, 0, 0, 0, 100, 0.6], ['fastload', 'Fast load', 'Lite', 0, 1, 1, 0.28, 0, 0, 0, 120, 0.75],
+  ['low', 'Low', 'Lite', 0, 1, 1, 0.35, 0, 0, 0, 150, 1], ['lowsharp', 'Low, sharper', 'Lite', 0, 1, 1, 0.35, 0, 0, 0, 150, 1.5], ['lowshadow', 'Low + shadows', 'Lite', 0, 1, 1, 0.35, 0, 0, 1024, 110, 1],
+  ['lowgrass', 'Low + grass', 'Lite', 1, 1, 1, 0.5, 0, 1, 0, 150, 1], ['litebal', 'Lite balanced', 'Lite', 1, 2, 1, 0.6, 0, 1, 1024, 120, 1], ['liteplus', 'Lite plus', 'Lite', 1, 2, 1, 0.8, 0, 1, 2048, 130, 1.25], ['nopost', 'Standard, no post-fx', 'Lite', 1, 2, 1, 1, 0, 1, 2048, 150, 1.25],
+  ['standard', 'Standard', 'Standard', 1, 2, 1, 1, 1, 1, 2048, 150, 1.5], ['standardplus', 'Standard plus', 'Standard', 1, 2, 1, 1.15, 1, 1, 2048, 170, 1.5], ['medium', 'Medium', 'Standard', 2, 2, 1, 1.25, 1, 2, 2048, 180, 1.5],
+  ['highlite', 'High, lighter', 'Standard', 2, 3, 1, 1.25, 1, 2, 2048, 200, 1.5], ['high', 'High (default)', 'Standard', 2, 3, 1, 1.5, 1, 2, 4096, 220, 1.75], ['highsharp', 'High, sharper', 'Standard', 2, 3, 1, 1.5, 1, 2, 4096, 220, 2],
+  ['highlong', 'High, long view', 'Standard', 2, 4, 1, 1.5, 1, 2, 4096, 240, 1.75], ['ultralite', 'Ultra, lighter', 'Standard', 3, 4, 1, 1.5, 1, 3, 4096, 260, 1.75], ['ultra', 'Ultra', 'Standard', 3, 4, 2, 2, 1, 3, 4096, 300, 2], ['ultralong', 'Ultra, long view', 'Standard', 3, 5, 2, 2, 1, 3, 4096, 320, 2],
+  ['up15', 'Upscaled 1.5× (sharper, polished)', 'Upscaled', 2, 3, 1, 1.7, 1, 2, 4096, 240, 1.5, 1], ['up2', 'Upscaled 2× supersample', 'Upscaled', 2, 3, 1, 1.7, 1, 2, 4096, 240, 2, 1], ['updetail', 'Upscaled + extra detail', 'Upscaled', 3, 4, 2, 2.4, 1, 3, 4096, 300, 2, 1],
+  ['upcine', 'Upscaled cinematic', 'Upscaled', 3, 4, 2, 2.6, 1, 3, 8192, 360, 2.5, 1], ['upmax', 'Upscaled maximum (strong GPU)', 'Upscaled', 3, 5, 2, 3, 1, 3, 8192, 420, 3, 1],
+].map(a => ({ id: a[0], name: a[1], grp: a[2], d: a[3], bR: a[4], nR: a[5], deco: a[6], post: a[7], grass: a[8], sh: a[9], shR: a[10], px: a[11], up: !!a[12] }));
+const BASE_IDS = ['low', 'standard', 'high', 'ultra']; let GFXID = 'high';
+function applyGfx(g) {
+  GFXID = g.id; DETAIL = g.d; lowGfx = g.d === 0; ENV.low = lowGfx; ENV.detail = g.d;
+  const deco0 = CFG.decoScale; CFG.buildRadius = g.bR; CFG.nearRadius = g.nR; CFG.decoScale = g.deco;
+  postFx.enabled = !!g.post; grass.setDetail(g.grass); renderer.shadowMap.enabled = g.sh > 0; sky.setShadowRange(g.shR, g.sh || 1024);
+  renderer.setPixelRatio(g.up ? g.px : Math.min(devicePixelRatio, g.px)); resize();
   scene.traverse(o => { if (o.material) o.material.needsUpdate = true; });
-  try { localStorage.setItem('rr.detail', d); } catch (e) {}
+  if (deco0 !== g.deco && state === 'play') for (const t of world.tiles.values()) if (t.status === 'built' && t.level > 0) t.level = -1; // rebuild decoration at the new density
+  try { localStorage.setItem('rr.detail', Math.min(3, g.d)); localStorage.setItem('rr.gfx', g.id); } catch (e) {}
 }
+function setDetail(d) { applyGfx(GFX.find(g => g.id === BASE_IDS[d])); }
+function setGfx(id) { const g = GFX.find(x => x.id === id); if (g) { applyGfx(g); toast('Graphics: ' + g.name, 1400); } }
 addEventListener('keyup', e => { if (KM[e.code]) keys[KM[e.code]] = false; });
 addEventListener('blur', () => { for (const k in keys) keys[k] = false; });
 // focus helpers: buttons must not keep focus (Space would re-press them); clicking the game gives it the keyboard, even inside an iframe
@@ -183,7 +198,7 @@ function finishSpawn() {
   S.x = x; S.z = z; S.h = best ? best.h : 0; const s = world.surface(x, z, 1e5); S.y = s.y;
   safe = { x, z }; $('loading').classList.remove('on');
   if (pending.label) toast(pending.label, 2200);
-  pending = null; lastRegion = null;
+  pending = null; lastRegion = null; camInit = false; camPos.set(S.x, S.y + 6, S.z - 12); camLook.set(S.x, S.y + 1.5, S.z); // snap the camera to the new spot
   if (postSpawn) { const o = postSpawn; postSpawn = null; applyPost(o); }
 }
 function rescue(msg) {
@@ -192,7 +207,7 @@ function rescue(msg) {
   if (S.mode === 'walk') { P.x = ref.x; P.z = ref.z; P.y = world.heightAt(P.x, P.z); toast(msg, 1200); return; }
   const x = r ? r.x : ref.x, z = r ? r.z : ref.z;
   S.x = x; S.z = z; S.vx = S.vz = S.vy = 0; if (r) S.h = Math.atan2(r.seg.bx - r.seg.ax, r.seg.bz - r.seg.az);
-  S.y = world.surface(x, z, 1e5).y; toast(msg, 1200);
+  S.y = world.surface(x, z, 1e5).y; camInit = false; toast(msg, 1200);
 }
 function toggleFoot() {
   if (state !== 'play' || pending) return;
@@ -332,33 +347,36 @@ function drawMini() {
   mini.beginPath(); mini.moveTo(W / 2, W / 2 - 14); mini.lineTo(W / 2 + 10, W / 2 + 10); mini.lineTo(W / 2, W / 2 + 4); mini.lineTo(W / 2 - 10, W / 2 + 10); mini.closePath(); mini.stroke(); mini.fill();
 }
 
+// ---------- v6 handling: faster, grippier, less draggy. SPEEDMUL (pause menu) scales every top speed and acceleration ----------
+const SPEEDS = [1, 1.5, 2, 3, 5]; let SPEEDMUL = 2; try { const v = +localStorage.getItem('rr.speed'); if (SPEEDS.includes(v)) SPEEDMUL = v; } catch (e) {}
+function cycleSpeed() { SPEEDMUL = SPEEDS[(SPEEDS.indexOf(SPEEDMUL) + 1) % SPEEDS.length]; try { localStorage.setItem('rr.speed', SPEEDMUL); } catch (e) {} toast('Speed ×' + SPEEDMUL, 1100); }
 // ---------- physics ----------
 function drive(dt) {
   const fx = Math.sin(S.h), fz = Math.cos(S.h);
   let fwd = S.vx * fx + S.vz * fz, latx = S.vx - fx * fwd, latz = S.vz - fz * fwd;
-  const up = keys.up && S.mode === 'drive', dn = keys.down && S.mode === 'drive', grounded = S.vy === 0, maxF = S.onRoad ? 36 : 17;
+  const up = keys.up && S.mode === 'drive', dn = keys.down && S.mode === 'drive', grounded = S.vy === 0, turbo = keys.run && S.mode === 'drive', maxF = (S.onRoad ? 55 : 30) * Math.sqrt(SPEEDMUL) * (turbo ? 1.5 : 1), acc = 18 * SPEEDMUL * (turbo ? 1.6 : 1);
   if (grounded) {
-    if (up) fwd += (fwd < 0 ? 18 : 11 * Math.max(0.15, 1 - fwd / maxF)) * dt;
-    if (dn) fwd -= (fwd > 0.5 ? 20 : 6 * Math.max(0, 1 + fwd / 9)) * dt;
-    if (!up && !dn) fwd -= Math.sign(fwd) * Math.min(Math.abs(fwd), (S.mode === 'drive' ? 2.2 : 12) * dt);
-    fwd -= fwd * (S.onRoad ? 0.05 : 0.7) * dt; if (fwd > maxF) fwd -= (fwd - maxF) * 2 * dt;
-    if (keys.hb && S.mode === 'drive') fwd -= Math.sign(fwd) * Math.min(Math.abs(fwd), 7 * dt);
+    if (up) fwd += (fwd < 0 ? 28 : acc * Math.max(0.3, 1 - Math.pow(Math.max(0, fwd) / maxF, 2))) * dt;
+    if (dn) fwd -= (fwd > 0.5 ? 32 : 9 * Math.max(0, 1 + fwd / 14)) * dt;
+    if (!up && !dn) fwd -= Math.sign(fwd) * Math.min(Math.abs(fwd), (S.mode === 'drive' ? 1.2 : 12) * dt);
+    fwd -= fwd * (S.onRoad ? 0.03 : 0.25) * dt; if (fwd > maxF) fwd -= (fwd - maxF) * 2 * dt;
+    if (keys.hb && S.mode === 'drive') fwd -= Math.sign(fwd) * Math.min(Math.abs(fwd), 11 * dt);
     const a = world.surface(S.x + fx * 2, S.z + fz * 2, S.y).y, b = world.surface(S.x - fx * 2, S.z - fz * 2, S.y).y;
-    if (a === a && b === b) fwd -= 9.8 * ((a - b) / 4) * 0.6 * dt;
+    if (a === a && b === b) fwd -= 9.8 * ((a - b) / 4) * 0.35 * dt;
   }
   const steerIn = S.mode === 'drive' ? Math.max(-1, Math.min(1, (keys.left ? 1 : 0) - (keys.right ? 1 : 0) + (TU ? TU.steer : 0))) : 0;
   S.steer += (steerIn - S.steer) * Math.min(1, dt * 7);
-  const yaw = S.steer * Math.min(1, Math.abs(fwd) / 5) * (keys.hb ? 2.4 : 1.6) * (1 - Math.min(Math.abs(fwd), 34) / 70) * Math.sign(fwd);
+  const yaw = S.steer * Math.min(1, Math.abs(fwd) / 5) * (keys.hb ? 3 : 2.0) * (1 - Math.min(Math.abs(fwd), 50) / 100) * Math.sign(fwd);
   if (grounded) S.h += yaw * dt;
-  const k = Math.exp(-(grounded ? keys.hb && S.mode === 'drive' ? 1.4 : 9 : 0) * dt); latx *= k; latz *= k;
+  const k = Math.exp(-(grounded ? keys.hb && S.mode === 'drive' ? 1.6 : 11 : 0) * dt); latx *= k; latz *= k;
   S.vx = Math.sin(S.h) * fwd + latx; S.vz = Math.cos(S.h) * fwd + latz;
   let nx = S.x + S.vx * dt, nz = S.z + S.vz * dt;
   const c = world.collide(nx, nz, 2.1, S.y);
-  if (c.hit) { const vn = S.vx * c.hit[0] + S.vz * c.hit[1]; if (vn < 0) { S.vx -= c.hit[0] * vn * 1.3; S.vz -= c.hit[1] * vn * 1.3; if (-vn > 8) toast('Bump!', 500); } S.vx *= 0.8; S.vz *= 0.8; }
+  if (c.hit) { const vn = S.vx * c.hit[0] + S.vz * c.hit[1]; if (vn < 0) { S.vx -= c.hit[0] * vn * 1.3; S.vz -= c.hit[1] * vn * 1.3; if (-vn > 8) toast('Bump!', 500); } S.vx *= 0.9; S.vz *= 0.9; }
   nx = c.x; nz = c.z;
   for (const car of life.cars) { // traffic collisions
     const dx = nx - car.obj.position.x, dz = nz - car.obj.position.z, d = Math.hypot(dx, dz), r = 2 + car.len / 2.6;
-    if (d < r && Math.abs(car.obj.position.y - S.y) < 3) { nx = car.obj.position.x + dx / d * r; nz = car.obj.position.z + dz / d * r; S.vx *= 0.5; S.vz *= 0.5; car.v = 0; }
+    if (d < r && Math.abs(car.obj.position.y - S.y) < 3) { nx = car.obj.position.x + dx / d * r; nz = car.obj.position.z + dz / d * r; S.vx *= 0.5; S.vz *= 0.5; car.v = 0; S.vx *= 1.5; S.vz *= 1.5; }
   }
   const surf = world.surface(nx, nz, S.y);
   if (surf.y !== surf.y) { S.vx = S.vz = 0; return 0; }
@@ -374,10 +392,10 @@ function drive(dt) {
   return fwd;
 }
 function walk(dt) {
-  const run = keys.run, sp = P.swim ? 1.4 : run ? 6.5 : 1.8;
-  const turn = (keys.left ? 1 : 0) - (keys.right ? 1 : 0) + (TU ? TU.steer : 0); P.h += Math.max(-1, Math.min(1, turn)) * 2.6 * dt;
-  const mv = Math.max(-0.6, Math.min(1, (keys.up ? 1 : 0) - (keys.down ? 0.6 : 0) + (TU ? (TU.fwd > 0 ? TU.fwd : TU.fwd * 0.6) : 0)));
-  P.v += (mv * sp - P.v) * Math.min(1, dt * 8);
+  const run = keys.run, sp = (P.swim ? 2.4 : run ? 11 : 3.2) * Math.sqrt(SPEEDMUL);
+  const turn = (keys.left ? 1 : 0) - (keys.right ? 1 : 0) + (TU ? TU.steer : 0); P.h += Math.max(-1, Math.min(1, turn)) * 3.4 * dt;
+  const mv = Math.max(-0.6, Math.min(1, (keys.up ? 1 : 0) - (keys.down ? 0.7 : 0) + (TU ? (TU.fwd > 0 ? TU.fwd : TU.fwd * 0.6) : 0)));
+  P.v += (mv * sp - P.v) * Math.min(1, dt * 12);
   let nx = P.x + Math.sin(P.h) * P.v * dt, nz = P.z + Math.cos(P.h) * P.v * dt;
   const c = world.collide(nx, nz, 0.45, P.y); nx = c.x; nz = c.z;
   const g = world.surface(nx, nz, P.y + 0.6); if (g.y !== g.y) return;
@@ -386,8 +404,8 @@ function walk(dt) {
   P.swim = wl === wl && g.y < wl - 1.0 && !g.deck;
   if (P.swim) { P.y += (wl - 1.2 - P.y) * Math.min(1, dt * 4); P.vy = 0; }
   else {
-    if (keys.hb && P.vy === 0 && Math.abs(P.y - g.y) < 0.3) P.vy = 5.5;
-    if (P.vy !== 0 || P.y > g.y + 0.3) { P.vy -= 18 * dt; if (P.vy === 0) P.vy = -0.001; P.y += P.vy * dt; if (P.y <= g.y) { P.y = g.y; P.vy = 0; } }
+    if (keys.hb && P.vy === 0 && Math.abs(P.y - g.y) < 0.3) P.vy = 7;
+    if (P.vy !== 0 || P.y > g.y + 0.3) { P.vy -= 22 * dt; if (P.vy === 0) P.vy = -0.001; P.y += P.vy * dt; if (P.y <= g.y) { P.y = g.y; P.vy = 0; } }
     else P.y = g.y;
   }
   P.phase += Math.abs(P.v) * dt * (run ? 2.2 : 3.2);
@@ -584,7 +602,9 @@ function frame(now) {
     }
     { const dv = ST.view(dt); if (dv) { want = dv.pos.clone(); look = dv.look.clone(); } }
     const gh = world.heightAt(want.x, want.z); if (gh === gh && camMode !== 2) want.y = Math.max(want.y, gh + 1.5);
-    const k = camMode === 2 || !camInit ? 1 : 1 - Math.exp(-dt * 5);
+    if (camInit && (camPos.distanceTo(want) > 90 || !(camPos.x === camPos.x))) camInit = false; // teleport, new location or lost camera: snap instead of flying across the map
+    if (!(want.x === want.x && want.y === want.y && want.z === want.z)) { want.set(S.x, S.y + 5, S.z - 10); look.set(S.x, S.y + 1, S.z); }
+    const k = camMode === 2 || !camInit ? 1 : 1 - Math.exp(-dt * 7);
     camPos.lerp(want, k); camLook.lerp(look, camMode === 2 || !camInit ? 1 : 1 - Math.exp(-dt * 8)); camInit = true;
   }
   if (window.__rr && __rr.view) { const v = __rr.view; camPos.set(v.x, v.y, v.z); camLook.set(v.lx, v.ly, v.lz); }
@@ -592,7 +612,7 @@ function frame(now) {
   // camera collision: keep the chase camera out of buildings
   if (state === 'play' && camMode !== 2 && !mdView && !(window.__rr && __rr.view)) { const cc = world.collide(camPos.x, camPos.z, 0.6, camPos.y - 2); if (cc.hit) { camPos.x = cc.x; camPos.z = cc.z; } }
   // speed widens the field of view a little
-  const spdNow = Math.abs(S.mode === 'drive' ? S.fwd || 0 : P.v); camera.fov += ((camMode === 3 ? 48 : camMode === 5 ? 50 : 62) + Math.min(14, spdNow * 0.35) - camera.fov) * Math.min(1, dt * 3); camera.updateProjectionMatrix();
+  const spdNow = Math.abs(S.mode === 'drive' ? S.fwd || 0 : P.v); camera.fov += ((camMode === 3 ? 48 : camMode === 5 ? 50 : 62) + Math.min(20, spdNow * 0.3) - camera.fov) * Math.min(1, dt * 3); camera.updateProjectionMatrix();
   { const sp = Math.abs(S.fwd || 0), rough = state === 'play' && S.mode === 'drive' && !S.onRoad && S.vy === 0 ? Math.min(1, sp / 15) : 0; shakeT += dt * 30;
     camera.position.copy(camPos); camera.lookAt(camLook); g5.camera(camera); bumpK *= Math.exp(-dt * 6); camera.position.y += Math.sin(shakeT * 3.1) * 0.12 * bumpK; camera.position.y += Math.sin(shakeT * 1.7) * 0.06 * rough; camera.position.x += Math.sin(shakeT * 2.3) * 0.04 * rough; } sea.position.x = camPos.x; sea.position.z = camPos.z;
   { const [lon, lat] = here(), gh = world.heightAt(camPos.x, camPos.z), ct = world.get(world.center[0], world.center[1]);
@@ -668,11 +688,23 @@ addEventListener('keydown', e => { const o = $('trailPick'); if (o && !o.hidden 
 g5 = initGame5({ pauseMenu: (box, resume) => {
     const bar = document.createElement('div'); bar.style.cssText = 'display:flex;flex-wrap:wrap;gap:8px;margin:10px 0';
     const add = (t, f) => { const b = document.createElement('button'); b.className = 'btn'; b.textContent = t; b.onclick = () => { resume(); f && setTimeout(f, 30); }; bar.appendChild(b); };
-    add('▶ Resume'); add('🗺️ Atlas', () => atlas.open(here())); add('🧭 Modes & weather', () => MD.openMenu());
-    add('⚙️ Graphics: ' + DETAIL_NAMES[DETAIL], () => { setDetail((DETAIL + 1) % 4); toast('Detail: ' + DETAIL_NAMES[DETAIL], 1200); });
+    add('▶ Resume'); add('🗺️ Map, search & routes', () => atlas.open(here())); add('🧭 Modes & weather', () => MD.openMenu());
     add(soundOn ? '🔊 Sound on' : '🔈 Sound off', () => toggleSound()); add('⏩ Time-lapse', () => toast(sky.toggleLapse(), 1200)); add('🎥 Camera', () => { camMode = (camMode + 1) % CAM_NAMES.length; toast('Camera: ' + CAM_NAMES[camMode], 900); });
-    add('🥾 Walk a trail', () => openTrailPicker()); add('🛟 Back on the road', () => rescue('Back on the road')); add('🏠 Start menu', () => location.reload());
-    box.insertBefore(bar, box.children[2] || null);
+    add('🚀 Speed ×' + SPEEDMUL, () => cycleSpeed()); add('🥾 Walk a trail', () => openTrailPicker()); add('🛟 Back on the road', () => rescue('Back on the road')); add('🏠 Start menu', () => location.reload());
+    const wx = [['live', 'Real weather'], ['clear', 'Clear'], ['fair', 'Fair'], ['cloudy', 'Partly cloudy'], ['overcast', 'Overcast'], ['rain', 'Rain'], ['storm', 'Thunderstorm'], ['fog', 'Fog'], ['snow', 'Snow']];
+    const dd = MD.date || new Date(), iso = `${dd.getFullYear()}-${String(dd.getMonth() + 1).padStart(2, '0')}-${String(dd.getDate()).padStart(2, '0')}`;
+    const cur = MD.live ? 'live' : sky.weather, hh = ENV.hour || 12, fmtH = h => `${Math.floor(h) % 12 || 12}:${String(Math.floor((h % 1) * 60)).padStart(2, '0')} ${h % 24 < 12 ? 'AM' : 'PM'}`;
+    const tg = document.createElement('div'); tg.style.cssText = 'display:grid;grid-template-columns:repeat(auto-fit,minmax(180px,1fr));gap:10px;margin:8px 0;font-size:14px';
+    tg.innerHTML = `<label style="display:flex;flex-direction:column;gap:4px">Time of day · <b id="pmHt">${fmtH(hh)}</b><input type="range" id="pmH" min="0" max="23.9" step="0.1" value="${hh}"></label>
+      <label style="display:flex;flex-direction:column;gap:4px">Date<input type="date" id="pmD" value="${iso}" style="padding:8px;border-radius:8px"></label>
+      <label style="display:flex;flex-direction:column;gap:4px">Weather<select id="pmW" style="padding:9px;border-radius:8px">${wx.map(([k, n]) => `<option value="${k}"${k === cur ? ' selected' : ''}>${n}</option>`).join('')}</select></label>
+      <label style="display:flex;gap:8px;align-items:center"><input type="checkbox" id="pmL"${sky.rate > 1 ? ' checked' : ''}> Let time pass quickly</label>`;
+    tg.querySelector('#pmH').oninput = e => { ENV.hour = +e.target.value; tg.querySelector('#pmHt').textContent = fmtH(ENV.hour); };
+    tg.querySelector('#pmD').onchange = e => { const v = e.target.value; if (v) { const [y, mo, da] = v.split('-').map(Number); MD.applyDate(new Date(y, mo - 1, da, 12)); } };
+    tg.querySelector('#pmW').onchange = e => { const v = e.target.value; if (v === 'live') MD.live = true; else { MD.live = false; sky.weather = v; sky.wT = 1e7; } };
+    tg.querySelector('#pmL').onchange = e => { sky.rate = e.target.checked ? 900 : 1; };
+    { const gs = document.createElement('label'); gs.style.cssText = 'display:flex;flex-direction:column;gap:4px'; gs.innerHTML = 'Graphics mode<select id="pmG" style="padding:9px;border-radius:8px">' + ['Lite', 'Standard', 'Upscaled'].map(gr => `<optgroup label="${gr === 'Lite' ? 'Lite: loads faster, less detail' : gr === 'Upscaled' ? 'Upscaled: sharper, more detail and polish (needs a strong GPU)' : 'Standard to Ultra'}">` + GFX.filter(g => g.grp === gr).map(g => `<option value="${g.id}"${g.id === GFXID ? ' selected' : ''}>${g.name}</option>`).join('') + '</optgroup>').join('') + '</select>'; gs.querySelector('select').onchange = e => setGfx(e.target.value); tg.appendChild(gs); }
+    box.insertBefore(tg, box.children[2] || null); box.insertBefore(bar, box.children[2] || null);
   }, S, P, keys, world, life, scene, camera, truck, ENV, beacon, toast, chime, audio: () => audio, soundOn: () => soundOn, playing: () => state === 'play' && !pending, job: () => job,
   addCash: n => { cash += n; save(); }, limit: () => curLimit, shake: k => { bumpK = Math.max(bumpK, k); } });
 MD = initModes({ S, P, keys, world, life, scene, camera, renderer, truck, ENV, sky, grass, DRIVE, toast, chime, makePerson, toggleFoot, g5,
@@ -699,7 +731,7 @@ function begin(lon, lat, label, o = {}) {
   $('mode').innerHTML = 'Driving · <kbd>J</kbd> job · <kbd>M</kbd> atlas';
 }
 function setSound(on) { if (soundOn !== on) toggleSound(); }
-ST = initStart({ world, S, P, keys, camera, truck, sky, ENV, MD, toast, atlas, startList, begin, travel, pending: () => !!pending, ll2w: (lon, lat) => { const [fx, fy] = lonlatToTile(lon, lat); return [(fx - world.ox) * TS, (fy - world.oy) * TS]; }, setCam: m => { camMode = m; }, setSound, toggleFoot, get walker() { return walker; } });
+ST = initStart({ snapCam: () => { camInit = false; }, world, S, P, keys, camera, truck, sky, ENV, MD, toast, atlas, startList, begin, travel, pending: () => !!pending, ll2w: (lon, lat) => { const [fx, fy] = lonlatToTile(lon, lat); return [(fx - world.ox) * TS, (fy - world.oy) * TS]; }, setCam: m => { camMode = m; }, setSound, toggleFoot, get walker() { return walker; } });
 // title backdrop: first start city
 { const [, lon, lat] = startList[0]; const [fx, fy] = lonlatToTile(lon, lat); world.setOrigin(Math.floor(fx), Math.floor(fy)); const [x, z] = world.toLocal(fx, fy); S.x = x; S.z = z; world.update(x, z); setInterval(() => { if (state === 'title') world.update(S.x, S.z); }, 200); }
 loadJSON(CFG.map).then(d => {
@@ -710,8 +742,9 @@ loadJSON(CFG.map).then(d => {
   atlas.setData(d);
 });
 { const q = location.search.match(/[?&]detail=(\d)/); let d0 = null; try { d0 = localStorage.getItem('rr.detail'); } catch (e) {}
-  const coarse = matchMedia('(pointer:coarse)').matches; setDetail(q ? Math.min(3, +q[1]) : d0 !== null ? Math.min(3, +d0) : coarse ? 1 : 2); }
+  const coarse = matchMedia('(pointer:coarse)').matches; let sg = null; try { sg = localStorage.getItem('rr.gfx'); } catch (e) {}
+  if (!q && sg && GFX.some(g => g.id === sg)) applyGfx(GFX.find(g => g.id === sg)); else setDetail(q ? Math.min(3, +q[1]) : d0 !== null ? Math.min(3, +d0) : coarse ? 1 : 2); }
 TU = initTouch({ keys, onKey: (code, down = true) => document.body.dispatchEvent(new KeyboardEvent(down ? 'keydown' : 'keyup', { code, bubbles: true })), toggleFoot });
-window.__rr = { listTrails, startTrail, openTrailPicker, getTrail: () => trail, g5, MD, atlas, job: () => job, setDetail: d => setDetail(d), ll2w: (lon, lat) => { const [fx, fy] = lonlatToTile(lon, lat); return [(fx - world.ox) * TS, (fy - world.oy) * TS]; }, view: null, S, P, world, life, travel, keys, setCam: m => camMode = m, CAM_NAMES, begin, toggleFoot, newJob, sky, ENV, fps: 0, renderer, TS };
+window.__rr = { setGfx, GFX, listTrails, startTrail, openTrailPicker, getTrail: () => trail, g5, MD, atlas, job: () => job, setDetail: d => setDetail(d), ll2w: (lon, lat) => { const [fx, fy] = lonlatToTile(lon, lat); return [(fx - world.ox) * TS, (fy - world.oy) * TS]; }, view: null, S, P, world, life, travel, keys, setCam: m => camMode = m, CAM_NAMES, begin, toggleFoot, newJob, sky, ENV, fps: 0, renderer, TS };
 let fpsN = 0, fpsT = performance.now(); setInterval(() => { const n = performance.now(); window.__rr.fps = Math.round(fpsN * 1000 / (n - fpsT)); fpsN = 0; fpsT = n; }, 2000);
 requestAnimationFrame(frame);

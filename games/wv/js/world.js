@@ -321,8 +321,15 @@ export class World {
   collide(x, z, rad, y) {
     const fx = x / TS + this.ox, fy = z / TS + this.oy; let nx = x, nz = z, hit = null;
     for (let dx = -1; dx <= 1; dx++) for (let dy = -1; dy <= 1; dy++) {
-      const t = this.get(Math.floor(fx) + dx, Math.floor(fy) + dy); if (!t || !t.bgrid) continue;
+      const t = this.get(Math.floor(fx) + dx, Math.floor(fy) + dy); if (!t) continue;
       const ox = (t.tx - this.ox) * TS, oz = (t.ty - this.oy) * TS;
+      if (t.solids && t.solids.length) { // v6 round objects: trees, rocks, poles
+        if (!t.sgrid) { t.sgrid = new Map(); for (const s of t.solids) { const k = ((s[0] / 16) | 0) * 1000 + ((s[1] / 16) | 0); let a = t.sgrid.get(k); if (!a) t.sgrid.set(k, a = []); a.push(s); } }
+        const lx = nx - ox, lz = nz - oz, gi = (lx / 16) | 0, gj = (lz / 16) | 0;
+        for (let i = gi - 1; i <= gi + 1; i++) for (let j = gj - 1; j <= gj + 1; j++) { const a = t.sgrid.get(i * 1000 + j); if (!a) continue;
+          for (const s of a) { if (y > s[3] + 0.5) continue; const ddx = lx - s[0], ddz = lz - s[1], d = Math.hypot(ddx, ddz), R = s[2] + rad; if (d < R) { const ex = ddx / (d || 1), ez = ddz / (d || 1); nx = ox + s[0] + ex * R; nz = oz + s[1] + ez * R; hit = [ex, ez]; } } }
+      }
+      if (!t.bgrid) continue;
       const cell = t.bgrid.get((((nx - ox) / 16) | 0) * 1000 + (((nz - oz) / 16) | 0)); if (!cell) continue;
       for (const s of cell) {
         if (y > s[4] + 0.5) continue;

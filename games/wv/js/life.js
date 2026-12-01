@@ -652,6 +652,10 @@ function decorate(life, t) {
   const nearRoad = (x, z, pad) => { const c = t.rgrid && t.rgrid.get(((x / 50) | 0) * 1000 + ((z / 50) | 0)); if (!c) return false; for (const s of c) if (segDist(x, z, s.ax, s.az, s.bx, s.bz).d < s.hw + pad) return true; return false; };
   const inside = (x, z) => x >= 0 && z >= 0 && x < TS && z < TS;
   const P = new Batch(), SW = new Batch(), GL = new Batch(), XM = new Batch(), SB = { Ar: new Batch(), Ay: new Batch(), Ag: new Batch(), Br: new Batch(), By: new Batch(), Bg: new Batch() };
+  // v6 object collision: trunks, rocks, poles, hydrants and bins register solid circles that world.collide() pushes vehicles and walkers out of
+  t.solids = []; t.sgrid = null;
+  { const SOL = new Map(); for (const [n, r, h] of [['trunk', 0.35, 14], ['rock', 0.85, 2], ['rockPile', 0.9, 1.5], ['lampPost', 0.22, 8], ['lampOld', 0.22, 4], ['hydrant', 0.2, 0.9], ['upole', 0.25, 10], ['pylon', 1.6, 30], ['bin', 0.35, 0.9], ['bench', 0.6, 0.9], ['conifer', 0.45, 20], ['spruce', 0.45, 20], ['loblolly', 0.45, 20], ['sycamore', 0.5, 15], ['bare', 0.4, 14], ['snag', 0.4, 10]]) if (TPL[n]) SOL.set(TPL[n], [r, h]);
+    for (const B of [P, SW]) { const add0 = B.add.bind(B); B.add = (tpl, x, y, z, ryA, s = 1, ...rest) => { const e = SOL.get(tpl); if (e && x >= 0 && z >= 0 && x < TS && z < TS) t.solids.push([x, z, e[0] * Math.min(s, 1.6), y + e[1] * s]); return add0(tpl, x, y, z, ryA, s, ...rest); }; } }
   const lampSpots = []; t.extraIdle = [];
   { const gla = GL.add.bind(GL); GL.add = (tpl, x, y, z, ryA = 0, s = 1, ...rest) => { if (tpl === TPL.lampHead) lampSpots.push([x + Math.sin(ryA) * 1.5 * s, y, z + Math.cos(ryA) * 1.5 * s, s]); else if (tpl === TPL.lampOldHead) lampSpots.push([x, y, z, 0.6]); else if (tpl === TPL.floodLamp) lampSpots.push([x + Math.sin(ryA) * 14 * s, y, z + Math.cos(ryA) * 14 * s, 3 * s]); gla(tpl, x, y, z, ryA, s, ...rest); }; }
   const wires = [];

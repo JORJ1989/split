@@ -4,6 +4,7 @@ import * as THREE from './three.module.min.js';
 import { CFG, RT, loadJSON, lonlatToTile, tileToLonLat } from './world.js';
 import { LANDMARKS } from './life3.js';
 import { MODES } from './modes5.js';
+import { NOTABLE } from './places500.js';
 
 const $ = id => document.getElementById(id);
 const STATES = ['West Virginia', 'Kentucky', 'Maryland', 'Ohio', 'Pennsylvania', 'Virginia'];
@@ -51,7 +52,8 @@ export function initStart(G) {
       <label>Clock<select id="oLapse"><option value="0">Normal speed</option><option value="1"${saved.lapse === '1' ? ' selected' : ''}>Time-lapse (a day passes in ~90 s)</option></select></label>
     </div>
   </details>
-  <div class="row2"><button class="alt" id="stDemo">🎬 Demo mode: tour every landmark</button><select id="stQuick" aria-label="Quick start"></select></div>
+  <div class="row2"><button class="alt" id="stDemo">🎬 Demo mode: tour every landmark</button><select id="stDemoAt" aria-label="Demo starts at"></select></div>
+  <div class="row2"><select id="stQuick" aria-label="Quick start"></select></div>
   <details class="opts"><summary>Controls</summary>
     <div class="keys">
       <span><kbd>W A S D</kbd> / <kbd>arrows</kbd></span><span>Drive or walk · phones: left stick and pedals</span>
@@ -158,7 +160,8 @@ export function initStart(G) {
   $('stLf').oninput = () => renderSpots(); $('stL').onchange = pickSpot;
   $('stGo').onclick = () => { const s = sel.spot || sel.city; if (!s) { toast('Pick a city first', 1200); return; } G.begin(s.lon, s.lat, (s.n || '').replace(/ · .*$/, '').replace('⭐ ', ''), opts()); };
   $('stMap').onclick = () => { const c = sel.spot || sel.city; $('title').hidden = true; $('goBtn').textContent = 'Start here'; atlas.onCloseTitle = () => { $('title').hidden = false; $('goBtn').textContent = 'Travel here'; }; atlas.open(c ? [c.lon, c.lat] : null); };
-  $('stDemo').onclick = () => G.begin(sel.city ? sel.city.lon : -81.6326, sel.city ? sel.city.lat : 38.3498, '', Object.assign(opts(), { demo: true }));
+  $('stDemo').onclick = () => G.begin(sel.city ? sel.city.lon : -81.6326, sel.city ? sel.city.lat : 38.3498, '', Object.assign(opts(), { demo: true, demoAt: +$('stDemoAt').value || 0 }));
+  { const all = LANDMARKS.map(l => ({ name: l[0], kind: '3D-modelled landmarks' })).concat(NOTABLE.map(l => ({ name: l[0], kind: l[3] }))); $('stDemoAt').innerHTML = jumpOptions(all, 0); $('stDemo').textContent = `🎬 Demo mode: tour all ${all.length} landmarks`; }
   const q = $('stQuick'); q.innerHTML = '<option value="">Quick start…</option>' + G.startList.map(([n], i) => `<option value="${i}">${esc(n)}</option>`).join('');
   q.onchange = () => { const s = G.startList[+q.value]; if (s) G.begin(s[1], s[2], s[0], opts()); q.value = ''; };
   $('oWx').onchange = $('oTime').onchange = () => { };
@@ -173,18 +176,19 @@ export function initStart(G) {
     if (o.cam) G.setCam(o.cam);
     if (o.foot && !o.demo && S.mode === 'drive') G.toggleFoot();
     if (o.lapse) sky.rate = 900;
-    if (o.demo) startDemo();
+    if (o.demo) startDemo(o.demoAt || 0);
   }
 
   // ---------- demo tour and look-around ----------
   const bar = document.createElement('div'); bar.id = 'demoBar'; bar.className = 'hud card'; bar.style.pointerEvents = 'auto'; document.body.appendChild(bar);
   const D = { on: false, kind: 'tour', i: 0, t: 0, a: 0, R: 95, H: 38, pause: false, ready: false, list: [], dwell: 14, drag: null };
-  const lmList = () => LANDMARKS.map(l => ({ name: l[0], lon: l[1], lat: l[2] }));
+  const lmList = () => LANDMARKS.map(l => ({ name: l[0], lon: l[1], lat: l[2], kind: '3D-modelled landmarks' })).concat(NOTABLE.map(l => ({ name: l[0], lon: l[1], lat: l[2], kind: l[3] })));
+  function jumpOptions(list, cur) { const g = new Map(); list.forEach((l, i) => { const k = l.kind || 'Places'; if (!g.has(k)) g.set(k, []); g.get(k).push([i, l]); }); return [...g.entries()].map(([k, a]) => `<optgroup label="${esc(k)}">` + a.map(([i, l]) => `<option value="${i}"${i === cur ? ' selected' : ''}>${esc(l.name)}</option>`).join('') + '</optgroup>').join(''); }
   function drawBar() {
     const L = D.list[D.i]; if (!L) return;
     const tour = D.kind === 'tour';
     bar.innerHTML = `<div class="nm"><b>${esc(L.name)}</b><br><small>${tour ? `Landmark ${D.i + 1} of ${D.list.length} · ` : ''}${tour ? 'drag to spin the view, scroll or pinch to zoom' : 'Drag to spin around, scroll or pinch to zoom, <kbd>Esc</kbd> to drive'}</small></div>`
-      + (tour ? `<button data-a="prev" title="Previous (←)">◀</button><button data-a="pause" class="${D.pause ? 'on' : ''}" title="Pause (Space)">${D.pause ? '▶' : '⏸'}</button><button data-a="next" title="Next (→)">▶</button><select id="dmJump" aria-label="Jump to landmark">${D.list.map((l, i) => `<option value="${i}"${i === D.i ? ' selected' : ''}>${esc(l.name)}</option>`).join('')}</select>` : '')
+      + (tour ? `<button data-a="prev" title="Previous (←)">◀</button><button data-a="pause" class="${D.pause ? 'on' : ''}" title="Pause (Space)">${D.pause ? '▶' : '⏸'}</button><button data-a="next" title="Next (→)">▶</button><select id="dmJump" aria-label="Jump to landmark">${jumpOptions(D.list, D.i)}</select>` : '')
       + `<button data-a="lapse" class="${sky.rate > 1 ? 'on' : ''}">⏩ Lapse time</button><button data-a="seasons" class="${MD.lapse ? 'on' : ''}">🍂 Seasons</button><button data-a="drive">🚚 Drive here</button><button data-a="exit">✕ Exit</button>`;
     const j = $('dmJump'); if (j) j.onchange = () => go(+j.value);
   }
@@ -197,7 +201,7 @@ export function initStart(G) {
     a.blur();
   });
   function go(i) { D.i = (i + D.list.length) % D.list.length; D.ready = false; D.t = 0; const L = D.list[D.i]; G.travel(L.lon, L.lat, ''); drawBar(); }
-  function startDemo() { D.list = lmList(); D.kind = 'tour'; D.R = 95; D.H = 38; D.on = true; D.pause = false; bar.classList.add('on'); G.setCam(0); go(0); }
+  function startDemo(i0 = 0) { D.list = lmList(); D.kind = 'tour'; D.R = 95; D.H = 38; D.on = true; D.pause = false; bar.classList.add('on'); G.setCam(0); go(i0); }
   function look(lon, lat, name) { D.list = [{ name: name || 'This spot', lon, lat }]; D.kind = 'look'; D.i = 0; D.R = 26; D.H = 5.5; D.on = true; D.ready = false; D.a = Math.random() * 6; bar.classList.add('on'); G.travel(lon, lat, ''); drawBar(); }
   function stopDemo(drive) {
     if (!D.on) return; D.on = false; bar.classList.remove('on'); truck.visible = S.mode === 'drive'; sky.rate = 1;
@@ -224,7 +228,7 @@ export function initStart(G) {
     if (!D.on) return null;
     for (const k in keys) keys[k] = false;
     if (G.pending()) { D.ready = false; return null; }
-    if (!D.ready) { D.ready = true; D.t = 0; if (D.kind === 'tour') D.a = Math.random() * 6; }
+    if (!D.ready) { D.ready = true; D.t = 0; G.snapCam(); if (D.kind === 'tour') D.a = Math.random() * 6; }
     truck.visible = false; if (G.walker) G.walker.visible = false;
     const L = D.list[D.i]; D.t += dt;
     if (D.kind === 'tour' && !D.pause) { D.a += dt * 0.2; if (D.t > D.dwell) go(D.i + 1); }
