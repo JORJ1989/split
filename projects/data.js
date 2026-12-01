@@ -3456,15 +3456,15 @@ window.TOOLS=[
 "name": "3dShell02 (Maze)",
 "url": "../games/3dshell02/index.html",
 "img": "img/3dshell02.webp",
-"kind": "Shell",
-"hidden": "shell",
+"kind": "Demo",
+"hidden": "demo",
 "tags": [
-"Shell",
-"Shells Not Worked",
+"Demo",
+"Demos",
 "3D"
 ],
 "desc": "First-person labyrinth: collect four golden crystals and avoid the wraiths with three lives.",
-"long": "First-person labyrinth: collect four golden crystals and avoid the wraiths with three lives. This shell is kept as an unfinished experiment and is hidden from the main lists by default.",
+"long": "First-person labyrinth: collect four golden crystals and avoid the wraiths with three lives. This demo is kept as an early experiment and is hidden from the main lists by default.",
 "feats": [
 "Early 3D shell",
 "Kept for reference",
@@ -4076,15 +4076,15 @@ window.TOOLS=[
 "name": "3dShell12 (Maze)",
 "url": "../games/3dshell12/index.html",
 "img": "img/3dshell12.webp",
-"kind": "Shell",
-"hidden": "shell",
+"kind": "Demo",
+"hidden": "demo",
 "tags": [
-"Shell",
-"Shells Not Worked",
+"Demo",
+"Demos",
 "3D"
 ],
 "desc": "3D maze (Drift Labyrinth): find the glowing light to descend, with toggleable rain, fog, snow, smoke and trippy moods.",
-"long": "3D maze (Drift Labyrinth): find the glowing light to descend, with toggleable rain, fog, snow, smoke and trippy moods. This shell is kept as an unfinished experiment and is hidden from the main lists by default.",
+"long": "3D maze (Drift Labyrinth): find the glowing light to descend, with toggleable rain, fog, snow, smoke and trippy moods. This demo is kept as an early experiment and is hidden from the main lists by default.",
 "feats": [
 "Early 3D shell",
 "Kept for reference",
@@ -4197,23 +4197,31 @@ window.TOOLS=[
 },
 {
 "id": "3dshell16",
-"name": "Sunday Driver",
+"name": "Sunday Driver (RideShare)",
 "url": "../games/3dshell16/index.html",
 "img": "img/3dshell16.webp",
-"kind": "Shell",
-"hidden": "shell",
+"kind": "Game",
 "tags": [
-"Shell",
-"Shells Not Worked",
-"3D"
+"Game",
+"Driving",
+"Open world",
+"RideShare",
+"3D",
+"Offline"
 ],
-"desc": "Open-world driving sim with the Clendenin, WV map from OpenStreetMap, plus Haunted House X: 15 scary rooms joined by a hallway, VR ready.",
-"long": "Open-world driving sim with the Clendenin, WV map from OpenStreetMap, plus Haunted House X: 15 scary rooms joined by a hallway, VR ready. This shell is kept as an unfinished experiment and is hidden from the main lists by default.",
+"desc": "Open-world rideshare and racing sandbox: 115 vehicles, riders to pick up, jobs, races, rally and a real West Virginia map.",
+"long": "Sunday Driver is a free-roam rideshare and racing sandbox. Drive any of 115 vehicles around a procedural city or a real West Virginia map built from OpenStreetMap (start from 3,726 places, default Clendenin). Pick up riders as a rideshare driver, deliver packages, run taxi, police, fire and ambulance duty, race a 3.5 km circuit against AI rivals, run WRC rally stages, or just cruise. AI traffic obeys lights and signs, and breaking the rules costs money and raises your wanted level. Haunted House X, a VR-ready 15-room scare, is built in. Everything is drawn in code from primitives.",
 "feats": [
-"Early 3D shell",
-"Kept for reference",
-"Opens as a standalone page"
+"Rideshare mode: pick up riders, earn tips",
+"115 vehicles from hatchbacks to buses, planes and boats",
+"Taxi, delivery, police, fire and ambulance duty",
+"Circuit racing and WRC rally stages",
+"Real West Virginia map from OpenStreetMap, 3,726 start places",
+"Day and night, seasons and weather",
+"Haunted House X (VR ready)"
 ],
+"gif2": "gif/3dshell16-2.gif",
+"guide": {"controls": [["Drive", "W A S D or arrow keys"], ["Handbrake", "Space"], ["Pick up / drop off rider, spray", "E"], ["Start duty mission (bus, taxi, police, fire, ambulance)", "F"], ["Siren (wail, yelp, off)", "Q"], ["Camera / view", "C or V (Shift+C goes back), or number keys 1 to 0"], ["Horn", "H"], ["Cruise control", "X (then + and - to adjust)"], ["Autopilot", "T"], ["Speed units mph / km/h", "U"], ["Reset to the road ($50)", "R"], ["Roadside assistance when out of fuel", "G"], ["Big map and waypoints", "Tab"], ["Almanac", "J"], ["Mute", "M"], ["Pause menu", "Esc"], ["On foot", "WASD, mouse look, Shift sprint, Space jump, X crouch, Z emote, Y yell, L light, N auto-walk"], ["Planes", "Shift / Ctrl for pitch"]], "howto": ["Press Continue on the splash screen, then pick a vehicle in Garage and a start place in World.", "Open Play and choose Rideshare. Glowing cyan beacons are riders: stop beside one and press E.", "Follow the yellow route to the orange gate and press E again. Fast drop-offs earn bigger tips.", "Use Tab for the big map, drop waypoints and follow a route.", "Try other Play options: Taxi, Pick Up & Deliver, Police, Firetruck, Ambulance, Race Track or WRC Rally."], "tips": ["Red lights, stop-sign violations, crashes and hitting people cost money and raise your wanted level; at 2 stars police chase you, and breaking line of sight for 20 seconds escapes them.", "Refuel at gas stations and repair at garages. Press G for roadside help if you run dry.", "Collect 24 gems and spot birds and plants for progress goals.", "Rides in the menu (bus, taxi, ambulance, police car) take you somewhere without driving.", "If it runs slowly, lower Graphics and Traffic amount in the menu."]},
 "tech": [
 [
 "Location",
@@ -4262,15 +4270,15 @@ window.TOOLS=[
 "name": "The 20' Room",
 "url": "../games/3dshell18/index.html",
 "img": "img/3dshell18.webp",
-"kind": "Shell",
-"hidden": "shell",
+"kind": "Demo",
+"hidden": "demo",
 "tags": [
-"Shell",
-"Shells Not Worked",
+"Demo",
+"Demos",
 "3D"
 ],
 "desc": "Explore a 20-foot room and a set of themed scenes: haunted house, scary room, flooded basement, attic, carnival tent and Christmas village.",
-"long": "Explore a 20-foot room and a set of themed scenes: haunted house, scary room, flooded basement, attic, carnival tent and Christmas village. This shell is kept as an unfinished experiment and is hidden from the main lists by default.",
+"long": "Explore a 20-foot room and a set of themed scenes: haunted house, scary room, flooded basement, attic, carnival tent and Christmas village. This demo is kept as an early experiment and is hidden from the main lists by default.",
 "feats": [
 "Early 3D shell",
 "Kept for reference",
