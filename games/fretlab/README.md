@@ -1,4 +1,4 @@
-> Copy of [JORJ2026/fretlab](https://github.com/JORJ2026/fretlab) at version 2.20 (commit 3576f40). Build scripts, Android and desktop wrappers and the download packages are kept in that repository.
+> Development happens here as of version 2.20 (copied from [JORJ2026/fretlab](https://github.com/JORJ2026/fretlab) commit 3576f40). Theme tools are in `tools/`. The Android and desktop wrappers, download builder and download packages remain in the old repository.
 
 # ManicRulesGuitar 2.20 – Original + Beta
 
