@@ -1466,7 +1466,7 @@ const HAIRC=[0x1b1410,0x3a2617,0x6b4a2a,0x9b8a78,0x111111];
 const FACECACHE=new Map();
 function faceTex(skinHex,o){const key=skinHex+'|'+(o.facial?1:0)+'|'+(o.eyes||0);if(FACECACHE.has(key))return FACECACHE.get(key);
   const c=document.createElement('canvas');c.width=c.height=256;const g=c.getContext('2d');g.clearRect(0,0,256,256);
-  const sk=new THREE.Color(skinHex);const dark=`rgba(${sk.r*255*.45|0},${sk.g*255*.38|0},${sk.b*255*.34|0},.9)`;
+  const sk=new THREE.Color(skinHex);g.fillStyle='#'+sk.getHexString();g.fillRect(0,0,256,256); /* skin base so transparent texels are never black when mipmapped at distance */const dark=`rgba(${sk.r*255*.45|0},${sk.g*255*.38|0},${sk.b*255*.34|0},.9)`;
   // eyes
   for(const sx of[-1,1]){const cx=128+sx*40,cy=112;g.fillStyle='rgba(250,248,244,.98)';g.beginPath();g.ellipse(cx,cy,24,13,0,0,7);g.fill();g.fillStyle=o.eyes||'#3d2a1c';g.beginPath();g.arc(cx,cy,11,0,7);g.fill();g.fillStyle='#050505';g.beginPath();g.arc(cx,cy,5.6,0,7);g.fill();g.fillStyle='rgba(255,255,255,.95)';g.beginPath();g.arc(cx+4,cy-4,3,0,7);g.fill();
     g.strokeStyle='rgba(20,12,8,.9)';g.lineWidth=4.5;g.beginPath();g.ellipse(cx,cy,24,13,0,Math.PI*1.02,Math.PI*1.98);g.stroke();
@@ -1476,6 +1476,7 @@ function faceTex(skinHex,o){const key=skinHex+'|'+(o.facial?1:0)+'|'+(o.eyes||0)
   g.strokeStyle='rgba(110,40,40,.85)';g.lineWidth=6;g.beginPath();g.moveTo(102,196);g.quadraticCurveTo(128,206,154,196);g.stroke();g.fillStyle='rgba(150,70,66,.45)';g.beginPath();g.ellipse(128,190,18,5,0,0,7);g.fill();
   const gr=g.createRadialGradient(70,160,0,70,160,30);gr.addColorStop(0,'rgba(210,90,80,.16)');gr.addColorStop(1,'rgba(210,90,80,0)');g.fillStyle=gr;g.fillRect(30,120,80,80);const gr2=g.createRadialGradient(186,160,0,186,160,30);gr2.addColorStop(0,'rgba(210,90,80,.16)');gr2.addColorStop(1,'rgba(210,90,80,0)');g.fillStyle=gr2;g.fillRect(146,120,80,80);
   if(o.facial){g.fillStyle='rgba(25,18,14,.38)';g.beginPath();g.moveTo(56,168);g.quadraticCurveTo(128,252,200,168);g.lineTo(200,214);g.quadraticCurveTo(128,262,56,214);g.fill();g.beginPath();g.ellipse(128,184,32,7,0,0,7);g.fill()}
+  g.globalCompositeOperation='destination-in';const mk=g.createRadialGradient(128,128,96,128,128,128);mk.addColorStop(0,'rgba(0,0,0,1)');mk.addColorStop(1,'rgba(0,0,0,0)');g.fillStyle=mk;g.fillRect(0,0,256,256);g.globalCompositeOperation='source-over';
   const t=new THREE.CanvasTexture(c);t.colorSpace=THREE.SRGBColorSpace;t.anisotropy=4;FACECACHE.set(key,t);return t}
 const IDCACHE=new Map();function idTex(num){if(IDCACHE.has(num))return IDCACHE.get(num);const c=document.createElement('canvas');c.width=128;c.height=48;const g=c.getContext('2d');g.fillStyle='#f4f1e8';g.fillRect(0,0,128,48);g.strokeStyle='#222';g.lineWidth=3;g.strokeRect(2,2,124,44);g.fillStyle='#111';g.font='bold 28px Arial,sans-serif';g.textAlign='center';g.textBaseline='middle';g.fillText(num,64,26);const t=new THREE.CanvasTexture(c);t.colorSpace=THREE.SRGBColorSpace;IDCACHE.set(num,t);return t}
 const BLOB=(()=>{const c=document.createElement('canvas');c.width=c.height=64;const g=c.getContext('2d');const gr=g.createRadialGradient(32,32,0,32,32,32);gr.addColorStop(0,'rgba(0,0,0,.5)');gr.addColorStop(1,'rgba(0,0,0,0)');g.fillStyle=gr;g.fillRect(0,0,64,64);return new THREE.CanvasTexture(c)})();

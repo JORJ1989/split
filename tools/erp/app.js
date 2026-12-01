@@ -1039,7 +1039,16 @@ async function viewBackups(page) {
 }
 
 /* ------------------------------------------------------------------ boot */
+function renderNoServer() {
+  const box = h('div', { class: 'login' }, h('div', { style: 'max-width:520px;line-height:1.5' },
+    h('h1', {}, 'Forge ERP needs its own server'),
+    h('p', {}, 'Forge ERP is an offline ERP for a small manufacturer and distributor. It keeps its data in a SQLite database and runs on a Python server on your own computer, so it cannot run from this web page alone.'),
+    h('p', {}, 'To use it: download the ZIP, unzip it, make sure Python 3.10 or newer is installed, and run  python3 run.py  (or double-click start-windows.bat). Then open http://127.0.0.1:8765. Demo sign-in: admin / admin.'),
+    h('p', {}, h('a', { class: 'btn pri', href: '../../uploads/ERP.zip', download: 'forge-erp.zip' }, 'Download Forge ERP (ZIP)'), ' ', h('a', { class: 'btn', href: '../../projects/index.html#app/erp' }, 'Back to the store page'))));
+  ap(clear(document.getElementById('app')), box);
+}
 async function boot() {
+  try { const pr = await fetch('/api/me', { credentials: 'same-origin' }); if (pr.status === 404 || pr.status === 405 || !(pr.headers.get('content-type') || '').includes('json')) return renderNoServer(); } catch (e) { return renderNoServer(); }
   try { S.me = await api('/api/me'); } catch (e) { return renderLogin(); }
   S.meta = await api('/api/meta');
   S.cur = S.meta.values.currency_symbol || '$';

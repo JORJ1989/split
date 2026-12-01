@@ -4835,6 +4835,126 @@ window.TOOLS=[
 ]
 },
 {
+"id": "erp",
+"name": "Forge ERP",
+"url": "../tools/erp/index.html",
+"img": "img/erp.webp",
+"gif": "gif/erp.gif",
+"gif2": "gif/erp-2.gif",
+"kind": "Tool",
+"tags": [
+"Tool",
+"Business",
+"Manufacturing",
+"Offline",
+"Needs server"
+],
+"desc": "An offline ERP for a small manufacturer and distributor: sales, purchasing, inventory, production, people and assets. Runs on your own computer with Python.",
+"long": "Forge ERP is an offline ERP for a small manufacturer and distributor. It runs on one computer with Python 3.10 or newer and no other packages, keeps everything in a SQLite database, and other people can use it from a browser on the local network. It covers order-to-cash (customers, sales orders, shipments, invoices, payments), procure-to-pay (suppliers, purchase orders, receipts, bills, payments), inventory with a ledger and moving-average cost, manufacturing with multi-level bills of materials and production orders, and employees and fixed assets. It includes dashboards, reports, printable documents, spreadsheet import and export, an audit log and backup and restore. Because it needs its own server, the Open button on this site shows download instructions; run the ZIP on your computer to use it.",
+"feats": [
+"Sales orders, shipments, invoices and payments with credit-limit checks",
+"Purchase orders with approval, partial receipts, three-way match and payments",
+"Inventory ledger, locations, cycle counts, transfers and reorder suggestions",
+"Production orders with multi-level bills of materials",
+"Employees, org chart and fixed assets with depreciation",
+"Dashboard KPIs and reports (valuation, aging, margin, backlog)",
+"Printable purchase orders, invoices, packing slips and statements",
+"CSV and Excel export, validated Excel import, bulk edit",
+"Audit log, roles (admin, manager, clerk, viewer), backups and restore"
+],
+"wiki": [
+[
+"Getting started",
+[
+"Download the ZIP from this page and unzip it. You need Python 3.10 or newer; nothing else has to be installed.",
+"Run python3 run.py (macOS or Linux), or double-click start-windows.bat on Windows. The first run creates a database with 12 months of demonstration history.",
+"Open http://127.0.0.1:8765 in a browser. Sign in as admin with the password admin, then change it when the banner asks."
+]
+],
+[
+"Accounts and roles",
+[
+"admin can do everything, including users, settings, backup and restore.",
+"pmorgan (password manager) can approve any purchase order, override credit holds and bulk edit.",
+"Clerks (sramirez, pdesai, jwhitaker, gokafor, password clerk) create and process documents. auditor (password viewer) is read-only."
+]
+],
+[
+"Finding your way",
+[
+"The left menu is grouped by Overview, Sales, Purchasing, Inventory, Manufacturing, People & assets and Admin.",
+"Press Ctrl+K or / to search customers, suppliers, items, documents, employees and assets at once.",
+"The Dark button at the top switches theme."
+]
+],
+[
+"Selling",
+[
+"Create a sales order, confirm it (a credit-limit check runs), ship it fully or in parts, then invoice each shipment and record payments.",
+"A manager can override a credit hold; the override is written to the audit log."
+]
+],
+[
+"Buying",
+[
+"Create a purchase order and approve it; orders above your limit need a manager.",
+"Receive goods in full or in parts, enter the supplier bill (it covers only what was received) and record the payment."
+]
+],
+[
+"Making things",
+[
+"Define a bill of materials, then plan, release and report output on a production order. Components are consumed and finished goods are received at actual cost.",
+"The Reports page lists production cost against standard."
+]
+],
+[
+"Reports and spreadsheets",
+[
+"Reports includes inventory valuation, reorder suggestions, backlog, sales by customer and item, receivable and payable aging and more. Reorder suggestions can create draft purchase orders in one click.",
+"Every list exports to CSV or Excel. Master data can be imported from Excel after a validation run; the import is all-or-nothing and a backup is taken first."
+]
+],
+[
+"Backups",
+[
+"Admin > Backup & restore creates, downloads, uploads and restores backups. A backup is also taken at each start.",
+"Reconciliation checks the stock and document totals and can rebuild stock from the ledger."
+]
+]
+],
+"tech": [
+[
+"Location",
+"/tools/erp (front end) and /uploads/ERP.zip (full program)"
+],
+[
+"Package",
+"Python 3.10+ server with SQLite; no third-party packages"
+],
+[
+"Rendering",
+"HTML and CSS front end"
+],
+[
+"Input",
+"keyboard, mouse, touch"
+],
+[
+"Saved data",
+"SQLite database file on the computer running the server"
+],
+[
+"Offline / install",
+"Offline; run python3 run.py from the ZIP"
+],
+[
+"Note",
+"The page on this site cannot run without the server, so it shows download instructions"
+]
+]
+},
+{
 "id": "qms",
 "name": "Offline QMS",
 "url": "../tools/qms/index.html",

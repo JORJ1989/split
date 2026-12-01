@@ -2566,7 +2566,7 @@ function frame(now){
   document.body.classList.toggle('mmenu',state==='menu'&&MOB);
   const _st=FE.store||(FE.store=$('store')),_mn=FE.menu||(FE.menu=$('menu'));
   const cover=state==='menu'&&(!_st.classList.contains('hide')||!_mn.classList.contains('hide'));
-  if(state==='menu'&&!_mn.classList.contains('hide')&&((window._fc=(window._fc||0)+1)&1)===0)drawCards();
+  if(!_mn.classList.contains('hide')&&((window._fc=(window._fc||0)+1)&1)===0)drawCards();
   if(!cover)render();
   requestAnimationFrame(frame);
 }
