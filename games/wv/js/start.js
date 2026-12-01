@@ -22,7 +22,7 @@ function inRing(o, lon, lat) { let ins = false; const n = o.length; let px = o[n
 
 export function initStart(G) {
   const { world, S, P, keys, camera, truck, sky, ENV, MD, toast, atlas } = G;
-  const el = $('title'), panel = el.querySelector('.panel');
+  const el = $('title'), panel = el.querySelector('.panel'); let customLM = [];
   let map = null, byState = null, building = false;
   const sel = { state: 'West Virginia', city: null, spot: null, spotList: [] };
   let saved = {}; try { saved = JSON.parse(localStorage.getItem('rr.start') || '{}'); } catch (e) {}
@@ -30,7 +30,8 @@ export function initStart(G) {
   // ---------- markup ----------
   const opt = (arr, v) => arr.map(([k, n]) => `<option value="${k}"${String(k) === String(v) ? ' selected' : ''}>${esc(n)}</option>`).join('');
   panel.innerHTML = `
-  <h1>Ridgeline Roads</h1>
+  <h1>${CFG.customTitle || 'Ridgeline Roads'}</h1>
+  <div class="stepbox"><div class="step"><label for="stMapSel"><b>🗺️</b> Map</label><select id="stMapSel"><option value=""${CFG.customMap ? '' : ' selected'}>All six states (full map)</option><option value="elk"${CFG.customMap === 'elk' ? ' selected' : ''}>Elk River Valley: your OSM files only, extra detail</option></select></div></div>
   <p class="lead">Drive, fly or walk across West Virginia, Kentucky, Maryland, Ohio, Pennsylvania and Virginia. Real roads, buildings and businesses from OpenStreetMap on real elevation.</p>
   <div class="stepbox">
     <div class="step"><label for="stS"><b>1</b> State</label><select id="stS">${opt(STATES.map(s => [s, `${s} (${ABBR[s]})`]), saved.state || 'West Virginia')}</select></div>
@@ -93,7 +94,7 @@ export function initStart(G) {
     const cs = map.counties.map(c => { const rings = c.r.map(decodeRing); let a = 1e9, b = 1e9, c2 = -1e9, d = -1e9; for (const r of rings) for (let i = 0; i < r.length; i += 2) { a = Math.min(a, r[i]); c2 = Math.max(c2, r[i]); b = Math.min(b, r[i + 1]); d = Math.max(d, r[i + 1]); } return { n: c.n, s: c.s, rings, bb: [a, b, c2, d] }; });
     byState = {}; for (const s of STATES) byState[s] = [];
     for (const p of map.places) {
-      if (p[3] > 3) continue; const lon = p[0] / 1e5, lat = p[1] / 1e5;
+      if (p[3] > 3) continue; const lon = p[0] / 1e5, lat = p[1] / 1e5; if (CFG.previewBox && (lon < CFG.previewBox[0] || lon > CFG.previewBox[2] || lat < CFG.previewBox[1] || lat > CFG.previewBox[3])) continue;
       for (const c of cs) { const bb = c.bb; if (lon < bb[0] || lon > bb[2] || lat < bb[1] || lat > bb[3]) continue; if (c.rings.some(r => inRing(r, lon, lat))) { if (byState[c.s]) byState[c.s].push({ n: p[2], lon, lat, t: p[3], w: p[4], county: c.n }); break; }
       }
     }
@@ -114,7 +115,7 @@ export function initStart(G) {
   function pickCity() {
     const c = (sel.cities || [])[+$('stC').value]; sel.city = c || null; if (!c) { $('stL').innerHTML = ''; return; }
     const req = ++spotReq, spots = [];
-    const lm = LANDMARKS.map(l => ({ n: l[0], lon: l[1], lat: l[2], d: miles(c.lon, c.lat, l[1], l[2]) })).filter(l => l.d < 40).sort((a, b) => a.d - b.d);
+    const lm = (CFG.customMap ? [] : LANDMARKS).map(l => ({ n: l[0], lon: l[1], lat: l[2], d: miles(c.lon, c.lat, l[1], l[2]) })).filter(l => l.d < 40).sort((a, b) => a.d - b.d);
     const near = (byState ? Object.values(byState).flat() : []).filter(p => p !== c && miles(c.lon, c.lat, p.lon, p.lat) < 5 && p.t >= 2);
     const base = () => {
       const groups = [['Centre', [{ n: `${c.n} city centre`, lon: c.lon, lat: c.lat }]], ['Landmarks near here', lm.map(l => ({ n: `⭐ ${l.n} · ${l.d < 0.2 ? 'here' : l.d.toFixed(1) + ' mi'}`, lon: l.lon, lat: l.lat }))]];
@@ -164,13 +165,17 @@ export function initStart(G) {
     document.body.appendChild(d); const fin = m => { d.remove(); if (m) $('oTime').value = '9'; go(); if (m) $('oTime').value = 'now'; };
     d.querySelector('#tqNow').onclick = () => fin(false); d.querySelector('#tqAm').onclick = () => fin(true); d.querySelector('#tqNow').focus();
   }
+  $('stMapSel').onchange = e => { const v = e.target.value; const u = new URL(location.href); if (v) u.searchParams.set('map', v); else u.searchParams.delete('map'); location.href = u.toString(); };
+  if (CFG.customMap) { const lead = panel.querySelector('.lead'); if (lead) lead.textContent = 'A hand-built map of the Elk River valley around Clendenin, Elkview and Queen Shoals, made only from the supplied OpenStreetMap files: every mapped building, road, stream, power line, hydrant and fence, driven on real elevation.';
+    loadJSON(CFG.meta).then(m => { if (!m) return; customLM = m.places.map(p => ({ name: p[0], lon: p[1], lat: p[2], kind: 'Towns and hamlets' })).concat(m.pois.map(p => ({ name: p[0], lon: p[1], lat: p[2], kind: 'Businesses and places' })), m.streets.map(p => ({ name: p[0], lon: p[1], lat: p[2], kind: 'Streets' })));
+      $('stDemoAt').innerHTML = jumpOptions(customLM.map(l => ({ name: l.name, kind: l.kind })), 0); $('stDemo').textContent = `🎬 Demo mode: tour all ${customLM.length} places`; }); }
   $('stS').onchange = () => { $('stCf').value = ''; $('stLf').value = ''; fillCities(); };
   $('stCf').oninput = () => { fillCities(); }; $('stC').onchange = () => { $('stLf').value = ''; pickCity(); };
   $('stLf').oninput = () => renderSpots(); $('stL').onchange = pickSpot;
   $('stGo').onclick = () => { const s = sel.spot || sel.city; if (!s) { toast('Pick a city first', 1200); return; } askTime(() => G.begin(s.lon, s.lat, (s.n || '').replace(/ · .*$/, '').replace('⭐ ', ''), opts())); };
   $('stMap').onclick = () => { const c = sel.spot || sel.city; $('title').hidden = true; $('goBtn').textContent = 'Start here'; atlas.onCloseTitle = () => { $('title').hidden = false; $('goBtn').textContent = 'Travel here'; }; atlas.open(c ? [c.lon, c.lat] : null); };
-  $('stDemo').onclick = () => G.begin(sel.city ? sel.city.lon : -81.6326, sel.city ? sel.city.lat : 38.3498, '', Object.assign(opts(), { demo: true, demoAt: +$('stDemoAt').value || 0 }));
-  { const all = LANDMARKS.map(l => ({ name: l[0], kind: '3D-modelled landmarks' })).concat(NOTABLE.map(l => ({ name: l[0], kind: l[3] }))); $('stDemoAt').innerHTML = jumpOptions(all, 0); $('stDemo').textContent = `🎬 Demo mode: tour all ${all.length} landmarks`; }
+  $('stDemo').onclick = () => G.begin(sel.city ? sel.city.lon : CFG.customMap ? -81.3482 : -81.6326, sel.city ? sel.city.lat : CFG.customMap ? 38.4887 : 38.3498, '', Object.assign(opts(), { demo: true, demoAt: +$('stDemoAt').value || 0 }));
+  if (!CFG.customMap) { const all = LANDMARKS.map(l => ({ name: l[0], kind: '3D-modelled landmarks' })).concat(NOTABLE.map(l => ({ name: l[0], kind: l[3] }))); $('stDemoAt').innerHTML = jumpOptions(all, 0); $('stDemo').textContent = `🎬 Demo mode: tour all ${all.length} landmarks`; }
   { const sv = G.saved && G.saved(); if (sv) { const b = document.createElement('button'); b.className = 'alt'; b.textContent = '💾 Continue saved game'; b.onclick = () => G.begin(sv.lon, sv.lat, 'Saved game', Object.assign(opts(), { time: String(sv.hour ?? 'now') })); $('stGo').parentNode.appendChild(b); } }
   const q = $('stQuick'); q.innerHTML = '<option value="">Quick start…</option>' + G.startList.map(([n], i) => `<option value="${i}">${esc(n)}</option>`).join('');
   q.onchange = () => { const s = G.startList[+q.value]; if (s) askTime(() => G.begin(s[1], s[2], s[0], opts())); q.value = ''; };
@@ -193,7 +198,7 @@ export function initStart(G) {
   // ---------- demo tour and look-around ----------
   const bar = document.createElement('div'); bar.id = 'demoBar'; bar.className = 'hud card'; bar.style.pointerEvents = 'auto'; document.body.appendChild(bar);
   const D = { on: false, kind: 'tour', i: 0, t: 0, a: 0, R: 95, H: 38, pause: false, ready: false, list: [], dwell: 14, drag: null };
-  const lmList = () => LANDMARKS.map(l => ({ name: l[0], lon: l[1], lat: l[2], kind: '3D-modelled landmarks' })).concat(NOTABLE.map(l => ({ name: l[0], lon: l[1], lat: l[2], kind: l[3] })));
+  const lmList = () => CFG.customMap ? customLM : LANDMARKS.map(l => ({ name: l[0], lon: l[1], lat: l[2], kind: '3D-modelled landmarks' })).concat(NOTABLE.map(l => ({ name: l[0], lon: l[1], lat: l[2], kind: l[3] })));
   function jumpOptions(list, cur) { const g = new Map(); list.forEach((l, i) => { const k = l.kind || 'Places'; if (!g.has(k)) g.set(k, []); g.get(k).push([i, l]); }); return [...g.entries()].map(([k, a]) => `<optgroup label="${esc(k)}">` + a.map(([i, l]) => `<option value="${i}"${i === cur ? ' selected' : ''}>${esc(l.name)}</option>`).join('') + '</optgroup>').join(''); }
   function drawBar() {
     const L = D.list[D.i]; if (!L) return;

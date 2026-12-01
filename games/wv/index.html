@@ -9,6 +9,10 @@
 <meta name="theme-color" content="#0e1a1e">
 <title>Ridgeline Roads</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://s3.amazonaws.com" crossorigin>
+<link rel="modulepreload" href="js/main.js">
+<link rel="modulepreload" href="js/world.js">
+<link rel="modulepreload" href="js/life.js">
 <link href="https://fonts.googleapis.com/css2?family=Archivo+Black&family=Archivo:wght@400;600&display=swap" rel="stylesheet">
 <style>
 /* VOICE: an open road trip across six real states, unhurried and curious
@@ -113,6 +117,7 @@ button:focus-visible,input:focus-visible{outline:3px solid var(--teal);outline-o
 </div>
 <script>window.KC_CONFIG = window.KC_CONFIG || {};</script>
 <script src="config.js"></script>
+<script>if ("serviceWorker" in navigator && location.protocol === "https:") addEventListener("load", function () { navigator.serviceWorker.register("sw.js").catch(function () { }); });</script>
 <script type="module" src="js/main.js"></script>
 </body>
 </html>

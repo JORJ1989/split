@@ -83,6 +83,7 @@ export function initHouse(G) {
   }
   let rt = 0, nearHs = null, inHs = null;
   function update(dt) {
+    if (!houses.length) { prompt.style.display = 'none'; return; }
     rt -= dt; if (rt < 0) { rt = 0.5; relocate(); }
     const me = pos(); inHs = null; nearHs = null; let lampOn = null;
     for (const hs of houses) { if (!hs.mesh) continue;

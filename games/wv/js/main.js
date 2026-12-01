@@ -179,7 +179,7 @@ let pending = null, safe = null;
 function here() { const [gx, gy] = world.toGlobal(S.mode === 'drive' ? S.x : P.x, S.mode === 'drive' ? S.z : P.z); return tileToLonLat(gx, gy); }
 function travel(lon, lat, label) {
   const pb = CFG.previewBox;
-  if (pb && (lon < pb[0] || lat < pb[1] || lon > pb[2] || lat > pb[3])) { toast('This test page only includes the Charleston area. The full build covers all six states.', 3200); return; }
+  if (pb && (lon < pb[0] || lat < pb[1] || lon > pb[2] || lat > pb[3])) { toast(CFG.customMap ? 'This map pack only covers the Elk River valley. Switch to the full map on the start page to go elsewhere.' : 'This test page only includes the Charleston area. The full build covers all six states.', 3200); return; }
   if (CFG.onlyStates && mapData) { const st = regionAt(lon, lat).state; if (!CFG.onlyStates.includes(st)) { toast('This build includes ' + CFG.onlyStates.join(' and ') + ' only.', 3200); return; } }
   const [fx, fy] = lonlatToTile(lon, lat);
   world.setOrigin(Math.floor(fx), Math.floor(fy));
@@ -190,6 +190,7 @@ function travel(lon, lat, label) {
   life.clearAll();
   $('loading').classList.add('on');
 }
+const RAD0 = () => CFG.buildRadius;
 function finishSpawn() {
   // snap to the nearest drivable road
   let best = null;
@@ -209,6 +210,7 @@ function finishSpawn() {
   S.x = x; S.z = z; S.h = best ? best.h : 0; const s = world.surface(x, z, 1e5); S.y = s.y;
   safe = { x, z }; $('loading').classList.remove('on');
   if (pending.label) toast(pending.label, 2200);
+  { const R1 = CFG.buildRadius; if (R1 > 1) { CFG.buildRadius = 1; clearTimeout(window.__radT); window.__radT = setTimeout(() => { if (CFG.buildRadius === 1) CFG.buildRadius = R1; }, 4500); } } // load the nearest ring first, then widen
   pending = null; lastRegion = null; camInit = false; camPos.set(S.x, S.y + 6, S.z - 12); camLook.set(S.x, S.y + 1.5, S.z); // snap the camera to the new spot
   if (postSpawn) { const o = postSpawn; postSpawn = null; applyPost(o); }
 }
@@ -416,7 +418,7 @@ let autoWalk = false, WALKMUL = 1, fpPitch = 0, fpYaw = 0;
 const WALKS = [1, 2, 5, 10, 25, 50, 100];
 function cycleWalk() { WALKMUL = WALKS[(WALKS.indexOf(WALKMUL) + 1) % WALKS.length]; toast('Walk speed ×' + WALKMUL + (WALKMUL > 10 ? ' (tiles must load as you go)' : ''), 1500); }
 function walk(dt) {
-  const run = keys.run, sp = (P.swim ? 2.4 : run ? 11 : 3.2) * Math.sqrt(SPEEDMUL) * WALKMUL;
+  const run = keys.run; let sp = (P.swim ? 2.4 : run ? 11 : 3.2) * Math.sqrt(SPEEDMUL) * WALKMUL;
   const turn = (keys.left ? 1 : 0) - (keys.right ? 1 : 0) + (TU ? TU.steer : 0); P.h += Math.max(-1, Math.min(1, turn)) * 3.4 * dt;
   const mv = autoWalk ? 1 : Math.max(-0.6, Math.min(1, (keys.up ? 1 : 0) - (keys.down ? 0.7 : 0) + (TU ? (TU.fwd > 0 ? TU.fwd : TU.fwd * 0.6) : 0)));
   { const ahead = world.surface(P.x + Math.sin(P.h) * 1.2, P.z + Math.cos(P.h) * 1.2, P.y + 0.6).y; if (ahead === ahead && P.vy === 0) { const sl = (ahead - P.y) / 1.2; sp *= sl > 0.25 ? Math.max(0.45, 1 - (sl - 0.25) * 0.9) : sl < -0.3 ? 1.1 : 1; } // uphill slows, downhill helps
@@ -519,7 +521,7 @@ function frame(now) {
   const me = pos();
   // origin rebase when far from origin
   if (state === 'play' && (Math.abs(me.x) > TS * 2 || Math.abs(me.z) > TS * 2)) { const [gx, gy] = world.toGlobal(me.x, me.z); world.setOrigin(Math.floor(gx), Math.floor(gy)); }
-  if (state === 'play') world.update(me.x, me.z);
+  if (state === 'play' && !g5.paused) world.update(me.x, me.z);
   if (pending) {
     pending.t += dt;
     const [cx, cy] = world.center, t = world.get(cx, cy);
@@ -607,7 +609,7 @@ function frame(now) {
     }
     if ($('signs').innerHTML !== sg) $('signs').innerHTML = sg;
   }
-  if (state === 'play' && !pending && miniT < 0) { miniT = 0.1; drawMini(); drawCompass(); }
+  if (state === 'play' && !pending && miniT < 0) { miniT = Math.abs(S.mode === 'drive' ? S.fwd || 0 : P.v) < 0.4 ? 0.3 : 0.1; drawMini(); drawCompass(); }
   if (state === 'play' && lblT < 0) {
     lblT = 0.3;
     const items = life.nearbyPois(me.x, me.z, 260).filter(o => o.d > 6 && o.p.v !== 'peak').slice(0, 12);
@@ -838,5 +840,8 @@ loadJSON(CFG.map).then(d => {
   if (!q && sg && GFX.some(g => g.id === sg)) applyGfx(GFX.find(g => g.id === sg)); else setDetail(q ? Math.min(3, +q[1]) : d0 !== null ? Math.min(3, +d0) : coarse ? 1 : 2); }
 TU = initTouch({ keys, onKey: (code, down = true) => document.body.dispatchEvent(new KeyboardEvent(down ? 'keydown' : 'keyup', { code, bubbles: true })), toggleFoot });
 window.__rr = { HS, camera, XT, setGfx, GFX, listTrails, startTrail, openTrailPicker, getTrail: () => trail, g5, MD, atlas, job: () => job, setDetail: d => setDetail(d), ll2w: (lon, lat) => { const [fx, fy] = lonlatToTile(lon, lat); return [(fx - world.ox) * TS, (fy - world.oy) * TS]; }, view: null, S, P, world, life, travel, keys, setCam: m => camMode = m, CAM_NAMES, begin, toggleFoot, newJob, sky, ENV, fps: 0, renderer, TS };
-let fpsN = 0, fpsT = performance.now(); setInterval(() => { const n = performance.now(); window.__rr.fps = Math.round(fpsN * 1000 / (n - fpsT)); fpsN = 0; fpsT = n; }, 2000);
+let fpsN = 0, fpsT = performance.now(); let govLow = 0, govSteps = 0;
+setInterval(() => { const n = performance.now(); window.__rr.fps = Math.round(fpsN * 1000 / (n - fpsT)); fpsN = 0; fpsT = n;
+  // v6.2 adaptive quality: two slow samples in a row (and the tab is visible) steps the detail preset down once, up to two steps
+  if (state === 'play' && !pending && !document.hidden && window.__rr.fps > 0 && window.__rr.fps < 18) { govLow++; if (govLow >= 2 && govSteps < 2 && !window.__noGov) { govLow = 0; govSteps++; const i = BASE_IDS.indexOf(GFXID); if (i > 0) { setDetail(i - 1); toast('Running slowly, so graphics were lowered one step. Change it in the pause menu.', 3200); } else if (i < 0) { const lo = GFX.find(g => g.id === 'standard'); if (lo) applyGfx(lo); } } } else govLow = 0; }, 2000);
 requestAnimationFrame(frame);

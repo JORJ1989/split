@@ -47,7 +47,9 @@ export const tileToLonLat = (fx, fy, z = Z) => {
   return [lon, lat];
 };
 
-export async function loadJSON(url) {
+const JSONC = new Map(); // in-flight and finished requests for the few big shared files (atlas, indexes, map meta), so nothing is fetched twice
+export function loadJSON(url) { if (url && !/\/14\//.test(url)) { let p = JSONC.get(url); if (!p) { p = loadJSON0(url); JSONC.set(url, p); p.then(v => { if (v === null) JSONC.delete(url); }); } return p; } return loadJSON0(url); }
+async function loadJSON0(url) {
   try {
     const r = await fetch(url); if (!r.ok) return null;
     const buf = new Uint8Array(await r.arrayBuffer());
@@ -200,7 +202,7 @@ MAT.water.onBeforeCompile = sh => {
     float wind = 0.5 + 0.5 * wN(P * 0.01 + uTime * 0.02);
     // rain rings
     float rain = clamp(uWet * 1.4, 0.0, 1.0) * near;
-    if (rain > 0.02) { vec2 cp = P * 0.55, ci = floor(cp), cf = fract(cp) - 0.5; float ph = fract(uTime * 0.9 + wH(ci) * 6.0), rr = length(cf - (vec2(wH(ci + 3.1), wH(ci + 9.7)) - 0.5) * 0.5); float ring = smoothstep(0.07, 0.0, abs(rr - ph * 0.5)) * (1.0 - ph); g += normalize(cf + 0.001) * ring * 3.5 * rain; }
+    if (rain > 0.02 && near > 0.25) { vec2 cp = P * 0.55, ci = floor(cp), cf = fract(cp) - 0.5; float ph = fract(uTime * 0.9 + wH(ci) * 6.0), rr = length(cf - (vec2(wH(ci + 3.1), wH(ci + 9.7)) - 0.5) * 0.5); float ring = smoothstep(0.07, 0.0, abs(rr - ph * 0.5)) * (1.0 - ph); g += normalize(cf + 0.001) * ring * 3.5 * rain; }
     g *= (1.0 - ice * 0.9);
     normal = normalize(normal + (viewMatrix * vec4(g.x * 0.06 * (0.8 + 0.5 * wind), 0.0, g.y * 0.06 * (0.8 + 0.5 * wind), 0.0)).xyz);
     float day = clamp(dot(uSkyCol, vec3(0.33)) * 1.9, 0.0, 1.0);
@@ -254,12 +256,13 @@ export { COVC };
 // v4 overlay of extra real-world features: an index of which tiles have one, loaded once
 let XIP = null;
 function xtraIndex() { if (!XIP) XIP = (CFG.xtraIndex ? loadJSON(CFG.xtraIndex) : Promise.resolve(null)).then(a => new Set(a || [])); return XIP; }
+const TILEIDX = CFG.meta ? loadJSON(CFG.meta).then(m => { if (m && m.index) CFG.tileSet = new Set(m.index); }) : Promise.resolve(); // custom packs list their tiles, so empty areas are not requested
 export class Tile {
   constructor(tx, ty) { this.tx = tx; this.ty = ty; this.key = tx + ',' + ty; this.status = 'new'; this.level = 0; }
   async load() {
-    this.status = 'loading';
+    this.status = 'loading'; await TILEIDX;
     const [data, hgt, x4] = await Promise.all([
-      loadJSON(CFG.tiles.replace('{x}', this.tx).replace('{y}', this.ty)),
+      (CFG.tileSet && !CFG.tileSet.has(this.key)) ? Promise.resolve(null) : loadJSON(CFG.tiles.replace('{x}', this.tx).replace('{y}', this.ty)),
       loadTerrain(Z, this.tx, this.ty),
       xtraIndex().then(s => s.has(this.key) ? loadJSON(CFG.xtra.replace('{x}', this.tx).replace('{y}', this.ty)) : null),
     ]);

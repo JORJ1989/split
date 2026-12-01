@@ -151,3 +151,6 @@ python3 tools/bin_xtra.py xtra xtra-*.json                 # writes xtra/14/x/y.
 
 Map data © OpenStreetMap contributors, available under the Open Database License. Terrain: AWS Terrain Tiles
 (USGS 3DEP, SRTM, ETOPO1 and others).
+
+## Custom map packs (OSM files)
+python3 tools/osm2tiles.py maps/<name> file1.osm [file2.osm ...] builds z14 tiles and meta.json straight from OpenStreetMap XML (no database). Add the pack to config.js the way ?map=elk is wired, and it appears in the start page Map selector.

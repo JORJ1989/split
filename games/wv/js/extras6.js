@@ -46,7 +46,7 @@ export function initExtras(G) {
   const NPC_TYPES = [undefined, undefined, undefined, 'shopper', 'jogger', 'commuter', 'student', 'worker', 'kid'];
   let seedN = 5000;
   function mkNpc() { const type = NPC_TYPES[Math.floor(Math.random() * NPC_TYPES.length)]; const obj = makePerson(seedN++, undefined, type); obj.visible = false; scene.add(obj); return { obj, x: 0, z: 0, h: 0, v: 0, tv: 1.2, state: 'dead', t: 0, say: '', sayT: 0, cool: Math.random() * 6, ph: Math.random() * 6, chk: Math.random(), phase: 0 }; }
-  for (let i = 0; i < NPC_N; i++) npcs.push(mkNpc());
+  for (let i = 0; i < 8; i++) npcs.push(mkNpc()); let addT = 2; // the rest of the crowd joins gradually so the first frames load faster
   const pos = () => (S.mode === 'drive' ? S : P);
   function respawn(n, me) {
     for (let k = 0; k < 6; k++) {
@@ -164,7 +164,7 @@ export function initExtras(G) {
   function decorate(t, grp, H, nearRoad) {
     const R = i => rnd(t.tx * 1.7 + i, t.ty * 2.3 - i * 0.37), LP = [[], [], []], LB = [[], [], []]; let nb = 0; const pools = [], poles = [];
     const themeOf = (a, b) => X.pal >= 0 ? X.pal : Math.floor(rnd(a * 0.37 + 1.3, b * 0.91 + 2.1) * THEMES.length);
-    const add = (x, y, z, c, size = 1, big = false) => { if (nb > 7500) return; (big ? LB : LP)[nb % 3].push(x, y, z, size, c.r, c.g, c.b); nb++; };
+    const add = (x, y, z, c, size = 1, big = false) => { if (nb > 5500) return; (big ? LB : LP)[nb % 3].push(x, y, z, size, c.r, c.g, c.b); nb++; };
     const warmOf = th => TCOL[th][0];
     // 1) eaves: themed light strings with gentle swags, bigger bulbs every third, icicle drops and corner strands
     const segs = new Set(); if (t.bgrid) for (const a of t.bgrid.values()) for (const s of a) segs.add(s);
@@ -205,7 +205,7 @@ export function initExtras(G) {
     for (const [k, list] of Object.entries(byType)) { const def = PROPS[k]; def.parts.forEach(part => { const im = new THREE.InstancedMesh(part.g, lam(part.c, part.em), list.length);
       list.forEach((sp, j) => { const gy = H(sp[0], sp[1]), m = sp[4]; e.set(0, sp[2], 0); q.setFromEuler(e); lm.compose(pp.set(part.x * def.s, part.y * def.s, part.z * def.s), new THREE.Quaternion().setFromEuler(e.set(part.rx, part.ry, part.rz)), sc.set(part.sx * def.s, part.sy * def.s, part.sz * def.s));
         tmpM.compose(pp.set(sp[0], gy, sp[1]), q.setFromEuler(e.set(0, sp[2], 0)), sc.set(m, m, m)); tmpM.multiply(lm); im.setMatrixAt(j, tmpM); });
-      im.castShadow = true; im.frustumCulled = false; im.userData.shared = true; grp.add(im); }); }
+      im.castShadow = false; im.frustumCulled = false; im.userData.shared = true; grp.add(im); }); }
     // 5) poles
     if (poles.length) { const im = new THREE.InstancedMesh(cyl, lam(0x20262a), poles.length); poles.forEach((p, j) => { tmpM.compose(pp.set(p[0], p[1] + 2.15, p[2]), IDQ, sc.set(0.14, 4.3, 0.14)); im.setMatrixAt(j, tmpM); }); im.frustumCulled = false; im.userData.shared = true; grp.add(im); }
     // 6) warm pools of light on the ground
@@ -213,7 +213,7 @@ export function initExtras(G) {
     // 7) bulbs and their soft halos, three phases so the whole display shimmers gently
     for (let k = 0; k < 3; k++) { const pos = [], cc = [];
       for (const [geo, Ls] of [[bulbG, LP[k]], [bulbBig, LB[k]]]) { const n = Ls.length / 7; if (!n) continue; const im = new THREE.InstancedMesh(geo, bulbM[k], n);
-        for (let j = 0; j < n; j++) { const o = j * 7; tmpM.compose(pp.set(Ls[o], Ls[o + 1], Ls[o + 2]), IDQ, sc.set(Ls[o + 3], Ls[o + 3], Ls[o + 3])); im.setMatrixAt(j, tmpM); im.setColorAt(j, col.setRGB(Ls[o + 4], Ls[o + 5], Ls[o + 6])); pos.push(Ls[o], Ls[o + 1], Ls[o + 2]); cc.push(Ls[o + 4], Ls[o + 5], Ls[o + 6]); }
+        for (let j = 0; j < n; j++) { const o = j * 7; tmpM.compose(pp.set(Ls[o], Ls[o + 1], Ls[o + 2]), IDQ, sc.set(Ls[o + 3], Ls[o + 3], Ls[o + 3])); im.setMatrixAt(j, tmpM); im.setColorAt(j, col.setRGB(Ls[o + 4], Ls[o + 5], Ls[o + 6])); if (geo === bulbBig || j % 2 === 0) { pos.push(Ls[o], Ls[o + 1], Ls[o + 2]); cc.push(Ls[o + 4], Ls[o + 5], Ls[o + 6]); } }
         im.frustumCulled = false; im.userData.shared = true; im.userData.xm = 1; grp.add(im); }
       if (pos.length) { const g = new THREE.BufferGeometry(); g.setAttribute('position', new THREE.Float32BufferAttribute(pos, 3)); g.setAttribute('color', new THREE.Float32BufferAttribute(cc, 3)); const pt = new THREE.Points(g, haloM[k]); pt.frustumCulled = false; pt.userData.xm = 1; grp.add(pt); } }
   }
@@ -234,6 +234,7 @@ export function initExtras(G) {
   }
   let ft = 0;
   function update(dt) {
+    if (npcs.length < NPC_N && X.npcOn) { addT -= dt; if (addT < 0) { addT = 0.4; npcs.push(mkNpc()); } }
     stepNpcs(dt);
     if (X.snowLock !== null) ENV.snowCover.value = X.snowLock;
     if (X.holdNight) { ENV.hour = 21.5; sky.rate = 0; }
