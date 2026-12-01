@@ -1137,7 +1137,7 @@ const esc=s=>String(s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;',
 let S=null;let speed=0;let acc=0;let mode='title';
 
 // ===================== SETTINGS =====================
-const DEF_KEYS={forward:'KeyW',back:'KeyS',left:'KeyA',right:'KeyD',interact:'KeyE',inventory:'KeyI',tablet:'KeyT',caseFile:'KeyJ',family:'KeyF',roster:'KeyR',cameras:'KeyV',prevCam:'BracketLeft',nextCam:'BracketRight',pause:'Space',bookmark:'KeyB',debug:'Backquote',log:'KeyL',recentre:'KeyH',swapShoulder:'Semicolon',screenshot:'KeyP',cycleTarget:'Tab',nextInmate:'KeyN',speedUp:'Equal',speedDown:'Minus',quickSave:'F5',quickLoad:'F9',minimap:'KeyM',camBookmark:'KeyK',hideHud:'KeyO',travel:'KeyY',autoWalk:'KeyU',walkToggle:'CapsLock',crouch:'KeyX',camOptions:'KeyC',sprint:'ShiftLeft',holdFF:'KeyG',unlockSkip:'Backslash',calendar:'F2',leanLeft:'KeyQ',leanRight:'KeyZ',flyUp:'KeyQ',flyDown:'KeyZ',rotL:'Comma',rotR:'Period',emotes:'F4',photo:'F8',replay:'F7',slowmo:'F6',roulette:'F10',funPanel:'F3',lookBack:'Quote',focusZoom:'Slash'};
+const DEF_KEYS={forward:'KeyW',back:'KeyS',left:'KeyA',right:'KeyD',interact:'KeyE',inventory:'KeyI',tablet:'KeyT',caseFile:'KeyJ',family:'KeyF',roster:'KeyR',cameras:'KeyV',prevCam:'BracketLeft',nextCam:'BracketRight',pause:'Space',bookmark:'KeyB',debug:'Backquote',log:'KeyL',recentre:'KeyH',swapShoulder:'Semicolon',screenshot:'KeyP',cycleTarget:'Tab',nextInmate:'KeyN',speedUp:'Equal',speedDown:'Minus',quickSave:'F5',quickLoad:'F9',minimap:'KeyM',camBookmark:'KeyK',hideHud:'KeyO',travel:'KeyY',autoWalk:'KeyU',walkToggle:'CapsLock',crouch:'KeyX',camOptions:'KeyC',sprint:'ShiftLeft',holdFF:'KeyG',unlockSkip:'Backslash',calendar:'F2',leanLeft:'KeyQ',leanRight:'KeyZ',flyUp:'KeyQ',flyDown:'KeyZ',rotL:'Comma',rotR:'Period',emotes:'F4',photo:'F8',replay:'F7',slowmo:'F6',roulette:'F10',funPanel:'F3',lookBack:'Quote',focusZoom:'Slash',autoplay:'Insert'};
 let CFG={keys:{...DEF_KEYS},vol:0.6,music:0.5,sfx:0.7,subs:true,text:16,camSmooth:0.5,fov:0,shake:1,orbitSpeed:0.25,flyFov:60,bob:true,wallFade:true,recentre:true,topRotate:false,sideOrtho:false,thirds:true,camInfo:false,zoom:{},favs:[],areaCams:{},lastCam:1,
  scheme:'classic',captureMouse:true,sens:0.0025,sensY:1,mouseSmooth:0.2,moveSpeed:1,range:1.6,invertY:false,strafe:false,toggleSprint:false,toggleCrouch:false,tags:true,minimap:true,autosave:true,pauseOnBlur:true,
  touchSens:1,bigTouch:false,leftHanded:false,hideTouch:false,haptics:true,deadzone:0.15,padSens:2.5,reduceMotion:false,hiContrast:false,dayAnim:true,joyFixed:false,doubleTap:true,touchAccel:0.6,touchSensY:1,gyroSens:0.5,portraitOK:false,touchScale:1,touchOpacity:0.85};
@@ -1892,7 +1892,7 @@ const ACTIONS={interact:()=>interact(),inventory:()=>isGuard()?openStation():ope
   quickSave:()=>quickSave(),quickLoad:()=>quickLoad(),minimap:()=>{CFG.minimap=!CFG.minimap;saveCfg()},
   camBookmark:()=>{if(kd('ShiftLeft')&&camBookmark){setCam(16,1);flyPos.copy(camBookmark.p);flyYaw.y=camBookmark.y;flyYaw.p=camBookmark.pp;toast('Camera bookmark restored')}else{camBookmark={p:camera.position.clone(),y:camIdx===16?flyYaw.y:yaw,pp:camIdx===16?flyYaw.p:0};toast('Camera position bookmarked (Shift+'+keyName(K().camBookmark)+' to return)')}},
   hideHud:()=>{hudHidden=!hudHidden;document.body.classList.toggle('nohud',hudHidden)},travel:()=>openTravel(),
-  autoWalk:()=>{autoWalk=!autoWalk;toast('Auto-walk '+(autoWalk?'on':'off'))},walkToggle:()=>{walkMode=!walkMode;toast(walkMode?'Walking':'Normal pace')},
+  autoplay:()=>apToggle(),autoWalk:()=>{autoWalk=!autoWalk;toast('Auto-walk '+(autoWalk?'on':'off'))},walkToggle:()=>{walkMode=!walkMode;toast(walkMode?'Walking':'Normal pace')},
   crouch:()=>{if(CFG.toggleCrouch){crouching=!crouching}},sprint:()=>{if(CFG.toggleSprint){sprintToggle=!sprintToggle;toast('Sprint '+(sprintToggle?'on':'off'))}},
   unlockSkip:()=>skipLock(),calendar:()=>openCalendar(),
   camOptions:()=>camOpt(kd('ShiftLeft')?-1:1),
@@ -1915,7 +1915,7 @@ addEventListener('keydown',e=>{lastInput='kb';
     if(e.code==='Enter'){(document.activeElement&&bs.includes(document.activeElement)?document.activeElement:bs.find(b=>b.tagName==='BUTTON'))?.click();e.preventDefault()}
     return}
   if(e.ctrlKey&&e.code==='KeyZ'){rewind(60);e.preventDefault();return}
-  if(e.code===K().forward){const n=performance.now();if(!e.repeat&&n-lastWTap<280)sprintLatch=true;if(!e.repeat)lastWTap=n;autoWalk=false;cancelPath()}
+  if(AP.on&&[K().forward,K().back,K().left,K().right].includes(e.code))apStop();if(e.code===K().forward){const n=performance.now();if(!e.repeat&&n-lastWTap<280)sprintLatch=true;if(!e.repeat)lastWTap=n;autoWalk=false;cancelPath()}
   if([K().back,K().left,K().right].includes(e.code))cancelPath();
   if(camOptOpen()&&['Minus','Equal','Comma','Period','NumpadAdd','NumpadSubtract'].includes(e.code)){camOptAdj(['Minus','Comma','NumpadSubtract'].includes(e.code)?-1:1);return}
   const act=Object.keys(CFG.keys).find(k=>CFG.keys[k]===e.code&&ACTIONS[k]);
@@ -2536,6 +2536,7 @@ const GINTER=[{p:[0,2.6],l:'Officer station — clock in/out, log requests, supp
 function openStation(){const g=S.g;const open=g.reqs.filter(r=>r.st!=='done'&&r.st!=='failed');
   showModal('Officer station — '+(TS.curFac(S)||{n:''}).n,`<p><b>${TS.rankOf(g.xp)}</b> · ${g.xp} XP · ${g.shiftName} shift ${TS.timeStr(g.shift[0])}–${TS.timeStr(g.shift[1]%1440)} · ${g.onDuty?'🟢 ON DUTY':'⚪ off duty'} · Pay $${g.pay.toFixed(2)}/hr <span class="tag TYPICAL" title="${esc(g.payTag)}">TYPICAL</span></p>
    <p>${g.onDuty?'<button id="gout">Clock out early</button>':(TS.gShiftActive(S)?'<button id="gin">🕘 Clock in</button>':'<button id="gskip">⏭ Skip to next shift</button>')} <button id="glog">💻 Log requests / supply closet</button> <button id="ghist">📋 Shift history</button></p>
+   ${guardMissionHTML()}
    <h4>Open requests (${open.length})</h4>${open.map(r=>`<div>${['','🟡','🟠','🔴'][r.urg]} <b>${esc(REG[r.npc].name)}</b> — ${TS.NEEDS[r.n].t} · ${({open:'waiting for you',fetch:'needs '+r.item,station:'needs logging',waiting:'help on the way'})[r.st]||r.st} · ${Math.round((S.t-r.t0))} min</div>`).join('')||'<div class="dim">None right now.</div>'}
    ${g.count?`<p class="warn">COUNT IN PROGRESS: ${g.count.visited.length}/8 cells</p>`:''}${g.intel!=null?`<p class="warn">Intel: search cell ${101+g.intel}</p>`:''}${g.incident?`<p class="warn">INCIDENT: ${g.incident.type} — ${esc(REG[g.incident.npc].name)}</p>`:''}
    <p class="dim">Real officers handle inmate requests ("kites"), counts, security rounds and searches by policy. Listening and following through builds trust and lowers tension; ignoring needs makes the tier boil over.</p>`,true);
@@ -2707,7 +2708,7 @@ function toast(t){const d=document.createElement('div');d.className='toast';d.te
 let subT=null;function sub(t,ms){if(!CFG.subs)return;const s=$('#subs');s.textContent=t;s.style.opacity=1;clearTimeout(subT);subT=setTimeout(()=>s.style.opacity=0,ms||4000)}
 function tag(S_,k){const e=TS.RULES[S_.state][k];return '<span class="tag '+e.tag+'" title="'+esc(e.src)+'">'+e.tag+'</span>'}
 function bind(sel,fn){document.querySelectorAll(sel).forEach(el=>el.onclick=()=>fn(el))}
-function after(){if(!S)return;checkDay();applyFacilityStyle();refreshNPCs();refreshCellItems();if(S.stop){handleStop()}updateHUD(true)}
+function after(){if(!S)return;guardMissionCheck();checkDay();applyFacilityStyle();refreshNPCs();refreshCellItems();if(S.stop){handleStop()}updateHUD(true)}
 function handleStop(){const s=S.stop;S.stop=null;setSpeed(0);toast('⏸ '+s);clang();addShake(.6);funOnStop(s);if(s==='Shift report'){shiftReport();return}if(s==='Reclassification')setTimeout(openClassification,50);if(S.released){showSummary();return}if(S.pendingChoice)showChoice();if(s==='Transfer'){rebuildPlayer();npcKey='';refreshNPCs();player.position.set(1.5,0,-7.6);showReceipt()}}
 
 // ===================== HUD =====================
@@ -2825,13 +2826,13 @@ function openBookmarks(){const bm=S.bookmarks.filter(b=>b.t>=TL.earliest()).slic
 function showChoice(){const c=S.pendingChoice;if(!c||modalOpen())return;setSpeed(0);const opts=c.type==='plea'?['Accept the plea','Reject — go to trial']:['Walk away','Talk it down','Stand your ground'];
   showModal(c.type==='plea'?'Court — plea offer':'Incident',`<p>${esc(c.text)}</p>${c.type==='plea'?'<p class="dim">This is a game, not legal advice.</p>':''}`+opts.map((o,i)=>`<button data-r="${i}">${o}</button>`).join(' '));
   bind('[data-r]',b=>{const r=A.resolve(S,+b.dataset.r);$('#modal').style.display='none';after();toast(r)})}
-function openMenu(){showModal('Menu',`<button id="m1">Resume</button> <button id="m2">Save</button> <button id="m3">Load</button> <button id="m4">Export JSON</button> <label class="btn">Import JSON<input type="file" id="m5" accept=".json" hidden></label> <button id="m6">Settings</button> <button id="m7">Controls</button> <button id="m8">Debug panel</button> <button id="m9">New game</button> <button id="m10">✓ Improvement checklist</button> <button id="m11">🎉 Fun settings</button> <button id="m12">🖼 Photo album</button> <button id="m13">🎬 Record trailer video</button>
+function openMenu(){showModal('Menu',`<button id="m1">Resume</button> <button id="m2">Save</button> <button id="m3">Load</button> <button id="m4">Export JSON</button> <label class="btn">Import JSON<input type="file" id="m5" accept=".json" hidden></label> <button id="m6">Settings</button> <button id="m7">Controls</button> <button id="m8">Debug panel</button> <button id="m9">New game</button> <button id="m10">✓ Improvement checklist</button> <button id="m11">🎉 Fun settings</button> <button id="m12">🖼 Photo album</button> <button id="m13">🎬 Record trailer video</button> <button id="m14">🤖 Autoplay (PC plays for you)</button>
   <p class="dim">State data as of ${TS.AS_OF}. Tags: <span class="tag VERIFIED">VERIFIED</span> checked against a named source in this build; <span class="tag TYPICAL">TYPICAL</span> approximation; <span class="tag UNKNOWN">UNKNOWN</span>. Hover a tag for its source. This is a game and not legal advice.</p>`);
   $('#m1').onclick=closeModal;$('#m2').onclick=()=>{try{localStorage.setItem('ts_save',JSON.stringify({S,daily:TL.daily.slice(-60)}));toast('Saved.')}catch(e){toast('Save failed: '+e.message)}};
   $('#m3').onclick=()=>{try{const d=JSON.parse(localStorage.getItem('ts_save'));if(!d)return toast('No save.');loadState(d)}catch(e){toast('Load failed.')}};
   $('#m4').onclick=()=>{const b=new Blob([JSON.stringify({S,daily:TL.daily.slice(-60)})],{type:'application/json'});const a=document.createElement('a');a.href=URL.createObjectURL(b);a.download='time-served-save.json';a.click()};
   $('#m5').onchange=e=>{const f=e.target.files[0];if(!f)return;f.text().then(t=>{try{loadState(JSON.parse(t))}catch(err){toast('Invalid file.')}})};
-  $('#m6').onclick=openSettings;$('#m7').onclick=openHelp;$('#m8').onclick=openDebug;$('#m9').onclick=()=>location.reload();$('#m10').onclick=openImprovements;$('#m11').onclick=openFunSettings;$('#m12').onclick=openAlbum;$('#m13').onclick=()=>runTrailer(true)}
+  $('#m14').onclick=()=>{closeModal();apToggle()};$('#m6').onclick=openSettings;$('#m7').onclick=openHelp;$('#m8').onclick=openDebug;$('#m9').onclick=()=>location.reload();$('#m10').onclick=openImprovements;$('#m11').onclick=openFunSettings;$('#m12').onclick=openAlbum;$('#m13').onclick=()=>runTrailer(true)}
 function loadState(d){S=d.S;if(!S.cal)S.cal=[2026,11,1];TS.useCalendar(S);lastDayShown=null;styledFor='';TL.hourly=[];TL.daily=d.daily||[];TL.push(S);npcKey='';cellItemsKey='';if(mode!=='play')startPlay();rebuildPlayer();after();closeModal();toast('Loaded.')}
 function openDebug(){showModal('Debug panel',`<p>Run seed: ${S?S.seed:'—'}</p><button id="d1">Run acceptance tests</button> <button id="dct">🧪 Camera self-test</button> <button id="d2">+$100</button> <button id="d3">Jump +7 days</button> <button id="d4">Trigger visit now</button> <button id="d5">Trigger incident</button> <button id="d6">Release now</button>
   <p>Force on next new game: cellmate <select id="fc"><option value="">random</option><option value="1">yes</option><option value="0">no</option></select> pending <select id="fp"><option value="">random</option><option value="1">yes</option><option value="0">no</option></select> charge <select id="fch"><option value="-1">random</option>${TS.CHARGES.map((c,i)=>`<option value="${i}">${c[0]}</option>`).join('')}</select> <button id="d7">Start new game with these</button></p><div id="tout"></div>`,true);
@@ -2972,11 +2973,64 @@ function startPlay(){mode='play';$('#hud').style.display='block';player.position
 
 // ===================== MAIN LOOP =====================
 const clock=new THREE.Clock();let ambT=0;
+// ===================== AUTOPLAY: time runs fast and the PC plays for you =====================
+const AP={on:false,t:0,interT:0,lastMsg:''};
+function apToggle(){if(!S||mode!=='play'&&mode!=='court'){return}AP.on=!AP.on;AP.t=0;AP.interT=0;
+  if(AP.on){closeModalIfAny();setSpeed(10);toast('Autoplay ON — the PC plays for you at high speed. Press '+keyName(K().autoplay)+' or a movement key to take over.')}
+  else{cancelPath();setSpeed(1);toast('Autoplay OFF — you are in control.')}
+  document.body.classList.toggle('autoplay',AP.on)}
+function closeModalIfAny(){if(modalOpen())closeModal()}
+function apStop(){if(AP.on){AP.on=false;cancelPath();setSpeed(1);document.body.classList.remove('autoplay');toast('Autoplay OFF — you are in control.')}}
+const AP_SPOTS={cell:[2.2,-8.2,'your bunk'],chow:[-20,0,'the chow hall'],yard:[0,13,'the yard'],library:[16,2.2,'the library'],classroom:[-18,9,'the classroom'],dayroom:[-5,0,'the dayroom'],phones:[-10.8,-3.2,'the phones'],showers:[16,-2.5,'the showers'],visit:[25,-1.5,'the visiting room'],medical:[-18,-10,'medical']};
+function apGoal(){const m=TS.mod(S);const day=Math.floor(S.t/1440);
+  if(S.activeVisit)return'visit';
+  if(m>=1290||m<380)return'cell';
+  if((m>=380&&m<440)||(m>=690&&m<740)||(m>=1020&&m<1070))return'chow';
+  if(m>=480&&m<690)return day%2?'classroom':'library';
+  if(m>=740&&m<900)return'yard';
+  if(m>=900&&m<1020)return day%3===0?'library':'dayroom';
+  if(m>=1070&&m<1180)return day%2?'phones':'dayroom';
+  if(m>=1180&&m<1250)return'showers';
+  return'cell'}
+function apModal(){const mb=$('#mbox');const btns=[...mb.querySelectorAll('button')].filter(b=>b.id!=='mclose'&&b.offsetParent!==null&&!b.disabled);
+  const ok=btns.find(b=>/^\s*(ok|continue|close|next|done|got it|resume|walk away|verbally de-escalate|call a medical|accept)/i.test(b.textContent));
+  if(ok){ok.click();return}
+  const ch=mb.querySelector('[data-r="0"],[data-ch="0"],[data-v="0"]');if(ch){ch.click();return}
+  closeModal()}
+function autoplayTick(dt){if(!AP.on||!S)return;AP.t+=dt;if(AP.t<0.5)return;AP.t=0;
+  if(S.released){apStop();return}
+  if(mode==='court'){const n=$('#cnext'),k=$('#cskip');if(k&&k.offsetParent!==null)k.click();else if(n&&n.offsetParent!==null)n.click();return}
+  if(mode!=='play')return;
+  if(modalOpen()){apModal();return}
+  if(S.pendingChoice){showChoice();return}
+  if(isGuard()){setSpeed(S.g&&S.g.onDuty?10:60);AP.interT+=0.5;
+    if(!S.g.onDuty&&TS.gShiftActive(S)){toast(TS.startShift(S));after()}
+    else if(!S.g.onDuty&&!TS.gShiftActive(S)){skipToShift()}
+    else if(AP.interT>=3){AP.interT=0;const o=S.g.reqs.some(r=>r.st==='open'||r.st==='fetch'||r.st==='station');if(o){toast(TS.GA.station(S));after()}}
+    return}
+  if(TS.isLocked(S)){cancelPath();setSpeed(60);return}
+  const g=apGoal(),sp=AP_SPOTS[g];const d=Math.hypot(player.position.x-sp[0],player.position.z-sp[1]);
+  if(d>2.2){if(!path.length){startPath(sp[0],sp[1],null)}setSpeed(10)}
+  else{setSpeed(60);AP.interT+=0.5;if(AP.interT>=4||g==='visit'){AP.interT=0;try{ACTIONS.interact()}catch(e){}}}}
+// ===================== GUARD MISSIONS (per shift) =====================
+const GM=[
+ {id:'req',t:'Handle 4 inmate requests',goal:4,prog:g=>g.cur.handled,xp:25},
+ {id:'count',t:'Complete a cell count',goal:1,prog:g=>g.cur.counts,xp:30},
+ {id:'inc',t:'Resolve an incident',goal:1,prog:g=>g.cur.incidents,xp:35},
+ {id:'calm',t:'Finish with tension under 50%',goal:1,prog:g=>g.tension<50&&g.cur.handled>=1?1:0,xp:20},
+ {id:'xp',t:'Earn 40 XP this shift',goal:40,prog:g=>g.cur.xp,xp:25}];
+function guardMissions(){const g=S&&S.g;if(!g||!g.onDuty||!g.cur)return[];
+  if(!g.md||g.md.day!==g.cur.day){g.md={day:g.cur.day,done:[]}}
+  return GM.map(m=>{const p=Math.min(m.goal,m.prog(g)||0);return{id:m.id,t:m.t,goal:m.goal,p,xp:m.xp,done:g.md.done.includes(m.id)}})}
+function guardMissionCheck(){const g=S&&S.g;if(!g||!g.onDuty||!g.cur||!isGuard())return;
+  guardMissions().forEach(m=>{if(!m.done&&m.p>=m.goal){g.md.done.push(m.id);g.xp+=m.xp;g.cur.xp+=m.xp;toast('Mission complete: '+m.t+' (+'+m.xp+' XP)')}})}
+function guardMissionHTML(){const ms=guardMissions();if(!ms.length)return'<p class="dim">Clock in to receive this shift\'s missions.</p>';
+  return'<h4>Shift missions</h4>'+ms.map(m=>`<div>${m.done?'✅':'⬜'} ${esc(m.t)} <span class="dim">(${m.p}/${m.goal} · +${m.xp} XP)</span></div>`).join('')}
 function loop(){requestAnimationFrame(loop);const dt=Math.min(clock.getDelta(),0.1)*funTimeScale();const t=clock.elapsedTime;
-  pollPad(dt);
+  pollPad(dt);autoplayTick(dt);
   if(mode==='court'){renderer.setScissorTest(false);renderer.setViewport(0,0,innerWidth,innerHeight);canvas.style.filter='none';$('#fx').className='';renderer.render(scene,camera);return}
   if(mode!=='play'||!S){renderer.render(scene,camera);return}
-  const eff=kd(K().holdFF)&&!modalOpen()?60:speed;$('#speedlbl').textContent=eff?eff+'×':'Paused';
+  const eff=kd(K().holdFF)&&!modalOpen()?60:speed;$('#speedlbl').textContent=(AP.on?'🤖 ':'')+(eff?eff+'×':'Paused');
   if(eff>0&&!modalOpen()&&!S.pendingChoice&&!S.released){acc+=dt*eff;let n=Math.floor(acc);acc-=n;n=Math.min(n,240);if(n){const r=TS.simMinutes(S,n,true);if(r||S.stop)after();else if(TS.mod(S)%30===0)after()}}
   checkDay();$('#unlockbtn').classList.toggle('pulse',TS.isLocked(S)&&!S.released);
   if(S.pendingChoice&&!modalOpen())showChoice();

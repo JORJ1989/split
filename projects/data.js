@@ -2074,6 +2074,10 @@ window.TOOLS=[
 [
 "Switch camera (125 views)",
 "[ and ] cycle, 1 to 0 pick views 1-10, Shift+1-0 views 11-20, Alt+1-0 views 21-30, PgUp / PgDn jump 10, Home first person, End follow the guard"
+],
+[
+"Autoplay (PC plays for you)",
+"Insert key, or Menu > Autoplay. Time runs at 10x to 60x, the character walks to meals, yard, library and visits and answers prompts. Press a movement key to take over"
 ]],
 "howto": [
 "Start the demo and follow the objective markers.",

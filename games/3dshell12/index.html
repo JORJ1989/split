@@ -201,6 +201,9 @@ function render(dt, t) {
   fr = Math.round(fr); fg = Math.round(fg); fb = Math.round(fb);
   const fd = (S.fog ? 0.3 : 0.13) + (S.smoke ? 0.08 : 0);
 
+  const ca = Math.cos(pa), sa = Math.sin(pa);
+  const plane = 0.66;
+  const dX = ca, dY = sa, plX = -sa * plane, plY = ca * plane;
   // ceiling and floor: painted per pixel (flagstones below, timber above), fogged by distance
   const hueBase = S.trip ? (t * 30) % 360 : 220;
   if (!paintImg || paintImg.width !== w || paintImg.height !== h) paintImg = ctx.createImageData(w, h);
@@ -251,9 +254,6 @@ function render(dt, t) {
   }
 
   // walls via raycasting
-  const ca = Math.cos(pa), sa = Math.sin(pa);
-  const plane = 0.66;
-  const dX = ca, dY = sa, plX = -sa * plane, plY = ca * plane;
   const zBuf = new Float32Array(w);
   const wallDarkness = S.dim ? 0.7 : 1;
   for (let x = 0; x < w; x++) {
