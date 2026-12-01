@@ -14,7 +14,7 @@
    - Tier 5 has a loose vent. With a bent spoon handle you can try it: that
      is the 1.8 lockup level, now the way out of the building. Caught: +24h.
    ========================================================================== */
-const POD = { MW: 1400, MH: 760, CX: [300, 470, 640, 810, 980], SENT: 48 * 60, BOOK: 18 * 60, RATE: 5, GRID: 20 };
+const POD = { MW: 1400, MH: 760, CX: [300, 470, 640, 810, 980], SENT: 48 * 60, BOOK: 18 * 60, RATE: 3, GRID: 20 };
 const PODI = {
   ramen: { n: 'Ramen soup', v: 1, $: 1, food: 8 }, chips: { n: 'Chips', v: 2, $: 2, food: 6 }, sausage: { n: 'Summer sausage', v: 4, $: 4, food: 14 },
   cheese: { n: 'Cheese squeeze', v: 3, $: 3, food: 6 }, tortilla: { n: 'Tortillas', v: 3, $: 3, food: 8 }, honeybun: { n: 'Honey bun', v: 2, $: 2, food: 10, mood: 4 },
@@ -312,7 +312,7 @@ class PodScene {
   /* ---------- update ---------- */
   update(dt) {
     const st = this.st, me = st.me; this.blink += dt; this.fade = Math.max(0, this.fade - dt * 2.5);
-    const ph0 = this.phase(), rate = this.sleeping ? 160 : POD.RATE, dm = dt * rate; st.t += dm;
+    const ph0 = this.phase(), rate = this.sleeping ? 160 : POD.RATE * (this.ff || 1), dm = dt * rate; st.t += dm;
     const ck = podClock(st), ph = this.phase();
     if (ph.id !== ph0.id || ph.locked !== ph0.locked || !!ph.soon !== !!ph0.soon || ph.meal !== ph0.meal) this.onPhase(ph0, ph, ck);
     if (this.sleeping && !ph.locked && !(ph.id === 'lock')) { this.sleeping = false; Game.note('Morning. The doors roll back with a bang.', 3); }
@@ -327,6 +327,7 @@ class PodScene {
     if (this.sleeping) return;
     const P = Input.state(['main']), press = P.press;
     if (press.pause || Input.menu.back) { this.pauseMenu(); return; }
+    if (press.ff) { const L = [1, 2, 4, 8]; this.ff = L[(L.indexOf(this.ff || 1) + 1) % L.length]; Game.note(this.ff > 1 ? 'Clock x' + this.ff + ' (T to change)' : 'Clock at normal speed', 1.5); }
     if (press.inv) { this.pockets(); return; }
     // movement
     let mx = P.mx, my = P.my; const len = Math.hypot(mx, my); if (len > 1) { mx /= len; my /= len; }
@@ -564,6 +565,7 @@ class PodScene {
     Game.push(podMenu('Paused', [
       { label: 'Back to it', act: () => Game.pop() },
       { label: 'Pockets and people', act: () => { Game.pop(); this.pockets(); } },
+      { label: 'Clock speed: x' + (this.ff || 1), sub: 'Also the T key. Cycles x1, x2, x4, x8.', act: () => { const L = [1, 2, 4, 8]; this.ff = L[(L.indexOf(this.ff || 1) + 1) % L.length]; Game.pop(); } },
       { label: 'Do the rest of your time', sub: 'Skip to release day. Your stash comes with you.', act: () => { Game.pop(); st.t = Math.max(st.t, st.sentence); this.walkOut(); } },
       { label: 'Quit to the title', sub: 'The run is not saved from in here.', act: () => { Game.pop(); Game.go('Title', {}, 'flicker'); } }
     ], { text: 'County Pod C. ' + Math.max(0, Math.ceil((st.sentence - st.t) / 60)) + ' hours left on your sentence.' }));
@@ -639,7 +641,7 @@ class PodScene {
     if (st.mop) for (const s2 of st.mop.spots) if (!s2.done && s2.t === t) { ctx.fillStyle = 'rgba(170,200,220,0.5)'; ctx.beginPath(); ctx.ellipse(s2.x, s2.y, 18, 11, 0.3, 0, TAU); ctx.fill(); ctx.fillStyle = 'rgba(255,255,255,' + (0.5 + 0.3 * Math.sin(tm * 5)) + ')'; ctx.fillRect(s2.x - 6, s2.y - 3, 5, 2); }
     // people
     const ppl = st.people.filter(n => n.t === t).sort((a, b) => a.y - b.y);
-    for (const n of ppl) this.drawPerson(ctx, n.x, n.y, n.ang, { skin: n.skin, hair: n.hair, act: n.act, walk: n.walk, met: n.met, role: n.role, focus: this.act && this.act.who === n });
+    for (const n of ppl) this.drawPerson(ctx, n.x, n.y, n.ang, { skin: n.skin, hair: n.hair, act: n.act, walk: n.walk, met: n.met, role: n.role, mate: n.mate ? n.hue : null, focus: this.act && this.act.who === n });
     for (const c of st.cos) if (c.t === t) this.drawPerson(ctx, c.x, c.y, c.ang || 0, { co: true, walk: c.walk, act: 'walk' });
     this.drawPerson(ctx, me.x, me.y, me.ang, { me: true, hue: me.hue, walk: me.walk, act: this.sleeping ? 'sleep' : 'idle', skin: 50, hair: 18 });
     // overhead light: fluorescent pools along the walkways, the dayroom lit flat and bright

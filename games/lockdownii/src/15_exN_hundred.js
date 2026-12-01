@@ -373,7 +373,7 @@ Object.assign(SITE_CLASH, { openplan: ['barricaded', 'warren', 'storeroom'], war
   const pm = P.pauseMenu;
   P.pauseMenu = function () { pm.call(this); const m = Game.ov[Game.ov.length - 1]; if (!m) return; const st = this.st, ck = podClock(st), nxt = [660, 990, 1320].find(x => x > ck.m); m.title = 'Paused  ·  ' + titles(st.respect) + '  ·  $' + st.books + (nxt ? '  ·  count at ' + hhmm(nxt) : ''); };
   // #92 the pod's clock can run slower or faster (Settings)
-  const rate = () => ({ slow: 3, normal: 5, fast: 8 })[Save.s.podSpeed || 'normal'] || 5;
+  const rate = () => ({ slow: 2, normal: 3, fast: 5 })[Save.s.podSpeed || 'normal'] || 3;
   Object.defineProperty(POD, 'RATE', { get: rate, configurable: true });
 })();
 

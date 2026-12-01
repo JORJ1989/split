@@ -186,7 +186,7 @@ const Run = {
     if (run.plantWater > 0 && am >= 48) run.plant = Math.min(1.2, run.plant + 0.17); else if (am < 28) run.plant = Math.max(0, run.plant - 0.06);
     run.plantWater = 0;
     if (run.plant >= 1 && !run.flags.bloom) { run.flags.bloom = true; rep.lines.push('The plant on the sill has flowered.'); Bus.emit('plantBloom', {}); }
-    if (run.mode !== 'story') { const want = Math.min(LOC_ORDER.length, 3 + Math.floor(run.day / 3)); for (let i = 0; i < want; i++) if (run.sites.indexOf(LOC_ORDER[i]) < 0) { run.sites.push(LOC_ORDER[i]); rep.lines.push('New place marked on the map: ' + LOCS[LOC_ORDER[i]].n + '.'); } }
+    if (run.mode !== 'story') { const ord = run.siteOrder || LOC_ORDER, want = Math.min(ord.length, 3 + Math.floor(run.day / 2)); for (let i = 0; i < want; i++) if (run.sites.indexOf(ord[i]) < 0) { run.sites.push(ord[i]); rep.lines.push('New place marked on the map: ' + LOCS[ord[i]].n + '.'); } }
     // awards, embers, diary
     const p2 = this.present(run);
     p2.forEach((s, i) => rep.awards.push({ s, a: AWARDS[(r.i(0, 99) + i * 5) % AWARDS.length] }));

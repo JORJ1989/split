@@ -140,7 +140,7 @@ class CharacterPrepScene {
     const d = Save.data; ctx.fillStyle = grey(26); ctx.fillRect(0, 0, W, H);
     // a strip of the cutaway home with everyone idling in it
     ctx.fillStyle = grey(38); ctx.fillRect(370, 20, 570, 150); ctx.fillStyle = grey(46); for (let x = 378; x < 940; x += 15) ctx.fillRect(x, 20, 2, 150); ctx.fillStyle = grey(66); ctx.fillRect(370, 150, 570, 10); ctx.fillStyle = grey(20); ctx.fillRect(366, 16, 4, 148); ctx.fillRect(940, 16, 4, 148);
-    SURV_ORDER.forEach((id, i) => { const s = this.pre[id], lock = id === 'lamp' && !d.unlocks.lamp; s.face = i % 2 ? -1 : 1; Rig.draw(ctx, s, 404 + i * 62, 150, { scale: id === this.cur ? 1.5 : 1.2, mono: lock, alpha: lock ? 0.4 : 1 }); if (d.group.indexOf(id) >= 0) { ctx.fillStyle = G.bone; ctx.fillRect(396 + i * 62, 163, 16, 2); } });
+    const _n = SURV_ORDER.length, _st = clamp(SURV_ORDER.indexOf(this.cur) - 4, 0, Math.max(0, _n - 9)); SURV_ORDER.forEach((id, i0) => { const i = i0 - _st; if (i < 0 || i > 8) return; const s = this.pre[id], lock = id === 'lamp' && !d.unlocks.lamp; s.face = i % 2 ? -1 : 1; Rig.draw(ctx, s, 404 + i * 62, 150, { scale: id === this.cur ? 1.5 : 1.2, mono: lock, alpha: lock ? 0.4 : 1 }); if (d.group.indexOf(id) >= 0) { ctx.fillStyle = G.bone; ctx.fillRect(396 + i * 62, 163, 16, 2); } });
     const sv = SURVIVORS[this.cur], s = this.pre[this.cur], lock = this.cur === 'lamp' && !d.unlocks.lamp;
     UI.paper(ctx, 370, 180, 570, 336, { seed: 51, rot: 0.003 });
     ctx.fillStyle = G.chalk; rrect(ctx, 388, 198, 130, 160, 6); ctx.fill(); ctx.fillStyle = G.dust; ctx.fillRect(388, 338, 130, 20);

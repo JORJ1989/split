@@ -520,10 +520,10 @@ function deepMerge(base, over) {
 const KEY_DEFAULT = {
   left: ['ArrowLeft', 'KeyA'], right: ['ArrowRight', 'KeyD'], up: ['ArrowUp', 'KeyW'], down: ['ArrowDown', 'KeyS'],
   interact: ['KeyE', 'Enter'], use: ['KeyF', 'KeyX'], crouch: ['KeyC', 'ControlLeft'], light: ['KeyQ', 'KeyL'],
-  sprint: ['ShiftLeft', 'ShiftRight'], sw: ['Tab'], inv: ['KeyI', 'KeyJ'], pause: ['Escape', 'KeyP'], jump: ['Space']
+  sprint: ['ShiftLeft', 'ShiftRight'], sw: ['Tab'], inv: ['KeyI', 'KeyJ'], pause: ['Escape', 'KeyP'], jump: ['Space'], ff: ['KeyT']
 };
 const ACTION_NAMES = { left: 'Move left', right: 'Move right', up: 'Climb / up', down: 'Down', interact: 'Interact', use: 'Use / throw',
-  crouch: 'Crouch / hide', light: 'Flashlight', sprint: 'Sprint', sw: 'Switch survivor', inv: 'Journal', pause: 'Pause', jump: 'Jump' };
+  crouch: 'Crouch / hide', light: 'Flashlight', sprint: 'Sprint', sw: 'Switch survivor', inv: 'Journal', pause: 'Pause', jump: 'Jump', ff: 'Fast-forward the clock' };
 
 const SAVE_KEY = 'ashen-windows-v1';
 const Save = {
@@ -594,7 +594,7 @@ class Spring {
 /* ==========================================================================
    SECTION 5: INPUT (keyboard, gamepad, touch unified into abstract actions)
    ========================================================================== */
-const ACTIONS = ['left', 'right', 'up', 'down', 'interact', 'use', 'crouch', 'light', 'sprint', 'sw', 'inv', 'pause', 'jump'];
+const ACTIONS = ['left', 'right', 'up', 'down', 'interact', 'use', 'crouch', 'light', 'sprint', 'sw', 'inv', 'pause', 'jump', 'ff'];
 const PAD_BTN = { interact: 0, crouch: 1, use: 2, inv: 3, swPrev: 4, sw: 5, light: 6, sprint: 7, pause: 9 };
 const PAD_GLYPH = { interact: 'A', crouch: 'B', use: 'X', inv: 'Y', sw: 'RB', light: 'LT', sprint: 'RT', pause: 'Start', left: 'L-stick', right: 'L-stick', up: 'Up', down: 'Down', jump: 'Up' };
 const TOUCH_GLYPH = { interact: 'HAND', crouch: 'DUCK', use: 'USE', inv: 'BOOK', sw: 'SWAP', light: 'LAMP', sprint: 'push far', pause: 'II', left: 'stick', right: 'stick', up: 'stick up', down: 'stick down', jump: 'stick up' };
@@ -659,7 +659,7 @@ const Input = {
       if (!e.repeat && (code === 'Enter' || code === 'Space' || code === 'KeyE' || code === 'NumpadEnter')) this.menuBuf.ok = true;
       if (!e.repeat && (code === 'Escape' || code === 'Backspace')) this.menuBuf.back = true;
     }
-    const keys = Save.s.keys;
+    const keys = Save.s.keys; if (!keys.ff) keys.ff = ['KeyT'];
     for (const a in keys) {
       if (keys[a].indexOf(code) >= 0) {
         if (down && !this.keys[code]) this.dev.main.buf[a] = true;
@@ -759,7 +759,7 @@ const Input = {
 
   /* Called at the start of each fixed update step: latches "pressed this step" edges. */
   beginStep() {
-    const m = this.dev.main, keys = Save.s.keys;
+    const m = this.dev.main, keys = Save.s.keys; if (!keys.ff) keys.ff = ['KeyT'];
     for (const a of ACTIONS) { let h = false; const ks = keys[a] || []; for (let i = 0; i < ks.length; i++) if (this.keys[ks[i]]) h = true; m.held[a] = h || !!this.tHeld[a]; }
     let mx = (m.held.right ? 1 : 0) - (m.held.left ? 1 : 0), my = (m.held.down ? 1 : 0) - (m.held.up ? 1 : 0);
     if (this.joy.on) { if (Math.abs(this.joy.x) > 0.22) mx = this.joy.x; if (Math.abs(this.joy.y) > 0.5) my = this.joy.y; m.held.sprint = m.held.sprint || Math.abs(this.joy.x) > 0.93; }
@@ -1691,7 +1691,7 @@ class World {
     this.noiseLvl = 0; this.cam = { x: L.home ? 480 : W / 2, y: L.home ? CFG.home.camY : 270, zoom: L.home ? CFG.home.zoom : 1, shake: 0, punch: 0 };
     this.slowT = 0; this.hitStop = 0; this.pack = { items: {}, cap: CFG.pack }; this.noTools = !!this.o.noTools;
     this.rec = []; this.recT = 0; this.replay = null; this.replayScore = 0; this.spotted = 0; this.closeCalls = 0; this.distractions = 0;
-    this.rng = new RNG((run.seed ^ hashStr(L.id + ':' + run.day)) >>> 0);
+    this.rng = new RNG((run.seed ^ hashStr(L.id + ':' + run.day + ':' + (L.seed | 0))) >>> 0);
     this.acts = {}; this.over = null; this.scene = null; this.ccCool = 0; this.heartCool = 0;
     for (const sp of L.npcSpec) this.spawnNPC(sp.type, sp.x, sp.f, sp);
   }
@@ -2223,7 +2223,7 @@ class NPC {
           this.face = sgn(tg.x - this.x) || this.face;
           if (this.type === 'census') { Bus.emit('censusFound', { s: tg, n: this }); this.st = 'retreat'; this.wait = 2.2; this.aw = 0; break; }
           if (tg.damage(T.dmg * w.diff.dmg, this)) {
-            const fl = w.L.floors[tg.f]; w.impact(tg.x, w.entY(tg) - 26, this.type === 'dog' ? 0.5 : 1); tg.stun = 0.45; tg.x = clamp(tg.x + this.face * 16, fl.x0 + 8, fl.x1 - 8); w.mark(6, 'Caught');
+            const fl = w.L.floors[tg.f]; w.impact(tg.x, w.entY(tg) - 26, this.type === 'dog' ? 0.5 : 1); tg.stun = 0.45; tg.x = clamp(tg.x + this.face * 16, fl.x0 + 8, fl.x1 - 8); w.mark(6, 'Caught'); if (this.type === 'patrol') Bus.emit('arrest', { s: tg, n: this });
             if (T.steals) { const k = stealFrom(w, 1 + (w.rng.chance(0.4) ? 1 : 0)); if (k) { this.carry += k; this.st = 'flee'; this.wait = 7; this.despawn = true; this.say('scavSee', 'Mine now.'); Bus.emit('theft', { n: this, k }); break; } }
           }
           this.st = 'retreat'; this.wait = 2.8; this.aw = 0; this.peak = 0;
@@ -2619,7 +2619,7 @@ const Run = {
     if (run.plantWater > 0 && am >= 48) run.plant = Math.min(1.2, run.plant + 0.17); else if (am < 28) run.plant = Math.max(0, run.plant - 0.06);
     run.plantWater = 0;
     if (run.plant >= 1 && !run.flags.bloom) { run.flags.bloom = true; rep.lines.push('The plant on the sill has flowered.'); Bus.emit('plantBloom', {}); }
-    if (run.mode !== 'story') { const want = Math.min(LOC_ORDER.length, 3 + Math.floor(run.day / 3)); for (let i = 0; i < want; i++) if (run.sites.indexOf(LOC_ORDER[i]) < 0) { run.sites.push(LOC_ORDER[i]); rep.lines.push('New place marked on the map: ' + LOCS[LOC_ORDER[i]].n + '.'); } }
+    if (run.mode !== 'story') { const ord = run.siteOrder || LOC_ORDER, want = Math.min(ord.length, 3 + Math.floor(run.day / 2)); for (let i = 0; i < want; i++) if (run.sites.indexOf(ord[i]) < 0) { run.sites.push(ord[i]); rep.lines.push('New place marked on the map: ' + LOCS[ord[i]].n + '.'); } }
     // awards, embers, diary
     const p2 = this.present(run);
     p2.forEach((s, i) => rep.awards.push({ s, a: AWARDS[(r.i(0, 99) + i * 5) % AWARDS.length] }));
@@ -4084,7 +4084,8 @@ class SortieScene extends PlayScene {
   enter(p) {
     this.p = p; const run = this.run = Game.run, D = DIFF[run.diff] || DIFF.normal;
     this.maxPlayers = Math.max(1, Math.min(p.scouts.length, (MODE_BY_ID[run.mode] || { coop: 2 }).coop));
-    const seed = (run.seed ^ hashStr(p.loc + ':' + run.day + ':' + (p.n || 0))) >>> 0, r0 = new RNG(seed + 9);
+    if (p.salt == null) p.salt = (run.outings = num(run.outings) + 1);   // every outing is its own version of the place, even the same site on the same day
+    const seed = (run.seed ^ hashStr(p.loc + ':' + run.day + ':' + (p.n || 0) + ':' + p.salt)) >>> 0, r0 = new RNG(seed + 9);
     const o = Object.assign({ diff: D, blackout: !!run.mods.blackout, luck: !!(run.lucky || run.hint === p.loc), rare: (!run.musicbox && run.day >= 3 && r0.chance(0.3)) ? 'musicbox' : null, cat: !run.cat && run.day >= 2 && r0.chance(0.22), scarce: p.scarce || (run.mode === 'endless' ? Math.min(0.6, run.day * 0.02) : 0) }, p.lv || {});
     if (p.set === 'shutter') o.shutter = true; if (p.set === 'platform') o.collapse = true; if (p.set === 'crossing') o.signal = true;
     const L = p.level ? p.level(seed, D) : p.tutorial ? buildTutorial() : buildSite(p.loc, seed, o);
@@ -4835,7 +4836,7 @@ class CharacterPrepScene {
     const d = Save.data; ctx.fillStyle = grey(26); ctx.fillRect(0, 0, W, H);
     // a strip of the cutaway home with everyone idling in it
     ctx.fillStyle = grey(38); ctx.fillRect(370, 20, 570, 150); ctx.fillStyle = grey(46); for (let x = 378; x < 940; x += 15) ctx.fillRect(x, 20, 2, 150); ctx.fillStyle = grey(66); ctx.fillRect(370, 150, 570, 10); ctx.fillStyle = grey(20); ctx.fillRect(366, 16, 4, 148); ctx.fillRect(940, 16, 4, 148);
-    SURV_ORDER.forEach((id, i) => { const s = this.pre[id], lock = id === 'lamp' && !d.unlocks.lamp; s.face = i % 2 ? -1 : 1; Rig.draw(ctx, s, 404 + i * 62, 150, { scale: id === this.cur ? 1.5 : 1.2, mono: lock, alpha: lock ? 0.4 : 1 }); if (d.group.indexOf(id) >= 0) { ctx.fillStyle = G.bone; ctx.fillRect(396 + i * 62, 163, 16, 2); } });
+    const _n = SURV_ORDER.length, _st = clamp(SURV_ORDER.indexOf(this.cur) - 4, 0, Math.max(0, _n - 9)); SURV_ORDER.forEach((id, i0) => { const i = i0 - _st; if (i < 0 || i > 8) return; const s = this.pre[id], lock = id === 'lamp' && !d.unlocks.lamp; s.face = i % 2 ? -1 : 1; Rig.draw(ctx, s, 404 + i * 62, 150, { scale: id === this.cur ? 1.5 : 1.2, mono: lock, alpha: lock ? 0.4 : 1 }); if (d.group.indexOf(id) >= 0) { ctx.fillStyle = G.bone; ctx.fillRect(396 + i * 62, 163, 16, 2); } });
     const sv = SURVIVORS[this.cur], s = this.pre[this.cur], lock = this.cur === 'lamp' && !d.unlocks.lamp;
     UI.paper(ctx, 370, 180, 570, 336, { seed: 51, rot: 0.003 });
     ctx.fillStyle = G.chalk; rrect(ctx, 388, 198, 130, 160, 6); ctx.fill(); ctx.fillStyle = G.dust; ctx.fillRect(388, 338, 130, 20);
@@ -10611,6 +10612,13 @@ function jailFit(sc) {
     goToJail(this, Object.assign({}, this.w.pack.items), res => this.p.onDone(res), esc => esc);
   };
 })();
+/* Grey Coats do not just hurt you out there: a patrol that lays hands on a scout takes the whole party in */
+Bus.on('arrest', d => {
+  const sc = Game.scene;
+  if (!(sc instanceof SortieScene) || sc.over || sc.p.jail || sc.tut || sc.arrestT || !Fun.on() || Save.s.jailOff || !sc.w || !sc.w.surv.length) return;
+  sc.arrestT = 1; Game.banner('Hands on you. The Grey Coats have you.', 'warn', 3); Snd.sting('bad');
+  const keep = sc.update; sc.update = function (dt) { this.arrestT -= dt; if (this.arrestT <= 0) { this.update = keep; for (const s of this.w.surv) { s.health = 0; s.down = true; } this.finish({ failed: true }); return; } keep.call(this, dt * 0.25); };
+});
 /* defeat -> lockup. back(res) receives the original-shaped result when the breakout is over. */
 function goToJail(sc, loot, back, kind) {
   sc.over = true; const w = sc.w, run = sc.run, P = sc.p || {};
@@ -10797,7 +10805,7 @@ if (DEBUG) window.__jail = { goToJail, jailFit, JAIL_TIME };
    - Tier 5 has a loose vent. With a bent spoon handle you can try it: that
      is the 1.8 lockup level, now the way out of the building. Caught: +24h.
    ========================================================================== */
-const POD = { MW: 1400, MH: 760, CX: [300, 470, 640, 810, 980], SENT: 48 * 60, BOOK: 18 * 60, RATE: 5, GRID: 20 };
+const POD = { MW: 1400, MH: 760, CX: [300, 470, 640, 810, 980], SENT: 48 * 60, BOOK: 18 * 60, RATE: 3, GRID: 20 };
 const PODI = {
   ramen: { n: 'Ramen soup', v: 1, $: 1, food: 8 }, chips: { n: 'Chips', v: 2, $: 2, food: 6 }, sausage: { n: 'Summer sausage', v: 4, $: 4, food: 14 },
   cheese: { n: 'Cheese squeeze', v: 3, $: 3, food: 6 }, tortilla: { n: 'Tortillas', v: 3, $: 3, food: 8 }, honeybun: { n: 'Honey bun', v: 2, $: 2, food: 10, mood: 4 },
@@ -11095,7 +11103,7 @@ class PodScene {
   /* ---------- update ---------- */
   update(dt) {
     const st = this.st, me = st.me; this.blink += dt; this.fade = Math.max(0, this.fade - dt * 2.5);
-    const ph0 = this.phase(), rate = this.sleeping ? 160 : POD.RATE, dm = dt * rate; st.t += dm;
+    const ph0 = this.phase(), rate = this.sleeping ? 160 : POD.RATE * (this.ff || 1), dm = dt * rate; st.t += dm;
     const ck = podClock(st), ph = this.phase();
     if (ph.id !== ph0.id || ph.locked !== ph0.locked || !!ph.soon !== !!ph0.soon || ph.meal !== ph0.meal) this.onPhase(ph0, ph, ck);
     if (this.sleeping && !ph.locked && !(ph.id === 'lock')) { this.sleeping = false; Game.note('Morning. The doors roll back with a bang.', 3); }
@@ -11110,6 +11118,7 @@ class PodScene {
     if (this.sleeping) return;
     const P = Input.state(['main']), press = P.press;
     if (press.pause || Input.menu.back) { this.pauseMenu(); return; }
+    if (press.ff) { const L = [1, 2, 4, 8]; this.ff = L[(L.indexOf(this.ff || 1) + 1) % L.length]; Game.note(this.ff > 1 ? 'Clock x' + this.ff + ' (T to change)' : 'Clock at normal speed', 1.5); }
     if (press.inv) { this.pockets(); return; }
     // movement
     let mx = P.mx, my = P.my; const len = Math.hypot(mx, my); if (len > 1) { mx /= len; my /= len; }
@@ -11347,6 +11356,7 @@ class PodScene {
     Game.push(podMenu('Paused', [
       { label: 'Back to it', act: () => Game.pop() },
       { label: 'Pockets and people', act: () => { Game.pop(); this.pockets(); } },
+      { label: 'Clock speed: x' + (this.ff || 1), sub: 'Also the T key. Cycles x1, x2, x4, x8.', act: () => { const L = [1, 2, 4, 8]; this.ff = L[(L.indexOf(this.ff || 1) + 1) % L.length]; Game.pop(); } },
       { label: 'Do the rest of your time', sub: 'Skip to release day. Your stash comes with you.', act: () => { Game.pop(); st.t = Math.max(st.t, st.sentence); this.walkOut(); } },
       { label: 'Quit to the title', sub: 'The run is not saved from in here.', act: () => { Game.pop(); Game.go('Title', {}, 'flicker'); } }
     ], { text: 'County Pod C. ' + Math.max(0, Math.ceil((st.sentence - st.t) / 60)) + ' hours left on your sentence.' }));
@@ -11422,7 +11432,7 @@ class PodScene {
     if (st.mop) for (const s2 of st.mop.spots) if (!s2.done && s2.t === t) { ctx.fillStyle = 'rgba(170,200,220,0.5)'; ctx.beginPath(); ctx.ellipse(s2.x, s2.y, 18, 11, 0.3, 0, TAU); ctx.fill(); ctx.fillStyle = 'rgba(255,255,255,' + (0.5 + 0.3 * Math.sin(tm * 5)) + ')'; ctx.fillRect(s2.x - 6, s2.y - 3, 5, 2); }
     // people
     const ppl = st.people.filter(n => n.t === t).sort((a, b) => a.y - b.y);
-    for (const n of ppl) this.drawPerson(ctx, n.x, n.y, n.ang, { skin: n.skin, hair: n.hair, act: n.act, walk: n.walk, met: n.met, role: n.role, focus: this.act && this.act.who === n });
+    for (const n of ppl) this.drawPerson(ctx, n.x, n.y, n.ang, { skin: n.skin, hair: n.hair, act: n.act, walk: n.walk, met: n.met, role: n.role, mate: n.mate ? n.hue : null, focus: this.act && this.act.who === n });
     for (const c of st.cos) if (c.t === t) this.drawPerson(ctx, c.x, c.y, c.ang || 0, { co: true, walk: c.walk, act: 'walk' });
     this.drawPerson(ctx, me.x, me.y, me.ang, { me: true, hue: me.hue, walk: me.walk, act: this.sleeping ? 'sleep' : 'idle', skin: 50, hair: 18 });
     // overhead light: fluorescent pools along the walkways, the dayroom lit flat and bright
@@ -12560,7 +12570,7 @@ Object.assign(SITE_CLASH, { openplan: ['barricaded', 'warren', 'storeroom'], war
   const pm = P.pauseMenu;
   P.pauseMenu = function () { pm.call(this); const m = Game.ov[Game.ov.length - 1]; if (!m) return; const st = this.st, ck = podClock(st), nxt = [660, 990, 1320].find(x => x > ck.m); m.title = 'Paused  ·  ' + titles(st.respect) + '  ·  $' + st.books + (nxt ? '  ·  count at ' + hhmm(nxt) : ''); };
   // #92 the pod's clock can run slower or faster (Settings)
-  const rate = () => ({ slow: 3, normal: 5, fast: 8 })[Save.s.podSpeed || 'normal'] || 5;
+  const rate = () => ({ slow: 2, normal: 3, fast: 5 })[Save.s.podSpeed || 'normal'] || 3;
   Object.defineProperty(POD, 'RATE', { get: rate, configurable: true });
 })();
 
@@ -15050,6 +15060,117 @@ function facCos(F) {
   };
 })();
 if (DEBUG) window.__year = { Year, YCUSTODY, YJOBS, YPROGS, YHOLIDAYS };
+/* Switch player in jail (v2.3).
+   Other people from your household are booked in with you. Press the Switch key (Tab) or use the pause menu to take over
+   one of them. The person you were playing carries on by themselves in the pod, on the same schedule as every other inmate.
+   Hunger, mood, books and pockets are shared: the crew looks after its own. */
+(function () {
+  const P = PodScene.prototype;
+  const fresh = P.fresh;
+  P.fresh = function (p) {
+    const st = fresh.call(this, p), run = Game.run; if (!run || !run.surv) return st;
+    const others = run.surv.filter(s => s.id !== st.me.id).slice(0, 3);
+    const pool = st.people.filter(n => !n.role && n.t === st.cell.t && n.c !== st.cell.c);
+    if (pool.length < others.length) pool.push(...st.people.filter(n => !n.role && !pool.includes(n)));
+    others.forEach((s, i) => { const n = pool[i]; if (!n) return; n.mate = s.id; n.name = s.name; n.hue = s.hueC(); n.met = true; n.skin = 40 + i * 6; n.hair = 14 + i * 5; n.type = 'friend'; n.friend = true; });
+    return st;
+  };
+  P.mates = function () { return this.st.people.filter(n => n.mate); };
+  P.switchTo = function (n) {
+    const st = this.st, me = st.me; if (!n || !n.mate || this.sleeping) return false;
+    const mine = { id: me.id, name: me.name, hue: me.hue, t: me.t, x: me.x, y: me.y, ang: me.ang, cell: st.cell };
+    const theirCell = { t: n.ht || n.t, c: n.c };
+    // you become them, standing where they stand
+    const sid = n.mate, s = Game.run && Game.run.surv.find(z => z.id === sid);
+    me.id = sid; me.name = n.name; me.hue = s ? s.hueC() : n.hue; me.t = n.t; me.x = n.x; me.y = n.y; me.ang = n.ang || 0; me.walk = 0;
+    // they become the person you were: a bunk-bound inmate on autopilot
+    n.mate = mine.id; n.name = mine.name; n.hue = mine.hue; n.t = mine.t; n.x = mine.x; n.y = mine.y; n.ang = mine.ang; n.path = []; n.wait = 0; n.act = 'idle'; n.seat = null; n.goal = null;
+    n.ht = st.cell.t; n.c = st.cell.c; n.b = 1;
+    st.cell = { t: theirCell.t, c: theirCell.c }; this.view = me.t; this.act = null; this.cook = null; this.hold = 0;
+    st.flags.swaps = (st.flags.swaps || 0) + 1;
+    Snd.sfx('unlock'); Game.note('Now playing ' + me.name + '. ' + mine.name + ' carries on without you.', 4); this.fade = 1;
+    return true;
+  };
+  P.switchMenu = function () {
+    const m = this.mates(); if (!m.length) return Fun.pop('There is nobody from your household in here with you.');
+    Game.push(podMenu('Switch player', m.map(n => ({ label: n.name, sub: 'On tier ' + n.t + '. Play as them; you carry on by yourself.', act: () => { Game.pop(); this.switchTo(n); } })).concat([{ label: 'Stay as ' + this.st.me.name, act: () => Game.pop() }])));
+  };
+  const up = P.update;
+  P.update = function (dt) {
+    if (!this.sleeping && !this.cook) { const pr = Input.state(['main']).press; if (pr.sw && this.mates().length) { if (this.mates().length === 1) this.switchTo(this.mates()[0]); else this.switchMenu(); return; } }
+    return up.call(this, dt);
+  };
+  const pm = P.pauseMenu;
+  P.pauseMenu = function () {
+    pm.call(this); const m = Game.ov[Game.ov.length - 1]; if (!m || !m.rows || !this.mates().length) return;
+    const i = Math.min(2, m.rows.length); m.rows.splice(i, 0, { label: 'Switch player', sub: 'Also the Tab key. Take over someone from your household.', act: () => { Game.pop(); this.switchMenu(); } });
+  };
+  const dp = P.drawPerson;
+  P.drawPerson = function (ctx, x, y, a, o) {
+    dp.call(this, ctx, x, y, a, o);
+    if (o && o.mate) { ctx.save(); ctx.translate(x, y); ctx.strokeStyle = 'hsl(' + o.mate[0] + ',' + o.mate[1] + '%,' + Math.max(55, o.mate[2]) + '%)'; ctx.lineWidth = 2; ctx.globalAlpha = 0.85; ctx.beginPath(); ctx.ellipse(0, 0, 15, 15, 0, 0, TAU); ctx.stroke(); ctx.restore(); }
+  };
+})();
+/* Twenty more people on the landing (v2.3). Each has a bio, a skill, a flaw and a tool, and works in every mode.
+   They use the same stat model as the first nine, so nothing else in the game needs to know they exist. */
+(function () {
+  // [id, name, short, age, role, bio, hue, skin, hair, skill, trait, flaw, tool, stats(spd,str,stl,luck,cook,med,res,noise), body(h,w,hair,acc)]
+  const C = [
+    ['odalys', 'Odalys Ferreira-Quinn', 'Odie', 31, 'paramedic', 'Ran the night ambulance on the east side. Still checks every doorway for who might be breathing behind it.', [8, 70, 46], [24, 44, 44], 18, 'Emergency medicine', 'Triage: patches two people at once', 'Takes every wound personally', 'Trauma kit', [3, 3, 3, 2, 2, 5, 4, 3], [1.02, 1.0, 'pony', 'jacket']],
+    ['winnie', 'Wilhelmina "Winnie" Park', 'Winnie', 67, 'retired librarian', 'Knew where every book in the district lived. Now knows where every key, ledger and spare candle lives too.', [320, 40, 52], [22, 34, 66], 84, 'Finding things', 'Cataloguer: spots loot others miss', 'Shushes at the worst moments', 'Reading glasses and a notebook', [1, 1, 3, 4, 2, 2, 4, 1], [0.9, 0.95, 'grey', 'sweater']],
+    ['cass', 'Cassandra "Cass" Moreau', 'Cass', 23, 'street musician', 'Played the tram stops until the trams stopped. Can hum a patrol route back to you after hearing it once.', [196, 66, 52], [26, 46, 52], 12, 'Mimicry and distraction', 'Quick ear: hears patrols early', 'Hums when nervous', 'Battered violin', [4, 2, 4, 3, 1, 1, 2, 2], [0.99, 0.88, 'bob', 'wind']],
+    ['hector', 'Hector Baptiste', 'Hector', 52, 'former ferry captain', 'Brought the river ferry through forty winters of fog. Believes every problem is a current you can read.', [210, 52, 38], [24, 44, 40], 40, 'Navigation and calm', 'Steady voice: keeps panic down', 'Stubborn about his own plan', 'Brass compass', [2, 4, 2, 3, 2, 2, 5, 3], [1.1, 1.15, 'cap', 'coat']],
+    ['nell', 'Eleanor "Nell" Abernathy', 'Nell', 12, 'bird keeper', 'Raised pigeons on the roof of number six. They still come back to her window, and she still counts them.', [88, 54, 52], [22, 40, 70], 26, 'Slips through small gaps', 'Sees the birds: warns of raiders', 'Will not leave without the pigeons', 'A tin of seed', [4, 1, 5, 4, 1, 1, 2, 1], [0.72, 0.8, 'pony', 'hat']],
+    ['rosalind', 'Rosalind Chen-Boateng', 'Rosalind', 44, 'structural engineer', 'Signed off on half the bridges in Greywater. Looks at a ceiling and tells you how long it has left.', [24, 60, 40], [24, 40, 56], 22, 'Reading buildings', 'Knows which floors will hold', 'Cannot stop checking beams', 'Chalk and a plumb line', [2, 3, 3, 3, 2, 2, 4, 3], [1.04, 0.95, 'bun', 'cardigan']],
+    ['tomasz', 'Tomasz "Tom" Wrzesniak', 'Tom', 38, 'butcher', 'Ran the corner shop on Salt Street. Gentle with children, ferocious with a cleaver and a ledger.', [354, 58, 36], [22, 40, 66], 36, 'Butchery and bartering', 'Hard bargainer: better trade rates', 'Hates waste, hoards scraps', 'Boning knife', [2, 5, 2, 3, 4, 1, 4, 4], [1.08, 1.25, 'bald', 'jacket']],
+    ['sunniva', 'Sunniva Aalto', 'Sunniva', 29, 'beekeeper', 'Kept six hives on the car-park roof. The bees left in the first week; she keeps the smoker lit anyway.', [48, 70, 56], [24, 36, 76], 62, 'Honey and herbal remedies', 'Calm hands: soothes the frightened', 'Hates loud places', 'Beekeeper smoker', [3, 2, 4, 3, 4, 3, 3, 1], [0.98, 0.88, 'hood', 'shawl']],
+    ['kofi', 'Kofi Mensah', 'Kofi', 35, 'electrician', 'Wired half the lamps in the district and knows which ones still hum. Believes in grounding and in second chances.', [58, 80, 48], [26, 42, 36], 10, 'Wiring and salvage', 'Splices cables: more battery per cell', 'Cannot leave a switch alone', 'Insulated pliers', [3, 3, 3, 3, 2, 1, 3, 3], [1.05, 1.0, 'beanie', 'jacket']],
+    ['miriam', 'Miriam Haddad', 'Miriam', 61, 'pharmacist', 'Counted pills for thirty-one years and never once short-changed a patient. Rations medicine the same way.', [160, 36, 40], [22, 34, 62], 70, 'Medicine and rationing', 'Careful dosing: medicine goes further', 'Distrusts anyone who coughs', 'Pill organiser', [2, 2, 2, 3, 3, 5, 3, 2], [0.97, 0.98, 'bob', 'cardigan']],
+    ['jun', 'Jun Watanabe', 'Jun', 26, 'repair-shop tinkerer', 'Turned dead phones into lamps and dead lamps into radios. Pockets full of small clever junk.', [270, 50, 56], [26, 40, 62], 8, 'Gadgets and traps', 'Tinkers: builds quick gadgets', 'Distracted by shiny parts', 'Soldering iron', [4, 2, 3, 4, 1, 1, 2, 2], [0.98, 0.85, 'beanie', 'sweater']],
+    ['lucille', 'Lucille "Lu" Armstrong', 'Lu', 49, 'night-bus driver', 'Drove route 9 through every one of Greywater\'s bad nights. Remembers every street and who lives on it.', [14, 56, 44], [22, 44, 40], 28, 'Knows every street', 'Route sense: shorter walks, fewer patrols', 'Backseat-drives the whole landing', 'Transit pass and a flashlight', [3, 3, 3, 3, 2, 2, 4, 3], [1.04, 1.08, 'cap', 'coat']],
+    ['barnaby', 'Barnaby Finch', 'Barnaby', 71, 'retired stage magician', 'Pulled coins from ears for fifty years. Can still make a guard look the wrong way at the right moment.', [300, 48, 36], [24, 36, 70], 90, 'Sleight of hand', 'Misdirection: guards lose you faster', 'Cannot resist a showy exit', 'Deck of cards', [2, 1, 5, 4, 2, 1, 2, 2], [0.95, 0.9, 'grey', 'cloak']],
+    ['dalia', 'Dalia Rahimi', 'Dalia', 33, 'primary-school teacher', 'Taught thirty seven-year-olds to line up in silence. The landing lines up too, when she asks.', [334, 56, 58], [24, 42, 52], 14, 'Teaching and morale', 'Story hour: lifts everyone\'s spirits', 'Overexplains under pressure', 'Chalkboard slate', [3, 2, 3, 3, 3, 3, 4, 2], [0.99, 0.9, 'bun', 'sweater']],
+    ['gus', 'Augustin "Gus" Okafor-Lind', 'Gus', 17, 'rooftop climber', 'Free-climbed the cranes for fun before the siege. Now he does it for the rest of the landing.', [120, 70, 44], [26, 46, 38], 14, 'Climbing and vaulting', 'Parkour: reaches high shelves fast', 'Shows off, gets loud', 'Climbing rope', [5, 3, 3, 3, 1, 1, 2, 4], [1.04, 0.85, 'hood', 'wind']],
+    ['perpetua', 'Perpetua "Pet" Alvarez', 'Pet', 55, 'locksmith', 'Opened locked doors for the council and for the people the council locked out. Never asks which is which.', [32, 66, 38], [24, 42, 48], 50, 'Locks and safes', 'Patient picks: opens strongboxes quickly', 'Cannot leave a lock unopened', 'Lock-pick roll', [2, 2, 4, 4, 2, 2, 3, 1], [0.98, 1.0, 'bun', 'jacket']],
+    ['silas', 'Silas Rook', 'Silas', 40, 'former tax inspector', 'Audited the same firms the Grey Coats now answer to. Reads their tickets and orders like open books.', [236, 38, 36], [22, 36, 62], 24, 'Paperwork and bluff', 'Forged-paper eye: bluffs checkpoints', 'Cold and quietly unpopular', 'Rubber stamp', [3, 2, 4, 4, 1, 1, 3, 1], [1.08, 0.9, 'cap', 'coat']],
+    ['anneliese', 'Anneliese Brandt', 'Anneliese', 82, 'retired seamstress', 'Sewed wedding dresses for three generations. Mends coats and morale with the same quick stitch.', [346, 44, 62], [22, 30, 74], 96, 'Mending and sewing', 'Needle and thread: clothes stay warm', 'Tires fast and hates being helped', 'Silver thimble and thread', [1, 1, 2, 3, 3, 3, 5, 1], [0.84, 0.9, 'grey', 'shawl']],
+    ['mateo', 'Mateo Silva', 'Mateo', 22, 'line cook', 'Fed two hundred covers a night in a basement kitchen. Can stretch a tin of beans over a crowd.', [18, 76, 50], [26, 46, 50], 12, 'Cooking at scale', 'Stretches meals: one can feeds more', 'Burns easily when rushed', 'Cast-iron pan', [3, 3, 2, 3, 5, 2, 3, 4], [1.0, 1.0, 'beanie', 'sweater']],
+    ['ife', 'Ifeoma "Ife" Balogun', 'Ife', 36, 'rooftop gardener', 'Grew tomatoes in bathtubs forty floors up. Her seed jar is the most valuable thing on the landing.', [96, 46, 38], [22, 44, 36], 16, 'Growing food', 'Green thumb: windowsill plants yield more', 'Refuses to waste water', 'Seed jar', [3, 2, 3, 5, 4, 3, 3, 1], [1.0, 0.95, 'pony', 'cardigan']]
+  ];
+  for (const r of C) {
+    const [id, name, short, age, role, bio, hue, skin, hair, skill, trait, flaw, tool, s, b] = r;
+    SURVIVORS[id] = { name, short, age, role, bio, hue, skin, hair, skill, trait, flaw, tool,
+      st: { spd: s[0], str: s[1], stl: s[2], luck: s[3], cook: s[4], med: s[5], res: s[6], noise: s[7] }, b: { h: b[0], w: b[1], hair: b[2], acc: b[3] } };
+    if (SURV_ORDER.indexOf(id) < 0) SURV_ORDER.push(id);
+  }
+})();
+/* More places to go (v2.3). Eleven new sites join the eight originals, and every new game rolls its own order in which
+   they appear on the map (easy places first, but never the same three every time). Each site also reshuffles every time
+   you walk in, so the same name on the same day still gives a different building, loot and hiding places. */
+(function () {
+  const N = {
+    bakery: { n: 'Salt Street Bakery', d: 'Cold ovens, flour dust, and a smell that has outlasted the bread.', w: 1900, floors: 3, danger: 1, dark: 0.82, cont: 9, loot: { can: 3, raw: 4, water: 3, matches: 2, pan: 2, cloth: 1, bottle: 2 }, npcs: ['civ', 'dog'], guarantee: 'raw', bg: 'shop' },
+    laundromat: { n: 'The Laundromat', d: 'Rows of dead machines. Somebody left a whole load behind.', w: 1800, floors: 3, danger: 1, dark: 0.84, cont: 8, loot: { cloth: 6, coat: 2, water: 2, matches: 1, bottle: 3, can: 1 }, npcs: ['civ'], guarantee: 'cloth', bg: 'shop' },
+    library: { n: 'Municipal Library', d: 'Stacks that echo. Winnie would call it a sacred place.', w: 2400, floors: 4, danger: 2, dark: 0.86, cont: 10, loot: { book: 6, candle: 3, cloth: 2, wood: 3, matches: 2, toy: 1 }, npcs: ['patrol', 'civ'], guarantee: 'book', bg: 'hall' },
+    garage: { n: 'Bus Garage', d: 'Pits, hoists and a smell of old diesel. Magpies like it too.', w: 2700, floors: 3, danger: 3, dark: 0.84, cont: 10, loot: { fuel: 6, parts: 5, battery: 3, wood: 2, can: 1 }, npcs: ['scav', 'dog'], guarantee: 'fuel', bg: 'hall' },
+    clinic: { n: 'Night Clinic', d: 'A walk-in clinic with its blinds down. The shelves are not all empty.', w: 2000, floors: 3, danger: 3, dark: 0.85, cont: 9, loot: { meds: 4, bandage: 5, syrup: 3, herbs: 2, water: 2, cloth: 1 }, npcs: ['patrol', 'civ'], guarantee: 'bandage', bg: 'hall' },
+    hotel: { n: 'Hotel Meridian', d: 'Forty rooms, one working lift shaft, and thick carpet that swallows footsteps.', w: 2900, floors: 5, danger: 2, dark: 0.85, cont: 13, loot: { cloth: 4, coat: 2, can: 3, candle: 3, book: 2, matches: 2, pan: 1 }, npcs: ['civ', 'scav'], guarantee: 'cloth', gaps: 1, bg: 'flats' },
+    warehouse: { n: 'Dock Warehouse', d: 'Crates to the ceiling and gulls on the roof. A sniper likes the crane.', w: 3100, floors: 3, danger: 4, dark: 0.82, cont: 12, loot: { can: 5, raw: 3, wood: 4, fuel: 3, parts: 3, water: 2 }, npcs: ['scav', 'scav', 'dog'], guarantee: 'can', snipers: 1, bg: 'open' },
+    cinema: { n: 'The Rialto Cinema', d: 'Velvet seats, a torn screen, and a projectionist\'s room nobody has opened.', w: 2300, floors: 4, danger: 2, dark: 0.9, cont: 9, loot: { cloth: 4, candle: 3, toy: 2, book: 2, battery: 3, matches: 1 }, npcs: ['civ', 'dog'], guarantee: 'candle', bg: 'nave' },
+    firehouse: { n: 'Fire Station 4', d: 'The engine is gone. The hose tower and the locker room are not.', w: 2200, floors: 4, danger: 3, dark: 0.84, cont: 10, loot: { fuel: 3, water: 3, bandage: 3, battery: 2, coat: 2, can: 2, parts: 2 }, npcs: ['patrol', 'scav'], guarantee: 'water', bg: 'hall' },
+    glasshouse: { n: 'Botanical Glasshouse', d: 'Cracked glass, overgrown beds, and a cold green quiet.', w: 2500, floors: 3, danger: 2, dark: 0.78, cont: 10, loot: { herbs: 6, raw: 3, water: 3, wood: 2, bottle: 2, tea: 1 }, npcs: ['civ', 'dog'], guarantee: 'herbs', gaps: 1, bg: 'open' },
+    tramdepot: { n: 'Tram Depot', d: 'Dead trams in rows. Water on the pit floor and voices in the dark.', w: 2800, floors: 3, danger: 4, dark: 0.9, cont: 10, loot: { parts: 5, battery: 3, fuel: 3, can: 2, wood: 2, dirty: 2 }, npcs: ['scav', 'scav', 'dog'], guarantee: 'parts', water: true, bg: 'tunnel' }
+  };
+  for (const id in N) { if (!LOCS[id]) LOCS[id] = N[id]; if (LOC_ORDER.indexOf(id) < 0) LOC_ORDER.push(id); }
+  // a fresh order of appearance for each run: easier places first, with jitter
+  const create = Run.create;
+  Run.create = function (mode, o) {
+    const run = create.call(this, mode, o); if (!run || mode === 'story' || (o && o.sites)) return run;
+    const r = new RNG((run.seed ^ 0x51735) >>> 0);
+    run.siteOrder = LOC_ORDER.filter(id => id !== 'lockup').map(id => [LOCS[id].danger + r.r(0, 1.9), id]).sort((a, b) => a[0] - b[0]).map(z => z[1]);
+    run.sites = run.siteOrder.slice(0, 3); return run;
+  };
+})();
 
 /* ==========================================================================
    SECTION 22: THE GAME OBJECT - scene state machine, overlays, common UI

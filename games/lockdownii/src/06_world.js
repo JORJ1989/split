@@ -210,7 +210,7 @@ class World {
     this.noiseLvl = 0; this.cam = { x: L.home ? 480 : W / 2, y: L.home ? CFG.home.camY : 270, zoom: L.home ? CFG.home.zoom : 1, shake: 0, punch: 0 };
     this.slowT = 0; this.hitStop = 0; this.pack = { items: {}, cap: CFG.pack }; this.noTools = !!this.o.noTools;
     this.rec = []; this.recT = 0; this.replay = null; this.replayScore = 0; this.spotted = 0; this.closeCalls = 0; this.distractions = 0;
-    this.rng = new RNG((run.seed ^ hashStr(L.id + ':' + run.day)) >>> 0);
+    this.rng = new RNG((run.seed ^ hashStr(L.id + ':' + run.day + ':' + (L.seed | 0))) >>> 0);
     this.acts = {}; this.over = null; this.scene = null; this.ccCool = 0; this.heartCool = 0;
     for (const sp of L.npcSpec) this.spawnNPC(sp.type, sp.x, sp.f, sp);
   }

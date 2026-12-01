@@ -71,6 +71,13 @@ function jailFit(sc) {
     goToJail(this, Object.assign({}, this.w.pack.items), res => this.p.onDone(res), esc => esc);
   };
 })();
+/* Grey Coats do not just hurt you out there: a patrol that lays hands on a scout takes the whole party in */
+Bus.on('arrest', d => {
+  const sc = Game.scene;
+  if (!(sc instanceof SortieScene) || sc.over || sc.p.jail || sc.tut || sc.arrestT || !Fun.on() || Save.s.jailOff || !sc.w || !sc.w.surv.length) return;
+  sc.arrestT = 1; Game.banner('Hands on you. The Grey Coats have you.', 'warn', 3); Snd.sting('bad');
+  const keep = sc.update; sc.update = function (dt) { this.arrestT -= dt; if (this.arrestT <= 0) { this.update = keep; for (const s of this.w.surv) { s.health = 0; s.down = true; } this.finish({ failed: true }); return; } keep.call(this, dt * 0.25); };
+});
 /* defeat -> lockup. back(res) receives the original-shaped result when the breakout is over. */
 function goToJail(sc, loot, back, kind) {
   sc.over = true; const w = sc.w, run = sc.run, P = sc.p || {};

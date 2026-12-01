@@ -46,10 +46,10 @@ function deepMerge(base, over) {
 const KEY_DEFAULT = {
   left: ['ArrowLeft', 'KeyA'], right: ['ArrowRight', 'KeyD'], up: ['ArrowUp', 'KeyW'], down: ['ArrowDown', 'KeyS'],
   interact: ['KeyE', 'Enter'], use: ['KeyF', 'KeyX'], crouch: ['KeyC', 'ControlLeft'], light: ['KeyQ', 'KeyL'],
-  sprint: ['ShiftLeft', 'ShiftRight'], sw: ['Tab'], inv: ['KeyI', 'KeyJ'], pause: ['Escape', 'KeyP'], jump: ['Space']
+  sprint: ['ShiftLeft', 'ShiftRight'], sw: ['Tab'], inv: ['KeyI', 'KeyJ'], pause: ['Escape', 'KeyP'], jump: ['Space'], ff: ['KeyT']
 };
 const ACTION_NAMES = { left: 'Move left', right: 'Move right', up: 'Climb / up', down: 'Down', interact: 'Interact', use: 'Use / throw',
-  crouch: 'Crouch / hide', light: 'Flashlight', sprint: 'Sprint', sw: 'Switch survivor', inv: 'Journal', pause: 'Pause', jump: 'Jump' };
+  crouch: 'Crouch / hide', light: 'Flashlight', sprint: 'Sprint', sw: 'Switch survivor', inv: 'Journal', pause: 'Pause', jump: 'Jump', ff: 'Fast-forward the clock' };
 
 const SAVE_KEY = 'ashen-windows-v1';
 const Save = {
@@ -120,7 +120,7 @@ class Spring {
 /* ==========================================================================
    SECTION 5: INPUT (keyboard, gamepad, touch unified into abstract actions)
    ========================================================================== */
-const ACTIONS = ['left', 'right', 'up', 'down', 'interact', 'use', 'crouch', 'light', 'sprint', 'sw', 'inv', 'pause', 'jump'];
+const ACTIONS = ['left', 'right', 'up', 'down', 'interact', 'use', 'crouch', 'light', 'sprint', 'sw', 'inv', 'pause', 'jump', 'ff'];
 const PAD_BTN = { interact: 0, crouch: 1, use: 2, inv: 3, swPrev: 4, sw: 5, light: 6, sprint: 7, pause: 9 };
 const PAD_GLYPH = { interact: 'A', crouch: 'B', use: 'X', inv: 'Y', sw: 'RB', light: 'LT', sprint: 'RT', pause: 'Start', left: 'L-stick', right: 'L-stick', up: 'Up', down: 'Down', jump: 'Up' };
 const TOUCH_GLYPH = { interact: 'HAND', crouch: 'DUCK', use: 'USE', inv: 'BOOK', sw: 'SWAP', light: 'LAMP', sprint: 'push far', pause: 'II', left: 'stick', right: 'stick', up: 'stick up', down: 'stick down', jump: 'stick up' };
@@ -185,7 +185,7 @@ const Input = {
       if (!e.repeat && (code === 'Enter' || code === 'Space' || code === 'KeyE' || code === 'NumpadEnter')) this.menuBuf.ok = true;
       if (!e.repeat && (code === 'Escape' || code === 'Backspace')) this.menuBuf.back = true;
     }
-    const keys = Save.s.keys;
+    const keys = Save.s.keys; if (!keys.ff) keys.ff = ['KeyT'];
     for (const a in keys) {
       if (keys[a].indexOf(code) >= 0) {
         if (down && !this.keys[code]) this.dev.main.buf[a] = true;
@@ -285,7 +285,7 @@ const Input = {
 
   /* Called at the start of each fixed update step: latches "pressed this step" edges. */
   beginStep() {
-    const m = this.dev.main, keys = Save.s.keys;
+    const m = this.dev.main, keys = Save.s.keys; if (!keys.ff) keys.ff = ['KeyT'];
     for (const a of ACTIONS) { let h = false; const ks = keys[a] || []; for (let i = 0; i < ks.length; i++) if (this.keys[ks[i]]) h = true; m.held[a] = h || !!this.tHeld[a]; }
     let mx = (m.held.right ? 1 : 0) - (m.held.left ? 1 : 0), my = (m.held.down ? 1 : 0) - (m.held.up ? 1 : 0);
     if (this.joy.on) { if (Math.abs(this.joy.x) > 0.22) mx = this.joy.x; if (Math.abs(this.joy.y) > 0.5) my = this.joy.y; m.held.sprint = m.held.sprint || Math.abs(this.joy.x) > 0.93; }

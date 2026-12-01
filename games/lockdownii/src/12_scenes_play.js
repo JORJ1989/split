@@ -221,7 +221,8 @@ class SortieScene extends PlayScene {
   enter(p) {
     this.p = p; const run = this.run = Game.run, D = DIFF[run.diff] || DIFF.normal;
     this.maxPlayers = Math.max(1, Math.min(p.scouts.length, (MODE_BY_ID[run.mode] || { coop: 2 }).coop));
-    const seed = (run.seed ^ hashStr(p.loc + ':' + run.day + ':' + (p.n || 0))) >>> 0, r0 = new RNG(seed + 9);
+    if (p.salt == null) p.salt = (run.outings = num(run.outings) + 1);   // every outing is its own version of the place, even the same site on the same day
+    const seed = (run.seed ^ hashStr(p.loc + ':' + run.day + ':' + (p.n || 0) + ':' + p.salt)) >>> 0, r0 = new RNG(seed + 9);
     const o = Object.assign({ diff: D, blackout: !!run.mods.blackout, luck: !!(run.lucky || run.hint === p.loc), rare: (!run.musicbox && run.day >= 3 && r0.chance(0.3)) ? 'musicbox' : null, cat: !run.cat && run.day >= 2 && r0.chance(0.22), scarce: p.scarce || (run.mode === 'endless' ? Math.min(0.6, run.day * 0.02) : 0) }, p.lv || {});
     if (p.set === 'shutter') o.shutter = true; if (p.set === 'platform') o.collapse = true; if (p.set === 'crossing') o.signal = true;
     const L = p.level ? p.level(seed, D) : p.tutorial ? buildTutorial() : buildSite(p.loc, seed, o);

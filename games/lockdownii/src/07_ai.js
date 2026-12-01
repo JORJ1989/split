@@ -102,7 +102,7 @@ class NPC {
           this.face = sgn(tg.x - this.x) || this.face;
           if (this.type === 'census') { Bus.emit('censusFound', { s: tg, n: this }); this.st = 'retreat'; this.wait = 2.2; this.aw = 0; break; }
           if (tg.damage(T.dmg * w.diff.dmg, this)) {
-            const fl = w.L.floors[tg.f]; w.impact(tg.x, w.entY(tg) - 26, this.type === 'dog' ? 0.5 : 1); tg.stun = 0.45; tg.x = clamp(tg.x + this.face * 16, fl.x0 + 8, fl.x1 - 8); w.mark(6, 'Caught');
+            const fl = w.L.floors[tg.f]; w.impact(tg.x, w.entY(tg) - 26, this.type === 'dog' ? 0.5 : 1); tg.stun = 0.45; tg.x = clamp(tg.x + this.face * 16, fl.x0 + 8, fl.x1 - 8); w.mark(6, 'Caught'); if (this.type === 'patrol') Bus.emit('arrest', { s: tg, n: this });
             if (T.steals) { const k = stealFrom(w, 1 + (w.rng.chance(0.4) ? 1 : 0)); if (k) { this.carry += k; this.st = 'flee'; this.wait = 7; this.despawn = true; this.say('scavSee', 'Mine now.'); Bus.emit('theft', { n: this, k }); break; } }
           }
           this.st = 'retreat'; this.wait = 2.8; this.aw = 0; this.peak = 0;
