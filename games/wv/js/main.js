@@ -12,6 +12,7 @@ import { initStart } from './start.js';
 import { initExtras } from './extras6.js';
 import { initHouse } from './house6.js';
 import { initRoute } from './route6.js';
+import { initAutoWalk } from './autowalk.js';
 import { initRide } from './ride6.js';
 import './roadfx6.js';
 import { initPhone, initGas } from './phone6.js';
@@ -87,8 +88,10 @@ const KM = { ArrowUp: 'up', KeyW: 'up', ArrowDown: 'down', KeyS: 'down', ArrowLe
 let camMode = 0, state = 'title', lowGfx = false, orbitA = 0;
 const CAM_NAMES = ['Chase', 'High chase', 'Hood', 'Cinematic', 'Orbit', 'Overhead', 'Drone', 'Side tracking',
   'Bumper', 'Roof', 'Low wide chase', 'Far chase', 'Left shoulder', 'Right shoulder', 'Front, looking back', 'Wheel level', 'Top-down', 'Helicopter follow', 'Slow orbit', 'Fast orbit',
-  'Dolly side pan', 'Trackside', 'Rear view', 'Dash cam wide', 'Lagging drone', 'Low-angle cinematic', 'Isometric', 'Satellite'];
-const CAMFOV = { 3: 48, 5: 50, 8: 72, 9: 68, 10: 75, 11: 55, 15: 76, 16: 55, 22: 70, 23: 86, 25: 42, 26: 34, 27: 50 };
+  'Dolly side pan', 'Trackside', 'Rear view', 'Dash cam wide', 'Lagging drone', 'Low-angle cinematic', 'Isometric', 'Satellite',
+  // v7: 15 more angles
+  'Ground crawl', 'Hero low angle', 'Over the shoulder, close', 'Wide establishing shot', 'Crane rise', 'Figure-eight sweep', 'Spiral out', 'Passing shot', 'Front left three-quarter', 'Front right three-quarter', 'High lagging tower', 'Telephoto from far behind', 'Wide-angle close chase', 'Look-ahead high POV', 'Pendulum swing'];
+const CAMFOV = { 3: 48, 5: 50, 8: 72, 9: 68, 10: 75, 11: 55, 15: 76, 16: 55, 22: 70, 23: 86, 25: 42, 26: 34, 27: 50, 28: 80, 29: 55, 30: 60, 31: 58, 32: 62, 35: 45, 38: 55, 39: 22, 40: 100, 41: 80, 42: 66 };
 const AIR_CAMS = ['Chase', 'Cockpit', 'High chase', 'Wing view', 'Tail close', 'Above', 'Orbit', 'Front view', 'Passenger window', 'Nose low'];
 let camStatic = null, camSlow = false, camT = 0;
 addEventListener('keydown', e => {
@@ -471,13 +474,14 @@ function drive(dt) {
   if (!S.deck && wl === wl && S.y < wl - 1.2 && S.mode === 'drive') { S.vx = S.vz = 0; rescue('Splash! Towed back to the road'); }
   return fwd;
 }
-let autoWalk = false, WALKMUL = 1, fpPitch = 0, fpYaw = 0;
+let WALKMUL = 1, fpPitch = 0, fpYaw = 0, AW = { on: false, heading: () => null, update() {}, stop() {}, toggle() {}, openPanel() {} };
 const WALKS = [1, 2, 5, 10, 25, 50, 100];
 function cycleWalk() { WALKMUL = WALKS[(WALKS.indexOf(WALKMUL) + 1) % WALKS.length]; toast('Walk speed ×' + WALKMUL + (WALKMUL > 10 ? ' (tiles must load as you go)' : ''), 1500); }
 function walk(dt) {
   const run = keys.run; let sp = (P.swim ? 2.4 : run ? 11 : 3.2) * Math.sqrt(SPEEDMUL) * WALKMUL;
   const turn = (keys.left ? 1 : 0) - (keys.right ? 1 : 0) + (TU ? TU.steer : 0); P.h += Math.max(-1, Math.min(1, turn)) * 3.4 * dt;
-  const mv = autoWalk ? 1 : Math.max(-0.6, Math.min(1, (keys.up ? 1 : 0) - (keys.down ? 0.7 : 0) + (TU ? (TU.fwd > 0 ? TU.fwd : TU.fwd * 0.6) : 0)));
+  if (AW.on) { if (keys.down) AW.stop(); else if (!turn) { const th = AW.heading(dt); if (th !== null) P.h += Math.max(-3.4 * dt, Math.min(3.4 * dt, Math.atan2(Math.sin(th - P.h), Math.cos(th - P.h)))); } }
+  const mv = AW.on ? 1 : Math.max(-0.6, Math.min(1, (keys.up ? 1 : 0) - (keys.down ? 0.7 : 0) + (TU ? (TU.fwd > 0 ? TU.fwd : TU.fwd * 0.6) : 0)));
   { const ahead = world.surface(P.x + Math.sin(P.h) * 1.2, P.z + Math.cos(P.h) * 1.2, P.y + 0.6).y; if (ahead === ahead && P.vy === 0) { const sl = (ahead - P.y) / 1.2; sp *= sl > 0.25 ? Math.max(0.45, 1 - (sl - 0.25) * 0.9) : sl < -0.3 ? 1.1 : 1; } // uphill slows, downhill helps
   const wl0 = world.waterLevelAt(P.x, P.z); if (wl0 === wl0 && !P.swim && P.y < wl0 + 0.5) sp *= 0.7; } // wading
   P.v += (mv * sp - P.v) * Math.min(1, dt * 12);
@@ -587,7 +591,7 @@ function frame(now) {
   }
   let fwd = 0;
   if (trail && state === 'play' && !pending) trailTick();
-  if (state === 'play' && !pending) { XT.update(dt); HS.update(dt); ROUTE.update(dt); GAS.update(dt); PH.update(dt); RIDE.update(dt); }
+  if (state === 'play' && !pending) { XT.update(dt); HS.update(dt); ROUTE.update(dt); AW.update(dt); GAS.update(dt); PH.update(dt); RIDE.update(dt); }
   if (state === 'play' && S.mode === 'walk') walker.visible = camMode !== 2;
   if (state === 'play' && !pending && !g5.paused) {
     const n = dt > 0.025 ? 2 : 1;
@@ -697,7 +701,7 @@ function frame(now) {
       else if (camMode === 6) { want = new THREE.Vector3(S.x + (-fx * 160 + fz * 60) * tz, S.y + 120 * tz, S.z + (-fz * 160 - fx * 60) * tz); look = new THREE.Vector3(S.x + fx * 40, S.y, S.z + fz * 40); }
       else { want = new THREE.Vector3(S.x + fz * 14 - fx * 2, S.y + 3, S.z - fx * 14 - fz * 2); look = new THREE.Vector3(S.x + fx * 3, S.y + 1.2, S.z + fz * 3); }
     }
-    if (camMode >= 8 && !MD.air && !MD.free) { // v6 camera rigs 8..27, shared by driving and walking
+    if ((camMode >= 8 || (S.mode === 'walk' && camMode >= 3)) && !MD.air && !MD.free) { // v6 camera rigs 8..27, shared by driving and walking
       camT += dt; const B = S.mode === 'walk' ? { x: P.x, y: P.y, z: P.z, h: P.h, k: 0.55 } : { x: S.x, y: S.y, z: S.z, h: S.h, k: 1 };
       const ty = TU ? TU.yaw : 0, fx = Math.sin(B.h + ty), fz = Math.cos(B.h + ty), rx = fz, rz = -fx, k = B.k, V = (a, b, c) => new THREE.Vector3(a, b, c); camSlow = false;
       const at = (f, r, u) => V(B.x + fx * f * k + rx * r * k, B.y + u * (S.mode === 'walk' ? 0.8 : 1), B.z + fz * f * k + rz * r * k), tgt = (f, u) => V(B.x + fx * f, B.y + u * (S.mode === 'walk' ? 0.8 : 1), B.z + fz * f);
@@ -722,6 +726,26 @@ function frame(now) {
         case 24: want = at(-14, 0, 9); look = tgt(6, 1); camSlow = true; break;
         case 25: want = at(-12, 4, 0.5); look = tgt(0, 1.5); break;
         case 26: want = V(B.x - 35 * k, B.y + 35 * k, B.z - 35 * k); look = tgt(0, 0.5); break;
+        case 3: want = at(-7.5, 0, 1.4); look = tgt(12, 1.2); break;
+        case 4: want = orb(22, 7, 0.25); look = tgt(0, 1.5); break;
+        case 5: want = at(-2, 0, 140); look = tgt(6, 0); break;
+        case 6: want = at(-160, 60, 120); look = tgt(40, 0); break;
+        case 7: want = at(-2, 14, 3); look = tgt(3, 1.2); break;
+        case 28: want = at(-4, 0, 0.35); look = tgt(18, 0.5); break;
+        case 29: want = at(-6, 2, 0.5); look = tgt(0, 2.4); break;
+        case 30: want = at(-2.4, 0.8, 1.8); look = tgt(14, 1.4); break;
+        case 31: want = at(-60, 25, 30); look = tgt(0, 1); break;
+        case 32: want = at(-12, 0, 6 + 10 * (0.5 + 0.5 * Math.sin(camT * 0.25))); look = tgt(4, 1); break;
+        case 33: want = V(B.x + Math.sin(camT * 0.3) * 18 * k, B.y + 5, B.z + Math.sin(camT * 0.6) * 10 * k); look = tgt(0, 1.4); break;
+        case 34: { const R = (8 + 20 * (0.5 + 0.5 * Math.sin(camT * 0.1))) * k; want = V(B.x + Math.sin(camT * 0.35) * R, B.y + 3 + R * 0.25, B.z + Math.cos(camT * 0.35) * R); look = tgt(0, 1.4); break; }
+        case 35: { if (!camStatic || ((camStatic.x - B.x) * fx + (camStatic.z - B.z) * fz) < -4 || Math.hypot(camStatic.x - B.x, camStatic.z - B.z) > 90) camStatic = at(32, 7, 1.8); want = camStatic.clone(); look = tgt(0, 1.2); break; }
+        case 36: want = at(7, -5, 1.8); look = tgt(0, 1.2); break;
+        case 37: want = at(7, 5, 1.8); look = tgt(0, 1.2); break;
+        case 38: want = at(-18, 10, 30); look = tgt(5, 0); camSlow = true; break;
+        case 39: want = at(-90, 0, 6); look = tgt(0, 1.3); break;
+        case 40: want = at(-3, 0, 1.6); look = tgt(10, 1.2); break;
+        case 41: want = at(0, 0, 3.6); look = tgt(40, 0.5); break;
+        case 42: { const a = Math.sin(camT * 0.4) * 1.2, R = 11 * k; want = V(B.x - fx * Math.cos(a) * R + rx * Math.sin(a) * R, B.y + 3.2, B.z - fz * Math.cos(a) * R + rz * Math.sin(a) * R); look = tgt(2, 1.3); break; }
         default: want = at(0, 0, 220); look = tgt(0.1, 0);
       }
     } else if (camStatic) camStatic = null;
@@ -818,7 +842,7 @@ g5 = initGame5({ pauseMenu: (box, resume) => {
     const add = (t, f) => { const b = document.createElement('button'); b.className = 'btn'; b.textContent = t; b.onclick = () => { resume(); f && setTimeout(f, 30); }; bar.appendChild(b); };
     add('▶ Resume'); add('🗺️ Map, search & routes', () => atlas.open(here())); add('🧭 Modes & weather', () => MD.openMenu()); add('🚗 Ride along', () => { toast('Pick a start and end on the map, then press Ride along', 3600); atlas.open(here()); });
     add(soundOn ? '🔊 Sound on' : '🔈 Sound off', () => toggleSound()); add('⏩ Time-lapse', () => toast(sky.toggleLapse(), 1200)); add('🎥 Camera', () => { camMode = (camMode + 1) % CAM_NAMES.length; toast('Camera: ' + CAM_NAMES[camMode], 900); });
-    add('🚀 Speed ×' + SPEEDMUL, () => cycleSpeed()); add('🏃 Walk speed ×' + WALKMUL, () => cycleWalk()); add(autoWalk ? '🚶 Auto-walk: on' : '🚶 Auto-walk: off', () => { autoWalk = !autoWalk; toast(autoWalk ? 'Auto-walk on: hold nothing, just steer' : 'Auto-walk off', 1400); }); add(S.mode === 'walk' ? '🚚 Get back in (F)' : '🚶 Get out and walk (F)', () => toggleFoot()); add(window.__jobsOn ? '💼 Jobs: on' : '💼 Jobs: off', () => { window.__jobsOn = !window.__jobsOn; try { localStorage.setItem('rr.jobs', window.__jobsOn ? '1' : '0'); } catch (e) { } toast(window.__jobsOn ? 'Jobs on: press J or click a business' : 'Jobs off', 1600); }); add(XT.X.say ? '💬 NPC chat: on' : '💬 NPC chat: off', () => { XT.setSay(!XT.X.say); toast(XT.X.say ? 'NPC chat bubbles on' : 'NPC chat bubbles off', 1400); }); add('🥾 Walk a trail', () => openTrailPicker()); add('📱 Phone', () => PH.open()); add('🔨 Build a shack / shop', () => HS.openShop()); add('🏚️ Go home', () => { const h = HS.nearest(); if (h) travel(h.lon, h.lat, h.n); else toast('You have not built a shack yet', 1600); }); add('🛟 Back on the road', () => rescue('Back on the road')); add('🏠 Start menu', () => location.reload());
+    add('🚀 Speed ×' + SPEEDMUL, () => cycleSpeed()); add('🏃 Walk speed ×' + WALKMUL, () => cycleWalk()); add(AW.on ? '🚶 Auto-walk: stop' : '🚶 Auto-walk: start', () => AW.toggle()); { const b = document.createElement('button'); b.className = 'btn'; b.textContent = '🎬 Auto-walk views…'; b.onclick = () => AW.openPanel(); bar.appendChild(b); } add(S.mode === 'walk' ? '🚚 Get back in (F)' : '🚶 Get out and walk (F)', () => toggleFoot()); add(window.__jobsOn ? '💼 Jobs: on' : '💼 Jobs: off', () => { window.__jobsOn = !window.__jobsOn; try { localStorage.setItem('rr.jobs', window.__jobsOn ? '1' : '0'); } catch (e) { } toast(window.__jobsOn ? 'Jobs on: press J or click a business' : 'Jobs off', 1600); }); add(XT.X.say ? '💬 NPC chat: on' : '💬 NPC chat: off', () => { XT.setSay(!XT.X.say); toast(XT.X.say ? 'NPC chat bubbles on' : 'NPC chat bubbles off', 1400); }); add('🥾 Walk a trail', () => openTrailPicker()); add('📱 Phone', () => PH.open()); add('🔨 Build a shack / shop', () => HS.openShop()); add('🏚️ Go home', () => { const h = HS.nearest(); if (h) travel(h.lon, h.lat, h.n); else toast('You have not built a shack yet', 1600); }); add('🛟 Back on the road', () => rescue('Back on the road')); add('🏠 Start menu', () => location.reload());
     const wx = [['live', 'Real weather'], ['clear', 'Clear'], ['fair', 'Fair'], ['cloudy', 'Partly cloudy'], ['overcast', 'Overcast'], ['rain', 'Rain'], ['storm', 'Thunderstorm'], ['fog', 'Fog'], ['snow', 'Snow']];
     const dd = MD.date || new Date(), iso = `${dd.getFullYear()}-${String(dd.getMonth() + 1).padStart(2, '0')}-${String(dd.getDate()).padStart(2, '0')}`;
     const cur = MD.live ? 'live' : sky.weather, hh = ENV.hour || 12, fmtH = h => `${Math.floor(h) % 12 || 12}:${String(Math.floor((h % 1) * 60)).padStart(2, '0')} ${h % 24 < 12 ? 'AM' : 'PM'}`;
@@ -879,6 +903,8 @@ const XT = initExtras({ scene, world, life, camera, S, P, ENV, sky, makePerson, 
 const missionPts = () => { const out = []; if (job) { if (job.stage === 'pickup') out.push(job.a, job.b); else out.push(job.b); } const J = MD.mjob; if (J) { if (J.kind === 'route' && J.stops) { for (let i = J.stage; i < J.stops.length && out.length < 5; i++) out.push(J.stops[i].o); } else { if (J.a) out.push(J.a); if (J.b) out.push(J.b); } } return out.filter(p => p && p.x === p.x && p.z === p.z).slice(0, 5); };
 const ROUTE = initRoute({ world, pos, missionPts, miniRot: () => Math.PI + (S.mode === 'drive' ? S.h : P.h) });
 let rideOn = false;
+AW = initAutoWalk({ world, P, S, toast, camNames: CAM_NAMES, getCam: () => camMode, setCam: m => { camMode = m; }, mode: () => S.mode, state: () => state, toggleFoot: () => toggleFoot(),
+  waypoints: () => (atlas.wps || []).map(w => { const [fx, fy] = lonlatToTile(w.lon, w.lat); return { x: (fx - world.ox) * TS, z: (fy - world.oy) * TS }; }), legs: () => ROUTE.legs(), pathTo: (x, z) => ROUTE.pathTo(x, z) });
 const RIDE = initRide({ world, S, toast, ll2w: (lon, lat) => { const [fx, fy] = lonlatToTile(lon, lat); return [(fx - world.ox) * TS, (fy - world.oy) * TS]; }, w2ll: (x, z) => tileToLonLat(world.ox + x / TS, world.oy + z / TS), pos, localPath: (x, z) => ROUTE.pathTo(x, z),
   cycleCam: () => { camMode = (camMode + 1) % CAM_NAMES.length; toast('Camera: ' + CAM_NAMES[camMode], 900); }, setRideActive: v => { rideOn = v; }, inAir: () => !!MD.air || !!MD.free || !!MD.active(), mode: () => S.mode, toggleFoot: () => { S.vx = S.vz = 0; toggleFoot(); },
   travel: (lon, lat, label) => travel(lon, lat, label), pending: () => !!pending, state: () => state, noteSafe: (x, z) => { safe = { x, z }; } });
@@ -913,7 +939,7 @@ loadJSON(CFG.map).then(d => {
   if (!q && sg && GFX.some(g => g.id === sg)) applyGfx(GFX.find(g => g.id === sg), true); else setDetail(q ? Math.min(3, +q[1]) : d0 !== null ? Math.min(3, +d0) : 0, true);
   restoreGS(); }
 TU = initTouch({ keys, onKey: (code, down = true) => document.body.dispatchEvent(new KeyboardEvent(down ? 'keydown' : 'keyup', { code, bubbles: true })), toggleFoot });
-window.__rr = { RIDE, w2ll, PH, ROUTE, GAS, HS, camera, XT, setGfx, GFX, listTrails, startTrail, openTrailPicker, getTrail: () => trail, g5, MD, atlas, job: () => job, setDetail: d => setDetail(d), ll2w: (lon, lat) => { const [fx, fy] = lonlatToTile(lon, lat); return [(fx - world.ox) * TS, (fy - world.oy) * TS]; }, view: null, S, P, world, life, travel, keys, setCam: m => camMode = m, CAM_NAMES, begin, toggleFoot, newJob, sky, ENV, fps: 0, renderer, TS };
+window.__rr = { AW, RIDE, w2ll, PH, ROUTE, GAS, HS, camera, XT, setGfx, GFX, listTrails, startTrail, openTrailPicker, getTrail: () => trail, g5, MD, atlas, job: () => job, setDetail: d => setDetail(d), ll2w: (lon, lat) => { const [fx, fy] = lonlatToTile(lon, lat); return [(fx - world.ox) * TS, (fy - world.oy) * TS]; }, view: null, S, P, world, life, travel, keys, setCam: m => camMode = m, CAM_NAMES, begin, toggleFoot, newJob, sky, ENV, fps: 0, renderer, TS };
 let fpsN = 0, fpsT = performance.now(); let govLow = 0, govSteps = 0;
 setInterval(() => { const n = performance.now(); window.__rr.fps = Math.round(fpsN * 1000 / (n - fpsT)); fpsN = 0; fpsT = n;
   // v6.2 adaptive quality: two slow samples in a row (and the tab is visible) steps the detail preset down once, up to two steps

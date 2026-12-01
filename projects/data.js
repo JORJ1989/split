@@ -2472,6 +2472,14 @@ window.TOOLS=[
 "G cycles it, or use the ⚙ Graphics button (bottom right) for 25 presets plus 27 fine controls: render scale, anti-aliasing, view and haze distance, trees, grass, shadows, bloom, exposure, saturation, FOV, weather layers and traffic. Default is Low."
 ],
 [
+"Auto-walk (Esc menu)",
+"Walks by itself along paths and roads, or follows your map waypoints, and switches camera view every 15 seconds. Open Auto-walk views… to tick which of the 43 views to include, set the interval, and choose where to walk. Press S or Down to stop."
+],
+[
+"Camera views",
+"C cycles all 43 views, including 15 new ones: Ground crawl, Hero low angle, Over the shoulder, Wide establishing, Crane rise, Figure-eight, Spiral out, Passing shot, two three-quarter fronts, High tower, Telephoto, Wide-angle close, Look-ahead POV and Pendulum swing."
+],
+[
 "Run / jump (on foot)",
 "Shift / Space"
 ],
