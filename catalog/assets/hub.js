@@ -83,6 +83,7 @@ if($('#rows')){const tb=$('#rows');
     const n=tr.children[0];const a=document.createElement('a');a.href=p.url;a.textContent=p.name;n.appendChild(a);
     n.appendChild(shareBtn(p,'sharebtn inline'));
     if(p.sub){const s=document.createElement('small');s.textContent=p.sub;n.appendChild(s)}
+    if(p.live){const s=document.createElement('a');s.href=p.live;s.textContent='live version';s.className='repo';s.target='_blank';s.rel='noopener';n.appendChild(s)}
     if(p.repo){const s=document.createElement('a');s.href=p.repo;s.textContent='repo';s.className='repo';s.target='_blank';s.rel='noopener';n.appendChild(s)}
     tr.children[1].textContent=p.local?'bundled':'live site';tr.children[2].textContent=p.desc;tr.children[3].textContent=p.tech;tr.children[4].textContent=p.updated?fmt(p.updated):'';tb.appendChild(tr)}}};
  draw();refresh(draw)}
