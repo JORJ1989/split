@@ -166,7 +166,42 @@ window.TOOLS=[
 "Pick your own shelf of favourites",
 "Rules, strategy tips and a how-to-play demo for each game",
 "No sign-up, no ads"
+],
+"guide": {
+"controls": [
+[
+"Pick a game",
+"Click or tap a tile on your shelf"
+],
+[
+"Add or remove shelf games",
+"Add/remove games button"
+],
+[
+"See every game",
+"Show all games button"
+],
+[
+"Learn a game",
+"Open it and read the rules, strategy and how-to-play demo"
+],
+[
+"Play",
+"Mouse or touch; most card games also support drag and tap"
 ]
+],
+"howto": [
+"Skip or step through the welcome tour on first launch.",
+"Choose a game from your shelf, or press Show all games to browse all 260+.",
+"Read the short rules card, then press Play now. Use Random mode for a surprise.",
+"Try the Game of the day for a daily pick."
+],
+"tips": [
+"Customise your shelf with Add/remove games so your favourites are always on top.",
+"Use the how-to-play demo (Ace demo) if you are new to a card game.",
+"No sign-up is needed, so just play."
+]
+}
 },
 {
 "id": "lockdownii",
@@ -190,7 +225,63 @@ window.TOOLS=[
 "The Long Walk platformer",
 "All art and sound generated in code",
 "Keyboard, gamepad and touch; works offline"
+],
+"guide": {
+"controls": [
+[
+"Move",
+"A / D or arrow keys (gamepad: left stick; touch: floating stick)"
+],
+[
+"Climb, jump",
+"W or Up; Space jumps"
+],
+[
+"Interact, search, work",
+"E or Enter"
+],
+[
+"Use or throw",
+"F or X"
+],
+[
+"Crouch, hide",
+"C or Ctrl"
+],
+[
+"Flashlight",
+"Q or L"
+],
+[
+"Sprint",
+"Shift"
+],
+[
+"Switch survivor",
+"Tab"
+],
+[
+"Journal",
+"I or J"
+],
+[
+"Pause / mute",
+"Esc or P / M"
 ]
+],
+"howto": [
+"Begin a new story from the title menu, or pick another mode under Modes.",
+"Keep every survivor warm, fed and calm: scavenge by day, then return to the landing.",
+"Use the Journal to track needs, recipes and goals.",
+"Remap keys in Settings > Remap keyboard controls."
+],
+"tips": [
+"A flashlight shows the way, and it also shows you.",
+"Up to four players can share one screen in co-op modes: press A on another gamepad to join.",
+"Settings include text size, high contrast, colourblind-safe indicators and a Gentle Story option.",
+"The original Player's Guide PDF ships with the game folder."
+]
+}
 },
 {
 "id": "elkriverbandit",
@@ -213,7 +304,40 @@ window.TOOLS=[
 "On-screen touch controls",
 "Settings and sound options",
 "Play in the browser"
+],
+"guide": {
+"controls": [
+[
+"Move",
+"Left / Right arrows or A / D"
+],
+[
+"Jump",
+"Space (or the on-screen Jump button)"
+],
+[
+"Spin, Throw, Dash",
+"On-screen buttons"
+],
+[
+"Sound",
+"M toggles sound"
+],
+[
+"Settings",
+"Gear button"
 ]
+],
+"howto": [
+"Press play, then run down the river as the raccoon.",
+"Jump the gaps, collect letters and spell words as you go.",
+"Use Spin, Throw and Dash to get past obstacles."
+],
+"tips": [
+"On a phone, use the on-screen buttons; add the game to your home screen with Install.",
+"The gear button opens tabbed settings and sound options."
+]
+}
 },
 {
 "id": "hollow-woods",
@@ -237,7 +361,57 @@ window.TOOLS=[
 "Zoom and a map",
 "Save code and optional unlock-all-levels",
 "Mobile mode with touch controls"
+],
+"guide": {
+"controls": [
+[
+"Sneak / walk",
+"Arrow keys or A / D"
+],
+[
+"Run",
+"Hold X or double-tap a direction"
+],
+[
+"Jump",
+"Space or W"
+],
+[
+"Crouch",
+"S or Down"
+],
+[
+"Pull levers",
+"E"
+],
+[
+"Grab and pull crates and chains",
+"Shift or G"
+],
+[
+"Zoom",
+"Z"
+],
+[
+"Restart level",
+"R"
+],
+[
+"Pause (effects, map)",
+"P or Esc"
 ]
+],
+"howto": [
+"Choose Play, then pick a world on the map.",
+"Sneak through the dark, use levers and crates to open the way, and reach the exit.",
+"Save with the save code to continue on another device."
+],
+"tips": [
+"Turn Shields on for a gentler run, or off for a challenge.",
+"Unlock all levels is available if you want to jump around.",
+"Use Zoom to look ahead before a risky jump."
+]
+}
 },
 {
 "id": "hollow-woods-ii",
@@ -261,7 +435,54 @@ window.TOOLS=[
 "Endless runner mode",
 "Shields toggle and unlock-all option",
 "Keyboard, gamepad and touch"
+],
+"guide": {
+"controls": [
+[
+"Move",
+"A / D or arrow keys (gamepad: stick or d-pad)"
+],
+[
+"Jump",
+"Space (W or Up also jumps off ladders)"
+],
+[
+"Climb ladders and ropes",
+"W / S"
+],
+[
+"Crouch",
+"S"
+],
+[
+"Push",
+"Walk into a crate or boulder"
+],
+[
+"Grab and pull, pull a lever",
+"Shift or E"
+],
+[
+"Release a rope",
+"Space"
+],
+[
+"Pause",
+"Esc"
 ]
+],
+"howto": [
+"Pick a save slot on the title screen.",
+"Move across the overworld map and enter levels one at a time.",
+"Solve each level with crates, boulders, levers, planks and ropes, then reach the exit.",
+"Export your saves from the title or pause menu to move them between browsers."
+],
+"tips": [
+"All Unlocked Mode (press R on the map) lets you play any of the 50 levels.",
+"The game keeps a backup of your last good save.",
+"Try Endless Runner when you want a break from puzzles."
+]
+}
 },
 {
 "id": "wildroot",
@@ -284,7 +505,47 @@ window.TOOLS=[
 "Hunger, thirst, sleep and weather",
 "Guided demo and how-to-play",
 "Save files, stats and an asset index"
+],
+"guide": {
+"controls": [
+[
+"Move",
+"WASD"
+],
+[
+"Run",
+"Shift"
+],
+[
+"Aim",
+"Mouse"
+],
+[
+"Use held item",
+"Click or Space"
+],
+[
+"Pack / Notebook / Journal / Map",
+"I / N / J / M"
+],
+[
+"Menu",
+"Esc"
 ]
+],
+"howto": [
+"Choose a mode on the start screen (Story, Survival, Sandbox, Chronicle, Lantern Saga, Jungle Expedition, Homestead or Easy Guided).",
+"Forage berries, roots and nuts first, then craft basic tools.",
+"Keep hunger, thirst and sleep up, and build a base before night.",
+"Watch the demo from the menu if you want a guided tour."
+],
+"tips": [
+"Drop map markers on water, ore and your base.",
+"You are overloaded and slow when your pack is too heavy, so craft a backpack.",
+"Use the Asset Index to look up items, recipes and creatures.",
+"Saves can be exported from the Saves menu."
+]
+}
 },
 {
 "id": "lanternwoods",
@@ -308,7 +569,56 @@ window.TOOLS=[
 "Mazes and an almanac",
 "Sound, display and controller settings",
 "Keyboard, touch and controller"
+],
+"guide": {
+"controls": [
+[
+"Move",
+"WASD or arrow keys"
+],
+[
+"Use / talk",
+"E"
+],
+[
+"Seeds",
+"Q"
+],
+[
+"Bag",
+"I"
+],
+[
+"Build",
+"B"
+],
+[
+"Tools",
+"Comma ( , )"
+],
+[
+"Eat",
+"X"
+],
+[
+"Menu",
+"Esc"
+],
+[
+"Settings",
+"F2"
 ]
+],
+"howto": [
+"Press Play on the welcome screen, or choose Missions Mode for 50 quick levels.",
+"Farm, do odd jobs and talk to everyone in the story.",
+"Open the almanac and the bag to plan your day."
+],
+"tips": [
+"Settings (F2) has sound, display and controller options, plus downloads for every platform.",
+"Press Enter to play and S for settings on the welcome screen."
+]
+}
 },
 {
 "id": "timeserved",
@@ -330,7 +640,44 @@ window.TOOLS=[
 "Prison routine simulation",
 "Demo build",
 "Plays in the browser"
+],
+"guide": {
+"controls": [
+[
+"Move / look",
+"WASD, drag the mouse or use arrows"
+],
+[
+"Interact",
+"E (gamepad A)"
+],
+[
+"Pause time",
+"Space"
+],
+[
+"Change speed",
+"+ / -"
+],
+[
+"Rewind",
+"Ctrl+Z"
+],
+[
+"Skip lock-in",
+"Backslash ( \\\\ )"
 ]
+],
+"howto": [
+"Start the demo and follow the objective markers.",
+"Interact with people and objects using E.",
+"Use the time controls to speed up, rewind or skip the lock-in."
+],
+"tips": [
+"Keys can be rebound, and accessibility options include reduce motion, high contrast and subtitles.",
+"On phones use the floating joystick and drag the right side to look."
+]
+}
 },
 {
 "id": "meow",
@@ -354,7 +701,36 @@ window.TOOLS=[
 "Kitty Maze, Pong, Pac and Tetris",
 "Cat Jewels and 3D Run and Maze",
 "Level codes and music"
+],
+"guide": {
+"controls": [
+[
+"Move",
+"Arrow keys or the on-screen pad"
+],
+[
+"Act (e.g. belly slam in the air)",
+"ACT button"
+],
+[
+"Sprint",
+"Hold Shift"
+],
+[
+"Pick a game",
+"Click a tile on the game picker"
 ]
+],
+"howto": [
+"Pick Cat Quest from the game picker (or any mini-game).",
+"Choose your pet and your world, then press Play.",
+"Collect treats and reach the end of each level."
+],
+"tips": [
+"Each pet has its own ability, so read its description before you start.",
+"Use the Levels & worlds button to jump to a level you have unlocked."
+]
+}
 },
 {
 "id": "neon-borough",
@@ -378,7 +754,35 @@ window.TOOLS=[
 "Pixel-art city with sound",
 "Keyboard and touch",
 "Dark pixel-art style"
+],
+"guide": {
+"controls": [
+[
+"Move",
+"WASD or arrow keys"
+],
+[
+"Enter / interact",
+"E"
+],
+[
+"City board",
+"J"
+],
+[
+"Pick a mode",
+"Game Mode or Taxi Mode on the title screen"
 ]
+],
+"howto": [
+"Choose Game Mode or Taxi Mode.",
+"Walk or drive around Baybell, and press E to enter buildings and interact.",
+"Take jobs, meet friends and join city activities."
+],
+"tips": [
+"Press J to open the city board and see what is going on."
+]
+}
 },
 {
 "id": "threadbare",
@@ -401,7 +805,56 @@ window.TOOLS=[
 "Save slots and backup",
 "Unlockable factions",
 "Keyboard controls"
+],
+"guide": {
+"controls": [
+[
+"Move",
+"Arrows or WASD"
+],
+[
+"Jump",
+"Space, Z or Up"
+],
+[
+"Crouch / hide in shadow",
+"Down or S"
+],
+[
+"Use",
+"E"
+],
+[
+"Toss",
+"F"
+],
+[
+"Dash",
+"Shift"
+],
+[
+"Mend",
+"Hold H"
+],
+[
+"Ground pound",
+"Down in mid-air"
+],
+[
+"Mute / pause",
+"M / Esc"
 ]
+],
+"howto": [
+"Choose Enter the House from the title screen.",
+"Sneak and crouch in shadow to vanish from enemies.",
+"Stomp toys to stun them, and mend what is broken as you go."
+],
+"tips": [
+"Use Save Slots & Backup to keep your progress safe.",
+"Unlock All Factions is available in the menu."
+]
+}
 },
 {
 "id": "wv",
@@ -425,7 +878,45 @@ window.TOOLS=[
 "Real or chosen weather, season and time of day",
 "Chase and other cameras",
 "Keyboard, mouse and touch"
+],
+"guide": {
+"controls": [
+[
+"Drive or walk",
+"W A S D or arrow keys"
+],
+[
+"Run / jump (on foot)",
+"Shift / Space"
+],
+[
+"Handbrake (truck)",
+"Space"
+],
+[
+"Clock back / forward an hour",
+"[ / ]"
+],
+[
+"Free camera",
+"Z"
+],
+[
+"Cruise control",
+"K"
 ]
+],
+"howto": [
+"Pick a state, a city or town and an exact location, or choose a place on the map.",
+"Open Game options to set your vehicle, start, money, time, season, weather, camera and graphics.",
+"Press Start here and take delivery jobs, using the atlas and logbook."
+],
+"tips": [
+"On touch screens swipe to look, pinch to zoom and double-tap to change camera.",
+"The atlas lets you pan and zoom to towns and gold landmark stars.",
+"This game streams map tiles and is the heaviest on your device."
+]
+}
 },
 {
 "id": "pew",
@@ -448,7 +939,45 @@ window.TOOLS=[
 "Profile and settings",
 "Overheating weapons",
 "Saved progress"
+],
+"guide": {
+"controls": [
+[
+"Move",
+"WASD (gamepad: left stick; touch: left thumb)"
+],
+[
+"Aim",
+"Mouse (gamepad: right stick; touch: right thumb)"
+],
+[
+"Fire",
+"Click or Space"
+],
+[
+"Dash",
+"Shift or right-click"
+],
+[
+"Restart",
+"R"
+],
+[
+"Back / mute",
+"Esc / M"
 ]
+],
+"howto": [
+"Press Play for a quick match, or try Training first.",
+"Win rounds by out-shooting your opponent.",
+"Use Tournament, Modes and All Levels for more."
+],
+"tips": [
+"Watch your weapon heat: if it overheats you have to wait.",
+"Dash to dodge, and keep moving.",
+"Wardrobe and Battlers let you personalise your fighter."
+]
+}
 },
 {
 "id": "cardarcade",
@@ -473,7 +1002,36 @@ window.TOOLS=[
 "Card-duel system",
 "Chess and Othello with a computer opponent",
 "Works offline"
+],
+"guide": {
+"controls": [
+[
+"Choose a game",
+"Click a tile in a shelf"
+],
+[
+"Play",
+"Click or tap; drag cards where needed"
+],
+[
+"Chess",
+"Click, drag or use the keyboard"
+],
+[
+"Search",
+"Search games box"
 ]
+],
+"howto": [
+"Pick a shelf (Solitaire, Board Games, Card Puzzles, Solo Adventures, Classic Games, Tricks or Duels).",
+"Open a game and press Play game.",
+"Use the step-by-step demo to learn the rules."
+],
+"tips": [
+"Chess and Othello have a computer opponent.",
+"Try the card tricks and card duels for something different."
+]
+}
 },
 {
 "id": "liberty-95",
@@ -497,7 +1055,32 @@ window.TOOLS=[
 "Police heat",
 "Story missions with phone calls",
 "Saved progress"
+],
+"guide": {
+"controls": [
+[
+"Move or drive",
+"WASD or arrow keys"
+],
+[
+"Enter or exit a vehicle",
+"E"
+],
+[
+"Start",
+"Start story button"
 ]
+],
+"howto": [
+"Press Start story and read your first mission.",
+"Accept the job, then drive to the gold marker to pick up the item.",
+"Follow the green marker to deliver it, and avoid the police."
+],
+"tips": [
+"The city is yours, the parking is not.",
+"Watch the police heat as you work jobs."
+]
+}
 },
 {
 "id": "listening-dark",
@@ -521,6 +1104,36 @@ window.TOOLS=[
 "Gamepad with rumble and touch",
 "Single file, works offline",
 "Headphones recommended"
+],
+"guide": {
+"controls": [
+[
+"Fly",
+"WASD or arrows (gamepad: left stick; touch: drag left half)"
+],
+[
+"Call (chirp)",
+"Space or left click (gamepad: A or RT)"
+],
+[
+"Menus",
+"Arrows or WASD, Enter, Esc"
+],
+[
+"Settings tabs",
+"Q / E or Tab"
 ]
+],
+"howto": [
+"Press any key to begin after the load screen.",
+"Chirp to send out a call and see where the echo returns.",
+"Pick Story, Descent, Daily cave or Endless from the menu."
+],
+"tips": [
+"Headphones are strongly recommended, because sound is placed in stereo.",
+"Controllers vibrate on calls and hits; you can turn this off in Settings.",
+"Hunters and hazards are heard before they are seen."
+]
+}
 }
 ];
