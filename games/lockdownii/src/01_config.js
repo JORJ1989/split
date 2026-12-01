@@ -5,7 +5,7 @@
 /* ==========================================================================
    SECTION 1: CONSTANTS AND CONFIG
    ========================================================================== */
-const VERSION = '2.2.0';
+const VERSION = '2.3.0';
 let W = 960;                                  // logical width: 960 (16:9), wider in mobile full screen
 const H = 540;
 const DEBUG = /[?&]debug\b/.test(location.search);

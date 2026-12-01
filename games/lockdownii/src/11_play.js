@@ -66,6 +66,7 @@ class PlayScene {
   openPause() {
     const items = [{ label: 'Resume', act: () => Game.pop() }, { label: 'Journal and jobs', act: () => { Game.pop(); this.openJournal(0); }, hidden: () => !this.w.L.home }, { label: 'Settings', act: () => Game.push(settingsOverlay()) }, { label: 'How to play', act: () => Game.push(howToOverlay()) }, { label: "Player's Guide (PDF)", sub: 'The full guide: walkthrough, maps, recipes, settings, release notes.', act: () => openGuide() }];
     items.push({ label: 'Add any item', sub: 'All Unlocked: put any item in your pack or the shelter.', hidden: () => !(Game.run && Game.run.free), act: () => Game.push(itemPicker('run', this)) });
+    items.push({ label: 'Save game', sub: 'Pick a slot. Load it later from the title menu or here.', hidden: () => !(Game.run && !Game.run.free && SAVEABLE[Game.run.mode]), act: () => Game.push(savesOverlay()) });
     items.push({ type: 'head', label: 'SCREEN FILTERS' }, ...filterItems());
     if (this.pauseExtra) this.pauseExtra(items);
     items.push({ label: 'Quit to menu', sub: Game.run && MODE_BY_ID[Game.run.mode] && MODE_BY_ID[Game.run.mode].kind === 'campaign' ? 'Progress is kept from the last dawn.' : 'This run will end.', act: () => { Game.ov.length = 0; Game.go('Title', {}, 'flicker'); } });

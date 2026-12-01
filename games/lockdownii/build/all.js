@@ -5,7 +5,7 @@
 /* ==========================================================================
    SECTION 1: CONSTANTS AND CONFIG
    ========================================================================== */
-const VERSION = '2.2.0';
+const VERSION = '2.3.0';
 let W = 960;                                  // logical width: 960 (16:9), wider in mobile full screen
 const H = 540;
 const DEBUG = /[?&]debug\b/.test(location.search);
@@ -3599,6 +3599,7 @@ class PlayScene {
   openPause() {
     const items = [{ label: 'Resume', act: () => Game.pop() }, { label: 'Journal and jobs', act: () => { Game.pop(); this.openJournal(0); }, hidden: () => !this.w.L.home }, { label: 'Settings', act: () => Game.push(settingsOverlay()) }, { label: 'How to play', act: () => Game.push(howToOverlay()) }, { label: "Player's Guide (PDF)", sub: 'The full guide: walkthrough, maps, recipes, settings, release notes.', act: () => openGuide() }];
     items.push({ label: 'Add any item', sub: 'All Unlocked: put any item in your pack or the shelter.', hidden: () => !(Game.run && Game.run.free), act: () => Game.push(itemPicker('run', this)) });
+    items.push({ label: 'Save game', sub: 'Pick a slot. Load it later from the title menu or here.', hidden: () => !(Game.run && !Game.run.free && SAVEABLE[Game.run.mode]), act: () => Game.push(savesOverlay()) });
     items.push({ type: 'head', label: 'SCREEN FILTERS' }, ...filterItems());
     if (this.pauseExtra) this.pauseExtra(items);
     items.push({ label: 'Quit to menu', sub: Game.run && MODE_BY_ID[Game.run.mode] && MODE_BY_ID[Game.run.mode].kind === 'campaign' ? 'Progress is kept from the last dawn.' : 'This run will end.', act: () => { Game.ov.length = 0; Game.go('Title', {}, 'flicker'); } });
@@ -15139,10 +15140,94 @@ if (DEBUG) window.__year = { Year, YCUSTODY, YJOBS, YPROGS, YHOLIDAYS };
   // a fresh order of appearance for each run: easier places first, with jitter
   const create = Run.create;
   Run.create = function (mode, o) {
-    const run = create.call(this, mode, o); if (!run || mode === 'story' || (o && o.sites)) return run;
+    const run = create.call(this, mode, o); if (!run || mode === 'story' || (o && o.sites && mode !== 'quick')) return run;
     const r = new RNG((run.seed ^ 0x51735) >>> 0);
     run.siteOrder = LOC_ORDER.filter(id => id !== 'lockup').map(id => [LOCS[id].danger + r.r(0, 1.9), id]).sort((a, b) => a[0] - b[0]).map(z => z[1]);
-    run.sites = run.siteOrder.slice(0, 3); return run;
+    run.sites = run.siteOrder.slice(0, mode === 'quick' ? 4 : 3); return run;
+  };
+})();
+/* Double the variety (v2.3.1): nineteen more places (thirty-eight in all), eighteen more site conditions (thirty-six),
+   and seven more loot themes (fourteen). They plug into the same site-variety system as the first set. */
+(function () {
+  const N = {
+    bookshop: { n: 'Corner Bookshop', d: 'Paper on every shelf. It burns, and it also keeps people company.', w: 1800, floors: 3, danger: 1, dark: 0.84, cont: 9, loot: { book: 6, candle: 2, cloth: 1, matches: 2, wood: 2 }, npcs: ['civ'], guarantee: 'book', bg: 'shop' },
+    florist: { n: 'The Florist', d: 'Dry stems, cold water buckets, a ribbon on every nail.', w: 1700, floors: 3, danger: 1, dark: 0.82, cont: 8, loot: { herbs: 5, water: 3, cloth: 2, bottle: 3, matches: 1 }, npcs: ['civ', 'dog'], guarantee: 'herbs', bg: 'shop' },
+    tailor: { n: 'Tailor and Alterations', d: 'Racks of coats nobody collected. Pins in the floorboards.', w: 1900, floors: 3, danger: 1, dark: 0.84, cont: 8, loot: { cloth: 6, coat: 3, matches: 1, can: 1 }, npcs: ['civ'], guarantee: 'cloth', bg: 'shop' },
+    pub: { n: 'The Drowned Lamb', d: 'A pub with one lamp lit and nobody admitting to it.', w: 2100, floors: 3, danger: 2, dark: 0.8, cont: 9, loot: { can: 3, raw: 2, bottle: 4, matches: 3, candle: 2, water: 1 }, npcs: ['scav', 'civ', 'dog'], guarantee: 'bottle', bg: 'hall' },
+    barber: { n: 'Barbershop', d: 'Mirrors, towels and a shelf of tonic nobody should drink.', w: 1700, floors: 3, danger: 1, dark: 0.84, cont: 8, loot: { cloth: 4, bottle: 3, water: 2, herbs: 2, matches: 1 }, npcs: ['civ'], guarantee: 'cloth', bg: 'shop' },
+    gym: { n: 'Riverside Gym', d: 'Rope, mats and the smell of old effort. The lockers still have things in them.', w: 2500, floors: 3, danger: 2, dark: 0.85, cont: 10, loot: { cloth: 3, water: 3, can: 2, coat: 2, bandage: 2, battery: 1 }, npcs: ['patrol', 'civ'], guarantee: 'water', bg: 'hall' },
+    pool: { n: 'Municipal Pool', d: 'Drained and echoing. Tiles ring under every step.', w: 2700, floors: 3, danger: 3, dark: 0.88, cont: 9, loot: { cloth: 3, bottle: 3, parts: 3, can: 1, dirty: 2, battery: 1 }, npcs: ['scav', 'dog'], guarantee: 'parts', water: true, bg: 'tunnel' },
+    observatory: { n: 'The Observatory', d: 'A dome on a hill. It sees everything, and so can whoever is inside it.', w: 2300, floors: 4, danger: 3, dark: 0.9, cont: 9, loot: { battery: 4, parts: 3, book: 2, candle: 2, cloth: 2 }, npcs: ['patrol', 'civ'], guarantee: 'battery', snipers: 1, bg: 'nave' },
+    lighthouse: { n: 'The Old Lighthouse', d: 'A spiral stair, a dead lamp, and the best view of the front line.', w: 2000, floors: 4, danger: 4, dark: 0.9, cont: 8, loot: { fuel: 4, battery: 3, candle: 3, cloth: 2, can: 2 }, npcs: ['patrol'], guarantee: 'fuel', snipers: 2, bg: 'nave' },
+    ferry: { n: 'Ferry Terminal', d: 'Timetables for boats that are not coming. Chains in the water.', w: 2900, floors: 3, danger: 3, dark: 0.84, cont: 11, loot: { fuel: 3, parts: 3, can: 3, wood: 3, coat: 2, bottle: 2 }, npcs: ['scav', 'patrol', 'dog'], guarantee: 'fuel', snipers: 1, bg: 'open' },
+    ropeworks: { n: 'The Ropeworks', d: 'Coils to the ceiling. Everything you would want to tie or climb.', w: 2600, floors: 3, danger: 2, dark: 0.85, cont: 10, loot: { cloth: 4, wood: 3, parts: 2, fuel: 2, can: 1 }, npcs: ['scav', 'civ'], guarantee: 'cloth', gaps: 1, bg: 'hall' },
+    brewery: { n: 'Old Brewery', d: 'Copper vats the size of rooms. The cellars go down further than they should.', w: 3000, floors: 4, danger: 3, dark: 0.88, cont: 12, loot: { bottle: 5, can: 3, water: 3, wood: 3, fuel: 2, parts: 2 }, npcs: ['scav', 'scav', 'dog'], guarantee: 'bottle', water: true, bg: 'tunnel' },
+    cannery: { n: 'The Cannery', d: 'Rusted conveyors, a few forgotten pallets, and a rumour about tins.', w: 3000, floors: 3, danger: 3, dark: 0.85, cont: 12, loot: { can: 7, raw: 2, parts: 3, bottle: 2, fuel: 1 }, npcs: ['scav', 'patrol', 'dog'], guarantee: 'can', bg: 'hall' },
+    theatre: { n: 'Grand Theatre', d: 'Velvet, ropes and trapdoors. Everyone hides better here.', w: 2800, floors: 4, danger: 2, dark: 0.9, cont: 11, loot: { cloth: 5, candle: 3, coat: 2, toy: 2, battery: 2, book: 1 }, npcs: ['civ', 'patrol'], guarantee: 'cloth', gaps: 1, bg: 'nave' },
+    courthouse: { n: 'The Courthouse', d: 'Marble, records and a cellar of confiscated things.', w: 3000, floors: 4, danger: 4, dark: 0.86, cont: 11, loot: { book: 3, can: 3, meds: 2, battery: 2, cloth: 2, matches: 2 }, npcs: ['patrol', 'patrol', 'civ'], guarantee: 'can', bg: 'hall' },
+    crypt: { n: 'Chapel Undercroft', d: 'Cold stone, old candles, and a door that was never meant to be opened.', w: 2200, floors: 3, danger: 3, dark: 0.92, cont: 8, loot: { candle: 6, matches: 3, herbs: 2, cloth: 2, book: 1 }, npcs: ['civ', 'dog'], guarantee: 'candle', bg: 'tunnel' },
+    roofgardens: { n: 'Rooftop Gardens', d: 'Planters, wind and lanterns. A neighbour\'s secret, in plain sight.', w: 2400, floors: 3, danger: 2, dark: 0.78, cont: 9, loot: { herbs: 4, raw: 4, water: 3, wood: 2, bottle: 2 }, npcs: ['civ', 'dog'], guarantee: 'raw', snipers: 1, bg: 'open' },
+    signalbox: { n: 'The Signal Box', d: 'Levers, lamps and a long-dead timetable. The batteries are not all dead.', w: 1900, floors: 3, danger: 3, dark: 0.88, cont: 8, loot: { battery: 4, parts: 4, fuel: 2, wood: 1, can: 1 }, npcs: ['patrol', 'scav'], guarantee: 'battery', bg: 'tunnel' },
+    bunkerhall: { n: 'The Civic Shelter', d: 'Concrete, bunks and a shelf of ration tins. Whoever left, left in a hurry.', w: 2600, floors: 3, danger: 4, dark: 0.9, cont: 11, loot: { can: 5, water: 3, bandage: 3, meds: 2, battery: 2, cloth: 2 }, npcs: ['patrol', 'patrol', 'dog'], guarantee: 'can', bg: 'tunnel' }
+  };
+  for (const id in N) { if (!LOCS[id]) LOCS[id] = N[id]; if (LOC_ORDER.indexOf(id) < 0) LOC_ORDER.push(id); }
+
+  Object.assign(SITE_CONDS, {
+    bountiful: { n: 'Bountiful', d: 'More cupboards than usual, and most of them closed.' },
+    sparse: { n: 'Sparse', d: 'Less on the shelves, and more places to hide.' },
+    dim: { n: 'Dim', d: 'Darker than it should be. Your lamp matters.' },
+    moonlit: { n: 'Moonlit', d: 'Cold light through every window. You can see, and so can they.' },
+    twoguards: { n: 'Two patrols', d: 'A second patrol covers the first one\'s gaps.' },
+    strays: { n: 'Strays', d: 'A dog sleeps near the door. A light sleeper.' },
+    sentry: { n: 'Rooftop sentry', d: 'Someone watches from the top floor.' },
+    lockedup: { n: 'Locked up', d: 'Most doors are shut tight. Bring patience.' },
+    hidey: { n: 'Hiding places', d: 'A spare wardrobe or heap of rubble on every floor.' },
+    crates: { n: 'Spare crates', d: 'Two crates were left in the open.' },
+    openlocker: { n: 'Open locker', d: 'A locker has been left open, with a few things inside.' },
+    firelit: { n: 'Warm corner', d: 'Someone left a fire barrel burning. Nobody is here.' },
+    snipernest: { n: 'Sniper nest', d: 'A rifle covers the stairs. The room it guards is full.' },
+    treasure: { n: 'A locked cache', d: 'A small locked locker with something good in it.' },
+    wideopen: { n: 'Wide open', d: 'Doors hang off their hinges. Easy to move, easy to be seen.' },
+    scrapheap: { n: 'Scrap heap', d: 'A pile of broken things that hide a person, and sometimes some parts.' }
+  });
+  Object.assign(SITE_CLASH, { dim: ['moonlit', 'lamplit'], moonlit: ['dim', 'blackout'], bountiful: ['sparse', 'ransacked'], sparse: ['bountiful', 'untouched'], lockedup: ['wideopen', 'barricaded'], wideopen: ['lockedup'], twoguards: ['quiet'] });
+  Object.assign(SITE_THEMES, {
+    fabric: { n: 'cloth and clothes', items: ['cloth', 'coat'] }, light: { n: 'light', items: ['candle', 'matches', 'battery'] },
+    kitchen: { n: 'kitchen goods', items: ['pan', 'can', 'raw', 'water', 'herbs', 'tea', 'egg'] }, reading: { n: 'books', items: ['book', 'candle', 'toy'] },
+    warmth: { n: 'warmth', items: ['coat', 'wood', 'fuel', 'cloth', 'matches'] }, clean: { n: 'clean water', items: ['water', 'bottle', 'herbs'] },
+    junk: { n: 'junk and scrap', items: ['parts', 'bottle', 'pan', 'battery', 'cloth'] }
+  });
+
+  const inner = buildSite;
+  buildSite = function (id, seed, o) {
+    o = o || {}; const loc0 = LOCS[id];
+    if (!loc0 || id === 'lockup' || o.noVariety || (Save.data && Save.s.variety === false)) return inner(id, seed, o);
+    const v = siteVariant(id, seed, o), has = c => v.conds.indexOf(c) >= 0, oo = Object.assign({}, o);
+    if (has('bountiful')) oo.cont = (oo.cont != null ? oo.cont : loc0.cont) + 3;
+    if (has('sparse')) oo.cont = Math.max(4, (oo.cont != null ? oo.cont : loc0.cont) - 2);
+    if (oo.dark == null && (has('dim') || has('moonlit'))) oo.dark = clamp(v.dark + (has('dim') ? 0.05 : -0.07), 0.7, 0.94);
+    if (has('twoguards')) oo.extraNpc = num(oo.extraNpc) + 2;
+    const L = inner(id, seed, oo); if (!L || !L.variant || !L.floors) return L;
+    const r = new RNG(((seed | 0) ^ 0x2e7a) >>> 0), nF = L.floors.length, Gf = nF - 1, w = L.w || loc0.w, fl = f => L.floors[f], lt = loc0.loot;
+    const spot = (f, a, b) => { const q = fl(f); a = Math.max(a, q.x0 + 50); b = Math.min(b, q.x1 - 50); if (b <= a) return null; for (let k = 0; k < 30; k++) { const x = Math.round(r.r(a, b)); if (!L.objs.some(z => z.f === f && Math.abs(z.x - x) < 46) && !L.blockers.some(z => z.f === f && Math.abs(z.x - x) < 46) && !L.ladders.some(l => (l.fa === f && Math.abs(l.xa - x) < 50) || (l.fb === f && Math.abs(l.xb - x) < 50))) return x; } return null; };
+    const guard = (f, type) => { const q = fl(f), ww = q.x1 - q.x0, x = Math.round(q.x0 + ww * r.r(0.35, 0.9)), span = r.i(120, 220); return { type, x, f, p0: Math.max(q.x0 + 30, x - span), p1: Math.min(q.x1 - 30, x + span) }; };
+    const hide = (f, kinds) => { const x = spot(f, 200, w - 80); if (x != null) L.objs.push({ type: 'hide', kind: r.pick(kinds), x, f }); };
+    if (has('moonlit')) for (let f = 0; f < nF; f++) for (let x = fl(f).x0 + 200; x < fl(f).x1 - 100; x += 380 + r.i(0, 140)) L.lights.push({ x, f, r: 110, flick: false, bulb: false });
+    if (has('twoguards')) L.npcSpec.push(guard(r.i(0, Gf), 'patrol'));
+    if (has('strays')) L.npcSpec.push(guard(Gf, 'dog'));
+    if (has('sentry')) L.npcSpec.push(guard(0, 'patrol'));
+    if (has('lockedup')) for (const b of L.blockers) if (b.type === 'door' && r.chance(0.7)) b.locked = true;
+    if (has('wideopen')) for (const b of L.blockers) if (b.type === 'door') { b.locked = false; b.open = true; }
+    if (has('hidey')) for (let f = 0; f < nF; f++) hide(f, ['wardrobe', 'rubble']);
+    if (has('sparse')) for (let k = 0; k < 3; k++) hide(r.i(0, Gf), ['wardrobe', 'rubble', 'stairs']);
+    if (has('crates')) for (let k = 0; k < 2; k++) { const f = r.i(0, Gf), x = spot(f, 200, w - 80); if (x != null) L.objs.push({ type: 'crate', x, f }); }
+    if (has('openlocker')) { const f = r.i(0, Gf), x = spot(f, 250, w - 100); if (x != null) L.objs.push({ type: 'cont', kind: 'locker', x, f, items: [r.w(lt), r.w(lt)] }); }
+    if (has('treasure')) { const f = r.i(0, Gf), x = spot(f, w * 0.4, w - 120); if (x != null) { L.blockers.push({ type: 'door', x: x - 46, f, open: false, locked: true }); L.objs.push({ type: 'cont', kind: 'locker', x, f, items: [r.w(lt), r.w(lt), loc0.guarantee, loc0.guarantee], rich: true }); } }
+    if (has('firelit')) { const x = spot(Gf, w * 0.2, w * 0.7); if (x != null) { L.objs.push({ type: 'firebarrel', x, f: Gf, lit: true, camp: true }); L.lights.push({ x, f: Gf, r: 150, flick: true, bulb: false }); } }
+    if (has('snipernest')) { const f = Gf, x = spot(f, w * 0.5, w - 120); if (x != null) L.objs.push({ type: 'cont', kind: 'locker', x, f, items: [r.w(lt), r.w(lt), r.w(lt)], rich: true }); L.npcSpec.push(guard(0, 'patrol')); }
+    if (has('scrapheap')) for (let f = 0; f < nF; f++) hide(f, ['rubble']);
+    L.variant = v; L.variantName = variantName(v);
+    return L;
   };
 })();
 /* Personal threads and epilogues for the twenty newer neighbours (v2.3). Same three-beat shape as the first nine. */
@@ -15159,6 +15244,192 @@ if (DEBUG) window.__year = { Year, YCUSTODY, YJOBS, YPROGS, YHOLIDAYS };
     });
     EPILOGUES[id] = ep;
   }
+})();
+/* ==========================================================================
+   SAVE GAMES (v2.3)
+   - Saved games: six manual slots plus two rolling autosaves (every dawn). Save from the pause menu, load from the
+     title menu or the pause menu. A slot holds the whole shelter and every survivor as they were at the last safe
+     moment (a night out cannot be frozen mid-way, so saving during one keeps the state from the night's start).
+   - Save all / Import all (profile file) is now format 2: it carries settings, unlocks, saved runs, the slots and the
+     A Year Inside save, with a checksum so a damaged or edited file is caught instead of half-loaded.
+   - Everything is plain text (JSON, or a compact "save code"), so it moves between browsers and devices by file or clipboard.
+   - Importing keeps a backup of what it replaced (Settings > Save data > Restore the last backup).
+   ========================================================================== */
+const SLOT_COUNT = 6, BACKUP_KEY = 'ashen-windows-backup';
+const sumOf = s => { let h = 2166136261 >>> 0; for (let i = 0; i < s.length; i++) { h ^= s.charCodeAt(i); h = Math.imul(h, 16777619) >>> 0; } return h.toString(16); };
+const b64 = {
+  enc: s => { const u = new TextEncoder().encode(s); let bin = ''; for (let i = 0; i < u.length; i++) bin += String.fromCharCode(u[i]); return btoa(bin); },
+  dec: t => { const bin = atob(t.replace(/\s+/g, '').replace(/-/g, '+').replace(/_/g, '/')); const u = new Uint8Array(bin.length); for (let i = 0; i < bin.length; i++) u[i] = bin.charCodeAt(i); return new TextDecoder().decode(u); }
+};
+
+const Slots = {
+  all() { const d = Save.data; if (!d.slots || typeof d.slots !== 'object') d.slots = {}; return d.slots; },
+  names: ['1', '2', '3', '4', '5', '6'],
+  describe(r) {
+    if (!r) return '';
+    const m = MODE_BY_ID[r.mode] ? MODE_BY_ID[r.mode].n : 'Run', who = (r.who || []).slice(0, 4).join(', ');
+    return m + ', day ' + r.day + (who ? ' · ' + who : '');
+  },
+  when(r) { try { const d = new Date(r.saved); return d.toLocaleDateString(undefined, { month: 'short', day: 'numeric' }) + ' ' + d.toLocaleTimeString(undefined, { hour: '2-digit', minute: '2-digit' }); } catch (e) { return ''; } },
+  record(run, label) {
+    return { saved: new Date().toISOString(), version: VERSION, label: label || '', mode: run.mode, day: run.day,
+      who: (run.surv || []).filter(s => !s.gone).map(s => (SURVIVORS[s.id] || {}).short || s.id), run: Run.serialize(run) };
+  },
+  /* the run to save: the live one at a safe moment, otherwise the last autosave */
+  current() {
+    const run = Game.run, nm = Game.scene && Game.scene.constructor && Game.scene.constructor.name;
+    const night = /Sortie|NightHome|Pod|Walk/.test(nm || '');
+    if (run && !run.ended && SAVEABLE[run.mode] && !run.free && !night) return { rec: this.record(run), exact: true };
+    const s = Save.data.story; if (s && s.surv && !s.ended) return { rec: this.record(Run.restore(s)), exact: false };
+    return null;
+  },
+  save(slot) {
+    const c = this.current(); if (!c) { Snd.sfx('deny'); Game.note('There is nothing to save here. Saving works in the story, endless, custom and quick modes.', 5); return false; }
+    this.all()[slot] = c.rec; Save.write(); Snd.sfx('chime');
+    Game.note('Saved to slot ' + slot + ': ' + this.describe(c.rec) + (c.exact ? '.' : '. (A night out cannot be frozen, so this is the state from the start of the night.)'), 6); return true;
+  },
+  load(slot) {
+    const r = this.all()[slot]; if (!r || !r.run || !r.run.surv) { Snd.sfx('deny'); Game.note('That slot is empty or damaged.', 4); return false; }
+    let run; try { run = Run.restore(r.run); } catch (e) { Snd.sfx('deny'); Game.note('That save could not be read: ' + e.message, 5); return false; }
+    Game.ov.length = 0; Snd.sfx('unlock'); Game.players.length = 1; Game.padOwner = {}; Flow.last = { mode: run.mode, o: {} }; Game.run = run;
+    Save.data.story = Run.serialize(run); Save.write(); Flow.day(); return true;
+  },
+  remove(slot) { delete this.all()[slot]; Save.write(); },
+  /* rolling autosaves: the latest dawn, and the one before it */
+  auto() {
+    const s = Save.data.story, A = this.all(); if (!s || !s.surv || s.ended) return;
+    const a = A.auto; if (a && a.mode === s.mode && a.day === s.day) { a.run = s; a.saved = new Date().toISOString(); return; }
+    if (a) A.auto2 = a;
+    A.auto = { saved: new Date().toISOString(), version: VERSION, label: 'Autosave', mode: s.mode, day: s.day, who: (s.surv || []).filter(z => !z.gone).map(z => (SURVIVORS[z.id] || {}).short || z.id), run: s };
+  }
+};
+(function () { const w = Save.write; Save.write = function () { try { Slots.auto(); } catch (e) { /* never block a save */ } return w.apply(this, arguments); }; })();
+
+/* ---------- the file and clipboard format ---------- */
+Object.assign(SaveIO, {
+  pack(kind, extra) {
+    let year = null; try { year = localStorage.getItem(YEAR_KEY); } catch (e) { /* none */ }
+    const payload = JSON.stringify(kind === 'slot' ? { kind: 'slot', slot: extra } : { kind: 'profile', data: Save.data, year });
+    return JSON.stringify({ game: 'ashen-windows', format: 2, version: VERSION, saved: new Date().toISOString(), sum: sumOf(payload), payload });
+  },
+  download(text, name) {
+    let ok = false;
+    try { const blob = new Blob([text], { type: 'application/json' }), url = URL.createObjectURL(blob), a = document.createElement('a'); a.href = url; a.download = name; document.body.appendChild(a); a.click(); a.remove(); setTimeout(() => URL.revokeObjectURL(url), 4000); ok = true; } catch (e) { ok = false; }
+    try { if (navigator.clipboard) navigator.clipboard.writeText(text).catch(() => {}); } catch (e) { /* ignore */ }
+    return ok;
+  },
+  exportAll() {
+    Save.write(); const name = 'ashen-windows-save-' + new Date().toISOString().slice(0, 10) + '.json', ok = this.download(this.pack('profile'), name);
+    Snd.sfx('chime'); Game.note(ok ? 'Saved everything to ' + name + ' (also copied to the clipboard).' : 'Your browser blocked the download. The save was copied to the clipboard instead.', 6);
+  },
+  exportSlot(slot) {
+    const r = Slots.all()[slot]; if (!r) { Snd.sfx('deny'); return; }
+    const name = 'ashen-windows-slot-' + slot + '-day' + r.day + '.json', ok = this.download(this.pack('slot', r), name);
+    Snd.sfx('chime'); Game.note(ok ? 'Slot ' + slot + ' saved to ' + name + '.' : 'Download blocked. The slot was copied to the clipboard.', 5);
+  },
+  /* parse any supported text: format 2, an old format 1 file, a bare save object, or a pasted save code */
+  parse(text) {
+    text = String(text || '').trim(); if (!text) throw new Error('Nothing to import.');
+    if (text[0] !== '{') { try { text = b64.dec(text.replace(/^LD2:/, '')); } catch (e) { throw new Error('That is not a LockDown save.'); } }
+    let o; try { o = JSON.parse(text); } catch (e) { throw new Error('That file is not a LockDown save, or it was cut short.'); }
+    if (o && o.game === 'ashen-windows' && o.format === 2) {
+      if (typeof o.payload !== 'string' || sumOf(o.payload) !== o.sum) throw new Error('This save looks damaged or was edited (checksum mismatch). Nothing was changed.');
+      let p; try { p = JSON.parse(o.payload); } catch (e) { throw new Error('This save is damaged. Nothing was changed.'); } return p;
+    }
+    const d = o && o.game === 'ashen-windows' ? o.data : o;
+    if (!d || d.v !== 1 || typeof d.settings !== 'object') throw new Error('That file is not a LockDown save.');
+    return { kind: 'profile', data: d, year: null };
+  },
+  sane(d) {
+    if (!Array.isArray(d.group)) d.group = DEFAULT_GROUP.slice(); d.group = d.group.filter(id => SURVIVORS[id] && (id !== 'lamp' || (d.unlocks && d.unlocks.lamp))).slice(0, 5); if (!d.group.length) d.group = DEFAULT_GROUP.slice();
+    if (d.story && !(d.story.surv && Array.isArray(d.story.surv))) d.story = null;
+    if (d.slots) for (const k of Object.keys(d.slots)) { const r = d.slots[k]; if (!r || !r.run || !Array.isArray(r.run.surv)) delete d.slots[k]; }
+    return d;
+  },
+  apply(text) {
+    let p; try { p = this.parse(text); } catch (e) { return e.message; }
+    if (p.kind === 'slot') {
+      const r = p.slot; if (!r || !r.run || !Array.isArray(r.run.surv)) return 'That slot file is damaged.';
+      const A = Slots.all(); let k = Slots.names.find(n => !A[n]) || '6'; A[k] = r; Save.write(); this.lastSlot = k; return null;
+    }
+    const d = this.sane(p.data);
+    try { localStorage.setItem(BACKUP_KEY, JSON.stringify(Save.data)); } catch (e) { /* no room for a backup: carry on */ }
+    Save.data = deepMerge(Save.defaults(), d); if (!Save.data.slots) Save.data.slots = {};
+    try { if (p.year) localStorage.setItem(YEAR_KEY, p.year); } catch (e) { /* ignore */ }
+    Save.write(); Snd.applyVol(); return null;
+  },
+  restoreBackup() {
+    let t = null; try { t = localStorage.getItem(BACKUP_KEY); } catch (e) { /* ignore */ }
+    if (!t) { Snd.sfx('deny'); Game.note('There is no backup to restore.', 4); return; }
+    try { Save.data = deepMerge(Save.defaults(), this.sane(JSON.parse(t))); Save.write(); Snd.sfx('unlock'); Game.ov.length = 0; Game.go('Title', {}, 'flicker'); setTimeout(() => Game.note('Restored the save from before the last import.', 5), 700); } catch (e) { Snd.sfx('deny'); Game.note('The backup could not be read.', 4); }
+  },
+  finish(text) {
+    const err = this.apply(text);
+    if (err) { Snd.sfx('deny'); Game.note(err, 6); return; }
+    Snd.sfx('unlock');
+    if (this.lastSlot) { const k = this.lastSlot; this.lastSlot = null; Game.note('Imported into slot ' + k + '. Open Saved games to load it.', 6); return; }
+    Game.ov.length = 0; Game.go('Title', {}, 'flicker'); setTimeout(() => Game.note('Imported. Your settings, unlocks, saved games and progress are back. (A backup of what it replaced is kept.)', 7), 700);
+  },
+  fromPrompt() { let t = null; try { t = window.prompt('Paste a save (the file contents or a save code):'); } catch (e) { /* blocked */ } if (t) this.finish(t); },
+  async code() {
+    const text = this.pack('profile'); let out = 'LD2:' + b64.enc(text);
+    try { if (typeof CompressionStream !== 'undefined') { const cs = new Blob([text]).stream().pipeThrough(new CompressionStream('gzip')), buf = new Uint8Array(await new Response(cs).arrayBuffer()); let bin = ''; for (let i = 0; i < buf.length; i++) bin += String.fromCharCode(buf[i]); out = 'LD3:' + btoa(bin); } } catch (e) { /* plain code */ }
+    try { await navigator.clipboard.writeText(out); Game.note('Save code copied (' + out.length + ' characters). Paste it into Import on another device.', 6); } catch (e) { window.prompt('Copy this save code:', out); }
+  }
+});
+{ // LD3 (compressed) codes
+  const parse = SaveIO.parse;
+  SaveIO.parse = function (text) { text = String(text || '').trim(); if (/^LD3:/.test(text)) throw new Error('compressed'); return parse.call(this, text); };
+  const apply = SaveIO.apply;
+  SaveIO.apply = function (text) { return apply.call(this, text); };
+  const finish = SaveIO.finish;
+  SaveIO.finish = async function (text) {
+    text = String(text || '').trim();
+    if (/^LD3:/.test(text)) { try { const bin = atob(text.slice(4).replace(/\s+/g, '')), u = new Uint8Array(bin.length); for (let i = 0; i < bin.length; i++) u[i] = bin.charCodeAt(i); const ds = new Blob([u]).stream().pipeThrough(new DecompressionStream('gzip')); text = await new Response(ds).text(); } catch (e) { Snd.sfx('deny'); Game.note('That save code is damaged or this browser cannot unpack it.', 6); return; } }
+    return finish.call(this, text);
+  };
+}
+
+/* ---------- the screens ---------- */
+function slotMenu(slot) {
+  const A = Slots.all(), r = A[slot], isAuto = slot === 'auto' || slot === 'auto2', title = (slot === 'auto' ? 'Autosave (latest dawn)' : slot === 'auto2' ? 'Autosave (the dawn before)' : 'Slot ' + slot);
+  const items = [];
+  if (r) items.push({ label: 'Load this game', sub: Slots.describe(r) + '  ·  ' + Slots.when(r), act: () => Slots.load(slot) });
+  if (!isAuto) items.push({ label: r ? 'Save over it' : 'Save here', sub: 'Saves the game you are in now.', act: () => { if (Slots.save(slot)) { Game.pop(); Game.pop(); Game.push(savesOverlay()); } } });
+  if (r) items.push({ label: 'Save to a file', sub: 'Download this slot to carry to another browser or device.', act: () => SaveIO.exportSlot(slot) });
+  if (r) items.push({ label: 'Delete', sub: 'Press twice.', act: it => { if (it.armed) { Slots.remove(slot); Game.pop(); Game.pop(); Game.push(savesOverlay()); } else { it.armed = true; it.label = 'Press again to delete'; } } });
+  items.push({ label: 'Back', act: () => Game.pop() });
+  return menuOverlay({ title, key: 'slot' + slot, w: 460, y: 120, maxRows: 7, items, onBack: () => Game.pop() });
+}
+function savesOverlay() {
+  const A = Slots.all(), rows = [];
+  for (const n of Slots.names) { const r = A[n]; rows.push({ label: 'Slot ' + n + (r ? '' : '  (empty)'), right: r ? Slots.when(r) : '', sub: r ? Slots.describe(r) : 'Save the game you are in now.', act: () => Game.push(slotMenu(n)) }); }
+  for (const n of ['auto', 'auto2']) { const r = A[n]; if (r) rows.push({ label: n === 'auto' ? 'Autosave' : 'Autosave (before)', right: Slots.when(r), sub: Slots.describe(r), act: () => Game.push(slotMenu(n)) }); }
+  rows.push({ type: 'head', label: 'MOVE YOUR GAME' });
+  rows.push({ label: 'Save everything to a file', sub: 'One file: settings, unlocks, every slot, your Year Inside. Also copied to the clipboard.', act: () => SaveIO.exportAll() });
+  rows.push({ label: 'Copy a save code', sub: 'A short piece of text to paste on another device.', act: () => SaveIO.code() });
+  rows.push({ label: 'Import from a file', sub: 'A full save file, or a single slot file.', act: () => SaveIO.importAll() });
+  rows.push({ label: 'Import from the clipboard or a pasted code', sub: 'Works with the file contents or a save code.', act: () => SaveIO.fromClipboard() });
+  rows.push({ label: 'Restore the save from before the last import', sub: 'Undo an import.', act: () => SaveIO.restoreBackup() });
+  rows.push({ label: 'Back', act: () => Game.pop() });
+  return menuOverlay({ title: 'Saved games', key: 'saves', w: 560, y: 56, maxRows: 11, items: rows, onBack: () => Game.pop() });
+}
+(function () {
+  // title menu, pause menu, settings
+  const T = TitleScene.prototype.enter;
+  TitleScene.prototype.enter = function () {
+    T.apply(this, arguments);
+    const it = this.menu && this.menu.items; if (!it) return;
+    const i = it.findIndex(z => z.label === 'Continue');
+    it.splice(i >= 0 ? i + 1 : 1, 0, { label: 'Saved games', sub: () => { const A = Slots.all(), n = Object.keys(A).length; return n ? n + ' saved. Load, save, export or import.' : 'Save slots, and moving your game between devices.'; }, act: () => Game.push(savesOverlay()) });
+  };
+  const sI = settingsItems;
+  settingsItems = function () {
+    const a = sI.apply(this, arguments), i = a.findIndex(z => z.label === 'Save all to a file');
+    a.splice(i >= 0 ? i : a.length, 0, { label: 'Saved games', sub: 'Six save slots plus autosaves, and moving your game between devices.', act: () => Game.push(savesOverlay()) });
+    a.push({ label: 'Import: paste text or a save code', sub: 'For when the clipboard button is blocked.', act: () => SaveIO.fromPrompt() }, { label: 'Restore the save from before the last import', act: () => SaveIO.restoreBackup() });
+    return a;
+  };
 })();
 
 /* ==========================================================================
@@ -15317,7 +15588,7 @@ function boot() {
   window.addEventListener('unhandledrejection', () => { /* audio resume promises may reject harmlessly */ });
   Game.switchTo('Splash', {});
   try { canvas.focus({ preventScroll: true }); } catch (e) { /* focus is optional */ }
-  if (DEBUG) window.__ashen = { Game, Save, Input, Flow, Run, Render, Bus, Snd, Parts, adviceOverlay, bondsOverlay, adviceFor, MODES, Director, THREADS, momentDialog, useItem, supplyOverlay, craftOverlay, RECIPES, UPGRADES, Polish, Rig, UI, CUTS, V12, LOCS, buildSite: (...a) => buildSite(...a), walkLevel, WALK_STORY, ITEMS, FOES, NPCT, OBJDEF, SaveIO, FREE, itemPicker, TRAIT_NAME, HAZ, settingsItems, KEY_DEFAULT, Glow, SPRITE_LOG, SURVIVORS, CHAPTERS, HAZARDS, ENDINGS: typeof ENDINGS !== "undefined" ? ENDINGS : null };
+  if (DEBUG) window.__ashen = { Slots, SaveIO, Game, Save, Input, Flow, Run, Render, Bus, Snd, Parts, adviceOverlay, bondsOverlay, adviceFor, MODES, Director, THREADS, momentDialog, useItem, supplyOverlay, craftOverlay, RECIPES, UPGRADES, Polish, Rig, UI, CUTS, V12, LOCS, buildSite: (...a) => buildSite(...a), walkLevel, WALK_STORY, ITEMS, FOES, NPCT, OBJDEF, SaveIO, FREE, itemPicker, TRAIT_NAME, HAZ, settingsItems, KEY_DEFAULT, Glow, SPRITE_LOG, SURVIVORS, CHAPTERS, HAZARDS, ENDINGS: typeof ENDINGS !== "undefined" ? ENDINGS : null };
   const STEP = 1 / CFG.stepHz; let last = 0, acc = 0, fpsAcc = 0, fpsN = 0;
   function frame(now) {
     if (Game.crashed) return;

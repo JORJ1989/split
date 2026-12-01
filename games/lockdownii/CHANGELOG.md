@@ -16,6 +16,17 @@
 - Every outing is its own version of a place: layout, loot, hiding places and conditions change each time, even for the same site on the same day.
 - Each new run rolls its own order for places appearing on the map (easy first, never the same three), and places unlock a little faster.
 
+### Double the variety
+- 38 sites now (19 new in this release): bookshop, florist, tailor, pub, barbershop, gym, pool, observatory, lighthouse, ferry terminal, ropeworks, brewery, cannery, theatre, courthouse, chapel undercroft, rooftop gardens, signal box and civic shelter, on top of the earlier eleven.
+- 16 new site conditions on top of the earlier ones, and 14 loot themes (7 new). Every one of the 38 sites was built 40 times in a test with no errors.
+- The Begin / quick mode no longer always uses the first four sites.
+
+### Save games
+- Six save slots plus two rolling autosaves (every dawn). Title menu > Saved games, or Pause > Save game. A night out cannot be frozen half-way, so saving during one keeps the state from the start of the night.
+- Save all / Import all is now format 2: it also carries every slot and the A Year Inside save, and has a checksum so a damaged or edited file is rejected instead of half-loaded. Old format 1 files still import.
+- Move a game between browsers and devices by file, clipboard, pasted text, or a short compressed save code. A single slot can be exported and imported on its own.
+- Importing keeps a backup of what it replaced: Saved games > Restore the save from before the last import.
+
 ### Story
 - The prologue and all five chapter scenes were rewritten to tell one story in order, with the faction lines folded in instead of tacked on, each chapter handing the next its problem, and the candle on the landing as the thread that ties home, night and jail together.
 - Pod intro and release text now match: a curfew sweep, a booking, a candle still lit at home.

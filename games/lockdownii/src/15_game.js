@@ -155,7 +155,7 @@ function boot() {
   window.addEventListener('unhandledrejection', () => { /* audio resume promises may reject harmlessly */ });
   Game.switchTo('Splash', {});
   try { canvas.focus({ preventScroll: true }); } catch (e) { /* focus is optional */ }
-  if (DEBUG) window.__ashen = { Game, Save, Input, Flow, Run, Render, Bus, Snd, Parts, adviceOverlay, bondsOverlay, adviceFor, MODES, Director, THREADS, momentDialog, useItem, supplyOverlay, craftOverlay, RECIPES, UPGRADES, Polish, Rig, UI, CUTS, V12, LOCS, buildSite: (...a) => buildSite(...a), walkLevel, WALK_STORY, ITEMS, FOES, NPCT, OBJDEF, SaveIO, FREE, itemPicker, TRAIT_NAME, HAZ, settingsItems, KEY_DEFAULT, Glow, SPRITE_LOG, SURVIVORS, CHAPTERS, HAZARDS, ENDINGS: typeof ENDINGS !== "undefined" ? ENDINGS : null };
+  if (DEBUG) window.__ashen = { Slots, SaveIO, Game, Save, Input, Flow, Run, Render, Bus, Snd, Parts, adviceOverlay, bondsOverlay, adviceFor, MODES, Director, THREADS, momentDialog, useItem, supplyOverlay, craftOverlay, RECIPES, UPGRADES, Polish, Rig, UI, CUTS, V12, LOCS, buildSite: (...a) => buildSite(...a), walkLevel, WALK_STORY, ITEMS, FOES, NPCT, OBJDEF, SaveIO, FREE, itemPicker, TRAIT_NAME, HAZ, settingsItems, KEY_DEFAULT, Glow, SPRITE_LOG, SURVIVORS, CHAPTERS, HAZARDS, ENDINGS: typeof ENDINGS !== "undefined" ? ENDINGS : null };
   const STEP = 1 / CFG.stepHz; let last = 0, acc = 0, fpsAcc = 0, fpsN = 0;
   function frame(now) {
     if (Game.crashed) return;

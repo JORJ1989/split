@@ -19,9 +19,9 @@
   // a fresh order of appearance for each run: easier places first, with jitter
   const create = Run.create;
   Run.create = function (mode, o) {
-    const run = create.call(this, mode, o); if (!run || mode === 'story' || (o && o.sites)) return run;
+    const run = create.call(this, mode, o); if (!run || mode === 'story' || (o && o.sites && mode !== 'quick')) return run;
     const r = new RNG((run.seed ^ 0x51735) >>> 0);
     run.siteOrder = LOC_ORDER.filter(id => id !== 'lockup').map(id => [LOCS[id].danger + r.r(0, 1.9), id]).sort((a, b) => a[0] - b[0]).map(z => z[1]);
-    run.sites = run.siteOrder.slice(0, 3); return run;
+    run.sites = run.siteOrder.slice(0, mode === 'quick' ? 4 : 3); return run;
   };
 })();
