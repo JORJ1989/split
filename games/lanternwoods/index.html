@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<html lang="en"><head><meta charset="utf-8"><title>Lantern Woods: The Last Light</title><link rel="manifest" href="manifest.webmanifest"><link rel="icon" href="icons/favicon-32.png" sizes="32x32"><link rel="icon" href="icons/favicon-16.png" sizes="16x16"><link rel="apple-touch-icon" href="icons/apple-touch-icon.png"><meta name="theme-color" content="#10091c"><meta name="description" content="Lantern Woods: The Last Light. A pixel-art farm sim about having too many jobs. 500 characters, 100 monsters, 50 mazes, 50 missions. Free, offline, no ads."><meta property="og:type" content="website"><meta property="og:title" content="Lantern Woods: The Last Light"><meta property="og:description" content="A pixel-art farm sim about having too many jobs. Free, offline, no ads."><meta property="og:image" content="social-card.png"><meta name="twitter:card" content="summary_large_image"><meta name="twitter:image" content="social-card.png"><meta name="apple-mobile-web-app-title" content="Lantern Woods">
+<html lang="en"><head><meta charset="utf-8"><title>Lantern Woods: The Last Light</title><meta name="theme-color" content="#10091c"><meta name="description" content="Lantern Woods: The Last Light. A pixel-art farm sim about having too many jobs. 500 characters, 100 monsters, 50 mazes, 50 missions. Free, offline, no ads."><meta property="og:type" content="website"><meta property="og:title" content="Lantern Woods: The Last Light"><meta property="og:description" content="A pixel-art farm sim about having too many jobs. Free, offline, no ads."><meta name="twitter:card" content="summary_large_image"><meta name="apple-mobile-web-app-title" content="Lantern Woods">
 <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover"><meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-status-bar-style" content="black-translucent"><meta name="theme-color" content="#000000">
 <style>
 :root{--bg:#1d2a22;--fg:#f3ead2;color-scheme:dark light}
@@ -56,17 +56,32 @@ const LAN=[{n:'Hearth Lantern',x:9,y:22,need:'3 Pears + 5 Wood',chk:()=>S.inv.pe
  {n:'Grove Lantern',x:40,y:25,need:'6 Mushrooms + 5 Grapes',chk:()=>mush()>=6&&S.inv.grape>=5,pay:()=>{S.inv.grape-=5;let n=6;for(const k of['m1','m2','m3','m4'])while(n&&S.inv[k]>0){S.inv[k]--;n--}}},
  {n:'Market Lantern',x:34,y:8,need:'400 gold + 2 Tarts',chk:()=>S.gold>=400&&S.inv.tart>=2,pay:()=>{S.gold-=400;S.inv.tart-=2}},
  {n:'Moon Shrine',x:44,y:31,need:'all four lit; face the Hollow',chk:()=>true,pay:()=>{}}];
-const NPC=[{n:'Mayor Bram',x:25,y:8,c:'#c0603a',id:'b'},{n:'Pip',x:28,y:7,c:'#4a7fb0',id:'p'},{n:'Old Wren',x:36,y:21,c:'#8a5ab0',id:'w'},{n:'Maple',x:18,y:13,c:'#d0a030',id:'m'}];
+const NPC=[{n:'Mayor Bram',x:25,y:8,c:'#c0603a',id:'b'},{n:'Pip',x:28,y:7,c:'#4a7fb0',id:'p'},{n:'Old Fenn',x:36,y:21,c:'#8a5ab0',id:'w'},{n:'Maple',x:18,y:13,c:'#d0a030',id:'m'}];
 const TALK={
-b:[["Mayor Bram: Ah, you're Granny Wren's grandchild! The farm is yours now. But Lantern Woods is dimming...","Five lanterns keep the Woods calm. Light the Hearth Lantern by your house first: 3 pears and 5 wood. Press Q to switch tools, R to choose seeds."],
- ["Mayor Bram: The Hearth glows again! Next, the Brook Lantern by the river: 4 plums and a jar of jam. Cook jam at home with J."],
- ["Mayor Bram: The brook sings again. Now the Grove deep in the east woods: 6 mushrooms and 5 grapes."],
- ["Mayor Bram: Three lights! Our Market Lantern needs repair: 400 gold and 2 tarts. Cook tarts at home with T."],
- ["Mayor Bram: Four lanterns burn. Only the Moon Shrine remains, at the far southeast. Bring jam, tarts, and courage. Go at night."],
- ["Mayor Bram: The Woods are bright and so is the town. The farm is yours. Farm well!"]],
-p:[["Pip: Welcome! Press E near me to sell everything. I sell seeds too: press 1-4 to buy pear, grape, plum, apple (30g)."]],
-w:[["Old Wren: Your gran lit these lanterns every dusk. The Hollow sleeps below the shrine and feeds on dark. Remember that.","Old Wren: Foods cooked in lantern light hurt it, and heal you. Keep jam and tarts for the end."]],
-m:[["Maple: I'm saving mushrooms in the grove. The woods have lots in autumn and spring!","Maple: Squirrels steal acorns, but the rose bushes by the brook keep them away. Probably."]]};
+b:[["Mayor Bram: You must be Granny Wren's grandchild. I am sorry for the reason, and glad of the timing. The farm is yours now.","Mayor Bram: Five lanterns keep Lantern Woods calm. Your gran fed them every dusk with what the farm grew. Since she stopped, they have been dimming. Start with the Hearth Lantern by your house: 3 pears and 5 wood. Press Q to change tools, R to pick seeds."],
+ ["Mayor Bram: The Hearth Lantern is lit again. I saw it from the village, and so did everyone else. Next is the Brook Lantern by the river: 4 plums and a jar of jam. Cook jam at home with J."],
+ ["Mayor Bram: The brook sounds like itself again. The Grove Lantern stands deep in the east woods: 6 mushrooms and 5 grapes. Maple knows where the mushrooms grow."],
+ ["Mayor Bram: Three lights. The Market Lantern is the village's own, but the town fund will not stretch to it, so it falls to you: 400 gold and 2 tarts. Cook tarts at home with T. I am sorry. I know."],
+ ["Mayor Bram: Four lanterns burn. The last is the Moon Shrine, far to the southeast. What sleeps beneath it only wakes after dusk. Bring jam, tarts and bread, and go at night."],
+ ["Mayor Bram: Look at the Woods. Look at the town. Your gran would have wanted you to go on tending them. The farm is yours, and so is every dusk."]],
+p:[["Pip: Welcome to the market! I buy anything you grow and I sell seeds: press 1-4 beside me for pear, grape, plum or apple (30g). Your gran was my best customer and my worst haggler."],
+ ["Pip: I could see the Hearth Lantern from here. Fireflies came to the stall, and they were not mine. Plums are what you need next, for the Brook Lantern."],
+ ["Pip: Jam sells for 130g, but keep one back. The Grove Lantern wants grapes, too, so save a few."],
+ ["Pip: The Market Lantern is the one over my head, so I have opinions. 400 gold is a lot. Sell me things. Please."],
+ ["Pip: People keep asking me whether the dark is going away. I tell them to ask the farmer. Keep jam, tarts and bread for the shrine, and I will keep the sandwiches."],
+ ["Pip: The stall is lit, the till is full, and I owe it all to you. Do not tell Bram I said so."]],
+w:[["Old Fenn: Fenn. Your gran and I kept those lanterns together for forty years. She fed them, and I held the ladder.","Old Fenn: The Hollow sleeps under the Moon Shrine. It is not a beast. It is what gathers where nobody tends the dark. Remember that."],
+ ["Old Fenn: The Hearth is the easy one. Hold on to the feeling: a light kept up by a farm is a promise. A lantern you buy is only a lamp."],
+ ["Old Fenn: Foods cooked in lantern light carry some of it. They hurt the Hollow and heal you. Keep jam and tarts for the end."],
+ ["Old Fenn: Three lit. The Hollow can feel it, and it is restless. Sleep well, and eat properly. Heroes who skip meals do not last."],
+ ["Old Fenn: One left. Do not fight it out of anger. Your gran never did. She let the lanterns do the shining, and she stood in the light and breathed."],
+ ["Old Fenn: She would be proud. I am, too. Now, the ladder needs holding, and I am too old to do it alone."]],
+m:[["Maple: I keep mushrooms in the grove. The woods are rich in autumn and spring! Squirrels steal the acorns, but rose bushes by the brook keep them off. Probably."],
+ ["Maple: Was that the Hearth Lantern? I saw it from the grove! Go on, light the Brook one and I will cheer from the bank."],
+ ["Maple: The grove is east and south of the river. The mushrooms there glow a bit even by day. Take a basket, and do not eat the blue ones."],
+ ["Maple: The Grove Lantern is lit and the mushrooms are glowing like little moons. Thank you. I mean it."],
+ ["Maple: I could hear the shrine from the grove last night, like someone breathing under the floor. Take bread, please. Bread helps."],
+ ["Maple: It is quiet now. Not empty-quiet, but sleeping-quiet. Come to the grove sometime. I will make tea."]]};
 // ---------- state ----------
 let S;function fresh(){return{x:6*T,y:24*T,d:1,day:1,min:360,gold:100,en:100,tool:0,seed:'pear',ch:0,lit:[0,0,0,0,0],hp:50,
  inv:{pear:0,grape:0,plum:0,apple:0,wood:0,jam:0,tart:0,bread:0,m1:0,m2:0,m3:0,m4:0,sp:3,sg:0,sl:0,sa:0},
@@ -92,7 +107,7 @@ function newDay(){TC.slept=1;S.day++;S.min=360;S.en=100;S.hp=50+S.lit.reduce((a,
  S.talk={};save();say('Day '+S.day+', '+SEAS[season()]+'. Rise and shine!')}
 function press(k){
  if(mode!='play'&&mode!='battle'&&mode!='end'&&uiPress(k))return;
- if(mode=='end'){return}
+ if(mode=='end'){if(typeof endKey=='function')endKey(k);return}
  if(mode=='battle'){bkey(k);return}
  if(dlg){if(k=='e'||k==' '||k=='Enter'){if(dlgT<dlg[0].length){dlgT=999;return}dlg.shift();if(!dlg.length){dlg=null}}return}
  if(k=='Escape'){openMenu();return}
@@ -109,17 +124,18 @@ function press(k){
  if(k=='m')say('Day '+S.day+' '+SEAS[season()]+' | Lanterns: '+S.lit.reduce((a,b)=>a+b,0)+'/5')}
 function newDay0(){S.day--;newDay()}
 const near=w=>{const px=S.x/T,py=S.y/T;if(w=='home')return Math.abs(px-5.5)<4&&Math.abs(py-20.5)<4;if(w=='shop')return Math.abs(px-28)<5&&Math.abs(py-7)<4;return false};
-function talk(n){const L=TALK[n.id],st=n.id=='b'?Math.min(S.ch,5):0;let d=L[Math.min(st,L.length-1)].slice();
- if(n.id=='p'){sellAll();return}
- if(n.id=='b'&&S.ch==5&&!S.won)d=["Mayor Bram: The Hollow awaits at the shrine. Go at night."];
- if(n.id=='b'&&S.won)d=TALK.b[5];dlg=d}
+function talk(n){const L=TALK[n.id],st=Math.min(S.ch,L.length-1);let d=L[st].slice();S.seen=S.seen||{};
+ if(n.id=='p'){const first=!S.seen['p'+st];S.seen['p'+st]=1;sellAll();if(first)dlg.unshift(L[st][0]);return}
+ if(n.id=='b'&&S.ch==5&&!S.won)d=["Mayor Bram: The shrine is waiting. Go after dusk, and bring jam, tarts and bread."];
+ if(n.id=='w'&&S.ch==4&&!S.won&&S.seen['w4'])d=["Old Fenn: One lantern left. Eat something before you go, and breathe."];
+ S.seen[n.id+st]=1;dlg=d}
 function sellAll(){TC.sold=1;let t=0,i=S.inv;for(const c of CK){t+=i[c]*CROPS[c].p;i[c]=0}for(const m of['m1','m2','m3','m4']){t+=i[m]*25;i[m]=0}t+=i.jam*130;i.jam=0;
  dlg=t?["Pip: Deal! "+t+" gold for your goods. (Tip: keep a few jam and tarts for the shrine.)"]:["Pip: Nothing to sell? Press 1-4 to buy seeds (30g)."];S.gold+=t}
 function interact(fx,fy,kk){const l=LAN.findIndex(l=>Math.abs(l.x-fx)<=1&&Math.abs(l.y-fy)<=1);if(l>=0)lantern(l)}
-function lantern(l){const L=LAN[l];if(S.lit[l]){say(L.n+' is burning.');return}
- if(l!=S.ch){say(l>S.ch?'It is too dark. Light the earlier lanterns first.':'');return}
+function lantern(l){const L=LAN[l];if(S.lit[l]){if(l==4&&S.won){if(S.min<18*60){say('The shrine is quiet by day. Come after 6 PM to face an echo.');return}startBattle(1);return}say(L.n+' is burning.');return}
+ if(l!=S.ch){say(l>S.ch?'It is too dark. Light the earlier lanterns first.':L.n+' is burning.');return}
  if(l==4){if(S.min<18*60){say('The Hollow sleeps by day. Return after 6 PM.');return}startBattle();return}
- if(L.chk()){L.pay();S.lit[l]=1;S.ch++;S.hp+=5;dlg=[L.n+' flares to life! Warmth floods the woods.',['The Hearth warms the old farm. A path of fireflies leads toward the brook.','The Brook runs silver. Maple whoops from the bank.','The Grove rustles awake. The mushrooms glow softly.','The Market Lantern hums. Only the Moon Shrine remains.'][l]];save()}
+ if(L.chk()){L.pay();S.lit[l]=1;S.ch++;S.hp+=5;if(typeof sfx=='function')sfx('chime');if(typeof lanternFlash=='function')lanternFlash(l);dlg=[L.n+' flares to life. Warmth floods the woods.',['The Hearth Lantern burns like Gran left it burning. A trail of fireflies leads toward the brook.','The brook runs silver again, and Maple whoops from the bank.','The Grove wakes up. The mushrooms begin to glow, one by one.','The Market Lantern hums over the stalls. Only the Moon Shrine, far to the southeast, remains dark.'][l]];save()}
  else dlg=[L.n+' needs: '+L.need+'.']}
 function act(fx,fy,kk){startAct(kk);const i=S.inv;
  // sleep at bed
@@ -137,17 +153,29 @@ function act(fx,fy,kk){startAct(kk);const i=S.inv;
  else if(t==2){if(!S.til[kk]||S.crop[kk]){say('Plant on tilled, empty soil.');return}const s=S.seed;if(!CROPS[s].s.includes(season())){say(CROPS[s].n+' cannot grow in '+SEAS[season()]+'.');return}if(i[sd(s)]<1){say('No '+CROPS[s].n+' seeds. Buy from Pip.');return}i[sd(s)]--;TC.plant=1;S.crop[kk]={k:s,a:0,w:0}}
  else if(t==3){const d=deco.findIndex(d=>d.x==fx&&d.y==fy);if(d>=0){const o=deco[d];i.wood+=o.k=='tree'||o.k=='log'||String(o.k).startsWith('treetypes')?3:o.k=='pine'?2:1;solid.delete(kk);deco.splice(d,1);S.en-=3;say('+Wood')}}}
 // ---------- battle ----------
-function startBattle(){mode='battle';battle={hp:S.hp,boss:70,t:0,log:['The Hollow rises from the dark!'],cd:0,over:0}}
-function bkey(k){const b=battle,i=S.inv;if(b.over){if(k=='Enter'||k==' '||k=='e'){if(b.over==2){S.hp=50;S.min=360;newDay();mode='play'}else{S.ch=5;S.won=1;S.lit[4]=1;S.gold+=1000;mode='end';save()}}return}
- let used=0;const L=S.lit.reduce((a,b)=>a+b,0);
- if(k=='1'){const d=8+L+(rnd()*6|0);b.boss-=d;b.log=['You strike for '+d+'!'];used=1}
- else if(k=='2'&&i.jam>0){i.jam--;b.hp=Math.min(60,b.hp+18);b.log=['Jam warms you: +18 HP.'];used=1}
- else if(k=='3'&&i.tart>0){i.tart--;b.hp=Math.min(60,b.hp+35);b.log=['Tart heals you: +35 HP.'];used=1}
- else if(k=='4'&&b.cd<=0){b.boss-=28;b.cd=3;b.log=['Lantern burst! 28 damage.'];used=1}
- else if(k=='5'&&i.bread>0){i.bread--;b.hp=Math.min(60,b.hp+20);b.log=['Bread: +20 HP.'];used=1}
+function startBattle(echo){mode='battle';battle={hp:Math.max(S.hp,echo?60:S.hp),boss:70,t:0,cd:0,over:0,g:0,ph:1,echo:echo?1:0,tele:'lash',
+ log:echo?['An echo of the Hollow stirs under the shrine.','It watches the lanterns. It has not forgotten.']:['The Hollow rises from the dark beneath the shrine.','It is gathering a wail. Guard (6) will soften it.']}}
+function bkey(k){const b=battle,i=S.inv;if(b.over){if(k=='Enter'||k==' '||k=='e'){
+   if(b.over==2){S.hp=50;S.min=360;newDay();mode='play';if(typeof sfx=='function')sfx('lose')}
+   else if(b.echo){S.echo=(S.echo|0)+1;S.gold+=600;mode='play';S.hp=Math.max(S.hp,40);dlg=['The echo thins and drifts back down into the stone.','Old Fenn leaves a pouch on the shrine: 600 gold, for the lantern oil. Echoes defeated: '+S.echo+'.'];save()}
+   else{S.ch=5;S.won=1;S.lit[4]=1;S.gold+=1000;mode='end';if(typeof endBegin=='function')endBegin();save()}}return}
+ let used=0;const L=S.lit.reduce((a,c)=>a+c,0);b.g=0;
+ if(k=='1'){const d=8+L+(rnd()*6|0);b.boss-=d;b.log=['You strike with the lantern pole for '+d+'.'];used=1}
+ else if(k=='2'&&i.jam>0){i.jam--;b.hp=Math.min(60,b.hp+18);b.log=['Jam, cooked in lantern light, warms you: +18 HP.'];used=1}
+ else if(k=='3'&&i.tart>0){i.tart--;b.hp=Math.min(60,b.hp+35);b.log=['A tart: +35 HP. It tastes like Gran\'s kitchen.'];used=1}
+ else if(k=='4'&&b.cd<=0){b.boss-=28;b.cd=3;b.log=['The lantern bursts with light: 28 damage.'];used=1}
+ else if(k=='5'&&i.bread>0){i.bread--;b.hp=Math.min(60,b.hp+20);b.log=['Bread: +20 HP. Maple was right.'];used=1}
+ else if(k=='6'){b.g=1;b.log=['You raise the lantern. The dark parts around you.'];used=1;if(typeof sfx=='function')sfx('chime')}
  if(!used)return;b.cd--;
- if(b.boss<=0){b.log.push('The Hollow dissolves into soft light.');b.over=1;return}
- b.t++;const d=b.t%4==0?20:5+(rnd()*8|0);b.hp-=d;b.log.push('The Hollow lashes out: -'+d+' HP.');
+ if(b.boss<=0){b.boss=0;b.log.push('The Hollow thins like breath on a window, and is only soft light.');b.over=1;if(typeof sfx=='function')sfx('win');return}
+ if(b.ph==1&&b.boss<=35){b.ph=2;b.log.push('The Hollow tears open. Its dark begins to drain the light.')}
+ b.t++;const m=b.echo?1.4:1;let a=b.tele,d=0;
+ if(a=='wail'){d=b.g?0:Math.round(20*m);b.log.push(b.g?'The wail breaks against your lantern.':'The Hollow wails: -'+d+' HP.')}
+ else if(a=='drain'){d=Math.round((b.g?3:7)*m);if(!b.g){b.boss=Math.min(70,b.boss+6);b.log.push('The Hollow drains your light: -'+d+' HP. It mends itself.')}else b.log.push('Your lantern holds. The drain thins: -'+d+' HP.')}
+ else{d=Math.round((5+(rnd()*8|0))*m);if(b.g)d=Math.ceil(d/2);b.log.push('The Hollow lashes out: -'+d+' HP.')}
+ b.hp-=d;
+ b.tele=b.t%4==3?'wail':(b.ph==2&&b.t%3==2)?'drain':'lash';
+ b.log.push(b.tele=='wail'?'It is gathering a wail. Guard (6)!':b.tele=='drain'?'It reaches to drain your light. Burst (4) or Guard (6).':'It coils to lash out.');
  if(b.hp<=0){b.log.push('You fade...');b.over=2}}
 // ---------- loop ----------
 // ===== v2: UI, intro, menus, tutorial, index, ambient life =====
@@ -4019,6 +4047,7 @@ function lsRows(){const T=LS.tab,R=[];
   bt('Controls list','SHOW',()=>{LS.msg={t:'Controls',l:['Arrows / WASD ... walk (Shift runs)','E / Space / Enter ... talk, use, harvest','I bag   B build   M world map   N minimap','J journal   X eat   , tool belt   Esc menu','F2 settings   F9 screenshot   F11 fullscreen','Gamepad: stick/D-pad move, A confirm, B menu,','X bag, Y map, LB/RB tools, RT run']}},'')}
  else if(T==3){bt('Take a screenshot','SAVE',()=>{LS.open=0;setTimeout(lsShot,60)},'Saves a PNG of the game. Also F9.');
   inf('Storage',lsStorageTxt());bt('Protect saves from cleanup','ASK',lsPersist,'Asks the browser not to delete your saves when space is low.');
+  bt('Backup code (all saves)','COPY',()=>{LS.open=0;bkOpen('export')},'One checksummed code that holds every save. Move your game to any browser or device.');bt('Restore from code','PASTE',()=>{LS.open=0;bkOpen('import')},'Paste a backup code. It is checked first and your current saves are kept for undo.');
   bt('Reset settings','RESET',()=>{Object.assign(LSV,LSD);lsSave();audVol();LS.note='Settings reset.'},'Puts every option on this screen back to its default. Saves are kept.');
   bt(LS.conf?'Press again to ERASE EVERYTHING':'Erase all game data','ERASE',()=>{if(LS.conf){lsClear()}else{LS.conf=1;LS.note='This deletes every save, setting and best time. Press again to confirm.'}},'Removes all Lantern Woods saves on this device. Cannot be undone.')}
  else if(T==4){const p=lsPlat();inf('Recommended for you',LSPN[p]);
@@ -4137,7 +4166,7 @@ const lsI0=startItems;startItems=function(){const a=lsI0();a.push(['Settings','S
 const lsG0=startGo;startGo=function(i){const it=startItems()[i];if(it&&it[0]=='Settings'){lsOpen();return}lsG0(i)};
 function sLay(n){const st=n>7?32:n>6?36:n>5?40:n>4?46:54;return{st,y0:n>7?130:n>6?138:n>5?146:160,h:st-(n>7?6:6)}}
 
-function startGame(){mode='play';if(!Object.keys(S.forage).length)newDay0();if(S.day==1&&!S.ch&&!S.talk.intro){S.talk.intro=1;dlg=["Granny Wren: Dear "+(CHARS[S.char]?charFirst(S.char):'grandchild')+", the farm is yours. The Woods lanterns are failing. Please talk to Mayor Bram in the village, north-east of here. Love, Gran."]}}
+function startGame(){mode='play';if(!Object.keys(S.forage).length)newDay0();if(S.day==1&&!S.ch&&!S.talk.intro){S.talk.intro=1;dlg=["A letter, folded under the lantern by the door.","Granny Wren: Dear "+(CHARS[S.char]?charFirst(S.char):'grandchild')+", the farm is yours now. Five lanterns keep the Woods calm, and I could not keep them lit any longer. They only ask to be fed, honestly and daily.","Granny Wren: Talk to Mayor Bram in the village, north-east of here. He will tell you where to start. Be kind to the dark. It only wants company. Love, Gran."]}}
 function openMenu(){menuFrom='play';menuSel=0;mode='menu'}
 let uiPress0=0;function uiPress(k){
  if(mode=='intro'){mode='title';ti=performance.now();return true}
@@ -4173,7 +4202,7 @@ function scene(t,lit){const gr=g.createLinearGradient(0,0,0,448);gr.addColorStop
  for(let i=0;i<28;i++){const a=t*.6+i*2.1,x=(i*53+Math.sin(a)*40+640)%640,y=330+((i*37)%90)+Math.cos(a*1.3)*14;g.fillStyle='rgba(255,240,120,'+(.3+.5*Math.abs(Math.sin(t*2+i)))+')';g.fillRect(x,y,3,3)}
  for(let i=0;i<4;i++){const b=BRD[i];const x=((t*50*(1+i*.3)+i*180)%760)-60;if(t>8||mode=='title')spr(b.k+(Math.floor(t*4)%2?'_a':'_b'),x,60+i*34+Math.sin(t*3+i)*8,36)}}
 function intro(t){const lit=[0,1,2,3,4].map(i=>{const f=Math.min(1,Math.max(0,(t-.8-i*.3)));const d=8.5+i*1.1;let v=Math.min(f,1);if(t>d)v=Math.max(i==4?.3+.15*Math.sin(t*14):0,1-(t-d)*1.5);return v});scene(t,lit);
- const L=[[.8,4.6,'Beyond the village, where the river bends...'],[4.6,8.2,'five lanterns kept the old woods calm.'],[8.2,13.5,'One by one, they began to fail.'],[13.5,17.5,"Now only a farmer's light can bring them back."]];
+ const L=[[.8,4.6,'Beyond the village, where the river bends, an old farm keeps five lanterns.'],[4.6,8.2,'Every dusk, Granny Wren fed them with what the farm grew.'],[8.2,13.5,'When she grew old, the lanterns grew hungry, and began to fail.'],[13.5,17.5,'Now the dark under the shrine is waking. A new farmer must feed the lights.']];
  for(const[a,b,s]of L)if(t>=a&&t<b+.4){const n=Math.floor((t-a)*28),al=Math.min(1,(b+.4-t)*2);g.globalAlpha=al;g.fillStyle='rgba(0,0,0,.45)';g.fillRect(0,376,640,44);txt(s.slice(0,n),320,404,16,UI.txt,'center');g.globalAlpha=1}
  txt('Press any key or click to skip',630,440,10,UI.dim,'right');if(t>18)return 1}
 function title(t){scene(t+3,[1,1,1,1,1]);const p=Math.min(1,t/1.5);g.globalAlpha=p;
@@ -4220,7 +4249,7 @@ function drawHUD(){const i=S.inv,t=S.min/60|0,mn=(S.min%60/10|0)*10;
  for(let j=0;j<5;j++){spr(S.lit[j]?'lantern':'lanternoff',520+j*21,8,22)}txt(S.lit.reduce((a,b)=>a+b,0)+'/5 lanterns',520,46,10,UI.dim);
  const row=[['pear',i.pear],['grape',i.grape],['plum',i.plum],['apple',i.apple],['m1',mush()],['pine',i.wood],['jam',i.jam],['tart',i.tart],['bread',i.bread]];
  box(6,360,396,48);row.forEach((r,j)=>inv(r[0],r[1],14+j*43,372));
- const obj=S.ch<5?'Next: '+LAN[S.ch].n+' - '+LAN[S.ch].need:S.won?'Sandbox mode: farm freely':'Go to the Moon Shrine at night';box(6,414,628,30);spr('scroll',12,414,28);txt(obj,46,434,12,UI.txt);
+ const obj=S.ch<5?'Next: '+LAN[S.ch].n+' - '+LAN[S.ch].need:S.won?'Sandbox: farm freely, or face an Echo at the shrine ('+(S.echo|0)+')':'Go to the Moon Shrine at night';box(6,414,628,30);spr('scroll',12,414,28);txt(obj,46,434,12,UI.txt);
  if(msgT>0){const w=g.measureText(msg).width+30;g.fillStyle='rgba(20,12,6,.88)';g.fillRect(320-w/2,68,w,26);g.strokeStyle=UI.edge;g.strokeRect(320-w/2,68,w,26);txt(msg,320,85,12,UI.txt,'center')}
  if(tut){const s=STEPS[Math.min(TC.step|0,STEPS.length-1)];box(60,100,520,70,'Tutorial '+((TC.step|0)+1)+'/'+STEPS.length);g.font='13px monospace';wrap2(s[0],76,124,490);txt('Esc: menu',570,162,10,UI.dim,'right')}
  if(dlg){if(dlgS!==dlg[0]){dlgS=dlg[0];dlgT=0}dlgT+=1.4;const m=/^([A-Z][\w' ]{1,14}): (.*)$/.exec(dlg[0]),who=m?m[1]:'',body=m?m[2]:dlg[0],nc=NPC.find(n=>n.n==who);
@@ -4425,7 +4454,7 @@ function spr(k,x,y,s=T){const i=IM[k];if(i&&i.complete)g.drawImage(i,x,y,s,s)}
 function draw(){g.setTransform(2,0,0,2,0,0);g.imageSmoothingEnabled=false;
  g.fillStyle='#000';g.fillRect(0,0,640,448);
  if(uiDraw((performance.now()-ti)/1000))return;
- if(mode=='end'){g.fillStyle='#1a1224';g.fillRect(0,0,640,448);g.textAlign='center';g.fillStyle='#e8c860';g.font='bold 22px monospace';g.fillText('THE LAST LIGHT',320,140);g.fillStyle='#f3ead2';g.font='14px monospace';['You sealed the Hollow beneath the Moon Shrine.','Every lantern in Lantern Woods burns again.','Granny Wren would be proud, '+SEAS[season()]+' farmer.','','Sandbox mode continues. Press F5 to keep farming.'].forEach((t,i)=>g.fillText(t,320,190+i*24));spr('lantern',288,310,64);g.textAlign='left';return}
+ if(mode=='end'){endScene();return}
  if(mode=='battle'){drawBattle();return}
  const cx=Math.max(0,Math.min(W*T-640,S.x-304)),cy=Math.max(0,Math.min(H*T-448,S.y-208)),sx=cx|0,sy=cy|0;
  const x0=sx/T|0,y0=sy/T|0,tm=Date.now()/400;
@@ -4449,4 +4478,131 @@ requestAnimationFrame(loop);
 setInterval(()=>{if(mode=='play')save()},10000);
 
 animalHook();
+</script>
+<script>
+// ===== v9: ending scene, visual pops, battle polish, backup codes, audio hooks =====
+const END={pages:[
+ 'The Hollow thins like breath on a window, and then there is only soft light on old stone.',
+ 'Beneath the shrine, a small lantern, cold for years. Scratched on its base: W.A. Granny Wren\'s own.',
+ 'Five lanterns hold the Woods. A sixth is lit now, the one you will keep burning by your own door.',
+ 'Old Fenn holds the ladder. Pip lights the stall. Maple puts the kettle on. Nobody has to be brave at dusk alone.',
+ 'THE LAST LIGHT|The lanterns still need feeding every day. The farm is yours. Sandbox mode continues.'],i:0,t0:0};
+function endBegin(){END.i=0;END.t0=performance.now()}
+function endTyped(){const L=END.pages[END.i];return Math.floor((performance.now()-END.t0)/1000*38)>=L.length}
+function endKey(k){if(!(k=='Enter'||k==' '||k=='e'||k=='Escape'))return;
+ if(!endTyped()){END.t0=performance.now()-60000;return}
+ END.i++;END.t0=performance.now();
+ if(END.i>=END.pages.length){END.i=0;mode='play';S.min=Math.min(S.min,22*60);S.seen=S.seen||{};say('Sandbox mode: the Woods are yours.');try{sfx('chime')}catch(e){}save()}}
+function endScene(){const t=performance.now()/1000;try{scene(t,[1,1,1,1,1])}catch(e){g.fillStyle='#1a1224';g.fillRect(0,0,640,448)}
+ g.fillStyle='rgba(8,6,20,.55)';g.fillRect(0,0,640,448);
+ g.globalCompositeOperation='lighter';glow(320,200,150+10*Math.sin(t*2),'255,190,100',.28+.05*Math.sin(t*3));g.globalCompositeOperation='source-over';
+ const k=Math.min(1,END.i/4);spr('lantern',288,150-k*10,64);
+ for(let i=0;i<24;i++){const a=t*.5+i*2.4,x=320+Math.cos(a+i)*(60+i*5),y=240+Math.sin(a*1.3+i)*(50+i*3);g.fillStyle='rgba(255,236,150,'+(.3+.5*Math.abs(Math.sin(t*2+i)))+')';g.fillRect(x,y,2,2)}
+ const raw=END.pages[END.i],hd=raw.indexOf('|')>0,head=hd?raw.split('|')[0]:'',body=hd?raw.split('|')[1]:raw,n=Math.floor((performance.now()-END.t0)/1000*38);
+ g.fillStyle='rgba(0,0,0,.6)';g.fillRect(40,300,560,112);g.strokeStyle=UI.edge;g.strokeRect(40,300,560,112);
+ if(head)txt(head,320,330,22,UI.edge,'center',1);
+ g.font='13px monospace';g.fillStyle=UI.txt;g.textAlign='left';wrap2(body.slice(0,n),64,head?352:332,512);g.textAlign='left';
+ if(endTyped()&&Math.sin(t*5)>0)txt('▼ Enter',596,402,11,UI.edge,'right');
+ txt((END.i+1)+' / '+END.pages.length,320,436,10,UI.dim,'center')}
+cv.addEventListener('click',()=>{if(mode=='end')endKey('Enter')});
+
+// lantern flash + sparkle helpers
+const FX9=[];function lanternFlash(l){FX9.push({x:LAN[l].x*T+16,y:LAN[l].y*T+10,t:Date.now()})}
+function tw9(px,py,ph,col,sz){const a=.5+.5*Math.sin(ph*3),l=(sz||3)+2*a;glow(px,py,15,col,.12+.14*a);g.fillStyle='rgba('+col+','+(.55+.4*a)+')';g.fillRect(px-l,py-.5,2*l,1);g.fillRect(px-.5,py-l,1,2*l);g.fillRect(px-1,py-1,2,2)}
+function camXY(){return[Math.max(0,Math.min(W*T-640,S.x-304))|0,Math.max(0,Math.min(H*T-448,S.y-208))|0]}
+function actLabel(fx,fy){const kk=key(fx,fy),i=S.inv;
+ if(LAN.some(l=>l.x==fx&&l.y==fy))return'E: light';
+ if(KP[kk]&&!S.kept[KP[kk]])return'E: take';
+ if(S.forage[kk])return'E: forage';
+ const c=S.crop[kk];if(c)return c.a>=CROPS[c.k].d?'E: harvest':(c.w?null:(S.tool==1?'E: water':null));
+ if(S.tool==3&&deco.some(d=>d.x==fx&&d.y==fy))return'E: chop';
+ if(S.tool==0&&!S.til[kk]&&fx>=2&&fx<=18&&fy>=18&&fy<=33&&!solid.has(kk)&&!map[fy]?.[fx])return'E: till';
+ if(S.tool==2&&S.til[kk]&&!S.crop[kk])return'E: plant';
+ return null}
+function popDemo(){g.setTransform(2,0,0,2,0,0);g.save();g.beginPath();g.rect(0,58,640,296);g.clip();
+ const[sx,sy]=camXY(),t=Date.now()/1000,m=S.min/60,night=m>=18||m<6;
+ g.globalCompositeOperation='lighter';
+ for(const k in S.forage){const[x,y]=k.split(',').map(Number),px=x*T-sx+16,py=y*T-sy+14;if(px>-20&&px<660&&py>40&&py<430)tw9(px,py,t+x*1.3,'255,240,170',2)}
+ for(const k in S.crop){const c=S.crop[k];if(c.a>=CROPS[c.k].d){const[x,y]=k.split(',').map(Number),px=x*T-sx+16,py=y*T-sy+8;if(px>-20&&px<660&&py>40&&py<430)tw9(px,py,t+y*.9,'190,255,150',3)}}
+ for(const kk in KP){if(S.kept[KP[kk]])continue;const[x,y]=kk.split(',').map(Number),px=x*T-sx+16,py=y*T-sy+14;if(px>-20&&px<660&&py>40&&py<430)tw9(px,py,t*1.3+x,'255,210,120',2)}
+ // lit lanterns breathe, and ring out now and then
+ LAN.forEach((l,i)=>{if(!S.lit[i])return;const px=l.x*T-sx+16,py=l.y*T-sy+10;if(px<-80||px>720)return;glow(px,py,42+4*Math.sin(t*2+i),'255,190,100',night?.22:.1);const q=(t*.33+i*.2)%1;g.strokeStyle='rgba(255,210,120,'+(.3*(1-q))+')';g.beginPath();g.ellipse(px,py+8,10+q*46,4+q*14,0,0,7);g.stroke()});
+ // Patch of warmth around the farmer
+ glow(S.x-sx+16,S.y-sy+20,36,'255,225,170',night?.2:.07);
+ g.globalCompositeOperation='source-over';
+ // lantern flash rings
+ for(let i=FX9.length-1;i>=0;i--){const f=FX9[i],a=(Date.now()-f.t)/1400;if(a>1){FX9.splice(i,1);continue}const px=f.x-sx,py=f.y-sy;g.globalCompositeOperation='lighter';glow(px,py,60+a*140,'255,200,110',.5*(1-a));g.strokeStyle='rgba(255,230,160,'+(1-a)+')';g.lineWidth=2;g.beginPath();g.ellipse(px,py+8,20+a*160,8+a*60,0,0,7);g.stroke();g.lineWidth=1;g.globalCompositeOperation='source-over'}
+ // next-objective beacon
+ if(S.ch<5&&!dlg){const l=LAN[S.ch],ready=S.ch<4?l.chk():S.min>=18*60,px=l.x*T-sx+16,py=l.y*T-sy,col=ready?'170,255,170':'255,215,130',bob=Math.sin(t*4)*4;
+  if(px>14&&px<626&&py>80&&py<350){g.globalCompositeOperation='lighter';const sh=g.createLinearGradient(0,py-110,0,py);sh.addColorStop(0,'rgba('+col+',0)');sh.addColorStop(1,'rgba('+col+','+(.14+.06*Math.sin(t*3))+')');g.fillStyle=sh;g.fillRect(px-8,py-110,16,110);g.globalCompositeOperation='source-over';
+   g.fillStyle='rgba('+col+',.95)';g.strokeStyle='rgba(30,16,4,.8)';g.beginPath();g.moveTo(px-7,py-58+bob);g.lineTo(px+7,py-58+bob);g.lineTo(px,py-46+bob);g.closePath();g.stroke();g.fill()}
+  else{const ax=Math.max(18,Math.min(622,px)),ay=Math.max(84,Math.min(340,py)),dx=px-S.x+sx-16,dy=py-S.y+sy,an=Math.atan2(py-(S.y-sy),px-(S.x-sx+16));
+   g.save();g.translate(ax,ay);g.rotate(an);g.fillStyle='rgba('+col+',.95)';g.strokeStyle='rgba(30,16,4,.85)';g.beginPath();g.moveTo(11,0);g.lineTo(-7,-9);g.lineTo(-7,9);g.closePath();g.stroke();g.fill();g.restore();
+   g.font='9px monospace';g.textAlign=ax<320?'left':'right';g.fillStyle='rgba('+col+',.95)';g.fillText(l.n.split(' ')[0]+' '+Math.round(Math.hypot(px-(S.x-sx+16),py-(S.y-sy))/T)+' tiles',ax<320?ax+16:ax-16,ay+3);g.textAlign='left'}}
+ // speech markers over people with something new to say
+ S.seen=S.seen||{};for(const n of NPC){const st=Math.min(S.ch,TALK[n.id].length-1);if(S.seen[n.id+st])continue;const px=n.x*T-sx+16,py=n.y*T-sy-14+Math.sin(t*3+n.x)*2;if(px<-10||px>650||py<60||py>350)continue;
+  g.fillStyle='#ffe27a';g.strokeStyle='#3a2410';g.lineWidth=1.5;g.beginPath();g.arc(px,py,7,0,7);g.fill();g.stroke();g.fillStyle='#3a2410';g.font='bold 10px monospace';g.textAlign='center';g.fillText('!',px,py+3.5);g.textAlign='left';g.lineWidth=1}
+ // what E will do
+ if(!dlg){const[fx,fy]=ft(),lb=actLabel(fx,fy);if(lb){const px=fx*T-sx,py=fy*T-sy,a=.5+.5*Math.sin(t*6);g.strokeStyle='rgba(255,226,122,'+(.55+.4*a)+')';g.lineWidth=2;g.strokeRect(px+1,py+1,T-2,T-2);g.lineWidth=1;g.font='bold 9px monospace';g.textAlign='center';const w=g.measureText(lb).width+10;g.fillStyle='rgba(20,12,6,.85)';g.fillRect(px+16-w/2,py-16,w,13);g.fillStyle='#ffe27a';g.fillText(lb,px+16,py-6);g.textAlign='left'}}
+ g.restore()}
+function popFG(){if(FG.sc!='ranch'||FG.ui)return;g.setTransform(2,0,0,2,0,0);const t=Date.now()/1000;g.save();g.globalCompositeOperation='lighter';
+ for(const k in FG.crop){const c=FG.crop[k],cr=CR[c.k];if(!cr||c.st<cr.d)continue;const[x,y]=k.split(',').map(Number);tw9(x*32+16,y*32+10,t+x+y*.7,'190,255,150',3)}
+ g.restore();g.globalCompositeOperation='source-over'}
+const dr9=draw;draw=function(){dr9();if(typeof LS!='undefined'&&(LS.open||LS.welcome))return;try{if(mode=='play')popDemo();else if(mode=='fg'&&FG.on)popFG();else if(mode=='battle')popBattle()}catch(e){}};
+function popBattle(){const b=battle;if(!b)return;g.setTransform(2,0,0,2,0,0);const t=Date.now()/1000;g.save();
+ if(b.ph==2){g.globalCompositeOperation='lighter';glow(430,100,130,'255,60,60',.16+.06*Math.sin(t*6));g.globalCompositeOperation='source-over'}
+ if(b.g){g.globalCompositeOperation='lighter';glow(170,185,60,'255,220,130',.4);g.strokeStyle='rgba(255,224,140,'+(.7+.2*Math.sin(t*10))+')';g.lineWidth=2;g.beginPath();g.ellipse(170,185,38,50,0,0,7);g.stroke();g.lineWidth=1;g.globalCompositeOperation='source-over'}
+ if(!b.over){const T9={wail:['WAIL! Guard!','255,90,90'],drain:['DRAIN','200,120,255'],lash:['lash','230,210,170']}[b.tele]||['','255,255,255'],p=.6+.4*Math.sin(t*(b.tele=='lash'?3:9));
+  g.font=(b.tele=='lash'?'11':'bold 15')+'px monospace';g.textAlign='center';g.fillStyle='rgba('+T9[1]+','+p+')';g.fillText(T9[0],430,26);
+  if(b.tele!='lash'){g.strokeStyle='rgba('+T9[1]+','+p*.6+')';g.beginPath();g.arc(430,100,70+8*Math.sin(t*9),0,7);g.stroke()}}
+ if(b.echo){g.font='bold 11px monospace';g.textAlign='left';g.fillStyle='rgba(190,150,255,.9)';g.fillText('ECHO TRIAL',16,18)}
+ if(!b.over){key2('6',482,384);txt('Guard',508,400,12)}
+ g.restore();g.textAlign='left'}
+// battle sound + music
+const bk9=bkey;bkey=function(k){const ph=battle&&battle.hp,pb=battle&&battle.boss;bk9(k);if(battle&&mode=='battle'){if(battle.hp<ph)sfx(battle.tele=='wail'||battle.tele=='lash'?'hurt':'hurt');else if(battle.boss<pb)sfx('swoosh')}};
+const aw9=audWant;audWant=function(){if(mode=='battle')return'action';if(mode=='end')return'calm';return aw9()};
+// objective text for the post-game
+// ---- checksummed backup codes (every save on this device, any browser/device)
+const BK_KEYS=['lw1','lwfull','lwslot1','lwslot2','lwslot3','lwends','lwaud','lwui','lwset','lwmaze','lwmis','lwplay'];
+function fnv9(str){let h=2166136261;for(let i=0;i<str.length;i++){h^=str.charCodeAt(i);h=Math.imul(h,16777619)}return(h>>>0).toString(16).padStart(8,'0')}
+function b64u(bytes){let s='';for(let i=0;i<bytes.length;i+=8192)s+=String.fromCharCode.apply(null,bytes.subarray(i,i+8192));return btoa(s).replace(/\+/g,'-').replace(/\//g,'_').replace(/=+$/,'')}
+function unb64u(s){s=s.replace(/-/g,'+').replace(/_/g,'/');while(s.length%4)s+='=';const b=atob(s),u=new Uint8Array(b.length);for(let i=0;i<b.length;i++)u[i]=b.charCodeAt(i);return u}
+async function pipe(bytes,Ctor,fmt){const st=new Ctor(fmt),w=st.writable.getWriter();w.write(bytes);w.close();return new Uint8Array(await new Response(st.readable).arrayBuffer())}
+function bkBundle(){const o={};for(const k of BK_KEYS){try{const v=localStorage.getItem(k);if(v!=null)o[k]=v}catch(e){}}return o}
+async function bkMake(){const j=JSON.stringify({v:1,t:Date.now(),k:bkBundle()}),raw=new TextEncoder().encode(j);let pre='LW1',body=raw;
+ try{if(typeof CompressionStream!='undefined'){const z=await pipe(raw,CompressionStream,'deflate-raw');if(z.length<raw.length){pre='LW2';body=z}}}catch(e){}
+ return pre+'.'+b64u(body)+'.'+fnv9(j)}
+function bkOK(k,v){if(typeof v!='string'||v.length>3e6)return false;let o;try{o=JSON.parse(v)}catch(e){return false}
+ if(k=='lw1')return !!o&&typeof o.day=='number'&&!!o.inv&&typeof o.inv=='object'&&typeof o.gold=='number';
+ if(k=='lwfull')return !!o&&typeof o.day=='number'&&!!o.land&&!!o.cows;
+ if(/^lwslot[123]$/.test(k))return !!o&&!!o.data&&typeof o.data.day=='number'&&!!o.data.land&&!!o.data.cows;
+ return o!==undefined}
+async function bkParse(txt){txt=String(txt).replace(/\s+/g,'');const p=txt.split('.');if(p.length!==3||(p[0]!='LW1'&&p[0]!='LW2'))return{err:'That does not look like a Lantern Woods backup code.'};
+ let bytes;try{bytes=unb64u(p[1]);if(p[0]=='LW2')bytes=await pipe(bytes,DecompressionStream,'deflate-raw')}catch(e){return{err:'The code could not be read. It may be cut off.'}}
+ const j=new TextDecoder().decode(bytes);if(fnv9(j)!==p[2])return{err:'Checksum mismatch: the code is damaged or was edited.'};
+ let o;try{o=JSON.parse(j)}catch(e){return{err:'The backup data is not valid.'}}
+ if(!o||o.v!==1||!o.k||typeof o.k!='object')return{err:'The backup data is not valid.'};
+ const keys=[];for(const k in o.k){if(BK_KEYS.indexOf(k)<0)continue;if(!bkOK(k,o.k[k]))return{err:'Save "'+k+'" in this code is not valid, so nothing was changed.'};keys.push(k)}
+ if(!keys.length)return{err:'This code contains no saves.'};return{keys,k:o.k,t:o.t}}
+function bkApply(r){let pre={};try{for(const k of BK_KEYS){const v=localStorage.getItem(k);if(v!=null)pre[k]=v}localStorage.setItem('lwprebackup',JSON.stringify(pre))}catch(e){}
+ try{for(const k of BK_KEYS)if(r.keys.indexOf(k)>=0)localStorage.setItem(k,r.k[k]);else if(k!='lwaud'&&k!='lwui'&&k!='lwset')localStorage.removeItem(k)}catch(e){return false}return true}
+function bkUndo(){try{const pre=JSON.parse(localStorage.getItem('lwprebackup'));if(!pre)return false;for(const k of BK_KEYS)if(pre[k]!=null)localStorage.setItem(k,pre[k]);else localStorage.removeItem(k);localStorage.removeItem('lwprebackup');return true}catch(e){return false}}
+function bkEl(){let el=document.getElementById('lwbk');if(el)return el;
+ const st=document.createElement('style');st.textContent='#lwbk{position:fixed;inset:0;background:rgba(0,0,0,.82);display:none;align-items:center;justify-content:center;z-index:90;font-family:monospace}#lwbk .bx{width:min(620px,94vw);background:#2a1a0c;border:3px solid #e8c860;border-radius:6px;padding:16px;color:#f3ead2}#lwbk h3{margin:0 0 6px;font-size:18px;color:#e8c860}#lwbk p{margin:0 0 10px;font-size:12px;color:#b8a47a}#lwbk textarea{width:100%;height:120px;box-sizing:border-box;background:#120c08;color:#ffe27a;border:1px solid #6a4a22;font:11px monospace;padding:8px;resize:none}#lwbk .rw{display:flex;gap:8px;margin-top:10px;flex-wrap:wrap}#lwbk button{flex:1;min-width:110px;background:#4a3018;color:#e8c860;border:1px solid #e8c860;border-radius:4px;padding:8px;font:bold 12px monospace;cursor:pointer}#lwbk .ms{margin-top:8px;font-size:12px;color:#ffe27a;min-height:16px}';document.head.appendChild(st);
+ el=document.createElement('div');el.id='lwbk';el.innerHTML='<div class="bx"><h3 id="bkt"></h3><p id="bkp"></p><textarea id="bkta" spellcheck="false" autocomplete="off"></textarea><div class="rw"><button id="bk1"></button><button id="bk2"></button><button id="bk4">Undo last import</button><button id="bk3">Close</button></div><div class="ms" id="bkm"></div></div>';document.body.appendChild(el);
+ const stop=e=>{if(el.style.display!='none'){if(el.contains(e.target)||true){e.stopImmediatePropagation();if(e.key=='Escape')el.style.display='none'}}};
+ addEventListener('keydown',stop,true);addEventListener('keyup',stop,true);return el}
+function bkOpen(mode){const el=bkEl(),ta=document.getElementById('bkta'),m=document.getElementById('bkm'),b1=document.getElementById('bk1'),b2=document.getElementById('bk2'),b4=document.getElementById('bk4');
+ el.style.display='flex';m.textContent='';const say9=s=>{m.textContent=s};b4.style.display=(()=>{try{return localStorage.getItem('lwprebackup')?'':'none'}catch(e){return'none'}})();
+ b4.onclick=()=>{if(bkUndo()){say9('Previous saves restored. Reloading...');setTimeout(()=>location.reload(),900)}else say9('Nothing to undo.')};
+ document.getElementById('bk3').onclick=()=>{el.style.display='none'};
+ if(mode=='export'){document.getElementById('bkt').textContent='Backup code';document.getElementById('bkp').textContent='One code holds every Lantern Woods save on this device: demo, full game, slots, endings, missions. Paste it into Restore on any browser or device.';ta.readOnly=true;ta.value='Building code...';
+  bkMake().then(c=>{ta.value=c;ta.focus();ta.select();say9(Object.keys(bkBundle()).length+' saves packed, '+c.length+' characters.')});
+  b1.textContent='Copy code';b1.onclick=()=>{ta.select();let ok=false;try{if(navigator.clipboard){navigator.clipboard.writeText(ta.value);ok=true}}catch(e){}if(!ok){try{ok=document.execCommand('copy')}catch(e){}}say9(ok?'Copied to the clipboard.':'Select the code and copy it by hand.')};
+  b2.textContent='Download file';b2.onclick=()=>{try{const bl=new Blob([ta.value],{type:'text/plain'}),a=document.createElement('a');a.href=URL.createObjectURL(bl);a.download='lantern-woods-backup.txt';document.body.appendChild(a);a.click();setTimeout(()=>{URL.revokeObjectURL(a.href);a.remove()},500);say9('File saved.')}catch(e){say9('Download is not available here. Copy the code instead.')}}}
+ else{document.getElementById('bkt').textContent='Restore from code';document.getElementById('bkp').textContent='Paste a backup code (or load its file). It is fully checked first. Your current saves are copied to a safety slot, so you can undo.';ta.readOnly=false;ta.value='';ta.focus();
+  b1.textContent='Restore';b1.onclick=async()=>{const r=await bkParse(ta.value);if(r.err){say9(r.err);return}if(bkApply(r)){say9('Restored '+r.keys.length+' saves. Reloading...');setTimeout(()=>location.reload(),1000)}else say9('Could not write to storage.')};
+  b2.textContent='Load file';b2.onclick=()=>{const inp=document.createElement('input');inp.type='file';inp.accept='.txt,text/plain';inp.onchange=()=>{const f=inp.files&&inp.files[0];if(!f)return;const rd=new FileReader();rd.onload=()=>{ta.value=String(rd.result||'').slice(0,4e6);say9('File loaded. Press Restore.')};rd.readAsText(f)};inp.click()}}}
+// show it in the places players already look for saves
+const fs9=fslots;fslots=function(kind,fromStart){fs9(kind,fromStart);try{const u=FG.ui;if(u&&u.t=='menu'&&u.opts&&u.opts.length){u.opts.splice(u.opts.length-1,0,{t:'Backup code: copy',go:()=>bkOpen('export')},{t:'Backup code: restore',go:()=>bkOpen('import')})}}catch(e){}};
 </script></body></html>
