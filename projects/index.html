@@ -60,6 +60,7 @@ h2{color:var(--hi);font:400 14px/1 Calibri,Carlito,"Segoe UI",Arial,sans-serif;t
 .lm{display:grid;place-items:center;text-align:center;color:var(--dim);background:linear-gradient(180deg,#1b2838,#10161e)}
 .lm b{display:block;font:300 28px Calibri,Carlito,"Segoe UI",Arial,sans-serif;color:var(--hi);margin-bottom:6px}
 .foot{position:fixed;left:0;right:0;bottom:0;height:30px;background:var(--top);border-top:1px solid #000;display:flex;align-items:center;justify-content:space-between;padding:0 16px;color:var(--dim);font-size:11px}
+.legl{color:#8fc3e8;text-decoration:none}.legl:hover{text-decoration:underline}
 @media (max-width:980px){.gh-in,.sub,main{margin-left:12px;margin-right:12px;max-width:none}.feat{grid-template-columns:1fr}.side{border-radius:0}.cols{grid-template-columns:1fr}.row{grid-template-columns:repeat(2,1fr)}.lib{grid-template-columns:1fr;height:auto}.ls{min-height:200px}.lm{min-height:260px}.sbox input{width:110px}.acct span{display:none}.menu button{padding:8px 8px;font-size:12px}}
 .cap img,.cap{display:block;width:100%}.cap{position:relative;overflow:hidden;border:0;background:var(--panel);cursor:pointer;transition:transform .12s,box-shadow .12s}
 .cap img{aspect-ratio:460/215;object-fit:cover}.cap:hover{transform:scale(1.03);box-shadow:0 6px 14px #000a}
@@ -103,7 +104,7 @@ h2{color:var(--hi);font:400 14px/1 Calibri,Carlito,"Segoe UI",Arial,sans-serif;t
   <button role="tab" id="t-com" aria-selected="false" data-v="com">Community</button>
   <button role="tab" id="t-prof" aria-selected="false" data-v="prof">Jack</button>
  </nav>
- <div class="acct"><span>Projects</span><a class="av" href="../" title="Back to start" aria-label="Back to start"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6.5 8h11a4.5 4.5 0 0 1 4.4 5.4l-.7 3.6a2.4 2.4 0 0 1-4 1.3L15 16H9l-2.2 2.3a2.4 2.4 0 0 1-4-1.3l-.7-3.6A4.5 4.5 0 0 1 6.5 8z"/><path d="M8 10.5v3M6.5 12h3"/><circle cx="15.5" cy="11" r=".6" fill="#fff"/><circle cx="17.5" cy="13" r=".6" fill="#fff"/></svg></a></div>
+ <div class="acct"><span>Projects</span><a class="av" href="#home" title="Home" aria-label="Home"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6.5 8h11a4.5 4.5 0 0 1 4.4 5.4l-.7 3.6a2.4 2.4 0 0 1-4 1.3L15 16H9l-2.2 2.3a2.4 2.4 0 0 1-4-1.3l-.7-3.6A4.5 4.5 0 0 1 6.5 8z"/><path d="M8 10.5v3M6.5 12h3"/><circle cx="15.5" cy="11" r=".6" fill="#fff"/><circle cx="17.5" cy="13" r=".6" fill="#fff"/></svg></a></div>
 </div></header>
 
 <section class="view" id="v-home">
@@ -111,7 +112,7 @@ h2{color:var(--hi);font:400 14px/1 Calibri,Carlito,"Segoe UI",Arial,sans-serif;t
   
   <div class="shelf"><h2>Tools</h2><div class="row hrow" id="hrow-t"></div></div>
   <div class="shelf"><h2>Games</h2><div class="row hrow" id="hrow-g"></div></div>
-  <div class="shelf"><h2>Jump back to</h2><div class="list"><a href="../">Start page</a><a href="../legacy/">Legacy page</a></div></div>
+  <div class="shelf"><h2>Jump to</h2><div class="list"><a href="../legacy/">Legacy projects page</a></div></div>
  </main>
 </section>
 
@@ -128,7 +129,7 @@ h2{color:var(--hi);font:400 14px/1 Calibri,Carlito,"Segoe UI",Arial,sans-serif;t
    <div><div class="shelf"><h2 id="shelfT">Tools</h2><div class="row" id="row"></div><p class="empty" id="emp" hidden>No tools match.</p></div></div>
    <aside>
     <div class="shelf"><h2>Browse by Category</h2><div class="list" id="cats"></div><div style="padding:10px 12px 2px"><label class="shtog"><input type="checkbox" class="shchk"> Show Shells Not Worked (11)</label><label class="shtog"><input type="checkbox" class="dmchk"> Show Demos (8)</label><label class="shtog"><input type="checkbox" class="nsgchk"> Show Not So Great (11)</label><label class="shtog"><input type="checkbox" class="emuchk"> Show Emulation (5)</label></div></div>
-    <div class="shelf"><h2>Your Account</h2><div class="list"><a href="../">Back to start</a><a href="../legacy/">Legacy page</a></div></div>
+    <div class="shelf"><h2>Your Account</h2><div class="list"><a href="../legacy/">Legacy projects page</a></div></div>
    </aside>
   </div>
  </main>
@@ -146,7 +147,7 @@ h2{color:var(--hi);font:400 14px/1 Calibri,Carlito,"Segoe UI",Arial,sans-serif;t
 <section class="view" id="v-com" hidden><main><div class="shelf"><h2>Community</h2><p class="empty">Nothing here yet.</p></div></main></section>
 <section class="view" id="v-prof" hidden><main><div class="shelf"><h2>Jack</h2><p class="empty">Nothing here yet.</p></div></main></section>
 
-<footer class="foot"><span>Projects</span><span>&#9679; Online</span></footer>
+<footer class="foot"><span>Projects</span><a href="../legacy/" class="legl">Legacy projects page &rarr;</a><span>&#9679; Online</span></footer>
 <script src="data.js?v=20261201u"></script>
 <script>
 const ALLT=window.TOOLS,SH=(()=>{try{return localStorage.getItem('showShells')==='1'}catch(e){return false}})(),SD=(()=>{try{return localStorage.getItem('showDemos')==='1'}catch(e){return false}})(),SE=(()=>{try{return localStorage.getItem('showEmu')==='1'}catch(e){return false}})(),SN=(()=>{try{return localStorage.getItem('showNSG')==='1'}catch(e){return false}})(),T=ALLT.filter(t=>!t.hidden||(t.hidden==='shell'&&SH)||(t.hidden==='demo'&&SD)||(t.hidden==='nsg'&&SN)||(t.hidden==='emu'&&SE)),$=s=>document.querySelector(s),esc=t=>String(t).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
@@ -211,7 +212,7 @@ function appPage(id){const t=T.find(x=>x.id===id);if(!t){show('store');return}
 function route(){const h=location.hash.slice(1);if(h.startsWith('app/'))appPage(h.slice(4));else if(['home','store','lib','com','prof'].includes(h)){document.title='Projects';show(h)}else{document.title='Projects';show('home')}}
 addEventListener('hashchange',route);
 $('#app').addEventListener('click',e=>{const a=e.target.closest('[data-c]');if(a){filt=a.dataset.c;cat();shelf()}});
-const hc=t=>`<a class="hc" href="#app/${t.id}" title="${esc(t.name)}"><img src="${t.img}" alt=""><span class="hn">${esc(t.name)}</span><span class="hs">${esc(t.tags.filter(x=>x!==t.kind&&x!=='Offline')[0]||t.kind)}</span></a>`;$('#hrow-t').innerHTML=T.filter(t=>t.kind==='Tool').map(hc).join('');$('#hrow-g').innerHTML=T.filter(t=>t.kind==='Game').map(hc).join('')+T.filter(t=>t.kind==='Demo'||t.kind==='Not So Great'||t.kind==='Emulation'||t.kind==='Shell').map(hc).join('');
+const hc=t=>`<a class="hc" href="#app/${t.id}" title="${esc(t.name)}"><img src="${t.img}" alt=""><span class="hn">${esc(t.name)}</span><span class="hs">${esc(t.tags.filter(x=>x!==t.kind&&x!=='Offline')[0]||t.kind)}</span></a>`;const TORD=['granstudy','pocketreference','playsomething','gsd','polyglot','logo','fretlab'];const tfirst=TORD.map(id=>T.find(t=>t.id===id)).filter(Boolean);$('#hrow-t').innerHTML=tfirst.concat(T.filter(t=>t.kind==='Tool'&&!TORD.includes(t.id))).map(hc).join('');$('#hrow-g').innerHTML=T.filter(t=>t.kind==='Game').map(hc).join('')+T.filter(t=>t.kind==='Demo'||t.kind==='Not So Great'||t.kind==='Emulation'||t.kind==='Shell').map(hc).join('');
 cat();shelf();feat(0);rot();lib();route();
 </script>
 </body></html>

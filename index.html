@@ -1,43 +1,10 @@
 <!DOCTYPE html>
 <html lang="en"><head><meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Jack’s Projects</title>
-<meta name="theme-color" content="#F4EEE6" media="(prefers-color-scheme: light)">
-<meta name="theme-color" content="#131210" media="(prefers-color-scheme: dark)">
-<style>
-:root{--bg:#F4EEE6;--ink:#1d1a16;--dim:#6f665b;--card:#fffaf3;--line:#e2d8c9;--a:#3B4BC8;--b:#D6336C;--c:#2F9E44;--d:#E8A317}
-@media (prefers-color-scheme:dark){:root{--bg:#131210;--ink:#f3ece1;--dim:#a39a8c;--card:#1d1b18;--line:#34302a}}
-*{box-sizing:border-box;margin:0}
-html,body{height:100%}
-body{background:var(--bg);color:var(--ink);font:16px/1.5 Calibri,Carlito,"Segoe UI",Arial,sans-serif;display:grid;place-items:center;padding:24px;
- background-image:radial-gradient(60vmax 40vmax at 15% 10%,color-mix(in srgb,var(--a) 14%,transparent),transparent 70%),radial-gradient(50vmax 40vmax at 90% 95%,color-mix(in srgb,var(--b) 12%,transparent),transparent 70%)}
-main{width:min(760px,100%);text-align:center}
-.dots{display:flex;gap:8px;justify-content:center;margin-bottom:22px}
-.dots i{width:12px;height:12px;border-radius:0;background:var(--c);animation:bob 2.4s ease-in-out infinite}
-.dots i:nth-child(2){animation-delay:.15s}.dots i:nth-child(3){animation-delay:.3s}.dots i:nth-child(4){animation-delay:.45s}
-@keyframes bob{50%{transform:translateY(-6px)}}
-h1{font:700 clamp(38px,8vw,64px)/1.05 Calibri,Carlito,"Segoe UI",Arial,sans-serif;letter-spacing:-.02em}
-.lede{color:var(--dim);margin:10px 0 34px;font-size:18px}
-.btns{display:grid;grid-template-columns:1fr 1fr;gap:16px}
-.btn{display:flex;flex-direction:column;align-items:flex-start;gap:6px;text-align:left;text-decoration:none;color:inherit;background:var(--card);border:1.5px solid var(--line);border-radius:0;padding:26px 24px 24px;min-height:190px;position:relative;overflow:hidden;transition:transform .16s,border-color .16s,box-shadow .16s}
-.btn:hover,.btn:focus-visible{transform:translateY(-4px);border-color:var(--k);box-shadow:0 14px 30px -14px var(--k);outline:none}
-.btn:focus-visible{outline:3px solid var(--k);outline-offset:3px}
-.btn .ic{width:44px;height:44px;border-radius:0;background:color-mix(in srgb,var(--k) 16%,transparent);display:grid;place-items:center;color:var(--k);font-size:22px;margin-bottom:auto}
-.btn b{font:700 28px/1.1 Calibri,Carlito,"Segoe UI",Arial,sans-serif}
-.btn span.d{color:var(--dim);font-size:14.5px}
-.btn .go{position:absolute;right:20px;top:20px;color:var(--k);font-size:20px;transition:transform .16s}
-.btn:hover .go{transform:translateX(4px)}
-.legacy{--k:var(--a)}.new{--k:var(--b)}
-@media (max-width:560px){.btns{grid-template-columns:1fr}.btn{min-height:150px}}
-@media (prefers-reduced-motion:reduce){.dots i,.btn,.btn .go{animation:none;transition:none}}
-</style></head><body>
-<main>
- <div class="dots" aria-hidden="true"><i style="--c:#3B4BC8;background:#3B4BC8"></i><i style="background:#D6336C"></i><i style="background:#2F9E44"></i><i style="background:#E8A317"></i></div>
- <h1>Jack’s Projects</h1>
- <p class="lede">Choose where to start.</p>
- <div class="btns">
-  <a class="btn legacy" href="legacy/"><span class="go" aria-hidden="true">→</span><span class="ic" aria-hidden="true">◷</span><b>Legacy</b><span class="d">The original projects page, exactly as it was.</span></a>
-  <a class="btn new" href="projects/"><span class="go" aria-hidden="true">→</span><span class="ic" aria-hidden="true">✦</span><b>Projects</b><span class="d">The new projects page.</span></a>
- </div>
-</main>
+<meta http-equiv="refresh" content="0; url=projects/">
+<link rel="canonical" href="projects/">
+<script>location.replace('projects/'+location.hash);</script>
+</head><body>
+<p><a href="projects/">Continue to Projects</a> &middot; <a href="legacy/">Legacy projects page</a></p>
 </body></html>
