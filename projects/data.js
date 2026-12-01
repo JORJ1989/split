@@ -396,6 +396,326 @@ window.TOOLS=[
 ]
 },
 {
+"id": "paint3d",
+"name": "Paint 3D",
+"url": "../games/paint3d/index.html",
+"img": "img/paint3d.webp",
+"gif": "gif/paint3d.gif",
+"gif2": "gif/paint3d-2.gif",
+"kind": "Tool",
+"tags": [
+"Tool",
+"Creative",
+"Design",
+"3D"
+],
+"desc": "A browser paint app with brushes, shapes, stickers, effects and a 3D canvas.",
+"long": "Paint 3D is a paint program for the browser with a Paint 3D-style layout. Draw with brushes, add 2D and 3D shapes, stickers, text and effects, then switch to the 3D view to orbit around your objects. Select, crop and magic-select tools, undo and a history panel are built in, and you can save as a PNG image, a 3D model (.glb) or an openable project file.",
+"feats": [
+"Brushes with thickness, opacity and colour",
+"2D shapes, 3D shapes, stickers, text and effects",
+"3D view: drag to orbit, scroll to zoom, right-drag to pan",
+"Select, crop and magic select",
+"Undo, redo and history",
+"Save as PNG, 3D model (.glb) or project"
+],
+"wiki": [
+[
+"Getting started",
+[
+"Open Paint 3D and choose New for a blank canvas (or Open for a saved project).",
+"Choose a tool tab along the top: Brushes, 2D shapes, 3D shapes, Stickers, Text, Effects, Canvas or 3D library.",
+"Pick a brush, set thickness and opacity, choose a colour and draw on the canvas."
+]
+],
+[
+"Shapes, stickers and text",
+[
+"2D shapes and Stickers add flat artwork you can place on the canvas.",
+"3D shapes adds objects to the 3D scene; set a material and colour first.",
+"Text adds editable text to your picture."
+]
+],
+[
+"3D view",
+[
+"Click 3D view to see the scene in 3D.",
+"Drag to orbit, scroll to zoom, and right-drag to pan.",
+"Reset view returns the camera; the status bar shows how many objects the scene has."
+]
+],
+[
+"Saving and sharing",
+[
+"Open the Menu and choose Save or Save as.",
+"Choose Image (PNG), 3D model (.glb) or Openable Paint 3D project.",
+"Use Take screenshot in the 3D view to capture the current view; Print is also in the Menu."
+]
+],
+[
+"Troubleshooting",
+[
+"The page loads its toolbar icons from the internet (unpkg), so open it online at least once; without that the app may not start.",
+"Undo (Ctrl+Z style button in the top bar) reverses mistakes, and History lists previous steps."
+]
+]
+]
+},
+{
+"id": "localtube",
+"name": "LocalTube",
+"url": "../games/localtube/index.html",
+"img": "img/localtube.webp",
+"gif": "gif/localtube.gif",
+"gif2": "gif/localtube-2.gif",
+"kind": "Tool",
+"tags": [
+"Tool",
+"Media",
+"Video",
+"Offline"
+],
+"desc": "Turn folders of videos on your device into TV channels with a program guide, on-demand list and favourites.",
+"long": "LocalTube (shown as \"locatube\") turns your own video folders into a TV-style experience. Drop in a folder and each subfolder becomes a channel with a program guide, or browse On Demand and Favorites. Videos stay on your device and never upload. You can export a VLC playlist, save a locatube library file and install it as an offline app.",
+"feats": [
+"Folders become channels with a TV Guide",
+"On Demand list with search and Favorites",
+"Add a video folder or individual videos, or drag and drop",
+"Export VLC playlist and open in VLC",
+"Export and import your locatube library",
+"Videos stay local; installable offline app"
+],
+"wiki": [
+[
+"Getting started",
+[
+"Press Add video folder (or Add videos), or drag videos and folders onto the page.",
+"Each folder becomes a channel. The Channel Guide shows what plays now and next.",
+"Use the arrow keys to move between channels and programs."
+]
+],
+[
+"TV Guide, On Demand and Favorites",
+[
+"TV Guide shows channels in a schedule grid.",
+"On Demand lists every video with a search box.",
+"Click the star on a video to add it to Favorites."
+]
+],
+[
+"Organise your channels",
+[
+"Use New folder, Rename folder and Remove folder to manage channels.",
+"Select videos and use Move selected here to put them in another folder, or drop them on a folder."
+]
+],
+[
+"VLC and exports",
+[
+"Export VLC playlist saves your lineup as a playlist.",
+"Open in VLC needs VLC installed and a vlc:// handler; browsers hide full file paths so you may be asked to type the original path.",
+"Export locatube saves your library; Import locatube restores it."
+]
+],
+[
+"Troubleshooting",
+[
+"Videos stay on your device; if a file moved, add the folder again.",
+"Use Save offline app to install it so it works without a connection."
+]
+]
+]
+},
+{
+"id": "logo",
+"name": "Bardel Logo",
+"url": "../games/logo/index.html",
+"img": "img/logo.webp",
+"gif": "gif/logo.gif",
+"gif2": "gif/logo-2.gif",
+"kind": "Tool",
+"tags": [
+"Tool",
+"Creative",
+"Animation",
+"Design"
+],
+"desc": "An animated logo maker: type a title, pick a letter style and export as PNG, GIF, FLV or MP4.",
+"long": "Bardel Logo is an animated logo studio. Change the title, pick from many letter styles (Original, Serif, Slab, Rock, Rounded, Handwritten and more), subtitle and colour theme, then watch it animate. Add scrolling text such as the Alice in Wonderland demo, try random styles and 220 motions, build a sequence of logos and scrolls, and export images, GIFs or video.",
+"feats": [
+"Letter styles and a separate subtitle style",
+"Logo configurations, palettes and visual enhancement",
+"Scrolling text with an Alice demo and Scroll Mode",
+"Random, Random Letter Style and 220 motions",
+"Sequence builder: add logo, add scrolling text, play",
+"Export PNG, JPG, GIF, GIF ZIP, FLV and MP4"
+],
+"wiki": [
+[
+"Getting started",
+[
+"Open the app and watch the default logo animate.",
+"Open the left menu (three bars) to change the title and subtitle.",
+"Press the replay button to run the animation again, and the music note to toggle sound."
+]
+],
+[
+"Styling your logo",
+[
+"Pick a Letter style and Subtitle style from the menus.",
+"Choose a Logo configuration to read its design notes, then adjust palette, visual enhancement and colour theme.",
+"Use Logo size and Subtitle size sliders, or press Random, Random Letter Style or Random Style Pair for ideas."
+]
+],
+[
+"Scrolling text",
+[
+"Type or paste text under Scroll text, or press Load Alice demo.",
+"Press Scroll Mode to scroll it."
+]
+],
+[
+"Sequences and export",
+[
+"Use Create sequence: Add current logo, Add scrolling text, then Play, Stop or Clear.",
+"Export a single logo as PNG, JPG, FLV, MP4, GIF or GIF ZIP, or export the whole sequence."
+]
+],
+[
+"Troubleshooting",
+[
+"Exports can take a moment for long animations.",
+"Handwriting can be imported with Import handwriting."
+]
+]
+]
+},
+{
+"id": "guitar",
+"name": "Guitar (Old Version)",
+"url": "../games/guitar/index.html",
+"img": "img/guitar.webp",
+"gif": "gif/guitar.gif",
+"gif2": "gif/guitar-2.gif",
+"kind": "Tool",
+"tags": [
+"Tool",
+"Music",
+"Learn",
+"Offline"
+],
+"desc": "The older version of the guitar fretboard app: scales, chords, intervals, lessons and an Export Studio.",
+"long": "This is the earlier version of the guitar fretboard app, kept for reference (the current version is Guitar Explorer). A neck diagram explorer shows scales, chords and intervals for the key and type you choose, with a Navigate menu, Controls panel, a Data section, Lessons and an Export Studio that filters patterns by interval.",
+"feats": [
+"Neck diagram explorer",
+"Scales, chords and intervals by key and type",
+"Interval filters in the Export Studio",
+"Lessons and an About section",
+"Navigate menu and controls panel",
+"Older version kept for reference"
+],
+"wiki": [
+[
+"Getting started",
+[
+"Press Enter on the opening screen.",
+"Use the Navigate menu (top left) to go to Home, Scales, Chords, Intervals, Data, Lessons or About.",
+"Choose a Key, a Type and a Selection under the diagram to show notes on the neck."
+]
+],
+[
+"Scales, chords and intervals",
+[
+"Pick Scales, Chords or Intervals from Navigate, then choose the key and selection.",
+"Dots on the neck show the notes; labels show the root and intervals."
+]
+],
+[
+"Export Studio",
+[
+"Open Export Studio from the top bar.",
+"Tick patterns, or filter by interval (R, b2, 2 ... 7) and choose Any, All or Exact matching."
+]
+],
+[
+"Lessons",
+[
+"Open Lessons from Navigate for guided lessons with downloadable PDFs."
+]
+],
+[
+"Troubleshooting",
+[
+"This is the older version. For lessons, games and the latest features use Guitar Explorer."
+]
+]
+]
+},
+{
+"id": "clearmind",
+"name": "Quiet Corner",
+"url": "../tools/clearmind/index.html",
+"img": "img/clearmind.webp",
+"gif": "gif/clearmind.gif",
+"gif2": "gif/clearmind-2.gif",
+"kind": "Tool",
+"tags": [
+"Tool",
+"Wellbeing",
+"Reflection",
+"Offline"
+],
+"desc": "A quiet reflection hub: Quiet Pages, Quiet Notebook and Personal Reset (600 questions), saved on your device.",
+"long": "Quiet Corner is a gentle place for reflection with three parts. Quiet Pages is a workbook of topics with one prompt at a time. Quiet Notebook holds guided workbooks such as a gentler-day check-in, saved in your browser. Personal Reset asks 600 questions about the life you want. These are for reflection, not diagnosis or treatment, and they point to crisis support such as 988 in the U.S. or Canada if you may be in danger.",
+"feats": [
+"Quiet Pages: choose a topic and take one prompt at a time",
+"Quiet Notebook: guided workbooks you write in",
+"Personal Reset: 600 questions and more reflections",
+"Skip, pause or return at any time",
+"Saved on this device",
+"Not a substitute for professional care"
+],
+"wiki": [
+[
+"Getting started",
+[
+"Open Quiet Corner and choose one of three tiles: Quiet Pages, Quiet Notebook or Personal Reset.",
+"Go at your own pace; you can skip any prompt, pause, or come back later.",
+"Your answers stay in this browser on this device."
+]
+],
+[
+"Quiet Pages",
+[
+"Choose a page from the list, for example about anxiety, low mood, urges, finding the present moment, trauma or grief.",
+"Read one prompt at a time and write in your own notebook if you like."
+]
+],
+[
+"Quiet Notebook",
+[
+"Open a workbook and answer its check-ins in short sentences.",
+"Use All workbooks to switch topics; your writing is saved in the browser."
+]
+],
+[
+"Personal Reset",
+[
+"Answer questions about the life you want, then open More reflections for extra prompts.",
+"Everything is saved on this device."
+]
+],
+[
+"Important",
+[
+"These pages are for reflection, not a substitute for professional care.",
+"If you may hurt yourself or someone else, contact local emergency services or a crisis line now. In the U.S. or Canada, call or text 988.",
+"Alcohol or sedative withdrawal can be dangerous; ask a medical professional before stopping suddenly."
+]
+]
+]
+},
+{
 "id": "playsomething",
 "name": "Play Something!",
 "url": "../games/playsomething/index.html",
@@ -1441,6 +1761,223 @@ window.TOOLS=[
 "Single self-contained page"
 ],
 "gif2": "gif/tidewright-2.gif"
+},
+{
+"id": "plushvalley",
+"name": "Plush Valley",
+"url": "../games/plush-valley/index.html",
+"img": "img/plushvalley.webp",
+"gif": "gif/plushvalley.gif",
+"gif2": "gif/plushvalley-2.gif",
+"kind": "Game",
+"tags": [
+"Game",
+"Adventure",
+"Simulation",
+"Story",
+"Kids"
+],
+"desc": "A cozy felt-and-thread farming story with a Farm School tutorial, forage, fishing and artisan goods.",
+"long": "Plush Valley is a cozy farming story told in felt and thread. A Farm School tutorial teaches you to till soil, plant, water and ship your crops, then you forage, fish, make artisan goods and take part in the valley’s festivals. A guide arrow points you to your next goal, and a \"What now?\" helper suggests next steps when you are not sure what to do.",
+"feats": [
+"Farm School tutorial with a step bar and guide arrow",
+"Farming, foraging, fishing, eggs, milk and artisan goods",
+"Shipping bin menu: choose what to ship, paid overnight",
+"\"What now?\" helper (press H)",
+"Story, chapters and festivals",
+"Keyboard, gamepad and touch"
+],
+"guide": {
+"controls": [
+[
+"Move",
+"WASD or arrow keys (touch: stick or drag)"
+],
+[
+"Use tool (till, water, chop)",
+"Space or Z"
+],
+[
+"Interact / talk / open the bin",
+"E or Enter"
+],
+[
+"Eat",
+"F or X"
+],
+[
+"Inventory",
+"Tab or I"
+],
+[
+"Previous / next hotbar item",
+"Q / R or [ / ]"
+],
+[
+"Run",
+"Shift"
+],
+[
+"Swap item",
+"C"
+],
+[
+"Map",
+"N"
+],
+[
+"Emote",
+"T"
+],
+[
+"\"What now?\" helper",
+"H"
+],
+[
+"Pause / cancel",
+"Esc (P also pauses)"
+]
+],
+"howto": [
+"Press Quick Start (or Continue if you already have a farm).",
+"Follow Farm School: move, till soil with the hoe in slot 1, pick Turnip Seeds in slot 3 and plant, then water.",
+"Walk to the shipping bin, press E and choose what to ship. You are paid overnight.",
+"Forage berries and other wild items, fish, and sleep in your bed after 10pm."
+],
+"tips": [
+"Press H any time for up to five suggested next steps.",
+"The guide arrow points to the tutorial target, the festival, or your bed after 10pm.",
+"Anything with a sell price can go in the bin: crops, forage, fish, eggs, milk, artisan goods, minerals and clearing debris.",
+"The hotbar turns red and says Pack full when you are out of space."
+]
+}
+},
+{
+"id": "stuffingshowdown",
+"name": "Stuffing Showdown",
+"url": "../games/stuffing-showdown/index.html",
+"img": "img/stuffingshowdown.webp",
+"gif": "gif/stuffingshowdown.gif",
+"gif2": "gif/stuffingshowdown-2.gif",
+"kind": "Game",
+"tags": [
+"Game",
+"Arcade",
+"Party",
+"Story"
+],
+"desc": "Chaos in the Kitchen: a colourful party brawler with story mode, characters and cooking school.",
+"long": "Stuffing Showdown: Chaos in the Kitchen is a colourful party game. Play Story Mode to stop Baron von Bananas across 5 chapters and 5 bosses (1–2 players co-op), battle friends in Duo Duel / Party for 2–4 players, survive endless waves, take on the Daily Kitchen, learn the moves in Cooking School, or mess about in the Playground. Hats and gadgets add silly chaos.",
+"feats": [
+"Story Mode: 5 chapters and 5 bosses, 1–2 player co-op",
+"Duo Duel / Party for 2–4 players with CPUs filling empty seats",
+"Survival, Daily Kitchen and Playground modes",
+"Cooking School hands-on tutorial",
+"Hats, kitchen gadgets and hazards",
+"Keyboard, gamepad and touch"
+],
+"guide": {
+"controls": [
+[
+"Move",
+"WASD or arrow keys"
+],
+[
+"Attack (bonk)",
+"Space or J"
+],
+[
+"Dash",
+"K or Shift"
+],
+[
+"Grab",
+"L or E"
+],
+[
+"Special",
+"Q or I"
+],
+[
+"Taunt",
+"T"
+],
+[
+"Pause",
+"Esc"
+],
+[
+"Two players on one keyboard",
+"P1: WASD, F attack, G dash, H grab, R special, Y taunt. P2: arrows, K attack, L dash, ; grab, O special, U taunt"
+]
+],
+"howto": [
+"Press any key or tap to start, then choose a mode.",
+"New players: start with How to Play (Cooking School) to learn dash, bonk, grab and dodge.",
+"Story Mode: beat each chapter’s kitchen and boss to stop Baron von Bananas.",
+"Party mode: add friends on keyboard or gamepads; CPUs fill the empty seats."
+],
+"tips": [
+"In the Playground, spawn hazards and items from the pause menu or keys 1–9.",
+"Daily Kitchen uses the same seed for everyone, so you can compare scores.",
+"On-screen prompts always show the keys you are really using; keys can be changed in settings."
+]
+}
+},
+{
+"id": "nobodyspurrfect",
+"name": "Nobody’s Perfect",
+"url": "../games/nobodyspurrfect/index.html",
+"img": "img/nobodyspurrfect.webp",
+"gif": "gif/nobodyspurrfect.gif",
+"gif2": "gif/nobodyspurrfect-2.gif",
+"kind": "Game",
+"tags": [
+"Game",
+"Cards",
+"Puzzle",
+"Kids"
+],
+"desc": "A two-mode card and board games page: Cool Cat & Kitten Mode and Dad Mode.",
+"long": "Nobody’s Perfect is a cat-themed and a classic-themed card and board game arcade in one page. Choose Cool Cat & Kitten Mode for a playful arcade with cat-art cards and a Grab Bag of games, or Dad Mode to tick the games you want (solitaires and more) and open your own arcade. Every game has rules and strategy help.",
+"feats": [
+"Two modes: Cool Cat & Kitten Mode and Dad Mode",
+"Solitaire, board games and classic card games",
+"Grab Bag to try something random",
+"Pick your own games in Dad Mode",
+"Rules & Strategy for each game",
+"Mouse, keyboard and touch"
+],
+"guide": {
+"controls": [
+[
+"Choose a mode",
+"Click or tap Cool Cat & Kitten Mode or Dad Mode"
+],
+[
+"Play cards",
+"Click, tap or drag cards"
+],
+[
+"Open rules",
+"Rules & Strategy button in a game"
+],
+[
+"Leave a game",
+"Close or Arcade button"
+]
+],
+"howto": [
+"Pick a mode on the first screen.",
+"Cat mode: browse Grab Bag, Solitaire, Board Games and Classic Games, then choose a game.",
+"Dad mode: tick the games you want under Choose your games, then press Open my arcade.",
+"Use Rules & Strategy inside a game if you are not sure how to play."
+],
+"tips": [
+"You can change your chosen games again later from the settings gear.",
+"Some card art tiles may be missing in this copy of the arcade."
+]
+}
 },
 {
 "id": "3dshell01",
