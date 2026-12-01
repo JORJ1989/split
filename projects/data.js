@@ -1164,7 +1164,7 @@ window.TOOLS=[
 "url": "../games/3dshell01/index.html",
 "img": "img/3dshell01.webp",
 "kind": "Shell",
-"hidden": true,
+"hidden": "shell",
 "tags": [
 "Shell",
 "Shells Not Worked",
@@ -1184,7 +1184,7 @@ window.TOOLS=[
 "url": "../games/3dshell02/index.html",
 "img": "img/3dshell02.webp",
 "kind": "Shell",
-"hidden": true,
+"hidden": "shell",
 "tags": [
 "Shell",
 "Shells Not Worked",
@@ -1204,7 +1204,7 @@ window.TOOLS=[
 "url": "../games/3dshell03/index.html",
 "img": "img/3dshell03.webp",
 "kind": "Shell",
-"hidden": true,
+"hidden": "shell",
 "tags": [
 "Shell",
 "Shells Not Worked",
@@ -1224,7 +1224,7 @@ window.TOOLS=[
 "url": "../games/3dshell04/index.html",
 "img": "img/3dshell04.webp",
 "kind": "Shell",
-"hidden": true,
+"hidden": "shell",
 "tags": [
 "Shell",
 "Shells Not Worked",
@@ -1244,7 +1244,7 @@ window.TOOLS=[
 "url": "../games/3dshell05/index.html",
 "img": "img/3dshell05.webp",
 "kind": "Shell",
-"hidden": true,
+"hidden": "shell",
 "tags": [
 "Shell",
 "Shells Not Worked",
@@ -1264,7 +1264,7 @@ window.TOOLS=[
 "url": "../games/3dshell06/index.html",
 "img": "img/3dshell06.webp",
 "kind": "Shell",
-"hidden": true,
+"hidden": "shell",
 "tags": [
 "Shell",
 "Shells Not Worked",
@@ -1284,7 +1284,7 @@ window.TOOLS=[
 "url": "../games/3dshell07/index.html",
 "img": "img/3dshell07.webp",
 "kind": "Shell",
-"hidden": true,
+"hidden": "shell",
 "tags": [
 "Shell",
 "Shells Not Worked",
@@ -1304,7 +1304,7 @@ window.TOOLS=[
 "url": "../games/3dshell08/index.html",
 "img": "img/3dshell08.webp",
 "kind": "Shell",
-"hidden": true,
+"hidden": "shell",
 "tags": [
 "Shell",
 "Shells Not Worked",
@@ -1324,7 +1324,7 @@ window.TOOLS=[
 "url": "../games/3dshell09/index.html",
 "img": "img/3dshell09.webp",
 "kind": "Shell",
-"hidden": true,
+"hidden": "shell",
 "tags": [
 "Shell",
 "Shells Not Worked",
@@ -1344,7 +1344,7 @@ window.TOOLS=[
 "url": "../games/3dshell10/index.html",
 "img": "img/3dshell10.webp",
 "kind": "Shell",
-"hidden": true,
+"hidden": "shell",
 "tags": [
 "Shell",
 "Shells Not Worked",
@@ -1364,7 +1364,7 @@ window.TOOLS=[
 "url": "../games/3dshell11/index.html",
 "img": "img/3dshell11.webp",
 "kind": "Shell",
-"hidden": true,
+"hidden": "shell",
 "tags": [
 "Shell",
 "Shells Not Worked",
@@ -1384,7 +1384,7 @@ window.TOOLS=[
 "url": "../games/3dshell12/index.html",
 "img": "img/3dshell12.webp",
 "kind": "Shell",
-"hidden": true,
+"hidden": "shell",
 "tags": [
 "Shell",
 "Shells Not Worked",
@@ -1399,52 +1399,12 @@ window.TOOLS=[
 ]
 },
 {
-"id": "3dshell13",
-"name": "3dShell13 (First Person)",
-"url": "../games/3dshell13/index.html",
-"img": "img/3dshell13.webp",
-"kind": "Shell",
-"hidden": true,
-"tags": [
-"Shell",
-"Shells Not Worked",
-"3D"
-],
-"desc": "First-person sandbox: walk through a jail cell, a house and horror, Christmas and outdoor maps, moving and reading objects.",
-"long": "First-person sandbox: walk through a jail cell, a house and horror, Christmas and outdoor maps, moving and reading objects. This shell is kept as an unfinished experiment and is hidden from the main lists by default.",
-"feats": [
-"Early 3D shell",
-"Kept for reference",
-"Opens as a standalone page"
-]
-},
-{
-"id": "3dshell14",
-"name": "3dShell14 (Car)",
-"url": "../games/3dshell14/index.html",
-"img": "img/3dshell14.webp",
-"kind": "Shell",
-"hidden": true,
-"tags": [
-"Shell",
-"Shells Not Worked",
-"3D"
-],
-"desc": "Open-world driving sim: rideshare fares, duty missions, race track and about 117 vehicles across four quarters of a map.",
-"long": "Open-world driving sim: rideshare fares, duty missions, race track and about 117 vehicles across four quarters of a map. This shell is kept as an unfinished experiment and is hidden from the main lists by default.",
-"feats": [
-"Early 3D shell",
-"Kept for reference",
-"Opens as a standalone page"
-]
-},
-{
 "id": "3dshell15",
 "name": "3dShell15 (Car)",
 "url": "../games/3dshell15/index.html",
 "img": "img/3dshell15.webp",
 "kind": "Shell",
-"hidden": true,
+"hidden": "shell",
 "tags": [
 "Shell",
 "Shells Not Worked",
@@ -1464,7 +1424,7 @@ window.TOOLS=[
 "url": "../games/3dshell16/index.html",
 "img": "img/3dshell16.webp",
 "kind": "Shell",
-"hidden": true,
+"hidden": "shell",
 "tags": [
 "Shell",
 "Shells Not Worked",
@@ -1479,32 +1439,12 @@ window.TOOLS=[
 ]
 },
 {
-"id": "3dshell17",
-"name": "3dShell17 (OSM City)",
-"url": "../games/3dshell17/index.html",
-"img": "img/3dshell17.webp",
-"kind": "Shell",
-"hidden": true,
-"tags": [
-"Shell",
-"Shells Not Worked",
-"3D"
-],
-"desc": "Drive or walk a real OpenStreetMap city, fully offline in one file. Touch stick and buttons, keyboard and gamepad.",
-"long": "Drive or walk a real OpenStreetMap city, fully offline in one file. Touch stick and buttons, keyboard and gamepad. This shell is kept as an unfinished experiment and is hidden from the main lists by default.",
-"feats": [
-"Early 3D shell",
-"Kept for reference",
-"Opens as a standalone page"
-]
-},
-{
 "id": "3dshell18",
 "name": "The 20' Room",
 "url": "../games/3dshell18/index.html",
 "img": "img/3dshell18.webp",
 "kind": "Shell",
-"hidden": true,
+"hidden": "shell",
 "tags": [
 "Shell",
 "Shells Not Worked",
@@ -1519,22 +1459,97 @@ window.TOOLS=[
 ]
 },
 {
-"id": "3dshell19",
-"name": "3dShell19 (OSM City 2)",
-"url": "../games/3dshell19/index.html",
-"img": "img/3dshell19.webp",
-"kind": "Shell",
-"hidden": true,
+"id": "3dshell13",
+"name": "First Person Demo",
+"url": "../games/3dshell13/index.html",
+"img": "img/demo-3dshell13.webp",
+"kind": "Demo",
+"hidden": "demo",
 "tags": [
-"Shell",
-"Shells Not Worked",
+"Demo",
+"Demos",
 "3D"
 ],
-"desc": "Drive or walk a second real OpenStreetMap town (Elk River Road area), fully offline in one file. Touch stick and buttons, keyboard and gamepad.",
-"long": "Drive or walk a second real OpenStreetMap town (Elk River Road area), fully offline in one file. Touch stick and buttons, keyboard and gamepad. This shell is kept as an unfinished experiment and is hidden from the main lists by default.",
+"desc": "First-person sandbox demo: walk through a jail cell, a house and horror, Christmas and outdoor maps.",
+"long": "First-person sandbox demo: walk through a jail cell, a house and horror, Christmas and outdoor maps. This demo is hidden from the main lists by default.",
 "feats": [
-"Early 3D shell",
-"Kept for reference",
+"3D demo",
+"Opens as a standalone page"
+]
+},
+{
+"id": "hauntedhouse",
+"name": "First Person Demo 2",
+"url": "../games/HauntedHouse/index.html",
+"img": "img/demo-hauntedhouse.webp",
+"kind": "Demo",
+"hidden": "demo",
+"tags": [
+"Demo",
+"Demos",
+"3D"
+],
+"desc": "Explore a haunted house of scary rooms joined by a hallway. VR ready; keyboard, mouse, touch and gamepad.",
+"long": "Explore a haunted house of scary rooms joined by a hallway. VR ready; keyboard, mouse, touch and gamepad. This demo is hidden from the main lists by default.",
+"feats": [
+"3D demo",
+"Opens as a standalone page"
+]
+},
+{
+"id": "3dshell14",
+"name": "Map Demo 1",
+"url": "../games/3dshell14/index.html",
+"img": "img/demo-3dshell14.webp",
+"kind": "Demo",
+"hidden": "demo",
+"tags": [
+"Demo",
+"Demos",
+"3D"
+],
+"desc": "Open-world driving demo: rideshare fares, duty missions, a race track and about 117 vehicles across four quarters.",
+"long": "Open-world driving demo: rideshare fares, duty missions, a race track and about 117 vehicles across four quarters. This demo is hidden from the main lists by default.",
+"feats": [
+"3D demo",
+"Opens as a standalone page"
+]
+},
+{
+"id": "3dshell17",
+"name": "Map Demo 2",
+"url": "../games/3dshell17/index.html",
+"img": "img/demo-3dshell17.webp",
+"kind": "Demo",
+"hidden": "demo",
+"tags": [
+"Demo",
+"Demos",
+"3D"
+],
+"desc": "Drive or walk a real OpenStreetMap city, fully offline in one file. Touch stick and buttons, keyboard and gamepad.",
+"long": "Drive or walk a real OpenStreetMap city, fully offline in one file. Touch stick and buttons, keyboard and gamepad. This demo is hidden from the main lists by default.",
+"feats": [
+"3D demo",
+"Opens as a standalone page"
+]
+},
+{
+"id": "3dshell19",
+"name": "Map Demo 3",
+"url": "../games/3dshell19/index.html",
+"img": "img/demo-3dshell19.webp",
+"kind": "Demo",
+"hidden": "demo",
+"tags": [
+"Demo",
+"Demos",
+"3D"
+],
+"desc": "Drive or walk a second real OpenStreetMap town (Elk River Road area), fully offline in one file.",
+"long": "Drive or walk a second real OpenStreetMap town (Elk River Road area), fully offline in one file. This demo is hidden from the main lists by default.",
+"feats": [
+"3D demo",
 "Opens as a standalone page"
 ]
 }
