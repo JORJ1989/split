@@ -2974,8 +2974,10 @@ window.TOOLS=[
 "name": "Tidewright",
 "url": "../games/tidewright/index.html",
 "img": "img/tidewright.webp",
-"kind": "Game",
+"kind": "Not So Great",
+"hidden": "nsg",
 "tags": [
+"Not So Great",
 "Game",
 "Atmospheric",
 "Survival",
@@ -4630,6 +4632,206 @@ window.TOOLS=[
 "External requests",
 "None found in scripts and styles"
 ]
+]
+},
+{
+"id": "deep-archive",
+"name": "Deep Archive",
+"url": "../games/deep-archive/index.html",
+"img": "img/deep-archive.webp",
+"kind": "Not So Great",
+"hidden": "nsg",
+"tags": [
+"Not So Great",
+"Game",
+"Offline"
+],
+"desc": "A drifting light finds its way through three drowned maze halls.",
+"long": "A drifting light finds its way through three drowned maze halls. Kept in the library under Not So Great: playable, but not a favourite. It is a self-contained page that runs offline in the browser.",
+"feats": [
+"Atmospheric maze exploration",
+"Runs offline in the browser",
+"Single self-contained project folder"
+]
+},
+{
+"id": "deep-current",
+"name": "Deep Current",
+"url": "../games/deep-current/index.html",
+"img": "img/deep-current.webp",
+"kind": "Not So Great",
+"hidden": "nsg",
+"tags": [
+"Not So Great",
+"Game",
+"Offline"
+],
+"desc": "Underwater exploration: recover signal fragments in four dives while managing oxygen.",
+"long": "Underwater exploration: recover signal fragments in four dives while managing oxygen. Kept in the library under Not So Great: playable, but not a favourite. It is a self-contained page that runs offline in the browser.",
+"feats": [
+"Underwater exploration",
+"Runs offline in the browser",
+"Single self-contained project folder"
+]
+},
+{
+"id": "deep-signal",
+"name": "Deep Signal",
+"url": "../games/deep-signal/index.html",
+"img": "img/deep-signal.webp",
+"kind": "Not So Great",
+"hidden": "nsg",
+"tags": [
+"Not So Great",
+"Game",
+"Offline"
+],
+"desc": "Explore a drowned city by sonar, recover signal cores and avoid the hunter.",
+"long": "Explore a drowned city by sonar, recover signal cores and avoid the hunter. Kept in the library under Not So Great: playable, but not a favourite. It is a self-contained page that runs offline in the browser.",
+"feats": [
+"Sonar exploration",
+"Runs offline in the browser",
+"Single self-contained project folder"
+]
+},
+{
+"id": "glimmer-tide",
+"name": "Glimmer Tide",
+"url": "../games/glimmer-tide/index.html",
+"img": "img/glimmer-tide.webp",
+"kind": "Not So Great",
+"hidden": "nsg",
+"tags": [
+"Not So Great",
+"Game",
+"Offline"
+],
+"desc": "A small moonlit tide game that starts on a single press of any button.",
+"long": "A small moonlit tide game that starts on a single press of any button. Kept in the library under Not So Great: playable, but not a favourite. It is a self-contained page that runs offline in the browser.",
+"feats": [
+"Small atmospheric game",
+"Runs offline in the browser",
+"Single self-contained project folder"
+]
+},
+{
+"id": "lantern-woods-last-light",
+"name": "Lantern Woods: The Last Light",
+"url": "../games/lantern-woods-last-light/index.html",
+"img": "img/lantern-woods-last-light.webp",
+"kind": "Not So Great",
+"hidden": "nsg",
+"tags": [
+"Not So Great",
+"Game",
+"Offline"
+],
+"desc": "A pixel-art farm sim about having too many jobs, with 500 characters, 100 monsters, 50 mazes and 50 missions.",
+"long": "A pixel-art farm sim about having too many jobs, with 500 characters, 100 monsters, 50 mazes and 50 missions. Kept in the library under Not So Great: playable, but not a favourite. It is a self-contained page that runs offline in the browser.",
+"feats": [
+"Pixel-art farm sim",
+"Runs offline in the browser",
+"Single self-contained project folder"
+]
+},
+{
+"id": "pelagic",
+"name": "Pelagic",
+"url": "../games/pelagic/index.html",
+"img": "img/pelagic.webp",
+"kind": "Not So Great",
+"hidden": "nsg",
+"tags": [
+"Not So Great",
+"Game",
+"Offline"
+],
+"desc": "A short, strange voyage through a lightless sea. Listen for what is hiding.",
+"long": "A short, strange voyage through a lightless sea. Listen for what is hiding. Kept in the library under Not So Great: playable, but not a favourite. It is a self-contained page that runs offline in the browser.",
+"feats": [
+"Night-sea expedition",
+"Runs offline in the browser",
+"Single self-contained project folder"
+]
+},
+{
+"id": "the-quiet-within",
+"name": "The Quiet Within",
+"url": "../games/the-quiet-within/index.html",
+"img": "img/the-quiet-within.webp",
+"kind": "Not So Great",
+"hidden": "nsg",
+"tags": [
+"Not So Great",
+"Game",
+"Offline"
+],
+"desc": "A quiet, choice-driven journey through the Unquiet Kingdom, with 60 chapters and 3,000 playable levels.",
+"long": "A quiet, choice-driven journey through the Unquiet Kingdom, with 60 chapters and 3,000 playable levels. Kept in the library under Not So Great: playable, but not a favourite. It is a self-contained page that runs offline in the browser.",
+"feats": [
+"Choice-driven journey",
+"Runs offline in the browser",
+"Single self-contained project folder"
+]
+},
+{
+"id": "tide-of-cinders",
+"name": "Tide of Cinders",
+"url": "../games/tide-of-cinders/index.html",
+"img": "img/tide-of-cinders.webp",
+"kind": "Not So Great",
+"hidden": "nsg",
+"tags": [
+"Not So Great",
+"Game",
+"Offline"
+],
+"desc": "A tactical colony campaign across the Pelagos archipelago: pick four specialists and deploy across twenty linked operations.",
+"long": "A tactical colony campaign across the Pelagos archipelago: pick four specialists and deploy across twenty linked operations. Kept in the library under Not So Great: playable, but not a favourite. It is a self-contained page that runs offline in the browser.",
+"feats": [
+"Tactical campaign",
+"Runs offline in the browser",
+"Single self-contained project folder"
+]
+},
+{
+"id": "verdigris",
+"name": "Verdigris",
+"url": "../games/verdigris/index.html",
+"img": "img/verdigris.webp",
+"kind": "Not So Great",
+"hidden": "nsg",
+"tags": [
+"Not So Great",
+"Game",
+"Offline"
+],
+"desc": "A restoration office field survey set in 1894.",
+"long": "A restoration office field survey set in 1894. Kept in the library under Not So Great: playable, but not a favourite. It is a self-contained page that runs offline in the browser.",
+"feats": [
+"Period adventure",
+"Runs offline in the browser",
+"Single self-contained project folder"
+]
+},
+{
+"id": "verdigris-elsewhere",
+"name": "Verdigris Elsewhere",
+"url": "../games/verdigris-elsewhere/index.html",
+"img": "img/verdigris-elsewhere.webp",
+"kind": "Not So Great",
+"hidden": "nsg",
+"tags": [
+"Not So Great",
+"Game",
+"Offline"
+],
+"desc": "A local-first browser detective adventure about a frontier inheritance.",
+"long": "A local-first browser detective adventure about a frontier inheritance. Kept in the library under Not So Great: playable, but not a favourite. It is a self-contained page that runs offline in the browser.",
+"feats": [
+"Detective adventure",
+"Runs offline in the browser",
+"Single self-contained project folder"
 ]
 }
 ];
