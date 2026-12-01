@@ -4833,5 +4833,220 @@ window.TOOLS=[
 "Runs offline in the browser",
 "Single self-contained project folder"
 ]
+},
+{
+"id": "qms",
+"name": "Offline QMS",
+"url": "../tools/qms/index.html",
+"img": "img/qms.webp",
+"gif": "gif/qms.gif",
+"gif2": "gif/qms-2.gif",
+"kind": "Tool",
+"tags": [
+"Tool",
+"Quality",
+"Business",
+"Offline"
+],
+"desc": "An offline quality management system: processes, risks, documents, complaints, nonconformances, audits and corrective actions, stored on your device.",
+"long": "Offline QMS is a single-page quality management system that runs with no network connection. Set up an organization or load demonstration data (a fictional machining company with 122 linked records, including a corrective action traced from a customer complaint through to verified effectiveness). Track processes, risks, objectives, documents, training, equipment and calibration, complaints, nonconformances, inspections, suppliers, internal audits, management reviews and corrective actions, then search all records and run reports. Data is saved in the browser, so download backups regularly.",
+"feats": [
+"Dashboard and My work queue with overdue counts",
+"Processes, risk register and quality objectives",
+"Documents, training, equipment and calibration records",
+"Complaints, nonconformances and corrective actions",
+"Inspection plans and records, suppliers and supplier evaluations",
+"Internal audits and management reviews",
+"Search across all records and reports",
+"Backup, restore and data integrity tools",
+"Fully offline; no data leaves the browser"
+],
+"wiki": [
+[
+"Getting started",
+[
+"Open Offline QMS. Choose Load demonstration data to explore a fictional machining company, or Create empty system and enter your organization name and your name.",
+"You can also restore a backup file from an earlier session.",
+"Pick who you are acting as at the top so records are assigned to the right person."
+]
+],
+[
+"Finding your way",
+[
+"The left menu is grouped by Overview, Planning, Support, Operation and Evaluation. Numbers show open items and red notes show overdue ones.",
+"Use Search all records at the top to find anything by keyword.",
+"My work lists what is assigned to you; Reports summarises the system."
+]
+],
+[
+"Planning and support",
+[
+"Processes, Risk register and Quality objectives describe how the system is meant to work.",
+"Documents, Training records, Equipment and Calibration records keep controlled information and show what is overdue."
+]
+],
+[
+"Operation",
+[
+"Log Customer complaints and Nonconformances, then raise Corrective actions and link them so the trail is traceable.",
+"Use Inspection plans and Inspection records for product checks, and Suppliers and Supplier evaluations for purchasing."
+]
+],
+[
+"Evaluation",
+[
+"Run Internal audits and Management reviews, and follow actions through to a verified effectiveness check."
+]
+],
+[
+"Data and backups",
+[
+"Records are stored in this browser only. Open Data, backup & integrity to download a backup regularly and to check the data.",
+"Clearing browser data removes the system unless you have a backup."
+]
+]
+],
+"tech": [
+[
+"Location",
+"/tools/qms"
+],
+[
+"Entry file",
+"index.html (235 KB)"
+],
+[
+"Package",
+"1 self-contained file"
+],
+[
+"Rendering",
+"HTML and CSS"
+],
+[
+"Input",
+"keyboard, mouse, touch"
+],
+[
+"Saved data",
+"Browser storage on this device"
+],
+[
+"Offline / install",
+"Runs from static files, with a content security policy that blocks network access"
+],
+[
+"External requests",
+"None; connections are blocked"
+]
+]
+},
+{
+"id": "quality",
+"name": "ISO 9001:2026 Audit Kit",
+"url": "../tools/quality/index.html",
+"img": "img/quality.webp",
+"gif": "gif/quality.gif",
+"gif2": "gif/quality-2.gif",
+"kind": "Tool",
+"tags": [
+"Tool",
+"Quality",
+"Audit",
+"Offline"
+],
+"desc": "ISO 9001:2026 clause browser with internal audit, quick audit, custom audit, checklists, dashboards, shop reviews and material inspections.",
+"long": "The ISO 9001:2026 Audit Kit is a set of linked pages for preparing for and running a quality audit. Browse the clause and section table of contents, run a detailed clause-mapped Internal audit (234 checklist items across Plan, Do, Check and Act), a 49-question Quick audit that covers clauses 4 to 10, or build a Custom audit. Rate clause Checklists, see results on a Dashboard, and use Shop and Inspections pages for shop-floor reviews. Export results to Excel, Word, PowerPoint or PDF, or save and import your data. Answers are kept in the browser.",
+"feats": [
+"Clause and section table of contents with page references",
+"Internal audit: 234 items with PDCA scoring and evidence notes",
+"Quick audit: 49 questions across clauses 4 to 10",
+"Custom audit builder and question editing",
+"Checklists rated 1 to 5 with a dashboard of results",
+"Shop reviews and material inspections",
+"Export to Excel, Word, PowerPoint and PDF, plus data save and import",
+"Runs offline; stored in your browser"
+],
+"wiki": [
+[
+"Getting started",
+[
+"Open the kit and use the top menu: Standard, Onboarding, Internal audit, Quick audit, Custom audit, Checklists, Dashboards, Shop and Inspections.",
+"Standard lists the clauses; click any row to read that section."
+]
+],
+[
+"Internal audit",
+[
+"Fill in the audit details (organization, location, date, lead auditor, scope and criteria).",
+"Work through the questions by Plan, Do, Check or Act, record evidence and a rating for each, and watch the score, completion and nonconformity counts update."
+]
+],
+[
+"Quick audit",
+[
+"Rate each of the 49 questions for a fast site audit. Use Demo to fill sample answers, and Delete question to remove items that do not apply."
+]
+],
+[
+"Custom audit",
+[
+"Build your own audit from the questions you choose and import custom audit data."
+]
+],
+[
+"Checklists and dashboards",
+[
+"Rate checklist items from 1 (NCR) to 5 (Exceeds). The Dashboard shows completion, average rating, nonconformities, evidence notes and an average rating for each clause."
+]
+],
+[
+"Exporting and saving",
+[
+"Use the Excel, Word, PowerPoint and PDF buttons to export a report, or Save data and Import data to move your answers between browsers.",
+"Everything is stored in this browser, so save a copy of your data you want to keep."
+]
+],
+[
+"Important",
+[
+"This kit helps with audit preparation. It does not replace the licensed ISO 9001 standard or a certification body."
+]
+]
+],
+"tech": [
+[
+"Location",
+"/tools/quality"
+],
+[
+"Entry file",
+"index.html"
+],
+[
+"Package",
+"about 3.6 MB in 40 files"
+],
+[
+"Rendering",
+"HTML and CSS, multi-page"
+],
+[
+"Input",
+"keyboard, mouse, touch"
+],
+[
+"Saved data",
+"Browser storage on this device"
+],
+[
+"Offline / install",
+"Runs from static files; no service worker found"
+],
+[
+"External requests",
+"None found in scripts and styles"
+]
+]
 }
 ];

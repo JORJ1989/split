@@ -143,6 +143,7 @@ const AREAS=[
  {key:'library',name:'Library & law library',x:[12,20],z:[0,6],door:[12,3,1,0]},
  {key:'visiting',name:'Visiting room',x:[20,30],z:[-6,6],door:[20,3,1,0]},
  {key:'yard',name:'Yard',x:[-12,12],z:[6,26],door:[0,6,0,1]}];
+function tightArea(a){return Math.min(a.x[1]-a.x[0],a.z[1]-a.z[0])<=8}
 function areaAt(x,z){for(const a of AREAS)if(x>=a.x[0]&&x<=a.x[1]&&z>=a.z[0]&&z<=a.z[1])return a;return AREAS[2]}
 const areaByKey=k=>AREAS.find(a=>a.key===k);
 
@@ -562,7 +563,7 @@ function computeCam(dt,t){
   const third=(back,up,side=0,comp=false)=>{const pc=pitch*0.8;pos=pivot.clone().addScaledVector(f,-back*Math.cos(pc)).add(new THREE.Vector3(0,up-Math.sin(pc)*back,0)).addScaledVector(right,side);look=pivot.clone().add(ahead).addScaledVector(f,3.2).add(new THREE.Vector3(0,pitch*2,0));if(comp){look.addScaledVector(right,side*0.62);look.y-=0.28+Math.max(0,up-0.4)*0.12}};
   switch(camIdx){
   case 0:{bobPhase+=moveVel.length()*dt*2.2;const bob=CFG.bob&&!RM?Math.sin(bobPhase*Math.PI)*0.035*Math.min(1,moveVel.length()/2.8):0;
-    pos=pivot.clone().addScaledVector(f,0.12).add(new THREE.Vector3(0,bob,0));look=pos.clone().add(new THREE.Vector3(Math.sin(yaw)*Math.cos(pitch),Math.sin(pitch),Math.cos(yaw)*Math.cos(pitch)));clip=false;fov=75;roll=-leanV*0.12;smooth=0;break}
+    pos=pivot.clone().addScaledVector(f,0.12).add(new THREE.Vector3(0,bob,0));look=pos.clone().add(new THREE.Vector3(Math.sin(yaw)*Math.cos(pitch),Math.sin(pitch),Math.cos(yaw)*Math.cos(pitch)));clip=false;fov=tightArea(area)?58:75;roll=-leanV*0.12;smooth=0;break}
   case 1:third(getZoom(1),0.62,0.36,true);fov=57+Math.min(6,moveVel.length()*1.1);if(!RM)pos.y+=Math.sin(t*0.8)*0.012;break;case 2:third(getZoom(2),2.9,0.5,true);fov=52+Math.min(5,moveVel.length()*0.8);break;
   case 3:case 4:{let side=(camIdx===3?-0.55:0.55)*shoulder;ray.set(pivot,right.clone().multiplyScalar(Math.sign(side)));ray.far=0.8;if(ray.intersectObjects(wallMeshes,false).length)side=-side;third(getZoom(camIdx),0.2,side);fov=55;break}
   case 5:{const ht=getZoom(5)*((area.x[1]-area.x[0])>15?1.3:1);pos=player.position.clone().add(new THREE.Vector3(0,ht,0));look=player.position.clone();clip=false;if(CFG.topRotate)camera.up.copy(f);else camera.up.set(0,0,-1);break}
@@ -607,7 +608,7 @@ function computeCam(dt,t){
   if(snapCam||smooth===0){camPos.copy(pos);camLook.copy(look);camVel.set(0,0,0);lookVel.set(0,0,0)}else{smoothDamp(camPos,pos,camVel,smooth,dt);smoothDamp(camLook,look,lookVel,smooth*0.8,dt)}
   snapCam=false;
   camera.position.copy(camPos);camera.lookAt(camLook);if(FREELOOK_FIXED.has(camIdx)&&(lookOff.y||lookOff.p)){camera.rotateY(lookOff.y);camera.rotateX(lookOff.p)}camRoll+=(roll-camRoll)*Math.min(1,dt*5);if(camRoll)camera.rotateZ(camRoll);
-  const targetFov=Math.max(20,Math.min(150,fov+(camIdx===16||camIdx===9?0:CFG.fov)));camera.fov+=(targetFov-camera.fov)*Math.min(1,dt*6);camera.updateProjectionMatrix();
+  const targetFov=Math.max(20,Math.min(camIdx===0?(tightArea(area)?66:90):150,fov+(camIdx===16||camIdx===9?0:CFG.fov)));camera.fov+=(targetFov-camera.fov)*Math.min(1,dt*6);camera.updateProjectionMatrix();
   // ortho
   orthoActive=useOrtho;if(useOrtho){const asp=innerWidth/innerHeight;Object.assign(orthoCam,{left:-orthoH*asp,right:orthoH*asp,top:orthoH,bottom:-orthoH});orthoCam.position.copy(camera.position);orthoCam.quaternion.copy(camera.quaternion);orthoCam.updateProjectionMatrix()}
   // wall fade (follow modes) / dollhouse cut
@@ -1223,6 +1224,7 @@ function funCam(dt,t){const F=CFG.fun;const h=head();player.visible=true;if(winC
   if(F.stresstilt&&S.meters.stress>85&&!CFG.reduceMotion)roll+=Math.sin(t*0.7)*0.05;
   if(kd(K().focusZoom))fovAdd-=camera.fov*0.55;
   if(kd(K().lookBack)&&![0,16].includes(camIdx)){const f=fwd();camera.position.copy(h).addScaledVector(f,2.4).add(new THREE.Vector3(0,0.3,0));camera.lookAt(h.clone().addScaledVector(f,-4))}
+  if(camIdx===0&&tightArea(areaAt(player.position.x,player.position.z))&&!kd(K().focusZoom)){fovAdd=Math.min(fovAdd,0);roll=0} // confined room: no FOV punch or tilt, they stretch and distort the walls
   if(fovAdd){camera.fov=Math.max(12,camera.fov+fovAdd);camera.updateProjectionMatrix()}if(roll)camera.rotateZ(roll)}
 function funOverlay(dt,t){const F=CFG.fun;const M=S.meters;const a=areaAt(player.position.x,player.position.z);const outdoor=a.key==='yard';const sp=moveVel.length();
   $('#f_speed').style.opacity=F.speedlines&&sp>3.6&&!photo?Math.min(0.6,(sp-3.6)*0.5):0;
