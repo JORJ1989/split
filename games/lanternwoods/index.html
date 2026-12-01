@@ -4605,4 +4605,152 @@ function bkOpen(mode){const el=bkEl(),ta=document.getElementById('bkta'),m=docum
   b2.textContent='Load file';b2.onclick=()=>{const inp=document.createElement('input');inp.type='file';inp.accept='.txt,text/plain';inp.onchange=()=>{const f=inp.files&&inp.files[0];if(!f)return;const rd=new FileReader();rd.onload=()=>{ta.value=String(rd.result||'').slice(0,4e6);say9('File loaded. Press Restore.')};rd.readAsText(f)};inp.click()}}}
 // show it in the places players already look for saves
 const fs9=fslots;fslots=function(kind,fromStart){fs9(kind,fromStart);try{const u=FG.ui;if(u&&u.t=='menu'&&u.opts&&u.opts.length){u.opts.splice(u.opts.length-1,0,{t:'Backup code: copy',go:()=>bkOpen('export')},{t:'Backup code: restore',go:()=>bkOpen('import')})}}catch(e){}};
-</script></body></html>
+</script><script id="lw-menu10">
+(function(){
+'use strict';
+// ===== Start menu overhaul (canvas). Everything here is additive: it wraps startD / startKey / startGo / sLay. =====
+const RM=(()=>{try{return matchMedia('(prefers-reduced-motion: reduce)').matches}catch(e){return false}})();
+const LSG=k=>{try{return localStorage.getItem(k)}catch(e){return null}};
+const M0=()=>{try{return JSON.parse(LSG('lwmenu')||'{}')||{}}catch(e){return{}}};
+const MS=o=>{try{localStorage.setItem('lwmenu',JSON.stringify(o))}catch(e){}};
+const INFO={
+ 'Full Game':{c:'play',col:'#7fd36a',hk:'g',tags:['Sandbox','Open-ended','Saves'],long:'The whole ranch game: farm, befriend the town, hold a job or three. Opens a menu to continue, start fresh or load.',hint:'Your parents are still on the cruise.'},
+ 'Continue Full Game':{c:'play',col:'#7fd36a',hk:'g',tags:['Sandbox','Resume'],long:'Pick the ranch up exactly where you left it.',hint:'Autosave is kept after every day.'},
+ 'New Full Game':{c:'play',col:'#7fd36a',hk:'n',tags:['Fresh start','Replaces save'],long:'Start over with a new ranch. Your current save will be replaced, so you will be asked to confirm.',hint:'Asks before it replaces your ranch.'},
+ 'Load Game':{c:'play',col:'#7fd36a',hk:'l',tags:['3 slots','Import'],long:'Open a save slot or import a save file or backup code from another device.',hint:'Your saves never leave this device.'},
+ 'Watch Bot Speed Run':{c:'watch',col:'#79b8ff',hk:'b',tags:['Watch','12x speed','No save touched'],long:'A bot plays Week 1 of the Full Game at up to 12x. Handy for seeing the intended route.',hint:'Keys 1-4 change speed, Space pauses.'},
+ 'Missions Mode':{c:'challenge',col:'#ffb347',hk:'m',tags:['50 levels','Tasks','Mazes'],long:'Themed mazes with tasks: collect gems, deliver crates, talk to villagers, flip switches, dodge hazards.',hint:'Finish every task, then reach the exit.'},
+ 'Maze Mode':{c:'challenge',col:'#ffb347',hk:'z',tags:['50 mazes','Gems','Quick'],long:'Fifty themed mazes. Pick any from the grid and race for the gems and the celebration at the end.',hint:'Arrows or click twice on a maze.'},
+ 'Demo Mode':{c:'play',col:'#7fd36a',hk:'d',tags:['Short story','Boss fight','Echo trial'],long:'The original Lantern Woods: light the five lanterns, meet the town and face the Hollow.',hint:'About 15 to 25 minutes.'},
+ 'Read the Almanac':{c:'learn',col:'#d7a6ff',hk:'a',tags:['Guide','Satire','Reference'],long:'The whole satirical guide to the ranch. The Full Game follows it to the letter.',hint:'Use it as a walkthrough or just for laughs.'},
+ 'Settings':{c:'system',col:'#d0d0d0',hk:'o',tags:['Sound','Display','Backups'],long:'Sound, display, controller, downloads for every platform and about. Backup code is under Data.',hint:'Also on the O key.'}};
+const CATN={play:'PLAY',watch:'WATCH',challenge:'CHALLENGE',learn:'LEARN',system:'SYSTEM'};
+const TIPS=['Cows like being named. They tell nobody.','Water the crops before noon and they will not sulk.','Every lantern you light makes the Hollow sulk a little more.','The shrine opens when all four lanterns are lit.','Guard blocks a wail completely. Time it.','Echo trials pay 600g and bragging rights.','Jam heals 18. Tarts heal 35. Bread heals 20.','Press ? on this screen for every shortcut.','Backup codes live in Settings > Data.','Sunsets are for lanterns.'];
+const W=(s,n)=>{const o=[];let l='';for(const w of String(s).split(' ')){if((l+' '+w).trim().length>n){o.push(l.trim());l=w}else l+=' '+w}if(l.trim())o.push(l.trim());return o};
+const info=n=>INFO[n]||{c:'play',col:'#7fd36a',hk:'',tags:[],long:'',hint:''};
+const L10={e:0,pe:-1,t0:0,was:false,prev:-1,help:false,hov:0,tipT:0,tipI:0,opened:false,lastT:0,dir:0};
+function rr(x,y,w,h,r){g.beginPath();if(g.roundRect)g.roundRect(x,y,w,h,r);else g.rect(x,y,w,h)}
+function icon(k,x,y,col,t){g.save();g.translate(x,y);g.strokeStyle=col;g.fillStyle=col;g.lineWidth=1.6;g.lineJoin='round';g.lineCap='round';
+ switch(k){
+ case 'Full Game':case 'Continue Full Game':case 'New Full Game':g.beginPath();g.moveTo(-8,3);g.lineTo(-8,-3);g.lineTo(0,-9);g.lineTo(8,-3);g.lineTo(8,3);g.closePath();g.stroke();g.strokeRect(-3,-1,6,4);break;
+ case 'Load Game':g.strokeRect(-7,-7,14,14);g.fillRect(-4,-7,8,5);g.strokeRect(-4,1,8,6);break;
+ case 'Watch Bot Speed Run':g.strokeRect(-7,-4,14,10);g.beginPath();g.moveTo(0,-4);g.lineTo(0,-8);g.stroke();g.beginPath();g.arc(0,-9,1.5,0,7);g.fill();g.fillRect(-4,-1,2,2);g.fillRect(2,-1,2,2);break;
+ case 'Missions Mode':g.beginPath();g.moveTo(-6,8);g.lineTo(-6,-8);g.stroke();g.beginPath();g.moveTo(-6,-8);g.lineTo(7,-5);g.lineTo(-6,-1);g.closePath();g.fill();break;
+ case 'Maze Mode':g.beginPath();g.moveTo(-8,-8);g.lineTo(8,-8);g.lineTo(8,8);g.lineTo(-4,8);g.lineTo(-4,-2);g.lineTo(3,-2);g.lineTo(3,3);g.stroke();break;
+ case 'Demo Mode':g.beginPath();g.arc(0,2,5,0,7);g.stroke();g.beginPath();g.moveTo(-3,-3);g.lineTo(3,-3);g.lineTo(0,-8);g.closePath();g.stroke();g.fillStyle='#ffe27a';g.beginPath();g.arc(0,2,2.2+(RM?0:Math.sin(t*5)*.5),0,7);g.fill();break;
+ case 'Read the Almanac':g.strokeRect(-7,-8,14,16);g.beginPath();g.moveTo(-3,-4);g.lineTo(4,-4);g.moveTo(-3,0);g.lineTo(4,0);g.moveTo(-3,4);g.lineTo(2,4);g.stroke();break;
+ default:g.beginPath();g.arc(0,0,6,0,7);g.stroke();for(let i=0;i<8;i++){const a=i*Math.PI/4;g.beginPath();g.moveTo(Math.cos(a)*6,Math.sin(a)*6);g.lineTo(Math.cos(a)*9,Math.sin(a)*9);g.stroke()}}
+ g.restore()}
+function fullSummary(){try{const c=JSON.parse(LSG('lwfull')||'null');if(!c)return null;const m=c.min|0,h=Math.floor(m/60)%24,mi=m%60;return'Day '+(c.day|0)+'  ·  '+(c.gold|0)+'g  ·  '+((h%12)||12)+':'+(mi<10?'0':'')+mi+(h<12?' AM':' PM')}catch(e){return null}}
+function endsN(){try{return JSON.parse(LSG('lwends')||'[]').length}catch(e){return 0}}
+const sLay0=sLay;sLay=function(n){const st=Math.max(26,Math.min(34,Math.floor(268/Math.max(1,n))));return{st,y0:128,h:st-6}};
+function skyTint(t){const d=new Date(),h=d.getHours()+d.getMinutes()/60;
+ const k=h<5||h>=21?[10,16,48,.22]:h<7?[255,150,90,.16]:h<17?[255,236,170,.10]:h<20?[255,120,70,.18]:[90,60,120,.18];
+ g.fillStyle='rgba('+k[0]+','+k[1]+','+k[2]+','+k[3]+')';g.fillRect(0,0,640,448);
+ const f=((h+18)%24)/24,sx=40+f*560,sy=96-Math.sin(f*Math.PI)*66,day=h>=6&&h<19;
+ g.save();g.globalAlpha=.9;if(day){g.fillStyle='#ffe9a0';g.shadowColor='#ffd870';g.shadowBlur=14;g.beginPath();g.arc(sx,sy,9,0,7);g.fill()}else{g.fillStyle='#e6ecff';g.shadowColor='#b9c8ff';g.shadowBlur=10;g.beginPath();g.arc(sx,sy,8,0,7);g.fill();g.shadowBlur=0;g.fillStyle='rgba(20,28,64,.5)';g.beginPath();g.arc(sx+3,sy-2,7,0,7);g.fill()}g.restore()}
+const sD1=startD;
+startD=function(t){
+ const its=startItems(),n=its.length;
+ if(sSel>=n)sSel=n-1;if(sSel<0)sSel=0;
+ if(!L10.was){L10.t0=t;L10.opened=false;const m=M0();if(!L10.first){L10.first=1;const li=its.findIndex(x=>x[0]===m.last);if(li>=0)sSel=li}L10.e=sSel;L10.tipT=t}
+ L10.was=true;
+ const dt=Math.min(.1,Math.max(0,t-L10.lastT));L10.lastT=t;
+ if(sSel!==L10.prev){if(L10.prev>=0)try{sfx('move')}catch(e){}L10.prev=sSel}
+ L10.e+=(sSel-L10.e)*(RM?1:Math.min(1,dt*14));
+ if(t-L10.tipT>6){L10.tipT=t;L10.tipI=(L10.tipI+1)%TIPS.length}
+ scene(t,[1,1,1,1,1]);skyTint(t);
+ g.fillStyle='rgba(8,6,20,.38)';g.fillRect(0,0,640,448);
+ // sparkles
+ if(!RM)for(let i=0;i<26;i++){const a=t*.6+i*2.1;g.fillStyle='rgba(255,240,120,'+(.25+.45*Math.abs(Math.sin(t*2+i)))+')';g.fillRect((i*53+Math.sin(a)*40+640)%640,(i*37+t*8)%448,2,2)}
+ // title
+ const pu=RM?0:Math.sin(t*1.6)*1.5;
+ g.save();g.shadowColor='rgba(0,0,0,.8)';g.shadowBlur=6;g.shadowOffsetY=2;txt('LANTERN WOODS',320,78+pu,36,UI.edge,'center',1);g.restore();
+ txt('MOONLIGHTING ON A RANCH',320,102,14,'#f6d878','center',1);
+ const sh=RM?.7:.5+.5*Math.sin(t*1.2);g.globalAlpha=.55+.4*sh;txt('A Farm Sim About Having Too Many Jobs',320,118,10,UI.txt,'center');g.globalAlpha=1;
+ // left chips
+ const m=M0(),tried=Object.keys(m.tried||{}).length;
+ const chip=(y,a,b,col)=>{rr(8,y,114,22,5);g.fillStyle='rgba(20,12,4,.7)';g.fill();g.strokeStyle=col||'#6a4a22';g.lineWidth=1;g.stroke();txt(a,14,y+15,8,UI.dim);txt(b,116,y+15,9,UI.txt,'right',1)};
+ const d=new Date();chip(130,'Local time',(d.getHours()<10?'0':'')+d.getHours()+':'+(d.getMinutes()<10?'0':'')+d.getMinutes());
+ chip(158,'Endings found',endsN()+'/10',endsN()?'#e8c860':null);
+ chip(186,'Modes tried',Math.min(tried,n)+'/'+n);
+ chip(214,'Entry',(sSel+1)+' of '+n);
+ chip(242,'Version','menu 10');
+ txt('Press ? for shortcuts',65,286,8,UI.dim,'center');
+ // rows
+ const L=sLay(n);
+ // eased highlight
+ const hy=L.y0+L10.e*L.st;rr(166,hy,308,L.h,6);g.fillStyle='rgba(232,200,96,.26)';g.fill();g.strokeStyle=UI.edge;g.lineWidth=2;g.stroke();g.lineWidth=1;
+ its.forEach((it,i)=>{const nf=info(it[0]),y=L.y0+i*L.st,sel=i===sSel,a=RM?1:Math.max(0,Math.min(1,(t-L10.t0-i*.07)/.3)),xo=(1-a)*-24;
+  g.globalAlpha=a;
+  if(!sel){rr(166+xo,y,308,L.h,6);g.fillStyle='rgba(0,0,0,.42)';g.fill();g.strokeStyle='#6a4a22';g.lineWidth=1;g.stroke()}
+  g.fillStyle=nf.col;g.fillRect(166+xo,y+4,3,L.h-8);
+  icon(it[0],189+xo,y+L.h/2,sel?'#fff':nf.col,t);
+  txt(it[0].length>25?it[0].slice(0,24)+'…':it[0],208+xo,y+L.h/2+4,L.st>30?13:12,sel?'#fff':UI.txt,'left',sel);
+  const tr=m.tried&&m.tried[it[0]];
+  if(!tr&&it[0]!=='Settings'&&it[0]!=='Read the Almanac'){rr(412+xo,y+L.h/2-6,30,12,3);g.fillStyle='#ffb347';g.fill();txt('NEW',427+xo,y+L.h/2+3,8,'#2a1500','center',1)}
+  else if(m.last===it[0])txt('★',436+xo,y+L.h/2+4,12,'#ffe27a','center');
+  if(nf.hk)txt(nf.hk.toUpperCase(),466+xo,y+L.h/2+4,9,sel?'#ffe27a':UI.dim,'right',1);
+  g.globalAlpha=1});
+ // lantern pointer
+ if(!RM||true)spr('lantern',128+(RM?0:Math.sin(t*6)*2),hy-1,36);
+ // detail card
+ const si=its[sSel],sf=info(si[0]);
+ rr(482,128,150,268,8);g.fillStyle='rgba(26,16,8,.82)';g.fill();g.strokeStyle=sf.col;g.lineWidth=1.5;g.stroke();g.lineWidth=1;
+ txt(CATN[sf.c]||'',492,144,9,sf.col,'left',1);
+ let y=162;for(const ln of W(si[0],17)){txt(ln,492,y,12,'#fff','left',1);y+=15}
+ y+=2;let x=492;for(const tg of sf.tags){const w=tg.length*5.2+10;if(x+w>624){x=492;y+=16}rr(x,y-9,w,13,3);g.fillStyle='rgba(255,255,255,.09)';g.fill();txt(tg,x+5,y+1,8,UI.txt);x+=w+4}y+=20;
+ for(const ln of W(sf.long||si[1],23)){if(y>340)break;txt(ln,492,y,9,UI.dim);y+=12}
+ const sm=(si[0]==='Continue Full Game'||si[0]==='Full Game')?fullSummary():null;
+ if(sm){rr(488,352,138,38,5);g.fillStyle='rgba(127,211,106,.16)';g.fill();txt('Your ranch',496,366,8,'#7fd36a','left',1);txt(sm,496,381,8,UI.txt)}
+ // hint + tip
+ txt(sf.hint||'',320,412,10,'#f6d878','center');
+ g.globalAlpha=.8;txt('Tip: '+TIPS[L10.tipI],320,428,9,UI.dim,'center');g.globalAlpha=1;
+ txt('Up/Down or W/S, Enter  ·  1-9 jump  ·  wheel  ·  ? help',320,442,8,UI.dim,'center');
+ // dialogs
+ if(L10.help){g.fillStyle='rgba(0,0,0,.72)';g.fillRect(0,0,640,448)}
+ if(L10.help){rr(110,70,420,300,10);g.fillStyle=UI.pan;g.fill();g.strokeStyle=UI.edge;g.lineWidth=2;g.stroke();g.lineWidth=1;
+  txt('Menu shortcuts',320,98,16,UI.edge,'center',1);
+  const R=[['Up / Down, W / S, Tab','Move'],['Enter, Space, E','Open'],['1 - 9','Jump to an entry'],['Home / End','First / last'],['Page Up / Down','Jump by 3'],['Mouse wheel','Move'],['G','Full Game'],['L','Load Game'],['B','Bot speed run'],['M / Z','Missions / Maze'],['D','Demo Mode'],['A','Almanac'],['O','Settings'],['F','Fullscreen'],['?','This help']];
+  R.forEach((r,i)=>{const cx=i<8?130:330,cy=124+(i%8)*28;txt(r[0],cx,cy,10,'#ffe27a','left',1);txt(r[1],cx,cy+12,9,UI.dim)});
+  txt('Press any key to close',320,358,9,UI.dim,'center')}
+ try{cv.style.cursor=L10.hov?'pointer':'default'}catch(e){}
+};
+// ---- hover cursor + wheel
+cv.addEventListener('mousemove',e=>{if(mode!=='start'){L10.hov=0;return}const r=cv.getBoundingClientRect(),x=(e.clientX-r.left)*640/r.width,y=(e.clientY-r.top)*448/r.height,n=startItems().length,L=sLay(n);L10.hov=(x>=166&&x<=474&&y>=L.y0&&y<L.y0+n*L.st)?1:0});
+cv.addEventListener('wheel',e=>{if(mode!=='start'||L10.help)return;e.preventDefault();const n=startItems().length;sSel=(sSel+(e.deltaY>0?1:n-1))%n},{passive:false});
+// ---- keys
+const HK={g:['Full Game','Continue Full Game'],n:['New Full Game'],l:['Load Game'],b:['Watch Bot Speed Run'],m:['Missions Mode'],z:['Maze Mode'],d:['Demo Mode'],a:['Read the Almanac'],o:['Settings']};
+const sK1=startKey;
+startKey=function(k){
+ const its=startItems(),n=its.length;
+ if(L10.help){L10.help=false;return}
+ if(k=='?'||k=='/'){L10.help=true;try{sfx('sel')}catch(e){}return}
+ if(k=='Home'){sSel=0;return}if(k=='End'){sSel=n-1;return}
+ if(k=='PageDown'){sSel=Math.min(n-1,sSel+3);return}if(k=='PageUp'){sSel=Math.max(0,sSel-3);return}
+ if(k=='Tab'){sSel=(sSel+1)%n;return}
+ if(/^[1-9]$/.test(k)){if(+k<=n)sSel=+k-1;return}
+ if(k=='f'||k=='F'){try{if(document.fullscreenElement)document.exitFullscreen();else document.documentElement.requestFullscreen()}catch(e){}return}
+ const lk=k.length==1?k.toLowerCase():'';
+ if(HK[lk]){const cand=HK[lk],ix=its.findIndex(x=>cand.indexOf(x[0])>=0);if(lk=='m'){const a=its.findIndex(x=>x[0]=='Missions Mode');if(a>=0){sSel=a;return}}if(ix>=0){sSel=ix;if(sSel===L10.prev)startGo(sSel)}return}
+ sK1(k)};
+// ---- go: remember the last mode and which modes were tried
+const sG1=startGo;
+startGo=function(i){const it=startItems()[i];if(!it)return;const nm=it[0],m=M0();m.last=nm;m.tried=m.tried||{};m.tried[nm]=1;MS(m);
+ try{sfx('sel')}catch(e){}sG1(i)};
+// reset the "opened" state when leaving the start screen so the intro replays
+const uD2=uiDraw;uiDraw=function(t){if(mode!=='start')L10.was=false;return uD2(t)};
+
+// ---- Full Game submenu (the screen after "Full Game"): numbers, hotkeys, wheel, hover, sound
+{const fk=fgmKey;fgmKey=function(k){const L=fgmItems(),n=L.length,p=fgmSel;
+  if(/^[1-9]$/.test(k)){if(+k<=n){fgmSel=+k-1;if(fgmSel!==p)try{sfx('move')}catch(e){}}return}
+  if(k=='Home'){fgmSel=0;return}if(k=='End'){fgmSel=n-1;return}
+  const lk=k.length==1?k.toLowerCase():'',hm={c:'Continue',n:'New Game',l:'Load Game',a:'Almanac',k:'Controls',w:'Wardrobe'};
+  if(hm[lk]){const ix=L.findIndex(x=>x.t===hm[lk]);if(ix>=0){fgmSel=ix;if(ix===p)L[ix].go();else try{sfx('move')}catch(e){}}return}
+  fk(k);if(fgmSel!==p)try{sfx('move')}catch(e){}};
+ cv.addEventListener('wheel',e=>{if(mode!=='fgmenu')return;e.preventDefault();const n=fgmItems().length;fgmSel=(fgmSel+(e.deltaY>0?1:n-1))%n},{passive:false});
+ cv.addEventListener('mousemove',e=>{if(mode!=='fgmenu')return;const r=cv.getBoundingClientRect(),x=(e.clientX-r.left)*640/r.width,y=(e.clientY-r.top)*448/r.height,L=fgmItems(),Y=fgmY(L);L.forEach((it,i)=>{if(x>180&&x<460&&y>=Y[i]-1&&y<Y[i]+25&&fgmSel!==i){fgmSel=i;try{sfx('move')}catch(e){}}})});
+ const fd=fgmD;fgmD=function(t){fd(t);const L=fgmItems();txt('1-'+Math.min(9,L.length)+' jump  \u00b7  C continue  \u00b7  N new  \u00b7  L load  \u00b7  wheel',320,448-2,8,UI.dim,'center')}}
+})();
+</script>
+</body></html>
