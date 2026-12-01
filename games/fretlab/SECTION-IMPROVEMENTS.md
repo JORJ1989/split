@@ -1,6 +1,6 @@
 # Section-by-section cleanup (ManicRulesGuitar)
 
-The app has 71 main sections plus 4 panels inside Fretboard. Done: 1 Fretboard, 2 Controls, 3 Neck Diagram Explorer, 4 Theory Decks, 5 Piano and staff view, 6 Neck Designer, 7 Melodic patterns, 8 Practice, 9 Information, 10 Chord voicings, 11 Circle of fifths, 12 Favourites, 13 Tuner, 14 Settings, 15 Guitar tab, 16 Share, export & backup, 17 Standard notation. Next: 18 Theory toolkit.
+The app has 71 main sections plus 4 panels inside Fretboard. Done: 1 Fretboard, 2 Controls, 3 Neck Diagram Explorer, 4 Theory Decks, 5 Piano and staff view, 6 Neck Designer, 7 Melodic patterns, 8 Practice, 9 Information, 10 Chord voicings, 11 Circle of fifths, 12 Favourites, 13 Tuner, 14 Settings, 15 Guitar tab, 16 Share, export & backup, 17 Standard notation, 18 Theory toolkit. Next: 19 Sound engines.
 
 # Section 1 – Fretboard
 
@@ -1774,3 +1774,106 @@ The section was an empty header; these build and polish a working panel.
 98. Keyboard focus is clearly outlined
 99. Phones get full-width lists
 100. Phones get a four-column quiz
+
+# Section 18 – Theory toolkit
+
+1. Interval calculator: a plain description (name the gap between two notes) and its own category
+2. Interval inversion: a plain description (what an interval becomes upside down) and its own category
+3. Enharmonic spellings: a plain description (other names for the same pitch) and its own category
+4. Interval ratios: a plain description (the pure frequency ratios behind intervals) and its own category
+5. Interval vector: a plain description (count the intervals inside a set of notes) and its own category
+6. Chord identifier: a plain description (name a chord from a tab or notes) and its own category
+7. Chord inversions: a plain description (the same chord with a different bottom note) and its own category
+8. Chord extensions: a plain description (7ths, 9ths and beyond) and its own category
+9. Common tones: a plain description (notes two chords share) and its own category
+10. Scales for a chord: a plain description (what to play over a chord) and its own category
+11. Chord sheet: a plain description (lay chords out as a sheet) and its own category
+12. Tritone substitution: a plain description (the jazz swap for a dominant chord) and its own category
+13. Secondary dominants: a plain description (chords that lead to other chords) and its own category
+14. Scale finder: a plain description (which scales contain your notes) and its own category
+15. Key finder: a plain description (which key a set of chords belongs to) and its own category
+16. Key signatures: a plain description (sharps and flats in every key) and its own category
+17. Scale degrees: a plain description (number the notes of a scale) and its own category
+18. Modes of a scale: a plain description (the modes built from one scale) and its own category
+19. Related keys: a plain description (relative, parallel and neighbouring keys) and its own category
+20. Diatonic chords: a plain description (the chords that belong to a key) and its own category
+21. Pentatonic and blues: a plain description (the five-note and blues versions) and its own category
+22. Compare two scales: a plain description (see what differs between them) and its own category
+23. Circle of fifths path: a plain description (steps between two keys) and its own category
+24. Open strings: a plain description (the notes of your tuning) and its own category
+25. Capo finder: a plain description (easier shapes with a capo) and its own category
+26. Fret positions: a plain description (where frets sit for a scale length) and its own category
+27. Where is a note: a plain description (every place a note appears) and its own category
+28. Note at a fret: a plain description (which note you are playing) and its own category
+29. Transposer: a plain description (move chords to another key) and its own category
+30. Roman numerals: a plain description (turn numerals into chords and back) and its own category
+31. Progression generator: a plain description (new progressions to try) and its own category
+32. Pivot chords: a plain description (chords that help change key) and its own category
+33. Nashville numbers: a plain description (chart chords by number) and its own category
+34. Negative harmony: a plain description (mirror chords around the key) and its own category
+35. Note frequencies: a plain description (pitch of every note in hertz) and its own category
+36. Cents and frequency: a plain description (how far apart two pitches are) and its own category
+37. Tempo and delay times: a plain description (milliseconds for each note value) and its own category
+38. Converters: a plain description (handy unit conversions) and its own category
+39. Glossary: a plain description (music words explained) and its own category
+40. A search box finds a tool by name or purpose
+41. Press Enter to open the first search result
+42. Category buttons replace the wall of 39 buttons
+43. A Favourites category for the tools you star
+44. A Recent category lists what you used last
+45. The list shows how many tools match
+46. Empty lists explain what to do
+47. The open tool is named with its description
+48. Previous and Next buttons move through the tools
+49. A star button saves the open tool as a favourite
+50. A Surprise me button opens a random tool
+51. The tool list can be folded away to see the answer
+52. The last tool you used reopens next visit
+53. Note buttons type into the box you last used
+54. The app remembers which box you were typing in
+55. A button clears the box you are in
+56. A button puts the tool’s example values back
+57. Number boxes can be nudged with − and +
+58. Note buttons only show where there is something to type
+59. Every box and list in a tool has an accessible name
+60. Keyboard: Alt with ← or → changes tool
+61. A Copy button copies the whole answer
+62. Copy the answer with the tool name and your inputs
+63. Download the answer as a text file
+64. Download answer tables as a spreadsheet file
+65. The CSV button only appears when there is a table
+66. Print just the answer
+67. Share the answer with another app
+68. Keep an answer on a notes list
+69. Kept answers stay listed under the tool
+70. Copy all kept answers at once
+71. Clear the kept list after confirming
+72. A larger-text option for answers
+73. The older button wall is available under a switch
+74. Your favourites, recents and choices are remembered
+75. A button deletes the last note you typed
+76. A bar-line button helps type chord charts
+77. A Go to answer button scrolls straight to the result
+78. A Back to tools button returns to the list
+79. The Recent list can be cleared
+80. Kept answers can be downloaded as a file
+81. The card header names the open tool
+82. The panels have comfortable margins
+83. Search and count share a line
+84. The search box is wide
+85. Categories wrap neatly
+86. Tools appear as a grid of cards
+87. Cards show name above description
+88. Descriptions are lighter
+89. The open tool and chosen category are filled
+90. The current tool title is clear
+91. Buttons are easy to tap
+92. Note buttons are compact keys
+93. Answers are comfortable to read
+94. Larger text scales the answer
+95. Answer tables scroll sideways on small screens
+96. Kept answers are framed
+97. Kept text wraps
+98. Messages are bold
+99. Keyboard focus is clear
+100. One column of cards on phones

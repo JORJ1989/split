@@ -1,5 +1,10 @@
 # ManicRulesGuitar changelog
 
+## 2.21 – Section 18: Theory toolkit
+
+- Tools are searchable and grouped by category with descriptions, favourites, typing helpers and more ways to keep and export answers.
+- See SECTION-IMPROVEMENTS.md.
+
 ## 2.20 – Section 17: Standard notation
 
 - Step through notes, practise chosen bars, note colours and sight-reading cover, a reading quiz, and more ways to save the music.
