@@ -86,6 +86,7 @@ addEventListener('keydown', e => {
     // typing in a search box or menu only counts while the title page or the atlas is open; in play, drop stale focus so the game gets the key
     if (state === 'play' && !atlas.isOpen) e.target.blur(); else { if (e.code === 'Escape') atlas.close(); return; }
   }
+  if (e.code === 'Escape' && atlas.isOpen) { atlas.close(); return; }
   if (KM[e.code]) { keys[KM[e.code]] = true; e.preventDefault(); }
   if (state !== 'play') return;
   if (atlas.isOpen) return;
@@ -607,7 +608,15 @@ function frame(now) {
 }
 
 // v5 gameplay layer
-g5 = initGame5({ S, P, keys, world, life, scene, camera, truck, ENV, beacon, toast, chime, audio: () => audio, soundOn: () => soundOn, playing: () => state === 'play' && !pending, job: () => job,
+g5 = initGame5({ pauseMenu: (box, resume) => {
+    const bar = document.createElement('div'); bar.style.cssText = 'display:flex;flex-wrap:wrap;gap:8px;margin:10px 0';
+    const add = (t, f) => { const b = document.createElement('button'); b.className = 'btn'; b.textContent = t; b.onclick = () => { resume(); f && setTimeout(f, 30); }; bar.appendChild(b); };
+    add('▶ Resume'); add('🗺️ Atlas', () => atlas.open(here())); add('🧭 Modes & weather', () => MD.openMenu());
+    add('⚙️ Graphics: ' + DETAIL_NAMES[DETAIL], () => { setDetail((DETAIL + 1) % 4); toast('Detail: ' + DETAIL_NAMES[DETAIL], 1200); });
+    add(soundOn ? '🔊 Sound on' : '🔈 Sound off', () => toggleSound()); add('⏩ Time-lapse', () => toast(sky.toggleLapse(), 1200)); add('🎥 Camera', () => { camMode = (camMode + 1) % CAM_NAMES.length; toast('Camera: ' + CAM_NAMES[camMode], 900); });
+    add('🛟 Back on the road', () => rescue('Back on the road')); add('🏠 Start menu', () => location.reload());
+    box.insertBefore(bar, box.children[2] || null);
+  }, S, P, keys, world, life, scene, camera, truck, ENV, beacon, toast, chime, audio: () => audio, soundOn: () => soundOn, playing: () => state === 'play' && !pending, job: () => job,
   addCash: n => { cash += n; save(); }, limit: () => curLimit, shake: k => { bumpK = Math.max(bumpK, k); } });
 MD = initModes({ S, P, keys, world, life, scene, camera, renderer, truck, ENV, sky, grass, DRIVE, toast, chime, makePerson, toggleFoot, g5,
   audio: () => audio, soundOn: () => soundOn, TU: () => TU, pos, here, fmtDist: d => g5.fmtDist(d), addCash: n => { cash += n; save(); },

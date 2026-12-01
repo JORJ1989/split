@@ -147,6 +147,7 @@ export function initGame5(G) {
       <button class="btn" id="g5close">${kind === 'pause' ? 'Resume' : 'Close'}</button>`;
     $('g5box').innerHTML = h; $('g5pan').classList.add('on'); me.panel = kind;
     $('g5close').onclick = hidePanel;
+    if (kind === 'pause' && G.pauseMenu) G.pauseMenu($('g5box'), hidePanel);
   }
   function hidePanel() { $('g5pan').classList.remove('on'); me.paused = false; me.panel = null; }
   $('g5pan').addEventListener('pointerdown', e => { if (e.target.id === 'g5pan') hidePanel(); });
