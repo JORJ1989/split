@@ -32,16 +32,7 @@ for (const id in MEMBERSHIP) {
 
 /* --- Story --- */
 (function () {
-  const intro = CUTS.intro;
-  intro.splice(intro.length - 2, 0,
-    ['narr', 'Before the guns, Greywater had its Puppet Cult: ten factions, each sure it held the true thread. Most of us belonged to one. Some of us still do.', 'building'],
-    ['narr', 'The Golden Broom offers a bed and work without end. The Unburdened String offers a ladder to freedom, one paid rung at a time. Eight more keep their own doors.', 'list']);
-  CUTS.ch1.push(['dov', 'I swept for the Golden Broom once. Here we count the tins where everyone can see.']);
-  CUTS.ch2.push(['ines', 'The Broom is selling bread at the market. Ask who baked it. Then ask who got paid.']);
-  CUTS.ch3.push(['narr', 'The Golden Broom opened its houses to the freezing. The price of a bed was your days.', 'snow']);
-  CUTS.ch4.push(['narr', 'The Institute keeps files on every neighbour who ever sat its examination. The Grey Coats would pay well for them.', 'list'],
-    ['marta', 'What people told us in trust does not belong to anyone\'s list.']);
-  CUTS.ch5.push(['yara', 'Ten factions, one bridge. Nobody has to buy another rung to cross it.']);
+  // the faction lines in the story panels now live in CUTS (01_config.js), told in order
   DIARY.quiet.push('Dov opened the supply ledger on the table. Anyone may read it. That is the rule now.',
     'Ravi asked what level of quiet this was. Marta said there are no levels here.');
   DIARY.generic.push('A Golden Broom elder knocked, offering shelter for service. We asked to see the accounts.',

@@ -296,7 +296,10 @@ class PodScene {
   }
   intro() {
     const st = this.st, c = PodMap.tiers[st.cell.t].cells[st.cell.c];
-    const why = st.kind === 'caught' ? 'The Grey Coats dragged you in. Booked into ' + (st.fac ? st.fac.n : 'County, Pod C') + ', cell ' + c.no + '. Forty-eight hours, and they kept your things.' : st.kind === 'intro' ? 'Before any of it: picked up after curfew. Booked into ' + (st.fac ? st.fac.n : 'County, Pod C') + ', cell ' + c.no + '. Forty-eight hours. You came in with nothing. Your people will be waiting at the gate.' : (st.fac ? st.fac.n : 'County, Pod C') + ', cell ' + c.no + '. Forty-eight hours. You came in with nothing.';
+    const fac = (st.fac ? st.fac.n : 'County, Pod C'), mates = st.people.filter(n => n.mate).length;
+    const why = st.kind === 'caught' ? 'The Grey Coats took you out in the dark. Booked into ' + fac + ', cell ' + c.no + '. Forty-eight hours, and they kept your things. Back on the landing the candle stays lit until you are home.'
+      : st.kind === 'intro' ? 'Before the winter starts: the Grey Coats swept the street at curfew and you were still out. Booked into ' + fac + ', cell ' + c.no + '. Forty-eight hours, and you came in with nothing.' + (mates ? ' Some of your neighbours were swept up with you. Press Tab to take over as one of them.' : '') + ' The landing is holding the candle for you. Do your time, get out, get home.'
+      : fac + ', cell ' + c.no + '. Forty-eight hours. You came in with nothing.';
     Game.note(why, 8); Snd.sfx('unlock');
     st.tips = ['Move with WASD or the stick. [E] talks, uses and picks up. [Tab] shows your pockets and the people you have met.', 'Your cellie is on the other bunk. Say hello.', 'Tier 1 is the dayroom: commissary window, the phone, hot water, chow, and the War tables. The stairs are on the right.', 'Count at 11:00 and 16:00, lockdown at 22:00. The bell warns you fifteen minutes ahead. Be in your cell when the doors roll shut.'];
   }
@@ -319,7 +322,7 @@ class PodScene {
     if (this.sleeping && st.t >= st.sentence) this.sleeping = false;
     st.hunger = clamp(st.hunger - dm * (this.sleeping ? 1.5 : 4) / 60, 0, 100);
     st.mood = clamp(st.mood + ((st.hunger <= 0 ? -3 : 0) + (40 - st.mood) * 0.02) * dm / 60, 0, 100);
-    if (st.t >= st.sentence && !st.released) { st.released = true; Game.banner('"' + me.name + '! Roll it up, you are going home." Walk out through the sally port, tier 1.', 'star', 8); Snd.sting('good'); }
+    if (st.t >= st.sentence && !st.released) { st.released = true; Game.banner('"' + me.name + '! Roll it up, you are going home." Walk out through the sally port, tier 1. The candle is still lit.', 'star', 8); Snd.sting('good'); }
     if (st.mop && st.t > st.mop.until) { Game.note('The CO takes the mop back. "Not your calling."', 3); st.mop = null; }
     for (const f of this.fl) f.a += dt; this.fl = this.fl.filter(f => f.a < 1.6);
     if (this.tipT > 0 && st.tips && st.tips.length) { this.tipT -= dt; if (this.tipT <= 0) { Game.note(st.tips.shift(), 7); this.tipT = 8.5; } }

@@ -222,33 +222,52 @@ const CHAPTERS = [
   { id: 5, t: 'The Thaw', days: [27, 30], sites: ['church', 'bridge'], set: 'crossing', setSite: 'bridge', cut: 'ch5', blurb: 'A last crossing. Silence, or a signal.' }
 ];
 
-/* --- Cutscene scripts: panels of [speaker id or 'narr', line] --- */
+/* --- Cutscene scripts: panels of [speaker id or 'narr', line, optional backdrop] ---
+   One story, told in order: the prologue says who we are; each chapter follows the winter (hunger, cold, the list, the thaw)
+   and hands the next one its problem; the stinger is spring. Pod and jail scenes belong to the same world: a night out
+   that goes wrong ends in County, and the landing keeps the candle lit until you are back. */
 const CUTS = {
   ch1: [['narr', 'Greywater. The siege is old enough to have habits.', 'city'], ['narr', 'Curfew at six. The Grey Coats walk the avenues with lamps. The Magpies take the alleys.', 'coats'],
         ['marta', 'Four doors on this landing. One candle. We share both.'],
-        ['dov', 'I can board the windows. I cannot board the cold.'], ['toby', '(draws a small orange sun on the wall)']],
-  ch2: [['narr', 'The cupboards learned to echo.', 'candle'], ['bea', "Today's soup is called 'Optimism'. It is mostly water."],
-        ['ines', 'The market trades after dark. The metro is flooded, not empty.'], ['narr', 'They went down where the trains used to breathe.', 'magpies']],
-  ch3: [['narr', 'The cold came in without knocking.', 'snow'], ['dov', 'We burn the chairs last. A person should be able to sit.'],
-        ['yara', 'The radio says help is coming. The radio says many things.'], ['narr', 'That night, something at home began to glow.', 'candle']],
-  ch4: [['narr', 'Coughing on every floor. Boots on the stairs.', 'coats'], ['narr', 'The Grey Coats are counting again. Every name they find goes on a list.', 'list'],
+        ['dov', 'I can board the windows. I cannot board the cold.'],
+        ['ines', 'The pharmacy shutter sticks, but there is a gap at the bottom. I can be in and out before the patrol comes round.'],
+        ['marta', 'Then that is the first night\'s work. Dressings, medicine, whatever the shelves forgot.'],
+        ['dov', 'Nobody here owes a bed to the Golden Broom. We count the tins where everyone can see.'],
+        ['toby', '(draws a small orange sun on the wall beside the candle.)'],
+        ['narr', 'Nobody says what the sun is for. Everyone understands it: whoever goes out comes back.', 'candle']],
+  ch2: [['narr', 'By the second week the cupboards had learned to echo.', 'candle'], ['bea', "Today's soup is called 'Optimism'. It is mostly water."],
+        ['ravi', 'The market trades after dark. Anything with a use has a price, so we need things to trade.'],
+        ['ines', 'And the metro is flooded, not empty. Parts, fuel, batteries. The Magpies think so too. The Broom sells bread at the market: ask who baked it, then ask who got paid.'],
+        ['marta', 'Go in pairs. Keep the lamp low. Come back before the light does.'],
+        ['narr', 'They went down where the trains used to breathe, and came up with just enough.', 'magpies']],
+  ch3: [['narr', 'Then the cold came in without knocking.', 'snow'], ['dov', 'We burn the chairs last. A person should be able to sit.'],
+        ['yara', 'The radio says help is coming. The radio says many things.'],
+        ['narr', 'The Golden Broom opened its houses to the freezing. The price of a bed was your days. Most of the street stayed home and burned what it had.', 'snow'],
+        ['marta', 'The school has wood and blankets. The collapsed block has whatever people left behind. We go tonight.'],
+        ['narr', 'That night, while they were out, something at home began to glow.', 'candle']],
+  ch4: [['narr', 'Coughing on every floor. Boots on the stairs.', 'coats'], ['narr', 'The Grey Coats are counting again. Every name they find goes on a list, and the lists go to the brigades.', 'list'],
+        ['narr', 'The Institute keeps files on every neighbour who ever sat its examination. The Grey Coats would pay well for them.', 'list'],
         ['pavel', 'They will search each room. Stay small. Stay kind.'],
+        ['marta', 'What people told us in trust does not belong to anyone\'s list. And the hospital wing still has medicine, whatever it has in the corridors.'],
         ['marta', 'Quiet hands, everyone. Quiet hands.'], ['narr', 'The building held its breath with them.', 'building']],
-  ch5: [['narr', 'Meltwater in the gutters. A rumor with a date on it.', 'thaw'], ['ravi', 'The bell tower can be seen from the whole east side.'],
-        ['ines', 'A signal could bring help. Or eyes.'], ['narr', 'One crossing left. Then the choice.', 'river']],
+  ch5: [['narr', 'Meltwater in the gutters. A rumour with a date on it.', 'thaw'], ['ravi', 'The bell tower can be seen from the whole east side.'],
+        ['ines', 'A signal could bring help. Or eyes.'],
+        ['yara', 'Ten societies, one bridge. Nobody has to buy another rung to cross it.'],
+        ['narr', 'One crossing left. Then the choice: ring the bell, or keep the dark.', 'river']],
   /* The prologue: who you are, and who you are hiding from. Also played from "The Story So Far" on the title screen. */
   intro: [['narr', 'Greywater is a river city. Two winters ago an army dug in on the far bank. It has not moved since.', 'city'],
           ['narr', 'The shells come from over the river. So do the long guns: snipers who watch the bridges, and any window that shows a light.', 'river'],
-          ['narr', 'On this side, the streets belong to the Grey Coats, the curfew wardens. After six, anyone outside is a looter in their book.', 'coats'],
-          ['narr', 'They keep lists. People on the lists are taken to the work brigades. Nobody from the brigades has written home.', 'list'],
-          ['narr', 'Then there are the Magpies: gangs who strip empty buildings, and full ones if the door is weak. And there is the cold, which takes anyone.', 'magpies'],
-          ['narr', 'We are not soldiers. We are neighbours from the sixth floor of the Ashen Windows building. A nurse, a carpenter, a courier, a boy who draws.', 'building'],
-          ['marta', 'So we stay quiet. At night we go out for what we need, we keep out of every light, and we are home before dawn.'],
-          ['dov', 'And one candle stays lit on the landing, so whoever is out there can find the way back.'],
+          ['narr', 'On this side the streets belong to the Grey Coats, the curfew wardens. After six, anyone outside is a looter in their book. A first offence is forty-eight hours in County. After that, the lists.', 'coats'],
+          ['narr', 'The lists are for the work brigades. Nobody from the brigades has written home.', 'list'],
+          ['narr', 'Then there are the Magpies, who strip empty buildings, and full ones if the door is weak. And there is the cold, which takes anyone.', 'magpies'],
+          ['narr', 'Before the guns the city had its old societies, ten of them, each sure it held the true thread. The Golden Broom still offers a bed for your days. The Unburdened String still sells ladders, one paid rung at a time. Everything has a price.', 'building'],
+          ['narr', 'We are not soldiers. We are neighbours on the sixth-floor landing of the Ashen Windows: a nurse, a carpenter, a courier, a boy who draws, and whoever else turns up on the stairs.', 'building'],
+          ['marta', 'So we stay quiet. By day we cook, mend and look after each other. At night one or two of us go out for what we need, keep out of every light, and are home before dawn.'],
+          ['dov', 'And one candle stays lit on the landing, so whoever is out there can find the way back. If somebody is taken, it stays lit until they are home.'],
           ['narr', 'The ceasefire is a rumour. The winter is not. This is how we got through it.', 'candle'],
           ['marta', 'Stay close to the candle. I am going to the pharmacy.']],
   stinger: [['narr', 'Spring, some weeks later.', 'thaw'], ['toby', '(has drawn every window on the street. Each one is a different color.)'],
-            ['bea', "Today's soup is called 'Seconds'."]]
+            ['bea', "Today's soup is called 'Seconds'."], ['marta', 'Somebody put the candle on the sill. Leave it burning. Anyone out there should know the way.']]
 };
 
 /* --- Endings --- */

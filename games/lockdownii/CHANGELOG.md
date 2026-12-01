@@ -1,5 +1,25 @@
 # Changelog
 
+## 2.3.0
+
+### Jail
+- Pod days are longer: 8 real minutes per game day at Normal (was about 5). Settings > Pod speed still changes it.
+- **Fast-forward the clock**: press T (or Pause > Clock speed) to cycle x1, x2, x4, x8.
+- **Switch player in jail**: people from your household are booked in with you. Press Tab or use Pause > Switch player to take over one of them. The person you were playing carries on by themselves on the pod schedule. Hunger, mood and pockets are shared.
+- **Grey Coat arrests**: when a patrol lays hands on a scout out foraging, the whole party is taken and serves 48 hours in County. Before this, only a full knock-down (everybody at zero health) sent you there.
+
+### Cast
+- Twenty new survivors, each with a bio, skill, trait, flaw, tool, stats, a three-beat personal story and two epilogues, available in every mode: Odie, Winnie, Cass, Hector, Nell, Rosalind, Tom, Sunniva, Kofi, Miriam, Jun, Lu, Barnaby, Dalia, Gus, Pet, Silas, Anneliese, Mateo, Ife. The Survivors screen scrolls its portrait strip.
+
+### Places
+- Eleven new sites (bakery, laundromat, library, bus garage, night clinic, hotel, dock warehouse, cinema, fire station, glasshouse, tram depot).
+- Every outing is its own version of a place: layout, loot, hiding places and conditions change each time, even for the same site on the same day.
+- Each new run rolls its own order for places appearing on the map (easy first, never the same three), and places unlock a little faster.
+
+### Story
+- The prologue and all five chapter scenes were rewritten to tell one story in order, with the faction lines folded in instead of tacked on, each chapter handing the next its problem, and the candle on the landing as the thread that ties home, night and jail together.
+- Pod intro and release text now match: a curfew sweep, a booking, a candle still lit at home.
+
 ## 2.2.0
 
 **Visiting day, a year inside, and a way out of jail altogether.** A visiting room for the jail, a new mode that is nothing but a one-year sentence, and a setting to switch the jail off. New code is in `src/15_exU_visits.js` and `15_exV_year.js`.
