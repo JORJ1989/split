@@ -904,7 +904,7 @@ window.TOOLS=[
 },
 {
 "id": "logo",
-"name": "Bardel Logo",
+"name": "Text Editor",
 "url": "../games/logo/index.html",
 "img": "img/logo.webp",
 "gif": "gif/logo.gif",
@@ -917,7 +917,7 @@ window.TOOLS=[
 "Design"
 ],
 "desc": "An animated logo maker: type a title, pick a letter style and export as PNG, GIF, FLV or MP4.",
-"long": "Bardel Logo is an animated logo studio. Change the title, pick from many letter styles (Original, Serif, Slab, Rock, Rounded, Handwritten and more), subtitle and colour theme, then watch it animate. Add scrolling text such as the Alice in Wonderland demo, try random styles and 220 motions, build a sequence of logos and scrolls, and export images, GIFs or video.",
+"long": "Text Editor is an animated logo studio. Change the title, pick from many letter styles (Original, Serif, Slab, Rock, Rounded, Handwritten and more), subtitle and colour theme, then watch it animate. Add scrolling text such as the Alice in Wonderland demo, try random styles and 220 motions, build a sequence of logos and scrolls, and export images, GIFs or video.",
 "feats": [
 "Letter styles and a separate subtitle style",
 "Logo configurations, palettes and visual enhancement",
