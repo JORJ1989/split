@@ -3,7 +3,7 @@ const BASE='https://jorj2026.github.io/';
 const CATC={Learn:'#2F9E44',Reflect:'#0CA678',Create:'#D6336C',Work:'#1C7ED6',Hubs:'#7048E8',Featured:'#E8590C',Adventure:'#C2255C','More Games':'#F08C00',Retro:'#7048E8'};
 const GL={tools:'Tools & Apps',games:'Games'};
 const store=(k,v)=>{try{if(v===undefined)return localStorage.getItem(k);localStorage.setItem(k,v)}catch(e){return null}};
-const url=p=>BASE+p.id+'/';
+const url=p=>p.local&&p.url?p.url:BASE+p.id+'/';
 const byId=id=>DATA.find(p=>p.id===id);
 
 /* Family picks: id on jorj2026.github.io + the name shown */

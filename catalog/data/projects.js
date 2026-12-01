@@ -568,6 +568,19 @@ window.PROJECTS=[
 "accent": "20",
 "poster": null
 },
+{
+"id": "wv",
+"name": "Ridgeline Roads",
+"sub": "6-state driving & walking sim",
+"group": "local",
+"cat": "The Collection",
+"local": true,
+"url": "../games/wv/index.html",
+"desc": "Drive or walk across West Virginia, Kentucky, Maryland, Ohio, Pennsylvania and Virginia in a 3D world built from OpenStreetMap. Real elevation, delivery jobs, police/fire/ambulance/taxi modes, planes, weather and a zoomable atlas.",
+"tech": "three.js, streamed map tiles (about 600 MB bundled), AWS terrain elevation; keyboard, mouse, touch and gamepad",
+"accent": "170",
+"poster": null
+},
 
 
 
