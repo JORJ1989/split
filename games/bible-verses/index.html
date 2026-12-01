@@ -1,0 +1,234 @@
+<!doctype html>
+<html lang="en" data-page-font="caslon">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+  <meta name="theme-color" content="#0b2830" />
+  <meta name="description" content="Read the King James Bible, save verses and notes, and take a quiet devotional. Works offline." />
+  <meta name="color-scheme" content="light" />
+  <meta name="mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+  <meta name="format-detection" content="telephone=no" />
+  <meta property="og:type" content="website" />
+  <meta property="og:description" content="Read the King James Bible, save verses and notes, and take a quiet devotional." />
+  <link rel="icon" href="icon.svg" type="image/svg+xml" />
+  <link rel="manifest" href="manifest.webmanifest" />
+  <link rel="preload" href="bible.json" as="fetch" crossorigin />
+  <script>try{if(sessionStorage.getItem('bv-splash'))document.documentElement.classList.add('no-splash');else sessionStorage.setItem('bv-splash','1');}catch(e){}</script>
+  <title>Bible Verses</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600&family=EB+Garamond:ital,wght@0,400;0,500;1,400&family=IM+Fell+English:ital@0;1&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="theme.css" />
+  <link rel="stylesheet" href="app.css" />
+</head>
+<body>
+  <a class="skip-link" href="#selected-chapter">Skip to reading</a>
+  <noscript><p class="noscript">Bible Verses needs JavaScript to show scripture. Turn it on and reload.</p></noscript>
+  <div class="splash" aria-hidden="true"><span class="splash-mark">JORJ</span></div>
+  <main class="shell">
+    <header class="topline site-header masthead"><div class="site-head-controls"><button id="tool-sidebar-toggle" class="tool-sidebar-toggle" type="button" aria-controls="tool-sidebar" aria-expanded="false" aria-label="Open tools sidebar" title="Tools">☰</button><div class="book-search-wrap header-book-search"><input id="book-search" type="search" aria-label="Search Bible books" aria-controls="book-search-results" aria-expanded="false" autocomplete="off" placeholder="Search books…" /><div id="book-search-results" class="book-search-results" role="listbox" aria-label="Matching Bible books" hidden></div></div><button id="show-random-toggle" class="show-random-toggle" type="button" aria-controls="psalm-spotlight" aria-pressed="false" title="Show or hide random scripture">Show random</button><button id="open-experience-menu" type="button" aria-haspopup="dialog">Devotional &amp; survey</button><button id="open-help-tour" class="help-tour-launch" type="button" title="How to use this app" aria-label="Open the app guide">?</button></div><p class="masthead-verse">He leadeth me beside the still waters.</p></header>
+    <aside id="tool-sidebar" class="tool-sidebar" role="dialog" aria-modal="true" aria-labelledby="tool-sidebar-title" hidden><div class="tool-sidebar-backdrop" data-close-tool-sidebar></div><section class="tool-sidebar-panel"><div class="tool-sidebar-heading"><h2 id="tool-sidebar-title">Tools</h2><button id="tool-sidebar-close" type="button" aria-label="Close tools">×</button></div><div class="topline-actions sidebar-actions"><section class="sidebar-category-browser" aria-labelledby="sidebar-category-title"><h3 id="sidebar-category-title">Scripture categories</h3><label for="sidebar-category-select">Category</label><select id="sidebar-category-select" disabled><option value="">Loading categories…</option></select><p id="sidebar-category-status" role="status" aria-live="polite">Choose a category to browse related scripture.</p><div id="sidebar-category-results" class="sidebar-category-results"></div></section><div class="text-size" role="group" aria-label="Text size"><span>Text size</span><button id="text-smaller" type="button" aria-label="Smaller text">A−</button><button id="text-larger" type="button" aria-label="Larger text">A+</button></div><div class="header-saved-tools" role="group" aria-label="Saved verses"><span id="saved-summary" class="saved-summary" title="Saved verses">0 ☆</span><div class="export-actions" aria-label="Back up saved verses"><button id="download-zip" type="button" title="Download saved verses as a ZIP" aria-label="Download saved verses as a ZIP" disabled>Download saved verses</button><input id="import-saved-json" type="file" accept=".json,application/json" hidden /></div><span id="export-status" class="export-status" role="status" aria-live="polite"></span><div id="selection-tools" class="selection-tools" hidden><span id="selection-summary"></span><button id="save-highlight" type="button" hidden>Save highlight</button><button id="favorite-selection" type="button">Favorite selected</button><button id="copy-selection" type="button">Copy selected</button><button id="clear-selection" type="button">Clear</button></div></div><div class="prayer-menu-wrap"><button id="open-prayers" class="prayer-launch" type="button" aria-label="Choose a prayer" aria-haspopup="menu" aria-expanded="false" aria-controls="prayer-menu" title="Prayer">Prayers</button><div id="prayer-menu" class="prayer-menu" role="menu" aria-label="Prayers" hidden></div></div><div class="backup-wrap"><button id="backup-menu-toggle" class="backup-launch" type="button" aria-haspopup="menu" aria-expanded="false" aria-controls="backup-menu" aria-label="Save/Load App" title="Save/Load App">Save or load app data</button><div id="backup-menu" class="backup-menu" role="menu" aria-label="Saved verse backup" hidden><button id="download-json" type="button" role="menuitem" disabled>Save app</button><button id="import-json-button" type="button" role="menuitem">Load app</button></div></div><button id="download-bible-zip" type="button" aria-label="Download the complete Bible as a ZIP" title="Download all" disabled>Download the Bible</button><button id="open-content-downloads" type="button" class="content-download-launch" aria-label="Download selected topics, devotionals, survey results, or prayers" title="Download selected content">Download selected content</button></div></section></aside>
+    <section class="browse" aria-label="Browse scripture">
+      <label class="field book-field">
+        <span class="field-label">Book</span>
+        <span class="select-wrap"><select id="book-select" aria-label="Choose a book"><option value="" selected disabled>Choose a book</option></select><span class="select-chevron" aria-hidden="true">⌄</span></span>
+      </label>
+      <label class="field chapter-field">
+        <span class="field-label" id="chapter-label">Chapter</span>
+        <span class="select-wrap"><select id="chapter-select" aria-label="Chapter" disabled><option value="" selected disabled>Choose a book first</option></select><span class="select-chevron" aria-hidden="true">⌄</span></span>
+      </label>
+      <label class="field topic-field" id="topic-field" aria-hidden="true">
+        <span class="field-label">Topic</span>
+        <span class="select-wrap"><select id="topic-select" aria-label="Choose a topic" disabled><option value="" selected disabled>Choose a topic</option></select><span class="select-chevron" aria-hidden="true">⌄</span></span>
+      </label>
+    </section>
+    <section id="psalm-spotlight" class="psalm-spotlight" aria-labelledby="psalm-spotlight-title" hidden>
+      <h2 id="psalm-spotlight-title">Random scripture</h2>
+      <button id="hide-random-button" class="hide-random-button" type="button">Hide random</button>
+      <label class="psalm-book-picker"><span class="sr-only">Choose a book for random scripture</span><select id="random-book-select" aria-label="Choose a book" disabled><option value="">Loading books…</option></select></label>
+      <nav class="psalm-controls" aria-label="Scripture navigation">
+        <button id="psalm-previous" type="button" aria-label="Previous passage">← Previous</button>
+        <button id="psalm-random" type="button">Random</button>
+        <button id="psalm-next" type="button" aria-label="Next passage">Next →</button>
+      </nav>
+      <div id="psalm-spotlight-text" aria-live="polite"></div>
+    </section>
+    <section class="reading" aria-live="polite">
+      <div class="section-heading">
+        <div><p class="eyebrow" id="topic-kicker"></p><h2 id="topic-title"></h2></div>
+      </div>
+      <div id="selected-chapter"></div>
+      <p class="empty-state" id="empty-state" hidden>No matching chapters.</p>
+    </section>
+    <section class="our-father-prayer" aria-labelledby="our-father-title">
+      <h2 id="our-father-title">Our Father</h2>
+      <div id="our-father-prayer-text"></div>
+    </section>
+    <nav id="book-directory" class="book-directory" aria-label="Bible books">
+      <div class="directory-label">Books</div>
+      <div id="book-link-list" class="book-directory-groups"></div>
+      <div id="book-info-card" class="book-info-card" role="tooltip" hidden></div>
+    </nav>
+    <div id="font-menu" class="font-menu" role="menu" aria-label="Choose a page font" hidden></div>
+  </main>
+  <div class="site-credit" aria-hidden="true">JORJ2026</div>
+  <dialog id="bible-export-dialog" class="bible-export-dialog" aria-labelledby="bible-export-title">
+    <div class="dialog-heading">
+      <div><h2 id="bible-export-title">Are you sure you want to download the Bible?</h2></div>
+      <button id="close-bible-export" class="dialog-close" type="button" aria-label="Close">×</button>
+    </div>
+    <p class="bible-export-copy">Download all books, or choose just the books you need.</p>
+    <div id="bible-export-choices" class="bible-export-choices">
+      <button id="export-all-bible" class="bible-export-action" type="button">Download all 66 books</button>
+      <button id="show-bible-book-picker" class="bible-export-action secondary" type="button">Choose specific books</button>
+    </div>
+    <section id="bible-book-picker" class="bible-book-picker" hidden>
+      <div class="bible-picker-heading"><h3>Select books</h3><span id="bible-selection-count">0 selected</span></div>
+      <div id="bible-export-book-list" class="bible-export-book-list"></div>
+      <div class="bible-picker-actions"><button id="back-bible-export" class="bible-export-back" type="button">Back</button><button id="export-selected-bible" class="bible-export-action" type="button" disabled>Download selected books</button></div>
+    </section>
+    <p id="bible-export-dialog-status" class="bible-export-dialog-status" role="status" aria-live="polite"></p>
+  </dialog>
+  <dialog id="content-download-dialog" class="verse-dialog content-download-dialog" aria-labelledby="content-download-title">
+    <div class="dialog-heading"><div><h2 id="content-download-title">Choose what to download</h2></div><button id="close-content-download" class="dialog-close" type="button" aria-label="Close downloads">×</button></div>
+    <div class="content-download-tabs" role="tablist" aria-label="Download category">
+      <button type="button" role="tab" data-content-kind="topics" aria-selected="true">Topics</button>
+      <button type="button" role="tab" data-content-kind="devotionals" aria-selected="false">Devotionals</button>
+      <button type="button" role="tab" data-content-kind="surveys" aria-selected="false">Survey results</button>
+      <button type="button" role="tab" data-content-kind="prayers" aria-selected="false">Prayers</button>
+    </div>
+    <p id="content-download-summary" class="content-download-summary">Select topics to export with their related chapters.</p>
+    <div class="content-download-tools"><input id="content-download-search" type="search" autocomplete="off" placeholder="Filter selections…" aria-label="Filter download selections" /><button id="content-download-select-visible" type="button">Select visible</button></div>
+    <div id="content-download-list" class="content-download-list" role="group" aria-label="Available downloads"></div>
+    <div class="content-download-footer"><span id="content-download-count">0 selected</span><button id="download-content-selected" type="button" disabled>Download selected (.txt)</button></div>
+    <p id="content-download-status" class="content-download-status" role="status" aria-live="polite"></p>
+  </dialog>
+  <dialog id="experience-dialog" class="experience-dialog" aria-label="Devotional and survey">
+    <div class="dialog-heading"><h2>Devotional and survey</h2><button id="close-experience-dialog" class="dialog-close" type="button" aria-label="Close">×</button></div>
+    <div class="experience-choices"><a class="experience-choice" href="sermon.html">Devotional</a><button id="open-message-questionnaire" class="experience-choice" type="button">Survey</button></div>
+  </dialog>
+  <dialog id="verse-dialog" class="verse-dialog" aria-labelledby="dialog-reference">
+    <div class="dialog-heading">
+      <div><h2 id="dialog-reference"></h2></div>
+      <button id="close-verse-dialog" class="dialog-close" type="button" aria-label="Close">×</button>
+    </div>
+    <div class="verse-pagination">
+      <button id="previous-verse" type="button">‹ Previous</button>
+      <span id="verse-position"></span>
+      <button id="next-verse" type="button">Next ›</button>
+    </div>
+    <div class="scroll-reader-controls">
+      <button id="scroll-mode-toggle" type="button" aria-pressed="false">Scroll rest of this book</button>
+      <label id="scroll-speed-control" hidden>Speed <input id="scroll-speed" type="range" min="5" max="80" step="5" value="20" /><output id="scroll-speed-value">20 px/s</output></label>
+    </div>
+    <div id="scroll-reader-pane" class="scroll-reader-pane" aria-label="Scrolling reading from this verse to the end of this book" tabindex="0" hidden></div>
+    <label class="read-progress-toggle"><input id="mark-read-verse" type="checkbox"><span>Mark as read</span></label>
+    <section class="translation-block">
+      <div class="translation-heading"><p id="translation-name" class="translation-label">King James Version</p></div>
+      <p id="dialog-kjv" class="dialog-verse"></p>
+    </section>
+    <div class="verse-tools">
+      <div class="verse-action-row"><button id="favorite-verse" class="favorite-button" type="button" aria-pressed="false">☆ Favorite</button><button id="highlight-verse" class="highlight-verse-button" type="button" aria-pressed="false">Highlight verse</button><button id="copy-active-verse" class="copy-verse-button" type="button">Copy verse</button><button id="copy-verse-link" type="button">Copy link</button></div>
+      <label class="note-label" for="verse-note">Your note<textarea id="verse-note" rows="4" placeholder="Add a note to this verse…"></textarea></label>
+      <div class="note-actions"><span id="note-status" role="status"></span><button id="save-note" class="save-note-button" type="button">Save note</button></div>
+      <div class="verse-export-actions"><button id="download-current-jpg" type="button">Download JPG</button><button id="download-current-verse" type="button">All formats ZIP</button><span id="verse-export-status" role="status" aria-live="polite"></span></div>
+    </div>
+  </dialog>
+  <dialog id="message-dialog" class="message-dialog" aria-labelledby="message-dialog-title">
+    <div class="dialog-heading">
+      <div><h2 id="message-dialog-title">Survey</h2></div>
+      <button id="close-message-dialog" class="dialog-close" type="button" aria-label="Close">×</button>
+    </div>
+    <p class="message-privacy">Answer whichever questions you like—one or several. Your answers help choose Scripture and shape a short reflection. Your answers and results are saved in this browser (the latest 50) so you can download them later.</p>
+    <button id="random-survey-answers" class="random-survey-answers" type="button">Random answers</button>
+    <form id="message-questionnaire-form" class="message-form">
+      <details class="question-group moment-group" data-question="moment"><summary>Which line feels closest to where you are today? <span class="multi-hint">Choose one or more</span><span class="selected-count" aria-live="polite"></span></summary><div class="question-options">
+        <label><input type="checkbox" name="moment" value="carry"><span>I’m carrying more than usual.</span></label>
+        <label><input type="checkbox" name="moment" value="waiting"><span>I’m waiting on something important.</span></label>
+        <label><input type="checkbox" name="moment" value="next"><span>I need to decide what comes next.</span></label>
+        <label><input type="checkbox" name="moment" value="thanks"><span>I want to notice what’s good.</span></label>
+        <label><input type="checkbox" name="moment" value="quiet"><span>I need a quiet place to begin.</span></label>
+        <label><input type="checkbox" name="moment" value="change"><span>Something has changed, and I’m finding my footing again.</span></label>
+        <label><input type="checkbox" name="moment" value="unsure"><span>I can’t quite name it.</span></label></div></details>
+      <details class="question-group" data-question="wish"><summary>What would you like to carry away? <span class="multi-hint">Choose one or more</span><span class="selected-count" aria-live="polite"></span></summary><div class="question-options">
+        <label><input type="checkbox" name="wish" value="keep-going"><span>Words that help me keep going.</span></label>
+        <label><input type="checkbox" name="wish" value="steady"><span>A reminder of what remains steady.</span></label>
+        <label><input type="checkbox" name="wish" value="next-step"><span>A thought for the next step.</span></label>
+        <label><input type="checkbox" name="wish" value="breathing"><span>A little room to breathe.</span></label>
+        <label><input type="checkbox" name="wish" value="day"><span>Words to carry into the day.</span></label></div></details>
+      <details class="question-group" data-question="stage"><summary>Which part of the process feels most like yours? <span class="multi-hint">Choose one or more</span><span class="selected-count" aria-live="polite"></span></summary><div class="question-options">
+        <label><input type="checkbox" name="stage" value="starting"><span>I’m just beginning to think it through.</span></label>
+        <label><input type="checkbox" name="stage" value="middle"><span>I’m in the middle of it.</span></label>
+        <label><input type="checkbox" name="stage" value="next"><span>I’m ready to take a next step.</span></label>
+        <label><input type="checkbox" name="stage" value="looking-back"><span>I’m looking back on what happened.</span></label>
+        <label><input type="checkbox" name="stage" value="unsure"><span>I’m not sure yet.</span></label></div></details>
+      <details class="question-group" data-question="tone"><summary>What tone would feel right today? <span class="multi-hint">Choose one or more</span><span class="selected-count" aria-live="polite"></span></summary><div class="question-options">
+        <label><input type="checkbox" name="tone" value="calm"><span>Calm and gentle.</span></label>
+        <label><input type="checkbox" name="tone" value="direct"><span>Clear and direct.</span></label>
+        <label><input type="checkbox" name="tone" value="reflective"><span>Reflective and spacious.</span></label>
+        <label><input type="checkbox" name="tone" value="encouraging"><span>Hopeful and encouraging.</span></label>
+        <label><input type="checkbox" name="tone" value="mixed"><span>A mixture.</span></label></div></details>
+      <details class="question-group" data-question="passage"><summary>Which kind of passage draws you in? <span class="multi-hint">Choose one or more</span><span class="selected-count" aria-live="polite"></span></summary><div class="question-options">
+        <label><input type="checkbox" name="passage" value="story"><span>A story with people in it.</span></label>
+        <label><input type="checkbox" name="passage" value="promise"><span>A promise to return to.</span></label>
+        <label><input type="checkbox" name="passage" value="prayer"><span>A prayer or praise.</span></label>
+        <label><input type="checkbox" name="passage" value="teaching"><span>A clear teaching.</span></label>
+        <label><input type="checkbox" name="passage" value="poetry"><span>Poetic words or images.</span></label></div></details>
+      <details class="question-group" data-question="timing"><summary>When might you read these verses? <span class="multi-hint">Choose one or more</span><span class="selected-count" aria-live="polite"></span></summary><div class="question-options">
+        <label><input type="checkbox" name="timing" value="morning"><span>At the start of my day.</span></label>
+        <label><input type="checkbox" name="timing" value="pause"><span>During a pause.</span></label>
+        <label><input type="checkbox" name="timing" value="before-choice"><span>Before I make a decision.</span></label>
+        <label><input type="checkbox" name="timing" value="evening"><span>At the close of the day.</span></label>
+        <label><input type="checkbox" name="timing" value="anytime"><span>Whenever I need it.</span></label></div></details>
+      <details class="question-group" data-question="focus"><summary>What would make this reflection useful to revisit? <span class="multi-hint">Choose one or more</span><span class="selected-count" aria-live="polite"></span></summary><div class="question-options">
+        <label><input type="checkbox" name="focus" value="remember"><span>A line I can remember.</span></label>
+        <label><input type="checkbox" name="focus" value="consider"><span>A thought to sit with.</span></label>
+        <label><input type="checkbox" name="focus" value="step"><span>A next step to consider.</span></label>
+        <label><input type="checkbox" name="focus" value="question"><span>A question for reflection.</span></label>
+        <label><input type="checkbox" name="focus" value="simple"><span>Keep it simple.</span></label></div></details>
+      <details class="question-group length-group"><summary>How many verses would you like?</summary><div class="question-options"><div class="length-options">
+          <label><input type="radio" name="length" value="5" checked><span>5</span></label>
+          <label><input type="radio" name="length" value="10"><span>10</span></label>
+          <label><input type="radio" name="length" value="15"><span>15</span></label>
+          <label><input type="radio" name="length" value="20"><span>20</span></label>
+          <label><input type="radio" name="length" value="25"><span>25</span></label>
+        </div></div></details>
+      <label class="message-context-label">Anything else you’d like this to keep in mind?
+        <textarea name="context" rows="3" maxlength="240" placeholder="Optional"></textarea>
+      </label>
+      <button class="create-message-button" type="submit">Find verses for me</button>
+    </form>
+    <div id="message-generating" class="message-generating" hidden>Gathering a few verses for you…</div>
+    <section id="message-result" class="message-result" aria-live="polite" hidden>
+      <p class="eyebrow">Verses for this moment</p>
+      <p id="message-opening" class="message-opening"></p>
+      <div id="message-verses"></div>
+      <p id="message-closing" class="message-closing"></p>
+    </section>
+  </dialog>
+  <aside id="help-tour" class="help-tour" role="dialog" aria-modal="false" aria-labelledby="help-tour-title" hidden>
+    <div class="help-tour-card">
+      <div class="help-tour-topline"><span id="help-tour-section"></span><button id="close-help-tour" type="button" aria-label="Close guide">×</button></div>
+      <div class="help-tour-progress" aria-hidden="true"><span id="help-tour-progress-fill"></span></div>
+      <div class="help-tour-copy" aria-live="polite"><p id="help-tour-count"></p><h2 id="help-tour-title"></h2><p id="help-tour-description"></p></div>
+      <section id="help-tour-detail" class="help-tour-detail" aria-live="polite" hidden>
+        <button id="help-tour-detail-back" class="help-tour-detail-back" type="button">← Back to tour</button>
+        <p id="help-tour-detail-section" class="help-tour-detail-section"></p>
+        <h2 id="help-tour-detail-title"></h2>
+        <p id="help-tour-detail-intro"></p>
+        <label id="help-tour-detail-filter-wrap" class="help-tour-detail-filter" hidden>Filter options<input id="help-tour-detail-filter" type="search" autocomplete="off" placeholder="Type to filter…"></label>
+        <div id="help-tour-detail-list" class="help-tour-detail-list"></div>
+      </section>
+      <div class="help-tour-actions"><button id="help-tour-previous" type="button">Back</button><button id="help-tour-options" type="button">Show menu / options</button><button id="help-tour-next" type="button">Next</button></div>
+    </div>
+  </aside>
+  <script type="module" src="app.js"></script>
+  <script type="module" src="psalm-spotlight.js"></script>
+  <script type="module" src="category-browser.js"></script>
+  <script type="module" src="tool-sidebar.js"></script>
+  <script type="module" src="icons.js"></script>
+  <script type="module" src="enhance.js"></script>
+</body>
+</html>

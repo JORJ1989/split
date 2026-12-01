@@ -1,5 +1,18 @@
 window.PROJECTS=[
 {
+"id": "bible-verses",
+"name": "Bible Verses",
+"sub": "",
+"group": "local",
+"cat": "The Collection",
+"local": true,
+"url": "../games/bible-verses/index.html",
+"desc": "Read the King James Bible, save verses with notes and highlights, hear a random passage, and take a quiet daily devotional. Works offline.",
+"tech": "Vanilla JS ES modules; localStorage; service worker PWA; KJV text for 66 books; no build step",
+"accent": "190",
+"poster": "posters/bible-verses.webp"
+},
+{
 "id": "threadbare",
 "name": "Threadbare",
 "sub": "",
