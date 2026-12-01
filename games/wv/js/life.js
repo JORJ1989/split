@@ -9,7 +9,7 @@ import { decorateV4, update3 } from './life3.js';
 export { openNow };
 
 const col = h => new THREE.Color(h);
-export const HOOKS = { decorate: null };
+export const HOOKS = { decorate: null, roadFx: null };
 const lam = (c, o = {}) => new THREE.MeshLambertMaterial(Object.assign({ color: c }, o));
 const basic = (c, o = {}) => new THREE.MeshBasicMaterial(Object.assign({ color: c }, o));
 const Q = 4096;
@@ -1249,6 +1249,7 @@ function decorate(life, t) {
   if (wires.length) { const g = new THREE.BufferGeometry(); g.setAttribute('position', new THREE.Float32BufferAttribute(wires, 3)); grp.add(new THREE.LineSegments(g, PM.wire)); }
   t.nTrees = nTree;
   if (HOOKS.decorate) try { HOOKS.decorate(t, grp, H, nearRoad); } catch (e) { console.warn('extras decorate failed', t.key, e); }
+  if (HOOKS.roadFx) try { HOOKS.roadFx(t, grp, H, nearRoad); } catch (e) { console.warn('road fx failed', t.key, e); }
 }
 const LAMP_GEO = new THREE.SphereGeometry(0.18, 8, 6);
 const FUEL_LIGHT = T(part(bx(15, 0.05, 9, 0, 4.95, 0), 0xfff6e0));

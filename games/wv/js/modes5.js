@@ -531,7 +531,7 @@ export function initModes(G) {
   // ---------- per frame ----------
   let blink = 0;
   M.active = () => !!M.air;
-  M.step = dt => stepAir(dt);
+  M.step = dt => stepAir(dt); M.newServiceJob = newServiceJob; M.endJob = endJob;
   M.focus = () => M.free ? { x: M.free.x, y: M.free.y, z: M.free.z } : null;
   M.update = (dt, now) => {
     if (M.lapseAfterSpawn && G.ready()) { M.lapseAfterSpawn = false; startLapse(0.5); }

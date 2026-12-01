@@ -11,6 +11,9 @@ import { initModes } from './modes5.js';
 import { initStart } from './start.js';
 import { initExtras } from './extras6.js';
 import { initHouse } from './house6.js';
+import { initRoute } from './route6.js';
+import './roadfx6.js';
+import { initPhone, initGas } from './phone6.js';
 
 const $ = id => document.getElementById(id);
 const STARTS = [
@@ -305,9 +308,10 @@ function drawCompass() {
 // ---------- minimap ----------
 const mini = $('mini').getContext('2d');
 const pass2Cars = true;
+let miniR = 320;
 function drawMiniHouses(me) { try { for (const hs of HS.houses()) { if (hs.x === undefined) continue; mini.fillStyle = '#ffc23d'; mini.strokeStyle = '#1b1405'; mini.lineWidth = 6; mini.fillRect(hs.x - 7, hs.z - 6, 14, 12); mini.strokeRect(hs.x - 7, hs.z - 6, 14, 12); } } catch (e) { } }
 function drawMini() {
-  const W = 380, me = pos(), R = 320, sc = W / 2 / R;
+  const W = 380, me = pos(), R = miniR, sc = W / 2 / R;
   mini.save(); mini.fillStyle = '#5c5a3c'; mini.fillRect(0, 0, W, W);
   mini.translate(W / 2, W / 2); mini.rotate(Math.PI + (S.mode === 'drive' ? S.h : P.h)); mini.scale(sc, sc); mini.translate(-me.x, -me.z);
   const [cx, cy] = world.center;
@@ -332,7 +336,7 @@ function drawMini() {
       mini.beginPath(); p.pts.forEach((q, i) => mini[i ? 'lineTo' : 'moveTo'](q[0] + ox, q[1] + oz)); mini.stroke();
     }
   }
-  drawMiniHouses(me);
+  drawMiniHouses(me); try { ROUTE.draw(mini, sc); GAS.drawMini(mini, sc); } catch (e) { }
   if (pass2Cars) { mini.fillStyle = '#f2f0e8'; for (const c of life.cars) { mini.beginPath(); mini.arc(c.obj.position.x, c.obj.position.z, 3.2 / sc, 0, 7); mini.fill(); } mini.fillStyle = '#c8302a'; for (const tr of life.trains) for (const c of tr.cars) { mini.beginPath(); mini.arc(c.position.x, c.position.z, 4 / sc, 0, 7); mini.fill(); } }
   mini.restore();
   // v4 map polish: street names and route shields on the minimap, kept upright, nearest roads first
@@ -530,7 +534,7 @@ function frame(now) {
   }
   let fwd = 0;
   if (trail && state === 'play' && !pending) trailTick();
-  if (state === 'play' && !pending) { XT.update(dt); HS.update(dt); }
+  if (state === 'play' && !pending) { XT.update(dt); HS.update(dt); ROUTE.update(dt); GAS.update(dt); PH.update(dt); }
   if (state === 'play' && S.mode === 'walk') walker.visible = camMode !== 2;
   if (state === 'play' && !pending && !g5.paused) {
     const n = dt > 0.025 ? 2 : 1;
@@ -760,7 +764,7 @@ g5 = initGame5({ pauseMenu: (box, resume) => {
     const add = (t, f) => { const b = document.createElement('button'); b.className = 'btn'; b.textContent = t; b.onclick = () => { resume(); f && setTimeout(f, 30); }; bar.appendChild(b); };
     add('▶ Resume'); add('🗺️ Map, search & routes', () => atlas.open(here())); add('🧭 Modes & weather', () => MD.openMenu());
     add(soundOn ? '🔊 Sound on' : '🔈 Sound off', () => toggleSound()); add('⏩ Time-lapse', () => toast(sky.toggleLapse(), 1200)); add('🎥 Camera', () => { camMode = (camMode + 1) % CAM_NAMES.length; toast('Camera: ' + CAM_NAMES[camMode], 900); });
-    add('🚀 Speed ×' + SPEEDMUL, () => cycleSpeed()); add('🏃 Walk speed ×' + WALKMUL, () => cycleWalk()); add(autoWalk ? '🚶 Auto-walk: on' : '🚶 Auto-walk: off', () => { autoWalk = !autoWalk; toast(autoWalk ? 'Auto-walk on: hold nothing, just steer' : 'Auto-walk off', 1400); }); add(S.mode === 'walk' ? '🚚 Get back in (F)' : '🚶 Get out and walk (F)', () => toggleFoot()); add(window.__jobsOn ? '💼 Jobs: on' : '💼 Jobs: off', () => { window.__jobsOn = !window.__jobsOn; try { localStorage.setItem('rr.jobs', window.__jobsOn ? '1' : '0'); } catch (e) { } toast(window.__jobsOn ? 'Jobs on: press J or click a business' : 'Jobs off', 1600); }); add(XT.X.say ? '💬 NPC chat: on' : '💬 NPC chat: off', () => { XT.setSay(!XT.X.say); toast(XT.X.say ? 'NPC chat bubbles on' : 'NPC chat bubbles off', 1400); }); add('🥾 Walk a trail', () => openTrailPicker()); add('🔨 Build a shack / shop', () => HS.openShop()); add('🏚️ Go home', () => { const h = HS.nearest(); if (h) travel(h.lon, h.lat, h.n); else toast('You have not built a shack yet', 1600); }); add('🛟 Back on the road', () => rescue('Back on the road')); add('🏠 Start menu', () => location.reload());
+    add('🚀 Speed ×' + SPEEDMUL, () => cycleSpeed()); add('🏃 Walk speed ×' + WALKMUL, () => cycleWalk()); add(autoWalk ? '🚶 Auto-walk: on' : '🚶 Auto-walk: off', () => { autoWalk = !autoWalk; toast(autoWalk ? 'Auto-walk on: hold nothing, just steer' : 'Auto-walk off', 1400); }); add(S.mode === 'walk' ? '🚚 Get back in (F)' : '🚶 Get out and walk (F)', () => toggleFoot()); add(window.__jobsOn ? '💼 Jobs: on' : '💼 Jobs: off', () => { window.__jobsOn = !window.__jobsOn; try { localStorage.setItem('rr.jobs', window.__jobsOn ? '1' : '0'); } catch (e) { } toast(window.__jobsOn ? 'Jobs on: press J or click a business' : 'Jobs off', 1600); }); add(XT.X.say ? '💬 NPC chat: on' : '💬 NPC chat: off', () => { XT.setSay(!XT.X.say); toast(XT.X.say ? 'NPC chat bubbles on' : 'NPC chat bubbles off', 1400); }); add('🥾 Walk a trail', () => openTrailPicker()); add('📱 Phone', () => PH.open()); add('🔨 Build a shack / shop', () => HS.openShop()); add('🏚️ Go home', () => { const h = HS.nearest(); if (h) travel(h.lon, h.lat, h.n); else toast('You have not built a shack yet', 1600); }); add('🛟 Back on the road', () => rescue('Back on the road')); add('🏠 Start menu', () => location.reload());
     const wx = [['live', 'Real weather'], ['clear', 'Clear'], ['fair', 'Fair'], ['cloudy', 'Partly cloudy'], ['overcast', 'Overcast'], ['rain', 'Rain'], ['storm', 'Thunderstorm'], ['fog', 'Fog'], ['snow', 'Snow']];
     const dd = MD.date || new Date(), iso = `${dd.getFullYear()}-${String(dd.getMonth() + 1).padStart(2, '0')}-${String(dd.getDate()).padStart(2, '0')}`;
     const cur = MD.live ? 'live' : sky.weather, hh = ENV.hour || 12, fmtH = h => `${Math.floor(h) % 12 || 12}:${String(Math.floor((h % 1) * 60)).padStart(2, '0')} ${h % 24 < 12 ? 'AM' : 'PM'}`;
@@ -817,12 +821,22 @@ function begin(lon, lat, label, o = {}) {
 function setSound(on) { if (soundOn !== on) toggleSound(); }
 ST = initStart({ saved: () => { try { return JSON.parse(localStorage.getItem('rr.save') || 'null'); } catch (e) { return null; } }, snapCam: () => { camInit = false; }, world, S, P, keys, camera, truck, sky, ENV, MD, toast, atlas, startList, begin, travel, pending: () => !!pending, ll2w: (lon, lat) => { const [fx, fy] = lonlatToTile(lon, lat); return [(fx - world.ox) * TS, (fy - world.oy) * TS]; }, setCam: m => { camMode = m; }, setSound, toggleFoot, get walker() { return walker; } });
 const XT = initExtras({ scene, world, life, camera, S, P, ENV, sky, makePerson, animatePerson, toast, MD });
+const missionPts = () => { const out = []; if (job) { if (job.stage === 'pickup') out.push(job.a, job.b); else out.push(job.b); } const J = MD.mjob; if (J) { if (J.kind === 'route' && J.stops) { for (let i = J.stage; i < J.stops.length && out.length < 5; i++) out.push(J.stops[i].o); } else { if (J.a) out.push(J.a); if (J.b) out.push(J.b); } } return out.filter(p => p && p.x === p.x && p.z === p.z).slice(0, 5); };
+const ROUTE = initRoute({ world, pos, missionPts, miniRot: () => Math.PI + (S.mode === 'drive' ? S.h : P.h) });
+const GAS = initGas({ world, scene, S, P, toast, DRIVE, fuel: () => (g5 && g5.data ? g5.data.fuel : 1), addFuel: n => { if (g5 && g5.data) g5.data.fuel = Math.min(1, g5.data.fuel + n); }, chime });
+const PH = initPhone({ toast, S, P, chime, state: () => state, paused: () => g5.paused, activeJob: () => !!job || !!MD.mjob, inAir: () => !!MD.air || !!MD.free,
+  startJob: () => { if (MD.mode === 'delivery') newJob(); else MD.newServiceJob(); }, cancelJob: () => { if (job) cancelJob(); else if (MD.mjob) MD.endJob && MD.endJob(null, 'Job cancelled'); },
+  jobText: () => job ? (job.stage === 'pickup' ? `Pick up at ${job.a.p.n || 'the shop'} and drop it at ${job.b.p.n || 'the address'}.` : `Drop it at ${job.b.p.n || 'the address'}.`) : MD.mjob ? (MD.mjob.text || MD.mjob.title || 'Check your route.') : '',
+  addCash: n => { if (!unlimited) { cash += n; save(); } }, openMap: () => atlas.open(here()),
+  navGas: () => { let best = null; for (const o of life.allPois()) { if (o.p.v !== 'fuel') continue; const d = Math.hypot(o.x - pos().x, o.z - pos().z); if (!best || d < best.d) best = { d, o }; } if (!best) { toast('No gas stations loaded nearby', 1600); return; } setBeacon(best.o, 0xffa030); toast(`⛽ ${best.o.p.n || 'Gas station'} · ${g5.fmtDist(best.d)} away. Follow the beacon.`, 3200); },
+  goHome: () => { const h = HS.nearest(); if (h) travel(h.lon, h.lat, h.n); else toast('You have not built a shack yet', 1600); } });
 window.__jobsOn = false; try { window.__jobsOn = localStorage.getItem('rr.jobs') === '1'; } catch (e) { }
 const w2ll = (x, z) => tileToLonLat(world.ox + x / TS, world.oy + z / TS);
 const HS = initHouse({ scene, world, S, P, toast, ll2w: (lon, lat) => { const [fx, fy] = lonlatToTile(lon, lat); return [(fx - world.ox) * TS, (fy - world.oy) * TS]; }, w2ll, spend, cash: () => cash, unlimited: () => unlimited, here, ENV, sleep: () => { }, refreshMap: () => { try { atlas.houses = HS.houses(); } catch (e) { } } });
 atlas.houses = HS.houses();
 window.__setUnlimited = v => { unlimited = !!v; };
 mini.canvas.style.pointerEvents = 'auto'; mini.canvas.style.cursor = 'pointer'; mini.canvas.title = 'Open the full map';
+mini.canvas.addEventListener('wheel', e => { e.preventDefault(); miniR = Math.max(110, Math.min(1500, miniR * (e.deltaY > 0 ? 1.2 : 1 / 1.2))); toast('Minimap range ' + Math.round(miniR * 2) + ' m', 700); }, { passive: false });
 mini.canvas.addEventListener('click', () => { if (state === 'play') atlas.open(here()); });
 { const fb = document.createElement('button'); fb.id = 'footBtn'; fb.className = 'btn'; fb.style.cssText = 'position:fixed;right:12px;bottom:218px;z-index:3;padding:8px 12px;font-size:13px;display:none'; fb.onclick = e => { e.stopPropagation(); toggleFoot(); fb.blur(); }; document.body.appendChild(fb);
   setInterval(() => { fb.style.display = state === 'play' && !atlas.isOpen ? 'block' : 'none'; const t = S.mode === 'walk' ? '🚚 Get back in (F)' : '🚶 Get out and walk (F)'; if (fb.textContent !== t) fb.textContent = t; }, 400); }
@@ -839,7 +853,7 @@ loadJSON(CFG.map).then(d => {
   const coarse = matchMedia('(pointer:coarse)').matches; let sg = null; try { sg = localStorage.getItem('rr.gfx'); } catch (e) {}
   if (!q && sg && GFX.some(g => g.id === sg)) applyGfx(GFX.find(g => g.id === sg)); else setDetail(q ? Math.min(3, +q[1]) : d0 !== null ? Math.min(3, +d0) : coarse ? 1 : 2); }
 TU = initTouch({ keys, onKey: (code, down = true) => document.body.dispatchEvent(new KeyboardEvent(down ? 'keydown' : 'keyup', { code, bubbles: true })), toggleFoot });
-window.__rr = { HS, camera, XT, setGfx, GFX, listTrails, startTrail, openTrailPicker, getTrail: () => trail, g5, MD, atlas, job: () => job, setDetail: d => setDetail(d), ll2w: (lon, lat) => { const [fx, fy] = lonlatToTile(lon, lat); return [(fx - world.ox) * TS, (fy - world.oy) * TS]; }, view: null, S, P, world, life, travel, keys, setCam: m => camMode = m, CAM_NAMES, begin, toggleFoot, newJob, sky, ENV, fps: 0, renderer, TS };
+window.__rr = { PH, ROUTE, GAS, HS, camera, XT, setGfx, GFX, listTrails, startTrail, openTrailPicker, getTrail: () => trail, g5, MD, atlas, job: () => job, setDetail: d => setDetail(d), ll2w: (lon, lat) => { const [fx, fy] = lonlatToTile(lon, lat); return [(fx - world.ox) * TS, (fy - world.oy) * TS]; }, view: null, S, P, world, life, travel, keys, setCam: m => camMode = m, CAM_NAMES, begin, toggleFoot, newJob, sky, ENV, fps: 0, renderer, TS };
 let fpsN = 0, fpsT = performance.now(); let govLow = 0, govSteps = 0;
 setInterval(() => { const n = performance.now(); window.__rr.fps = Math.round(fpsN * 1000 / (n - fpsT)); fpsN = 0; fpsT = n;
   // v6.2 adaptive quality: two slow samples in a row (and the tab is visible) steps the detail preset down once, up to two steps
