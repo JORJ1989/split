@@ -76,7 +76,7 @@ button:focus-visible,input:focus-visible{outline:3px solid var(--teal);outline-o
 </style>
 </head>
 <body>
-<canvas id="gl"></canvas>
+<canvas id="gl" tabindex="-1"></canvas>
 <div id="loc" class="hud card"><div id="town">Ridgeline Roads</div><div id="region">Six states, one map</div></div>
 <div id="job" class="hud card"><svg id="arrow" viewBox="-22 -22 44 44"><circle r="21" fill="rgba(255,250,240,.12)"/><path id="arrowp" d="M0,-16 L10,10 L0,5 L-10,10Z" fill="#ffc23d"/></svg><div><div class="lbl" id="jlbl"></div><div class="nm" id="jnm"></div><div class="sub" id="jsub"></div></div></div>
 <div id="stats" class="hud card"><div id="cash">$0</div><div id="mode">Driving · <kbd>J</kbd> job · <kbd>M</kbd> atlas</div><div id="envl"></div></div>
@@ -107,9 +107,9 @@ button:focus-visible,input:focus-visible{outline:3px solid var(--teal);outline-o
 </div></div>
 
 <div id="atlas"><canvas id="atlasC"></canvas>
-<div id="atlasBar"><input id="search" type="search" placeholder="Search a town or city" autocomplete="off"><button class="alt" id="zin" aria-label="Zoom in">+</button><button class="alt" id="zout" aria-label="Zoom out">−</button><button id="closeAtlas" class="alt">Close (M)</button></div>
+<div id="atlasBar"><input id="search" type="search" placeholder="Search a town or city" autocomplete="off"><button class="alt" id="zin" aria-label="Zoom in">+</button><button class="alt" id="zout" aria-label="Zoom out">−</button><button class="alt" id="rotL" aria-label="Rotate map left" title="Rotate left (or Shift-drag / right-drag / two-finger twist)">⟲</button><button class="alt" id="rotN" aria-label="North up" title="North up">N</button><button class="alt" id="rotR" aria-label="Rotate map right">⟳</button><button id="closeAtlas" class="alt">Close (M)</button></div>
 <div id="results"></div>
-<div id="atlasInfo"><span class="card" id="atlasHint">Drag to pan, scroll to zoom, click anywhere to pick a spot.</span><button id="goBtn" hidden>Travel here</button></div>
+<div id="atlasInfo"><span class="card" id="atlasHint">Drag to pan · scroll or +/− to zoom to street level · Shift-drag or ⟲ ⟳ to rotate · click to pick a spot.</span><button id="goBtn" hidden>Travel here</button></div>
 </div>
 <script>window.KC_CONFIG = window.KC_CONFIG || {};</script>
 <script src="config.js"></script>

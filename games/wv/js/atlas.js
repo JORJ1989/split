@@ -9,20 +9,22 @@ export class Atlas {
   constructor(cb) {
     this.cb = cb; this.d = null; this.cv = $('atlasC'); this.g = this.cv.getContext('2d');
     this.cx = -80; this.cy = 39; this.z = 120; // px per degree lon
-    this.sel = null; this.me = null;
+    this.sel = null; this.me = null; this.rot = 0;
     const cv = this.cv; let drag = null, moved = 0;
     // v4: multi-touch aware: one finger pans, two fingers pinch-zoom around their midpoint, double-tap zooms in
-    const pts = new Map(); let pinch = null, lastTap = 0;
+    const pts = new Map(); let pinch = null, lastTap = 0, twist = 0;
     cv.addEventListener('pointerdown', e => {
       pts.set(e.pointerId, [e.clientX, e.clientY]); cv.setPointerCapture(e.pointerId);
       if (pts.size === 1) { drag = [e.clientX, e.clientY]; moved = 0; }
-      else if (pts.size === 2) { const [a, b] = [...pts.values()]; pinch = Math.hypot(a[0] - b[0], a[1] - b[1]); drag = null; moved = 99; }
+      else if (pts.size === 2) { const [a, b] = [...pts.values()]; pinch = Math.hypot(a[0] - b[0], a[1] - b[1]); twist = Math.atan2(b[1] - a[1], b[0] - a[0]); drag = null; moved = 99; }
     });
     cv.addEventListener('pointermove', e => {
       if (!pts.has(e.pointerId)) return; pts.set(e.pointerId, [e.clientX, e.clientY]);
-      if (pts.size >= 2 && pinch) { const [a, b] = [...pts.values()], d = Math.hypot(a[0] - b[0], a[1] - b[1]); if (d > 10) { const [lon, lat] = this.unproj((a[0] + b[0]) / 2, (a[1] + b[1]) / 2); this.zoom(d / pinch, lon, lat); pinch = d; } return; }
+      if (pts.size >= 2 && pinch) { const [a, b] = [...pts.values()], d = Math.hypot(a[0] - b[0], a[1] - b[1]); if (d > 10) { const [lon, lat] = this.unproj((a[0] + b[0]) / 2, (a[1] + b[1]) / 2); this.zoom(d / pinch, lon, lat); pinch = d; } const an = Math.atan2(b[1] - a[1], b[0] - a[0]); let da = an - twist; if (da > Math.PI) da -= 2 * Math.PI; if (da < -Math.PI) da += 2 * Math.PI; if (Math.abs(da) < 1) this.rot += da; twist = an; this.draw(); return; }
       if (!drag) return; const dx = e.clientX - drag[0], dy = e.clientY - drag[1]; moved += Math.abs(dx) + Math.abs(dy);
-      this.cx -= dx / this.z; this.cy += dy / this.z / this.k(); drag = [e.clientX, e.clientY]; this.draw();
+      if (e.pointerType === 'mouse' && (e.buttons & 2 || e.shiftKey || e.altKey)) { this.rot += dx * 0.008; }
+      else { const a = this.unproj(drag[0], drag[1]), b = this.unproj(e.clientX, e.clientY); this.cx += a[0] - b[0]; this.cy += a[1] - b[1]; }
+      drag = [e.clientX, e.clientY]; this.draw();
     });
     const end = e => {
       const was = pts.has(e.pointerId); pts.delete(e.pointerId);
@@ -38,8 +40,10 @@ export class Atlas {
       } else if (pts.size === 1) { const p = [...pts.values()][0]; drag = [p[0], p[1]]; }
     };
     cv.addEventListener('pointerup', end); cv.addEventListener('pointercancel', end);
-    cv.addEventListener('wheel', e => { e.preventDefault(); const [lon, lat] = this.unproj(e.clientX, e.clientY); this.zoom(e.deltaY < 0 ? 1.25 : 0.8, lon, lat); }, { passive: false });
+    cv.addEventListener('contextmenu', e => e.preventDefault());
+    cv.addEventListener('wheel', e => { e.preventDefault(); if (e.ctrlKey && !e.metaKey && e.shiftKey) { this.rotate(e.deltaY * 0.004); return; } const [lon, lat] = this.unproj(e.clientX, e.clientY); this.zoom(e.deltaY < 0 ? 1.25 : 0.8, lon, lat); }, { passive: false });
     $('zin').onclick = () => this.zoom(1.5); $('zout').onclick = () => this.zoom(1 / 1.5);
+    $('rotL').onclick = () => this.rotate(-Math.PI / 12); $('rotR').onclick = () => this.rotate(Math.PI / 12); $('rotN').onclick = () => { this.rot = 0; this.draw(); };
     $('closeAtlas').onclick = () => this.close();
     $('goBtn').onclick = () => { if (this.sel) cb.onTravel(this.sel.lon, this.sel.lat, this.sel.name); };
     // v5: waypoints (a route of up to 12 stops shown on the map, minimap and in the world) and a seasons time-lapse at any spot
@@ -48,6 +52,7 @@ export class Atlas {
     const st = document.createElement('style'); st.textContent = '#atlasInfo .alt2{margin-left:6px}#wpList{position:absolute;left:12px;bottom:12px;max-width:min(360px,60vw);font:600 12px system-ui;color:#f4ecdc;background:rgba(14,26,30,.8);border-radius:10px;padding:8px 10px;display:none}#wpList.on{display:block}#wpList ol{margin:4px 0 0;padding-left:18px}'; document.head.appendChild(st);
     btn('wpBtn', '📍 Add waypoint').onclick = () => { if (!this.sel || this.wps.length >= 12) return; this.wps.push({ lon: this.sel.lon, lat: this.sel.lat, name: this.sel.name }); this.listWps(); cb.onWaypoints && cb.onWaypoints(this.wps); this.draw(); };
     btn('wpClr', '✕ Clear route').onclick = () => { this.wps = []; this.listWps(); cb.onWaypoints && cb.onWaypoints(this.wps); this.draw(); };
+    btn('spinBtn', '🔄 Street view & spin').onclick = () => { if (this.sel) cb.onSpin && cb.onSpin(this.sel.lon, this.sel.lat, this.sel.name); };
     btn('lapseBtn', '🍂 Time-lapse here').onclick = () => { if (this.sel) cb.onLapse && cb.onLapse(this.sel.lon, this.sel.lat, this.sel.name); };
     { const d = document.createElement('div'); d.id = 'wpList'; $('atlas').appendChild(d); }
     $('search').addEventListener('input', () => this.search($('search').value));
@@ -56,8 +61,10 @@ export class Atlas {
     addEventListener('resize', () => this.isOpen && this.draw());
   }
   k() { return 1 / Math.cos(this.cy * Math.PI / 180); }
-  proj(lon, lat) { return [(lon - this.cx) * this.z + this.cv.width / 2 / devicePixelRatio, -(lat - this.cy) * this.z * this.k() + this.cv.height / 2 / devicePixelRatio]; }
-  unproj(x, y) { return [(x - this.cv.width / 2 / devicePixelRatio) / this.z + this.cx, -(y - this.cv.height / 2 / devicePixelRatio) / this.z / this.k() + this.cy]; }
+  // v6: the map can be rotated (this.rot, radians). Labels stay upright; roads and outlines turn.
+  proj(lon, lat) { const dx = (lon - this.cx) * this.z, dy = -(lat - this.cy) * this.z * this.k(), c = Math.cos(this.rot), s = Math.sin(this.rot); return [dx * c - dy * s + this.cv.width / 2 / devicePixelRatio, dx * s + dy * c + this.cv.height / 2 / devicePixelRatio]; }
+  unproj(x, y) { const ux = x - this.cv.width / 2 / devicePixelRatio, uy = y - this.cv.height / 2 / devicePixelRatio, c = Math.cos(this.rot), s = Math.sin(this.rot); const dx = ux * c + uy * s, dy = -ux * s + uy * c; return [dx / this.z + this.cx, -dy / this.z / this.k() + this.cy]; }
+  rotate(d) { this.rot = (this.rot + d) % (Math.PI * 2); this.draw(); }
   zoom(f, lon, lat) {
     const nz = Math.max(40, Math.min(120000, this.z * f));
     if (lon !== undefined) { this.cx = lon + (this.cx - lon) * this.z / nz; this.cy = lat + (this.cy - lat) * this.z / nz; }
@@ -79,8 +86,9 @@ export class Atlas {
     let near = null;
     if (!name && this.d) for (const p of (this.z > 250 ? LM : []).concat(this.d.places)) { const [x, y] = this.proj(p[0] / 1e5, p[1] / 1e5), [mx, my] = this.proj(lon, lat); const d = Math.hypot(x - mx, y - my); if (d < 14 && (!near || d < near.d)) near = { d, p }; }
     if (near) { lon = near.p[0] / 1e5; lat = near.p[1] / 1e5; name = near.p[2]; }
+    if (!name && this.z > 9000) { const [mx, my] = this.proj(lon, lat); let best = null; for (const d of this.det.values()) if (d) for (const [cls, pts, nm] of d) { if (!nm || cls > 4) continue; for (let i = 0; i < pts.length - 1; i++) { const [ax, ay] = this.proj(...pts[i]), [bx, by] = this.proj(...pts[i + 1]); const vx = bx - ax, vy = by - ay, l2 = vx * vx + vy * vy || 1, t = Math.max(0, Math.min(1, ((mx - ax) * vx + (my - ay) * vy) / l2)), dd = Math.hypot(mx - ax - t * vx, my - ay - t * vy); if (dd < 18 && (!best || dd < best.d)) best = { d: dd, nm }; } } if (best) name = best.nm + ' (street)'; }
     this.sel = { lon, lat, name: name || `${lat.toFixed(3)}°, ${lon.toFixed(3)}°` };
-    $('atlasHint').textContent = this.sel.name; $('goBtn').hidden = false; $('wpBtn').hidden = false; $('lapseBtn').hidden = false; this.draw();
+    $('atlasHint').textContent = this.sel.name; $('goBtn').hidden = false; $('wpBtn').hidden = false; $('lapseBtn').hidden = false; $('spinBtn').hidden = false; this.draw();
   }
   search(q) {
     const r = $('results'); r.innerHTML = ''; q = q.trim().toLowerCase(); if (!q || !this.names) return;
@@ -101,8 +109,8 @@ export class Atlas {
   // street-level detail: once zoomed in, every road from the game's own map tiles is drawn, coloured by class
   detail(g, W, H) {
     if (this.z < 2500) return;
-    const [x0, y0] = lonlatToTile(...this.unproj(0, 0)), [x1, y1] = lonlatToTile(...this.unproj(W, H));
-    const tx0 = Math.floor(x0), tx1 = Math.floor(x1), ty0 = Math.floor(y0), ty1 = Math.floor(y1);
+    const cr = [[0, 0], [W, 0], [0, H], [W, H]].map(c => lonlatToTile(...this.unproj(c[0], c[1])));
+    const tx0 = Math.floor(Math.min(...cr.map(c => c[0]))), tx1 = Math.floor(Math.max(...cr.map(c => c[0]))), ty0 = Math.floor(Math.min(...cr.map(c => c[1]))), ty1 = Math.floor(Math.max(...cr.map(c => c[1])));
     if ((tx1 - tx0 + 1) * (ty1 - ty0 + 1) > 80) return;
     const cols = { 0: '#ff9a3d', 1: '#ffc23d', 2: '#ffe08a', 3: '#fff1c4', 4: '#fffaf0' };
     for (let tx = tx0; tx <= tx1; tx++) for (let ty = ty0; ty <= ty1; ty++) {
@@ -160,6 +168,7 @@ export class Atlas {
     { const mi = 1609.34, degPerMi = mi / 111320 / Math.cos(this.cy * Math.PI / 180), pxPerMi = degPerMi * this.z; const steps = [0.1, 0.25, 0.5, 1, 2, 5, 10, 20, 50, 100]; let m = steps.find(v => v * pxPerMi > 70) || 100;
       const L = m * pxPerMi, x0 = W - L - 26, y0 = H - 78; g.fillStyle = 'rgba(14,26,30,.7)'; g.fillRect(x0 - 8, y0 - 22, L + 16, 32); g.strokeStyle = '#fffaf0'; g.lineWidth = 2; g.beginPath(); g.moveTo(x0, y0 - 4); g.lineTo(x0, y0); g.lineTo(x0 + L, y0); g.lineTo(x0 + L, y0 - 4); g.stroke();
       g.fillStyle = '#fffaf0'; g.font = '600 12px Archivo'; g.textBaseline = 'alphabetic'; g.fillText(m + (m === 1 ? ' mile' : ' miles'), x0, y0 - 8); g.textBaseline = 'middle'; }
+    { const cx0 = 38, cy0 = 150; g.save(); g.translate(cx0, cy0); g.fillStyle = 'rgba(14,26,30,.75)'; g.beginPath(); g.arc(0, 0, 24, 0, 7); g.fill(); g.rotate(this.rot); g.fillStyle = '#ff5c5c'; g.beginPath(); g.moveTo(0, -20); g.lineTo(6, 2); g.lineTo(-6, 2); g.closePath(); g.fill(); g.fillStyle = '#fffaf0'; g.beginPath(); g.moveTo(0, 20); g.lineTo(6, 2); g.lineTo(-6, 2); g.closePath(); g.fill(); g.restore(); }
     const mark = (ll, c) => { if (!ll) return; const [x, y] = this.proj(ll[0], ll[1]); g.fillStyle = c; g.strokeStyle = '#111'; g.lineWidth = 2; g.beginPath(); g.arc(x, y, 7, 0, 7); g.fill(); g.stroke(); };
     if (this.wps.length) { g.strokeStyle = '#5ab0ff'; g.lineWidth = 3; g.setLineDash([8, 6]); g.beginPath(); let first = true; for (const q of (this.me ? [this.me] : []).concat(this.wps.map(w => [w.lon, w.lat]))) { const [x, y] = this.proj(q[0], q[1]); first ? g.moveTo(x, y) : g.lineTo(x, y); first = false; } g.stroke(); g.setLineDash([]);
       this.wps.forEach((w, i) => { const [x, y] = this.proj(w.lon, w.lat); g.fillStyle = '#5ab0ff'; g.strokeStyle = '#0b1a2a'; g.lineWidth = 2; g.beginPath(); g.arc(x, y, 10, 0, 7); g.fill(); g.stroke(); g.fillStyle = '#0b1a2a'; g.font = '800 12px Archivo'; g.textAlign = 'center'; g.fillText(String(i + 1), x, y + 1); g.textAlign = 'left'; }); }

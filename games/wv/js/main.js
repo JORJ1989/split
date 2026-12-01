@@ -8,6 +8,7 @@ import { Post } from './post.js';
 import { Grass } from './grass.js';
 import { initGame5 } from './game5.js';
 import { initModes } from './modes5.js';
+import { initStart } from './start.js';
 
 const $ = id => document.getElementById(id);
 const STARTS = [
@@ -80,7 +81,11 @@ const KM = { ArrowUp: 'up', KeyW: 'up', ArrowDown: 'down', KeyS: 'down', ArrowLe
 let camMode = 0, state = 'title', lowGfx = false, orbitA = 0;
 const CAM_NAMES = ['Chase', 'High chase', 'Hood', 'Cinematic', 'Orbit', 'Overhead', 'Drone', 'Side tracking'];
 addEventListener('keydown', e => {
-  if (e.target && e.target.tagName === 'INPUT') { if (e.code === 'Escape') atlas.close(); return; }
+  const tg = e.target && e.target.tagName;
+  if (tg === 'INPUT' || tg === 'SELECT' || tg === 'TEXTAREA') {
+    // typing in a search box or menu only counts while the title page or the atlas is open; in play, drop stale focus so the game gets the key
+    if (state === 'play' && !atlas.isOpen) e.target.blur(); else { if (e.code === 'Escape') atlas.close(); return; }
+  }
   if (KM[e.code]) { keys[KM[e.code]] = true; e.preventDefault(); }
   if (state !== 'play') return;
   if (atlas.isOpen) return;
@@ -114,6 +119,10 @@ function setDetail(d) {
 }
 addEventListener('keyup', e => { if (KM[e.code]) keys[KM[e.code]] = false; });
 addEventListener('blur', () => { for (const k in keys) keys[k] = false; });
+// focus helpers: buttons must not keep focus (Space would re-press them); clicking the game gives it the keyboard, even inside an iframe
+addEventListener('pointerdown', e => { try { window.focus(); } catch (x) {} }, true);
+addEventListener('click', e => { const b = e.target.closest && e.target.closest('button'); if (b && state === 'play' && !b.closest('#atlas')) b.blur(); }, true);
+document.addEventListener('visibilitychange', () => { for (const k in keys) keys[k] = false; });
 { const st = document.createElement('style'); st.textContent = TOUCH_CSS; document.head.appendChild(st); }
 let TU = null;
 for (const b of document.querySelectorAll('.tb')) {
@@ -174,6 +183,7 @@ function finishSpawn() {
   safe = { x, z }; $('loading').classList.remove('on');
   if (pending.label) toast(pending.label, 2200);
   pending = null; lastRegion = null;
+  if (postSpawn) { const o = postSpawn; postSpawn = null; applyPost(o); }
 }
 function rescue(msg) {
   const ref = safe || { x: S.x, z: S.z };
@@ -480,7 +490,13 @@ function frame(now) {
     const sf = g(S.x + fx * 1.6, S.z + fz * 1.6), sb = g(S.x - fx * 1.6, S.z - fz * 1.6), sl = g(S.x + fz, S.z - fx), sr = g(S.x - fz, S.z + fx);
     const tp = S.vy === 0 ? Math.atan2(sb - sf, 3.2) : S.pitch, trl = S.vy === 0 ? Math.atan2(sl - sr, 2) : S.roll;
     S.pitch += (tp - S.pitch) * Math.min(1, dt * 12); S.roll += (trl - S.roll) * Math.min(1, dt * 12);
-    truck.position.set(S.x, S.y, S.z); truck.rotation.set(S.pitch, S.h, S.roll, 'YXZ');
+    // ride height: keep the body clear of the road/terrain in dips, on crests and across camber, so it never sinks into the surface
+    if (!(S.y === S.y)) S.y = sf === sf ? sf : 0;
+    const wantLift = Math.min(1.2, 0.07 + Math.max(0, (sf + sb) / 2 - S.y, (sl + sr) / 2 - S.y, Math.max(sf, sb, sl, sr) - S.y - 0.9));
+    if (!(S.lift >= 0 && S.lift < 5)) S.lift = wantLift;
+    S.lift += (wantLift - S.lift) * Math.min(1, dt * (wantLift > S.lift ? 20 : 6));
+    truck.position.set(S.x, S.y + (S.vy === 0 ? S.lift : 0), S.z); truck.rotation.set(S.pitch, S.h, S.roll, 'YXZ');
+    if (!truck.userData.nocull) { truck.userData.nocull = 1; truck.traverse(o => { o.frustumCulled = false; }); }
     for (const w of truck.userData.wheels) w.rotation.x += fwd * dt / 0.48;
     walker.position.set(P.x, P.y, P.z); walker.rotation.y = P.h; animatePerson(walker, P.phase, Math.min(0.7, Math.abs(P.v) * 0.25));
   }
@@ -564,6 +580,7 @@ function frame(now) {
       else if (camMode === 6) { want = new THREE.Vector3(S.x + (-fx * 160 + fz * 60) * tz, S.y + 120 * tz, S.z + (-fz * 160 - fx * 60) * tz); look = new THREE.Vector3(S.x + fx * 40, S.y, S.z + fz * 40); }
       else { want = new THREE.Vector3(S.x + fz * 14 - fx * 2, S.y + 3, S.z - fx * 14 - fz * 2); look = new THREE.Vector3(S.x + fx * 3, S.y + 1.2, S.z + fz * 3); }
     }
+    { const dv = ST.view(dt); if (dv) { want = dv.pos.clone(); look = dv.look.clone(); } }
     const gh = world.heightAt(want.x, want.z); if (gh === gh && camMode !== 2) want.y = Math.max(want.y, gh + 1.5);
     const k = camMode === 2 || !camInit ? 1 : 1 - Math.exp(-dt * 5);
     camPos.lerp(want, k); camLook.lerp(look, camMode === 2 || !camInit ? 1 : 1 - Math.exp(-dt * 8)); camInit = true;
@@ -599,26 +616,29 @@ MD = initModes({ S, P, keys, world, life, scene, camera, renderer, truck, ENV, s
   atlasWps: l => atlas.setWaypoints && atlas.setWaypoints(l, true), ready: () => state === 'play' && !pending });
 // ---------- atlas + title ----------
 const atlas = new Atlas({
-  onTravel: (lon, lat, label) => { atlas.close(); if (MD.air) MD.setMode('delivery', true); if (MD.free) MD.toggleFree(false); if (MD.lapse) MD.stopLapse(); travel(lon, lat, label); MD.travelled(); },
+  onTravel: (lon, lat, label) => { atlas.close(); if (state === 'title') { ST.begin(lon, lat, label); return; } if (ST.isDemo()) ST.stopDemo(); if (MD.air) MD.setMode('delivery', true); if (MD.free) MD.toggleFree(false); if (MD.lapse) MD.stopLapse(); travel(lon, lat, label); MD.travelled(); },
   onWaypoints: l => MD.setWaypoints(l),
   onLapse: (lon, lat, label) => { atlas.close(); if (MD.air) MD.setMode('delivery', true); travel(lon, lat, label); MD.travelled(); MD.lapseAfterSpawn = true; },
-  onClose: () => { },
+  onClose: () => { if (atlas.onCloseTitle && state === 'title') atlas.onCloseTitle(); },
+  onSpin: (lon, lat, label) => { atlas.close(); if (state === 'title') { $('title').hidden = true; state = 'play'; postSpawn = {}; } if (MD.air) MD.setMode('delivery', true); ST.look(lon, lat, label); },
 });
-function begin(lon, lat, label) {
-  startSound(); if (audio && audio.ac.state === 'suspended') audio.ac.resume();
-  $('title').hidden = true; state = 'play'; travel(lon, lat, label);
+let postSpawn = null, ST = null;
+function applyPost(o) { try { ST.apply(o); } catch (e) { console.error(e); } }
+function begin(lon, lat, label, o = {}) {
+  try { startSound(); if (audio && audio.ac.state === 'suspended') audio.ac.resume(); } catch (e) { console.warn('audio', e); }
+  if (o.gfx !== undefined && o.gfx !== DETAIL) setDetail(o.gfx);
+  if (document.activeElement && document.activeElement.blur) document.activeElement.blur();
+  try { window.focus(); canvas.focus && canvas.focus(); } catch (e) {}
+  $('title').hidden = true; state = 'play'; postSpawn = o; travel(lon, lat, label);
   $('mode').innerHTML = 'Driving · <kbd>J</kbd> job · <kbd>M</kbd> atlas';
 }
-$('starts').innerHTML = '';
-for (const [n, lon, lat] of startList) {
-  const b = document.createElement('button'); b.className = 'alt'; b.textContent = n; b.onclick = () => begin(lon, lat, n); $('starts').appendChild(b);
-}
-$('starts').firstChild?.classList.remove('alt');
+function setSound(on) { if (soundOn !== on) toggleSound(); }
+ST = initStart({ world, S, P, keys, camera, truck, sky, ENV, MD, toast, atlas, startList, begin, travel, pending: () => !!pending, ll2w: (lon, lat) => { const [fx, fy] = lonlatToTile(lon, lat); return [(fx - world.ox) * TS, (fy - world.oy) * TS]; }, setCam: m => { camMode = m; }, setSound, toggleFoot, get walker() { return walker; } });
 // title backdrop: first start city
 { const [, lon, lat] = startList[0]; const [fx, fy] = lonlatToTile(lon, lat); world.setOrigin(Math.floor(fx), Math.floor(fy)); const [x, z] = world.toLocal(fx, fy); S.x = x; S.z = z; world.update(x, z); setInterval(() => { if (state === 'title') world.update(S.x, S.z); }, 200); }
 loadJSON(CFG.map).then(d => {
-  mapData = d; $('ldmsg').textContent = d ? `Atlas ready: ${d.places.length.toLocaleString()} towns and places.` : 'Atlas not found; driving still works.';
-  if (!d) return;
+  mapData = d; if (!d) { $('ldmsg').textContent = 'Atlas not found; driving still works.'; $('stInfo').textContent = 'Atlas not found; use Quick start.'; return; }
+  ST.mapReady(d);
   placeGrid = new Map();
   for (const p of d.places) { const k = Math.floor(p[0] / 1e4) * 10000 + Math.floor(p[1] / 1e4); let a = placeGrid.get(k); if (!a) placeGrid.set(k, a = []); a.push(p); }
   atlas.setData(d);
