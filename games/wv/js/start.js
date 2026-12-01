@@ -13,7 +13,7 @@ const TIMES = [['now', 'Real time of day'], ['6.3', 'Sunrise'], ['9', 'Morning']
 const SEASONS = [['now', 'Today’s date'], ['4/18', 'Spring'], ['7/15', 'Summer'], ['10/22', 'Autumn'], ['1/20', 'Winter']];
 const WX = [['live', 'Real weather'], ['clear', 'Clear'], ['fair', 'Fair'], ['cloudy', 'Partly cloudy'], ['overcast', 'Overcast'], ['rain', 'Rain'], ['storm', 'Thunderstorm'], ['fog', 'Fog'], ['snow', 'Snow']];
 const CAMS = [[0, 'Chase'], [1, 'High chase'], [2, 'Hood'], [3, 'Cinematic'], [4, 'Orbit'], [5, 'Overhead'], [6, 'Drone'], [7, 'Side tracking']];
-const GFX = [[2, 'High (recommended)'], [1, 'Standard'], [0, 'Low (fastest)'], [3, 'Ultra']];
+const GFX = [[0, 'Low (fastest, default)'], [1, 'Standard'], [2, 'High'], [3, 'Ultra (strong GPU only)']];
 const esc = s => String(s).replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
 const miles = (a, b, c, d) => Math.hypot((c - a) * Math.cos((b + d) / 2 * Math.PI / 180), d - b) * 69.05;
 
@@ -25,7 +25,7 @@ export function initStart(G) {
   const el = $('title'), panel = el.querySelector('.panel'); let customLM = [];
   let map = null, byState = null, building = false;
   const sel = { state: 'West Virginia', city: null, spot: null, spotList: [] };
-  let saved = {}; try { saved = JSON.parse(localStorage.getItem('rr.start') || '{}'); } catch (e) {}
+  let saved = {}; try { saved = JSON.parse(localStorage.getItem('rr.start') || '{}'); } catch (e) {} try { if (localStorage.getItem('rr.gfxv') !== '2') { saved.gfx = 0; localStorage.setItem('rr.start', JSON.stringify(saved)); localStorage.setItem('rr.detail', '0'); localStorage.setItem('rr.gfx', 'low'); localStorage.setItem('rr.gfxv', '2'); } } catch (e) {}
 
   // ---------- markup ----------
   const opt = (arr, v) => arr.map(([k, n]) => `<option value="${k}"${String(k) === String(v) ? ' selected' : ''}>${esc(n)}</option>`).join('');
@@ -49,7 +49,7 @@ export function initStart(G) {
       <label>Season<select id="oSeason">${opt(SEASONS, saved.season || 'now')}</select></label>
       <label>Weather<select id="oWx">${opt(WX, saved.wx || 'live')}</select></label>
       <label>Camera<select id="oCam">${opt(CAMS, saved.cam || 0)}</select></label>
-      <label>Graphics<select id="oGfx">${opt(GFX, saved.gfx ?? (matchMedia('(pointer:coarse)').matches ? 1 : 2))}</select></label>
+      <label>Graphics<select id="oGfx">${opt(GFX, saved.gfx ?? 0)}</select></label>
       <label>Sound<select id="oSnd"><option value="1">On</option><option value="0"${saved.snd === '0' ? ' selected' : ''}>Off</option></select></label>
       <label>Clock<select id="oLapse"><option value="0">Normal speed</option><option value="1"${saved.lapse === '1' ? ' selected' : ''}>Time-lapse (a day passes in ~90 s)</option></select></label>
     </div>

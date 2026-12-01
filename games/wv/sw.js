@@ -1,6 +1,6 @@
 // v6.2 offline cache: map tiles, the atlas and elevation images are cached after the first visit, so the next load is much faster.
 // Scripts and pages are network-first (always fresh when online, cached copy when offline).
-const V = 'rr-v6-2';
+const V = 'rr-v6-3';
 const BIG = /\/(tiles|xtra|maps)\/|map\.json\.gz|elevation-tiles-prod|three\.module/;
 self.addEventListener('install', e => { self.skipWaiting(); });
 self.addEventListener('activate', e => { e.waitUntil(caches.keys().then(ks => Promise.all(ks.filter(k => k !== V && k.startsWith('rr-')).map(k => caches.delete(k)))).then(() => self.clients.claim())); });

@@ -66,6 +66,52 @@ window.TOOLS=[
 "Phone: use the Mobile / Desktop switch for a touch-friendly layout."
 ]
 ]
+],
+"tech": [
+[
+"Location",
+"/games/fretlab"
+],
+[
+"Entry file",
+"index.html (30.3 KB)"
+],
+[
+"Package",
+"56.7 MB in 546 files"
+],
+[
+"File types",
+"js ×274, html ×107, css ×80, cjs ×25, txt ×16"
+],
+[
+"Rendering",
+"Canvas 2D, WebGL"
+],
+[
+"Audio",
+"Web Audio, audio files"
+],
+[
+"Input",
+"keyboard, mouse, touch"
+],
+[
+"Saved data",
+"localStorage (keys: fretlab.v7, customPatterns, manic_rules_custom_data)"
+],
+[
+"Offline / install",
+"service worker, installable (manifest)"
+],
+[
+"External requests",
+"None found in scripts and styles"
+],
+[
+"Source repo",
+"JORJ2026/fretlab"
+]
 ]
 },
 {
@@ -137,6 +183,56 @@ window.TOOLS=[
 "Permissions inside GSD are not security; they only prevent accidental edits on this device."
 ]
 ]
+],
+"tech": [
+[
+"Location",
+"/games/gsd"
+],
+[
+"Entry file",
+"index.html (8.9 KB)"
+],
+[
+"Package",
+"5.0 MB in 125 files"
+],
+[
+"File types",
+"js ×121, css ×2, md ×1, html ×1"
+],
+[
+"Rendering",
+"Canvas 2D, WebGL"
+],
+[
+"Audio",
+"Web Audio, Speech synthesis, audio files"
+],
+[
+"Input",
+"keyboard, mouse, touch"
+],
+[
+"Saved data",
+"localStorage, IndexedDB (keys: gsd.docw., gsd.ev., gsd.gx.)"
+],
+[
+"Offline / install",
+"Runs from static files; no service worker found"
+],
+[
+"External requests",
+"None found in scripts and styles"
+],
+[
+"Security",
+"Content Security Policy meta tag"
+],
+[
+"Source repo",
+"JORJ2026/gsd"
+]
 ]
 },
 {
@@ -201,6 +297,52 @@ window.TOOLS=[
 "Your saved verses are stored on this device, so use Save or load before clearing browser data.",
 "Offline: after the first open, the reader works without a connection. It can also be added to a phone’s home screen."
 ]
+]
+],
+"tech": [
+[
+"Location",
+"/games/bible-verses"
+],
+[
+"Entry file",
+"index.html (24.9 KB)"
+],
+[
+"Package",
+"4.8 MB in 27 files"
+],
+[
+"File types",
+"js ×16, css ×3, json ×3, html ×2, md ×1"
+],
+[
+"Rendering",
+"Canvas 2D"
+],
+[
+"Audio",
+"None found"
+],
+[
+"Input",
+"keyboard, mouse, touch"
+],
+[
+"Saved data",
+"localStorage (keys: daily-devotional-v2-)"
+],
+[
+"Offline / install",
+"service worker, installable (manifest)"
+],
+[
+"External requests",
+"None found in scripts and styles"
+],
+[
+"Source repo",
+"JORJ2026/bible"
 ]
 ]
 },
@@ -267,6 +409,56 @@ window.TOOLS=[
 "Vocabulary and lesson text have not been reviewed by native speakers; report anything that looks wrong."
 ]
 ]
+],
+"tech": [
+[
+"Location",
+"/games/polyglot"
+],
+[
+"Entry file",
+"index.html (1.3 MB)"
+],
+[
+"Package",
+"1.3 MB in 3 files"
+],
+[
+"File types",
+"md ×1, html ×1, other ×1"
+],
+[
+"Rendering",
+"HTML / CSS (DOM)"
+],
+[
+"Audio",
+"Speech synthesis"
+],
+[
+"Input",
+"keyboard, mouse, touch"
+],
+[
+"Saved data",
+"localStorage"
+],
+[
+"Offline / install",
+"Runs from static files; no service worker found"
+],
+[
+"External requests",
+"None found in scripts and styles"
+],
+[
+"Security",
+"Content Security Policy meta tag"
+],
+[
+"Source repo",
+"JORJ2026/polyglot"
+]
 ]
 },
 {
@@ -328,6 +520,52 @@ window.TOOLS=[
 "The textbook PDFs are large; give them a moment to load on a phone connection.",
 "Use the settings gear for display options."
 ]
+]
+],
+"tech": [
+[
+"Location",
+"/games/pocketreference"
+],
+[
+"Entry file",
+"index.html (1.4 KB)"
+],
+[
+"Package",
+"86.5 MB in 128 files"
+],
+[
+"File types",
+"jpg ×72, pdf ×38, png ×12, html ×3, js ×1"
+],
+[
+"Rendering",
+"HTML / CSS (DOM)"
+],
+[
+"Audio",
+"None found"
+],
+[
+"Input",
+"keyboard, mouse"
+],
+[
+"Saved data",
+"localStorage (keys: ptr.)"
+],
+[
+"Offline / install",
+"Runs from static files; no service worker found"
+],
+[
+"External requests",
+"None found in scripts and styles"
+],
+[
+"Source repo",
+"JORJ2026/pocketreference"
 ]
 ]
 },
@@ -392,6 +630,52 @@ window.TOOLS=[
 "There are no ads and no tracking. Help and the Parents’ guide are in the footer.",
 "The app can be installed to the home screen and works offline."
 ]
+]
+],
+"tech": [
+[
+"Location",
+"/games/granstudy"
+],
+[
+"Entry file",
+"index.html (9.4 KB)"
+],
+[
+"Package",
+"27.0 MB in 79 files"
+],
+[
+"File types",
+"mp3 ×28, js ×11, png ×11, html ×10, wav ×9"
+],
+[
+"Rendering",
+"Canvas 2D"
+],
+[
+"Audio",
+"Web Audio, Speech synthesis, audio files"
+],
+[
+"Input",
+"keyboard, mouse, touch"
+],
+[
+"Saved data",
+"localStorage, IndexedDB (keys: gst_mobile, gst_t, hw_t)"
+],
+[
+"Offline / install",
+"service worker, installable (manifest)"
+],
+[
+"External requests",
+"api.dictionaryapi.dev"
+],
+[
+"Source repo",
+"JORJ2026/granstudy"
 ]
 ]
 },
@@ -459,6 +743,52 @@ window.TOOLS=[
 "Undo (Ctrl+Z style button in the top bar) reverses mistakes, and History lists previous steps."
 ]
 ]
+],
+"tech": [
+[
+"Location",
+"/games/paint3d"
+],
+[
+"Entry file",
+"index.html (8.1 KB)"
+],
+[
+"Package",
+"136.5 KB in 16 files"
+],
+[
+"File types",
+"png ×10, css ×3, js ×1, html ×1, other ×1"
+],
+[
+"Rendering",
+"Canvas 2D, three.js / WebGL"
+],
+[
+"Audio",
+"None found"
+],
+[
+"Input",
+"keyboard, mouse, touch"
+],
+[
+"Saved data",
+"localStorage, IndexedDB (keys: paint3d.customColors, paint3d.showWelcome)"
+],
+[
+"Offline / install",
+"Runs from static files; no service worker found"
+],
+[
+"External requests",
+"unpkg.com"
+],
+[
+"Source repo",
+"JORJ2026/paint3d"
+]
 ]
 },
 {
@@ -524,6 +854,52 @@ window.TOOLS=[
 "Use Save offline app to install it so it works without a connection."
 ]
 ]
+],
+"tech": [
+[
+"Location",
+"/games/localtube"
+],
+[
+"Entry file",
+"index.html (10.5 KB)"
+],
+[
+"Package",
+"108.3 KB in 6 files"
+],
+[
+"File types",
+"js ×3, css ×1, html ×1, other ×1"
+],
+[
+"Rendering",
+"HTML / CSS (DOM)"
+],
+[
+"Audio",
+"None found"
+],
+[
+"Input",
+"keyboard, mouse"
+],
+[
+"Saved data",
+"localStorage (keys: airwave:folder:, airwave:duration:, airwave:position:)"
+],
+[
+"Offline / install",
+"Runs from static files; no service worker found"
+],
+[
+"External requests",
+"None found in scripts and styles"
+],
+[
+"Source repo",
+"JORJ2026/localtube"
+]
 ]
 },
 {
@@ -588,6 +964,52 @@ window.TOOLS=[
 "Handwriting can be imported with Import handwriting."
 ]
 ]
+],
+"tech": [
+[
+"Location",
+"/games/logo"
+],
+[
+"Entry file",
+"index.html (9.0 KB)"
+],
+[
+"Package",
+"421.9 KB in 7 files"
+],
+[
+"File types",
+"wav ×2, js ×1, css ×1, html ×1, otf ×1"
+],
+[
+"Rendering",
+"Canvas 2D"
+],
+[
+"Audio",
+"audio files"
+],
+[
+"Input",
+"keyboard, mouse"
+],
+[
+"Saved data",
+"None found"
+],
+[
+"Offline / install",
+"Runs from static files; no service worker found"
+],
+[
+"External requests",
+"None found in scripts and styles"
+],
+[
+"Source repo",
+"JORJ2026/logo"
+]
 ]
 },
 {
@@ -648,6 +1070,52 @@ window.TOOLS=[
 [
 "This is the older version. For lessons, games and the latest features use Guitar Explorer."
 ]
+]
+],
+"tech": [
+[
+"Location",
+"/games/guitar"
+],
+[
+"Entry file",
+"index.html (39.5 KB)"
+],
+[
+"Package",
+"11.2 MB in 408 files"
+],
+[
+"File types",
+"js ×239, css ×56, html ×55, cjs ×25, png ×9"
+],
+[
+"Rendering",
+"Canvas 2D, WebGL"
+],
+[
+"Audio",
+"Web Audio, audio files"
+],
+[
+"Input",
+"keyboard, mouse, touch"
+],
+[
+"Saved data",
+"localStorage (keys: customPatterns, manic_rules_custom_data, favoriteScales)"
+],
+[
+"Offline / install",
+"service worker, installable (manifest)"
+],
+[
+"External requests",
+"None found in scripts and styles"
+],
+[
+"Source repo",
+"JORJ2026/guitar"
 ]
 ]
 },
@@ -713,6 +1181,52 @@ window.TOOLS=[
 "Alcohol or sedative withdrawal can be dangerous; ask a medical professional before stopping suddenly."
 ]
 ]
+],
+"tech": [
+[
+"Location",
+"/tools/clearmind"
+],
+[
+"Entry file",
+"index.html (3.0 KB)"
+],
+[
+"Package",
+"180.0 KB in 24 files"
+],
+[
+"File types",
+"js ×12, css ×7, html ×4, other ×1"
+],
+[
+"Rendering",
+"HTML / CSS (DOM)"
+],
+[
+"Audio",
+"None found"
+],
+[
+"Input",
+"mouse"
+],
+[
+"Saved data",
+"localStorage (keys: personal-reset-v1)"
+],
+[
+"Offline / install",
+"Runs from static files; no service worker found"
+],
+[
+"External requests",
+"None found in scripts and styles"
+],
+[
+"Source repo",
+"JORJ2026/clearmind"
+]
 ]
 },
 {
@@ -774,7 +1288,49 @@ window.TOOLS=[
 "No sign-up is needed, so just play."
 ]
 },
-"gif2": "gif/playsomething-2.gif"
+"gif2": "gif/playsomething-2.gif",
+"tech": [
+[
+"Location",
+"/games/playsomething"
+],
+[
+"Entry file",
+"index.html (6.6 MB)"
+],
+[
+"Package",
+"6.8 MB in 27 files"
+],
+[
+"File types",
+"js ×7, png ×6, html ×2, css ×2, py ×2"
+],
+[
+"Rendering",
+"HTML / CSS (DOM)"
+],
+[
+"Audio",
+"Web Audio"
+],
+[
+"Input",
+"keyboard, mouse, touch"
+],
+[
+"Saved data",
+"localStorage"
+],
+[
+"Offline / install",
+"service worker, installable (manifest)"
+],
+[
+"External requests",
+"None found in scripts and styles"
+]
+]
 },
 {
 "id": "lockdownii",
@@ -855,7 +1411,49 @@ window.TOOLS=[
 "The original Player's Guide PDF ships with the game folder."
 ]
 },
-"gif2": "gif/lockdownii-2.gif"
+"gif2": "gif/lockdownii-2.gif",
+"tech": [
+[
+"Location",
+"/games/lockdownii"
+],
+[
+"Entry file",
+"index.html (1.6 MB)"
+],
+[
+"Package",
+"35.8 MB in 146 files"
+],
+[
+"File types",
+"js ×88, png ×49, md ×3, html ×3, pdf ×1"
+],
+[
+"Rendering",
+"Canvas 2D"
+],
+[
+"Audio",
+"Web Audio"
+],
+[
+"Input",
+"keyboard, mouse, touch, gamepad"
+],
+[
+"Saved data",
+"localStorage (keys: ashen-year-1, ashen-windows-backup, ashen-windows-v1)"
+],
+[
+"Offline / install",
+"Runs from static files; no service worker found"
+],
+[
+"External requests",
+"None found in scripts and styles"
+]
+]
 },
 {
 "id": "elkriverbandit",
@@ -912,7 +1510,53 @@ window.TOOLS=[
 "The gear button opens tabbed settings and sound options."
 ]
 },
-"gif2": "gif/elkriverbandit-2.gif"
+"gif2": "gif/elkriverbandit-2.gif",
+"tech": [
+[
+"Location",
+"/games/elkriverbandit"
+],
+[
+"Entry file",
+"index.html (6.5 KB)"
+],
+[
+"Package",
+"42.3 MB in 131 files"
+],
+[
+"File types",
+"png ×28, mp3 ×28, js ×18, wav ×18, html ×13"
+],
+[
+"Rendering",
+"Canvas 2D"
+],
+[
+"Audio",
+"Web Audio, Speech synthesis, audio files"
+],
+[
+"Input",
+"keyboard, mouse, touch"
+],
+[
+"Saved data",
+"localStorage, IndexedDB (keys: bb2, erb_ch, erb_trash_count)"
+],
+[
+"Offline / install",
+"service worker, installable (manifest)"
+],
+[
+"External requests",
+"api.dictionaryapi.dev"
+],
+[
+"Source repo",
+"JORJ2026/elkriverbandit"
+]
+]
 },
 {
 "id": "hollow-woods",
@@ -987,7 +1631,49 @@ window.TOOLS=[
 "Use Zoom to look ahead before a risky jump."
 ]
 },
-"gif2": "gif/hollow-woods-2.gif"
+"gif2": "gif/hollow-woods-2.gif",
+"tech": [
+[
+"Location",
+"/games/hollow-woods"
+],
+[
+"Entry file",
+"index.html (164.1 KB)"
+],
+[
+"Package",
+"164.1 KB in 1 file"
+],
+[
+"File types",
+"html ×1"
+],
+[
+"Rendering",
+"Canvas 2D"
+],
+[
+"Audio",
+"Web Audio"
+],
+[
+"Input",
+"keyboard, mouse, touch"
+],
+[
+"Saved data",
+"localStorage (keys: jorj, jorj-seen, jorj-fx)"
+],
+[
+"Offline / install",
+"Runs from static files; no service worker found"
+],
+[
+"External requests",
+"None found in scripts and styles"
+]
+]
 },
 {
 "id": "hollow-woods-ii",
@@ -1059,7 +1745,53 @@ window.TOOLS=[
 "Try Endless Runner when you want a break from puzzles."
 ]
 },
-"gif2": "gif/hollow-woods-ii-2.gif"
+"gif2": "gif/hollow-woods-ii-2.gif",
+"tech": [
+[
+"Location",
+"/games/hollow-woods-ii"
+],
+[
+"Entry file",
+"index.html (6.4 KB)"
+],
+[
+"Package",
+"1.0 MB in 82 files"
+],
+[
+"File types",
+"js ×77, py ×3, md ×1, html ×1"
+],
+[
+"Rendering",
+"Canvas 2D"
+],
+[
+"Audio",
+"Web Audio"
+],
+[
+"Input",
+"keyboard, mouse, touch, gamepad"
+],
+[
+"Saved data",
+"localStorage"
+],
+[
+"Offline / install",
+"Runs from static files; no service worker found"
+],
+[
+"External requests",
+"None found in scripts and styles"
+],
+[
+"Source repo",
+"JORJ2026/hollow"
+]
+]
 },
 {
 "id": "wildroot",
@@ -1123,7 +1855,53 @@ window.TOOLS=[
 "Saves can be exported from the Saves menu."
 ]
 },
-"gif2": "gif/wildroot-2.gif"
+"gif2": "gif/wildroot-2.gif",
+"tech": [
+[
+"Location",
+"/games/wildroot"
+],
+[
+"Entry file",
+"index.html (1.3 MB)"
+],
+[
+"Package",
+"3.3 MB in 10 files"
+],
+[
+"File types",
+"png ×8, html ×1, webmanifest ×1"
+],
+[
+"Rendering",
+"Canvas 2D"
+],
+[
+"Audio",
+"Web Audio"
+],
+[
+"Input",
+"keyboard, mouse, touch, gamepad"
+],
+[
+"Saved data",
+"localStorage (keys: wildroot_legacy, wildroot_q, wildroot_zoom)"
+],
+[
+"Offline / install",
+"service worker, installable (manifest)"
+],
+[
+"External requests",
+"None found in scripts and styles"
+],
+[
+"Source repo",
+"JORJ2026/wildroot"
+]
+]
 },
 {
 "id": "lanternwoods",
@@ -1197,7 +1975,53 @@ window.TOOLS=[
 "Press Enter to play and S for settings on the welcome screen."
 ]
 },
-"gif2": "gif/lanternwoods-2.gif"
+"gif2": "gif/lanternwoods-2.gif",
+"tech": [
+[
+"Location",
+"/games/lanternwoods"
+],
+[
+"Entry file",
+"index.html (2.5 MB)"
+],
+[
+"Package",
+"2.5 MB in 1 file"
+],
+[
+"File types",
+"html ×1"
+],
+[
+"Rendering",
+"Canvas 2D"
+],
+[
+"Audio",
+"Web Audio"
+],
+[
+"Input",
+"keyboard, mouse, touch, gamepad"
+],
+[
+"Saved data",
+"localStorage (keys: lw1, lwfull, lwends)"
+],
+[
+"Offline / install",
+"service worker"
+],
+[
+"External requests",
+"None found in scripts and styles"
+],
+[
+"Source repo",
+"JORJ2026/lanternwoods"
+]
+]
 },
 {
 "id": "timeserved",
@@ -1257,7 +2081,49 @@ window.TOOLS=[
 "On phones use the floating joystick and drag the right side to look."
 ]
 },
-"gif2": "gif/timeserved-2.gif"
+"gif2": "gif/timeserved-2.gif",
+"tech": [
+[
+"Location",
+"/games/timeserved"
+],
+[
+"Entry file",
+"index.html (461.6 KB)"
+],
+[
+"Package",
+"929.8 KB in 9 files"
+],
+[
+"File types",
+"html ×2, js ×2, md ×1, json ×1, py ×1"
+],
+[
+"Rendering",
+"Canvas 2D, three.js / WebGL"
+],
+[
+"Audio",
+"Web Audio"
+],
+[
+"Input",
+"keyboard, mouse, touch, gamepad"
+],
+[
+"Saved data",
+"localStorage (keys: ts_cfg, ts_save, ts_marks)"
+],
+[
+"Offline / install",
+"Runs from static files; no service worker found"
+],
+[
+"External requests",
+"None found in scripts and styles"
+]
+]
 },
 {
 "id": "meow",
@@ -1311,7 +2177,53 @@ window.TOOLS=[
 "Use the Levels & worlds button to jump to a level you have unlocked."
 ]
 },
-"gif2": "gif/meow-2.gif"
+"gif2": "gif/meow-2.gif",
+"tech": [
+[
+"Location",
+"/games/meow"
+],
+[
+"Entry file",
+"index.html (7.0 KB)"
+],
+[
+"Package",
+"50.4 MB in 521 files"
+],
+[
+"File types",
+"png ×257, js ×53, mid ×48, jpg ×46, html ×27"
+],
+[
+"Rendering",
+"Canvas 2D, three.js / WebGL"
+],
+[
+"Audio",
+"Web Audio, audio files"
+],
+[
+"Input",
+"keyboard, mouse, touch, gamepad"
+],
+[
+"Saved data",
+"localStorage, IndexedDB (keys: cq_lastgame, cq_pong3d_lv, cq_pong3d)"
+],
+[
+"Offline / install",
+"service worker, installable (manifest)"
+],
+[
+"External requests",
+"cdn.jsdelivr.net, unpkg.com"
+],
+[
+"Source repo",
+"JORJ2026/meow"
+]
+]
 },
 {
 "id": "neon-borough",
@@ -1364,7 +2276,53 @@ window.TOOLS=[
 "Press J to open the city board and see what is going on."
 ]
 },
-"gif2": "gif/neon-borough-2.gif"
+"gif2": "gif/neon-borough-2.gif",
+"tech": [
+[
+"Location",
+"/games/neon-borough"
+],
+[
+"Entry file",
+"index.html (7.1 KB)"
+],
+[
+"Package",
+"23.6 MB in 16 files"
+],
+[
+"File types",
+"wav ×8, js ×6, css ×1, html ×1"
+],
+[
+"Rendering",
+"Canvas 2D"
+],
+[
+"Audio",
+"Speech synthesis, audio files"
+],
+[
+"Input",
+"keyboard, mouse, touch"
+],
+[
+"Saved data",
+"localStorage (keys: neonborough-taxi-save, neonborough-save)"
+],
+[
+"Offline / install",
+"Runs from static files; no service worker found"
+],
+[
+"External requests",
+"None found in scripts and styles"
+],
+[
+"Source repo",
+"JORJ2026/gta"
+]
+]
 },
 {
 "id": "threadbare",
@@ -1437,7 +2395,49 @@ window.TOOLS=[
 "Unlock All Factions is available in the menu."
 ]
 },
-"gif2": "gif/threadbare-2.gif"
+"gif2": "gif/threadbare-2.gif",
+"tech": [
+[
+"Location",
+"/games/threadbare"
+],
+[
+"Entry file",
+"index.html (195.4 KB)"
+],
+[
+"Package",
+"195.4 KB in 1 file"
+],
+[
+"File types",
+"html ×1"
+],
+[
+"Rendering",
+"Canvas 2D"
+],
+[
+"Audio",
+"Web Audio"
+],
+[
+"Input",
+"keyboard, mouse, touch"
+],
+[
+"Saved data",
+"localStorage (keys: threadbare_active, threadbare_opts)"
+],
+[
+"Offline / install",
+"Runs from static files; no service worker found"
+],
+[
+"External requests",
+"None found in scripts and styles"
+]
+]
 },
 {
 "id": "wv",
@@ -1469,7 +2469,7 @@ window.TOOLS=[
 ],
 [
 "Graphics / detail level (Low, Standard, High, Ultra)",
-"G cycles it, or open the pause menu (Esc) and use Graphics mode"
+"G cycles it, or use the ⚙ Graphics button (bottom right) for 25 presets plus 27 fine controls: render scale, anti-aliasing, view and haze distance, trees, grass, shadows, bloom, exposure, saturation, FOV, weather layers and traffic. Default is Low."
 ],
 [
 "Run / jump (on foot)",
@@ -1515,7 +2515,49 @@ window.TOOLS=[
 "The atlas lets you pan and zoom to towns and gold landmark stars.",
 "This game streams map tiles and is the heaviest on your device."
 ]
-}
+},
+"tech": [
+[
+"Location",
+"/games/wv"
+],
+[
+"Entry file",
+"index.html (10.9 KB)"
+],
+[
+"Package",
+"569.4 MB in 192092 files"
+],
+[
+"File types",
+"gz ×192052, js ×25, py ×8, md ×4, html ×1"
+],
+[
+"Rendering",
+"Canvas 2D, three.js / WebGL"
+],
+[
+"Audio",
+"Web Audio"
+],
+[
+"Input",
+"keyboard, mouse, touch"
+],
+[
+"Saved data",
+"localStorage (keys: rr.start, rr5., rr.shift)"
+],
+[
+"Offline / install",
+"service worker"
+],
+[
+"External requests",
+"None found in scripts and styles"
+]
+]
 },
 {
 "id": "pew",
@@ -1577,7 +2619,53 @@ window.TOOLS=[
 "Wardrobe and Battlers let you personalise your fighter."
 ]
 },
-"gif2": "gif/pew-2.gif"
+"gif2": "gif/pew-2.gif",
+"tech": [
+[
+"Location",
+"/games/arenaduel.html"
+],
+[
+"Entry file",
+"arenaduel.html (401.3 KB)"
+],
+[
+"Package",
+"401.3 KB in 1 file"
+],
+[
+"File types",
+"html ×1"
+],
+[
+"Rendering",
+"Canvas 2D"
+],
+[
+"Audio",
+"Web Audio"
+],
+[
+"Input",
+"keyboard, mouse, touch, gamepad"
+],
+[
+"Saved data",
+"localStorage (keys: pew-zoom)"
+],
+[
+"Offline / install",
+"Runs from static files; no service worker found"
+],
+[
+"External requests",
+"None found in scripts and styles"
+],
+[
+"Source repo",
+"JORJ2026/pew"
+]
+]
 },
 {
 "id": "cardarcade",
@@ -1632,7 +2720,53 @@ window.TOOLS=[
 "Try the card tricks and card duels for something different."
 ]
 },
-"gif2": "gif/cardarcade-2.gif"
+"gif2": "gif/cardarcade-2.gif",
+"tech": [
+[
+"Location",
+"/games/cardarcade"
+],
+[
+"Entry file",
+"index.html (16.6 KB)"
+],
+[
+"Package",
+"1.2 MB in 69 files"
+],
+[
+"File types",
+"js ×39, css ×22, png ×3, webp ×2, html ×1"
+],
+[
+"Rendering",
+"Canvas 2D"
+],
+[
+"Audio",
+"Web Audio"
+],
+[
+"Input",
+"keyboard, mouse, touch"
+],
+[
+"Saved data",
+"localStorage (keys: arcade_board_levels, arcade_solo_levels, arcade_gin_level)"
+],
+[
+"Offline / install",
+"service worker, installable (manifest)"
+],
+[
+"External requests",
+"None found in scripts and styles"
+],
+[
+"Source repo",
+"JORJ2026/cardarcade"
+]
+]
 },
 {
 "id": "liberty-95",
@@ -1682,7 +2816,53 @@ window.TOOLS=[
 "Watch the police heat as you work jobs."
 ]
 },
-"gif2": "gif/liberty-95-2.gif"
+"gif2": "gif/liberty-95-2.gif",
+"tech": [
+[
+"Location",
+"/games/gtaii"
+],
+[
+"Entry file",
+"index.html (4.5 KB)"
+],
+[
+"Package",
+"2.3 MB in 5 files"
+],
+[
+"File types",
+"css ×1, html ×1, js ×1, wav ×1, jpg ×1"
+],
+[
+"Rendering",
+"Canvas 2D"
+],
+[
+"Audio",
+"audio files"
+],
+[
+"Input",
+"keyboard, mouse, touch"
+],
+[
+"Saved data",
+"localStorage (keys: liberty95-save)"
+],
+[
+"Offline / install",
+"Runs from static files; no service worker found"
+],
+[
+"External requests",
+"None found in scripts and styles"
+],
+[
+"Source repo",
+"JORJ2026/gtaII"
+]
+]
 },
 {
 "id": "listening-dark",
@@ -1737,7 +2917,49 @@ window.TOOLS=[
 "Hunters and hazards are heard before they are seen."
 ]
 },
-"gif2": "gif/listening-dark-2.gif"
+"gif2": "gif/listening-dark-2.gif",
+"tech": [
+[
+"Location",
+"/games/listening-dark"
+],
+[
+"Entry file",
+"index.html (201.3 KB)"
+],
+[
+"Package",
+"24.2 MB in 44 files"
+],
+[
+"File types",
+"png ×17, js ×9, md ×5, mjs ×4, html ×2"
+],
+[
+"Rendering",
+"Canvas 2D"
+],
+[
+"Audio",
+"Web Audio"
+],
+[
+"Input",
+"keyboard, mouse, touch, gamepad"
+],
+[
+"Saved data",
+"localStorage (keys: listening-dark-save-v1, listening-dark-save-v1-bak)"
+],
+[
+"Offline / install",
+"Runs from static files; no service worker found"
+],
+[
+"External requests",
+"None found in scripts and styles"
+]
+]
 },
 {
 "id": "tidewright",
@@ -1760,7 +2982,49 @@ window.TOOLS=[
 "Saving when browser storage is available",
 "Single self-contained page"
 ],
-"gif2": "gif/tidewright-2.gif"
+"gif2": "gif/tidewright-2.gif",
+"tech": [
+[
+"Location",
+"/games/tidewright"
+],
+[
+"Entry file",
+"index.html (25.4 KB)"
+],
+[
+"Package",
+"25.4 KB in 1 file"
+],
+[
+"File types",
+"html ×1"
+],
+[
+"Rendering",
+"Canvas 2D"
+],
+[
+"Audio",
+"Web Audio"
+],
+[
+"Input",
+"keyboard, mouse, touch, gamepad"
+],
+[
+"Saved data",
+"localStorage (keys: tw1)"
+],
+[
+"Offline / install",
+"Runs from static files; no service worker found"
+],
+[
+"External requests",
+"None found in scripts and styles"
+]
+]
 },
 {
 "id": "plushvalley",
@@ -1850,7 +3114,53 @@ window.TOOLS=[
 "Anything with a sell price can go in the bin: crops, forage, fish, eggs, milk, artisan goods, minerals and clearing debris.",
 "The hotbar turns red and says Pack full when you are out of space."
 ]
-}
+},
+"tech": [
+[
+"Location",
+"/games/plush-valley"
+],
+[
+"Entry file",
+"index.html (774.2 KB)"
+],
+[
+"Package",
+"786.5 KB in 2 files"
+],
+[
+"File types",
+"html ×1, md ×1"
+],
+[
+"Rendering",
+"Canvas 2D"
+],
+[
+"Audio",
+"Web Audio"
+],
+[
+"Input",
+"keyboard, mouse, touch, gamepad"
+],
+[
+"Saved data",
+"localStorage (keys: plush-zoom)"
+],
+[
+"Offline / install",
+"Runs from static files; no service worker found"
+],
+[
+"External requests",
+"None found in scripts and styles"
+],
+[
+"Source repo",
+"JORJ2026/plushvalley"
+]
+]
 },
 {
 "id": "stuffingshowdown",
@@ -1922,7 +3232,53 @@ window.TOOLS=[
 "Daily Kitchen uses the same seed for everyone, so you can compare scores.",
 "On-screen prompts always show the keys you are really using; keys can be changed in settings."
 ]
-}
+},
+"tech": [
+[
+"Location",
+"/games/stuffing-showdown"
+],
+[
+"Entry file",
+"index.html (464.7 KB)"
+],
+[
+"Package",
+"464.7 KB in 1 file"
+],
+[
+"File types",
+"html ×1"
+],
+[
+"Rendering",
+"Canvas 2D"
+],
+[
+"Audio",
+"Web Audio"
+],
+[
+"Input",
+"keyboard, mouse, touch, gamepad"
+],
+[
+"Saved data",
+"localStorage (keys: stuffing-zoom)"
+],
+[
+"Offline / install",
+"Runs from static files; no service worker found"
+],
+[
+"External requests",
+"None found in scripts and styles"
+],
+[
+"Source repo",
+"JORJ2026/stuffingshowdown"
+]
+]
 },
 {
 "id": "nobodyspurrfect",
@@ -1977,7 +3333,53 @@ window.TOOLS=[
 "You can change your chosen games again later from the settings gear.",
 "Some card art tiles may be missing in this copy of the arcade."
 ]
-}
+},
+"tech": [
+[
+"Location",
+"/games/nobodyspurrfect"
+],
+[
+"Entry file",
+"index.html (2.0 KB)"
+],
+[
+"Package",
+"19.6 MB in 525 files"
+],
+[
+"File types",
+"webp ×342, js ×84, cjs ×38, css ×37, png ×6"
+],
+[
+"Rendering",
+"Canvas 2D"
+],
+[
+"Audio",
+"Web Audio"
+],
+[
+"Input",
+"keyboard, mouse, touch"
+],
+[
+"Saved data",
+"localStorage (keys: arcade_board_levels, arcade_memory_size, arcade_solo_levels)"
+],
+[
+"Offline / install",
+"service worker, installable (manifest)"
+],
+[
+"External requests",
+"None found in scripts and styles"
+],
+[
+"Source repo",
+"JORJ2026/nobodyspurrfect"
+]
+]
 },
 {
 "id": "3dshell01",
@@ -1997,6 +3399,48 @@ window.TOOLS=[
 "Early 3D shell",
 "Kept for reference",
 "Opens as a standalone page"
+],
+"tech": [
+[
+"Location",
+"/games/3dshell01"
+],
+[
+"Entry file",
+"index.html (74.4 KB)"
+],
+[
+"Package",
+"79.5 KB in 2 files"
+],
+[
+"File types",
+"html ×1, md ×1"
+],
+[
+"Rendering",
+"Canvas 2D, three.js / WebGL"
+],
+[
+"Audio",
+"Web Audio"
+],
+[
+"Input",
+"keyboard, mouse, touch, gamepad"
+],
+[
+"Saved data",
+"localStorage"
+],
+[
+"Offline / install",
+"Runs from static files; no service worker found"
+],
+[
+"External requests",
+"None found in scripts and styles"
+]
 ]
 },
 {
@@ -2017,6 +3461,48 @@ window.TOOLS=[
 "Early 3D shell",
 "Kept for reference",
 "Opens as a standalone page"
+],
+"tech": [
+[
+"Location",
+"/games/3dshell02"
+],
+[
+"Entry file",
+"index.html (34.3 KB)"
+],
+[
+"Package",
+"34.3 KB in 1 file"
+],
+[
+"File types",
+"html ×1"
+],
+[
+"Rendering",
+"Canvas 2D"
+],
+[
+"Audio",
+"None found"
+],
+[
+"Input",
+"keyboard, mouse, touch, gamepad"
+],
+[
+"Saved data",
+"localStorage (keys: jorj-settings)"
+],
+[
+"Offline / install",
+"Runs from static files; no service worker found"
+],
+[
+"External requests",
+"None found in scripts and styles"
+]
 ]
 },
 {
@@ -2037,6 +3523,48 @@ window.TOOLS=[
 "Early 3D shell",
 "Kept for reference",
 "Opens as a standalone page"
+],
+"tech": [
+[
+"Location",
+"/games/3dshell03"
+],
+[
+"Entry file",
+"index.html (47.5 KB)"
+],
+[
+"Package",
+"47.5 KB in 1 file"
+],
+[
+"File types",
+"html ×1"
+],
+[
+"Rendering",
+"three.js / WebGL"
+],
+[
+"Audio",
+"None found"
+],
+[
+"Input",
+"keyboard, mouse, touch, gamepad"
+],
+[
+"Saved data",
+"localStorage (keys: gameV.settings)"
+],
+[
+"Offline / install",
+"Runs from static files; no service worker found"
+],
+[
+"External requests",
+"None found in scripts and styles"
+]
 ]
 },
 {
@@ -2057,6 +3585,48 @@ window.TOOLS=[
 "Early 3D shell",
 "Kept for reference",
 "Opens as a standalone page"
+],
+"tech": [
+[
+"Location",
+"/games/3dshell04"
+],
+[
+"Entry file",
+"index.html (47.5 KB)"
+],
+[
+"Package",
+"47.5 KB in 1 file"
+],
+[
+"File types",
+"html ×1"
+],
+[
+"Rendering",
+"three.js / WebGL"
+],
+[
+"Audio",
+"None found"
+],
+[
+"Input",
+"keyboard, mouse, touch, gamepad"
+],
+[
+"Saved data",
+"localStorage (keys: gameV.settings)"
+],
+[
+"Offline / install",
+"Runs from static files; no service worker found"
+],
+[
+"External requests",
+"None found in scripts and styles"
+]
 ]
 },
 {
@@ -2077,6 +3647,48 @@ window.TOOLS=[
 "Early 3D shell",
 "Kept for reference",
 "Opens as a standalone page"
+],
+"tech": [
+[
+"Location",
+"/games/3dshell05"
+],
+[
+"Entry file",
+"index.html (43.2 KB)"
+],
+[
+"Package",
+"43.2 KB in 1 file"
+],
+[
+"File types",
+"html ×1"
+],
+[
+"Rendering",
+"three.js / WebGL"
+],
+[
+"Audio",
+"None found"
+],
+[
+"Input",
+"keyboard, mouse, touch, gamepad"
+],
+[
+"Saved data",
+"localStorage (keys: xii-settings)"
+],
+[
+"Offline / install",
+"Runs from static files; no service worker found"
+],
+[
+"External requests",
+"None found in scripts and styles"
+]
 ]
 },
 {
@@ -2097,6 +3709,48 @@ window.TOOLS=[
 "Early 3D shell",
 "Kept for reference",
 "Opens as a standalone page"
+],
+"tech": [
+[
+"Location",
+"/games/3dshell06"
+],
+[
+"Entry file",
+"index.html (32.3 KB)"
+],
+[
+"Package",
+"32.3 KB in 1 file"
+],
+[
+"File types",
+"html ×1"
+],
+[
+"Rendering",
+"three.js / WebGL"
+],
+[
+"Audio",
+"None found"
+],
+[
+"Input",
+"keyboard, mouse, touch, gamepad"
+],
+[
+"Saved data",
+"localStorage (keys: gameXI)"
+],
+[
+"Offline / install",
+"Runs from static files; no service worker found"
+],
+[
+"External requests",
+"None found in scripts and styles"
+]
 ]
 },
 {
@@ -2117,6 +3771,48 @@ window.TOOLS=[
 "Early 3D shell",
 "Kept for reference",
 "Opens as a standalone page"
+],
+"tech": [
+[
+"Location",
+"/games/3dshell07"
+],
+[
+"Entry file",
+"index.html (41.7 KB)"
+],
+[
+"Package",
+"41.7 KB in 1 file"
+],
+[
+"File types",
+"html ×1"
+],
+[
+"Rendering",
+"Canvas 2D, three.js / WebGL"
+],
+[
+"Audio",
+"None found"
+],
+[
+"Input",
+"keyboard, mouse, touch, gamepad"
+],
+[
+"Saved data",
+"localStorage (keys: gameX.controls)"
+],
+[
+"Offline / install",
+"Runs from static files; no service worker found"
+],
+[
+"External requests",
+"None found in scripts and styles"
+]
 ]
 },
 {
@@ -2137,6 +3833,48 @@ window.TOOLS=[
 "Early 3D shell",
 "Kept for reference",
 "Opens as a standalone page"
+],
+"tech": [
+[
+"Location",
+"/games/3dshell08"
+],
+[
+"Entry file",
+"index.html (46.8 KB)"
+],
+[
+"Package",
+"46.8 KB in 1 file"
+],
+[
+"File types",
+"html ×1"
+],
+[
+"Rendering",
+"three.js / WebGL"
+],
+[
+"Audio",
+"None found"
+],
+[
+"Input",
+"keyboard, mouse, touch, gamepad"
+],
+[
+"Saved data",
+"localStorage (keys: gameVI.settings)"
+],
+[
+"Offline / install",
+"Runs from static files; no service worker found"
+],
+[
+"External requests",
+"None found in scripts and styles"
+]
 ]
 },
 {
@@ -2157,6 +3895,48 @@ window.TOOLS=[
 "Early 3D shell",
 "Kept for reference",
 "Opens as a standalone page"
+],
+"tech": [
+[
+"Location",
+"/games/3dshell09"
+],
+[
+"Entry file",
+"index.html (40.4 KB)"
+],
+[
+"Package",
+"40.4 KB in 1 file"
+],
+[
+"File types",
+"html ×1"
+],
+[
+"Rendering",
+"three.js / WebGL"
+],
+[
+"Audio",
+"None found"
+],
+[
+"Input",
+"keyboard, mouse, touch, gamepad"
+],
+[
+"Saved data",
+"None found"
+],
+[
+"Offline / install",
+"Runs from static files; no service worker found"
+],
+[
+"External requests",
+"None found in scripts and styles"
+]
 ]
 },
 {
@@ -2177,6 +3957,48 @@ window.TOOLS=[
 "Early 3D shell",
 "Kept for reference",
 "Opens as a standalone page"
+],
+"tech": [
+[
+"Location",
+"/games/3dshell10"
+],
+[
+"Entry file",
+"index.html (41.6 KB)"
+],
+[
+"Package",
+"41.6 KB in 1 file"
+],
+[
+"File types",
+"html ×1"
+],
+[
+"Rendering",
+"WebGL"
+],
+[
+"Audio",
+"None found"
+],
+[
+"Input",
+"keyboard, mouse, touch, gamepad"
+],
+[
+"Saved data",
+"None found"
+],
+[
+"Offline / install",
+"Runs from static files; no service worker found"
+],
+[
+"External requests",
+"None found in scripts and styles"
+]
 ]
 },
 {
@@ -2197,6 +4019,48 @@ window.TOOLS=[
 "Early 3D shell",
 "Kept for reference",
 "Opens as a standalone page"
+],
+"tech": [
+[
+"Location",
+"/games/3dshell11"
+],
+[
+"Entry file",
+"index.html (39.3 KB)"
+],
+[
+"Package",
+"39.3 KB in 1 file"
+],
+[
+"File types",
+"html ×1"
+],
+[
+"Rendering",
+"Canvas 2D, three.js / WebGL"
+],
+[
+"Audio",
+"None found"
+],
+[
+"Input",
+"keyboard, mouse, touch, gamepad"
+],
+[
+"Saved data",
+"None found"
+],
+[
+"Offline / install",
+"Runs from static files; no service worker found"
+],
+[
+"External requests",
+"None found in scripts and styles"
+]
 ]
 },
 {
@@ -2217,6 +4081,48 @@ window.TOOLS=[
 "Early 3D shell",
 "Kept for reference",
 "Opens as a standalone page"
+],
+"tech": [
+[
+"Location",
+"/games/3dshell12"
+],
+[
+"Entry file",
+"index.html (25.1 KB)"
+],
+[
+"Package",
+"25.1 KB in 1 file"
+],
+[
+"File types",
+"html ×1"
+],
+[
+"Rendering",
+"Canvas 2D"
+],
+[
+"Audio",
+"None found"
+],
+[
+"Input",
+"keyboard, mouse, touch"
+],
+[
+"Saved data",
+"None found"
+],
+[
+"Offline / install",
+"Runs from static files; no service worker found"
+],
+[
+"External requests",
+"None found in scripts and styles"
+]
 ]
 },
 {
@@ -2237,6 +4143,48 @@ window.TOOLS=[
 "Early 3D shell",
 "Kept for reference",
 "Opens as a standalone page"
+],
+"tech": [
+[
+"Location",
+"/games/3dshell15"
+],
+[
+"Entry file",
+"index.html (579.9 KB)"
+],
+[
+"Package",
+"9.7 MB in 7 files"
+],
+[
+"File types",
+"osm ×4, html ×1, txt ×1, py ×1"
+],
+[
+"Rendering",
+"Canvas 2D, three.js / WebGL"
+],
+[
+"Audio",
+"Web Audio"
+],
+[
+"Input",
+"keyboard, mouse, touch, gamepad"
+],
+[
+"Saved data",
+"localStorage (keys: car1_map, car1_save, car1_plan)"
+],
+[
+"Offline / install",
+"Runs from static files; no service worker found"
+],
+[
+"External requests",
+"None found in scripts and styles"
+]
 ]
 },
 {
@@ -2257,6 +4205,48 @@ window.TOOLS=[
 "Early 3D shell",
 "Kept for reference",
 "Opens as a standalone page"
+],
+"tech": [
+[
+"Location",
+"/games/3dshell16"
+],
+[
+"Entry file",
+"index.html (1.1 MB)"
+],
+[
+"Package",
+"47.6 MB in 4596 files"
+],
+[
+"File types",
+"gz ×4548, py ×20, pyc ×15, osm ×5, md ×3"
+],
+[
+"Rendering",
+"Canvas 2D, three.js / WebGL"
+],
+[
+"Audio",
+"Web Audio, Speech synthesis"
+],
+[
+"Input",
+"keyboard, mouse, touch, gamepad"
+],
+[
+"Saved data",
+"localStorage (keys: car1_settings_v1, car1_save, car1_plan)"
+],
+[
+"Offline / install",
+"Runs from static files; no service worker found"
+],
+[
+"External requests",
+"None found in scripts and styles"
+]
 ]
 },
 {
@@ -2277,6 +4267,48 @@ window.TOOLS=[
 "Early 3D shell",
 "Kept for reference",
 "Opens as a standalone page"
+],
+"tech": [
+[
+"Location",
+"/games/3dshell18"
+],
+[
+"Entry file",
+"index.html (350.6 KB)"
+],
+[
+"Package",
+"34.8 MB in 53 files"
+],
+[
+"File types",
+"js ×42, html ×4, md ×2, command ×1, sh ×1"
+],
+[
+"Rendering",
+"Canvas 2D, three.js / WebGL"
+],
+[
+"Audio",
+"Web Audio"
+],
+[
+"Input",
+"keyboard, mouse, touch, gamepad"
+],
+[
+"Saved data",
+"localStorage (keys: 20room_campaign, 20room_scary, osm-city-weather)"
+],
+[
+"Offline / install",
+"Runs from static files; no service worker found"
+],
+[
+"External requests",
+"cdnjs.cloudflare.com"
+]
 ]
 },
 {
@@ -2296,6 +4328,48 @@ window.TOOLS=[
 "feats": [
 "3D demo",
 "Opens as a standalone page"
+],
+"tech": [
+[
+"Location",
+"/games/3dshell13"
+],
+[
+"Entry file",
+"index.html (494.1 KB)"
+],
+[
+"Package",
+"494.1 KB in 1 file"
+],
+[
+"File types",
+"html ×1"
+],
+[
+"Rendering",
+"Canvas 2D, three.js / WebGL"
+],
+[
+"Audio",
+"Web Audio"
+],
+[
+"Input",
+"keyboard, mouse, touch"
+],
+[
+"Saved data",
+"localStorage (keys: room-detail)"
+],
+[
+"Offline / install",
+"Runs from static files; no service worker found"
+],
+[
+"External requests",
+"None found in scripts and styles"
+]
 ]
 },
 {
@@ -2315,6 +4389,48 @@ window.TOOLS=[
 "feats": [
 "3D demo",
 "Opens as a standalone page"
+],
+"tech": [
+[
+"Location",
+"/games/HauntedHouse"
+],
+[
+"Entry file",
+"index.html (301.0 KB)"
+],
+[
+"Package",
+"304.4 KB in 2 files"
+],
+[
+"File types",
+"html ×1, md ×1"
+],
+[
+"Rendering",
+"Canvas 2D, three.js / WebGL"
+],
+[
+"Audio",
+"Web Audio"
+],
+[
+"Input",
+"keyboard, mouse, touch, gamepad"
+],
+[
+"Saved data",
+"localStorage (keys: hx-settings, hx-progress)"
+],
+[
+"Offline / install",
+"Runs from static files; no service worker found"
+],
+[
+"External requests",
+"None found in scripts and styles"
+]
 ]
 },
 {
@@ -2334,6 +4450,48 @@ window.TOOLS=[
 "feats": [
 "3D demo",
 "Opens as a standalone page"
+],
+"tech": [
+[
+"Location",
+"/games/3dshell14"
+],
+[
+"Entry file",
+"index.html (215.4 KB)"
+],
+[
+"Package",
+"426.8 KB in 39 files"
+],
+[
+"File types",
+"js ×32, html ×2, other ×2, md ×1, py ×1"
+],
+[
+"Rendering",
+"Canvas 2D, three.js / WebGL"
+],
+[
+"Audio",
+"Web Audio"
+],
+[
+"Input",
+"keyboard, mouse, touch"
+],
+[
+"Saved data",
+"localStorage (keys: openroad1, openroad2)"
+],
+[
+"Offline / install",
+"Runs from static files; no service worker found"
+],
+[
+"External requests",
+"None found in scripts and styles"
+]
 ]
 },
 {
@@ -2353,6 +4511,48 @@ window.TOOLS=[
 "feats": [
 "3D demo",
 "Opens as a standalone page"
+],
+"tech": [
+[
+"Location",
+"/games/3dshell17"
+],
+[
+"Entry file",
+"index.html (26.6 MB)"
+],
+[
+"Package",
+"26.9 MB in 47 files"
+],
+[
+"File types",
+"js ×39, html ×2, command ×1, sh ×1, bat ×1"
+],
+[
+"Rendering",
+"Canvas 2D, WebGL"
+],
+[
+"Audio",
+"Web Audio"
+],
+[
+"Input",
+"keyboard, mouse, touch, gamepad"
+],
+[
+"Saved data",
+"localStorage"
+],
+[
+"Offline / install",
+"Runs from static files; no service worker found"
+],
+[
+"External requests",
+"None found in scripts and styles"
+]
 ]
 },
 {
@@ -2372,6 +4572,48 @@ window.TOOLS=[
 "feats": [
 "3D demo",
 "Opens as a standalone page"
+],
+"tech": [
+[
+"Location",
+"/games/3dshell19"
+],
+[
+"Entry file",
+"index.html (23.4 MB)"
+],
+[
+"Package",
+"23.7 MB in 50 files"
+],
+[
+"File types",
+"js ×42, html ×2, command ×1, sh ×1, bat ×1"
+],
+[
+"Rendering",
+"Canvas 2D, WebGL"
+],
+[
+"Audio",
+"Web Audio"
+],
+[
+"Input",
+"keyboard, mouse, touch, gamepad"
+],
+[
+"Saved data",
+"localStorage (keys: osm-city-weather)"
+],
+[
+"Offline / install",
+"Runs from static files; no service worker found"
+],
+[
+"External requests",
+"None found in scripts and styles"
+]
 ]
 }
 ];

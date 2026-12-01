@@ -1454,7 +1454,7 @@ export class Life {
     if (this.spawnT < 0 && near.length) {
       this.spawnT = 0.15;
       const urban = near.filter(t => t.urban).length / near.length, tf = trafficFactor(hr);
-      const carTarget = Math.round((26 + urban * 52) * tf), pedTarget = Math.round((6 + urban * 60) * (night > 0.6 ? 0.25 : night > 0.2 ? 0.6 : 1));
+      const tm = (window.__rrGS && window.__rrGS.traffic) ?? 1; const carTarget = Math.round((26 + urban * 52) * tf * tm), pedTarget = Math.round((6 + urban * 60) * (night > 0.6 ? 0.25 : night > 0.2 ? 0.6 : 1) * tm);
       if (this.cars.length < carTarget) this.spawnCar(near, px, pz, hr);
       if (this.peds.length < pedTarget) this.spawnPed(near, px, pz, hr);
       if (this.idle.length < 14) this.spawnIdle(near, px, pz, hr);

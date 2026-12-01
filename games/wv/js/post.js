@@ -67,7 +67,7 @@ const FINAL = new THREE.ShaderMaterial({ vertexShader: VS, depthTest: false, dep
 
 export class Post {
   constructor(renderer) {
-    this.r = renderer; this.enabled = true; this.w = 0; this.h = 0; this.pr = 1;
+    this.r = renderer; this.enabled = true; this.tune = {}; this.w = 0; this.h = 0; this.pr = 1;
     const isGL2 = renderer.capabilities.isWebGL2;
     this.main = new THREE.WebGLRenderTarget(4, 4, { type: THREE.HalfFloatType, samples: isGL2 ? 4 : 0, depthBuffer: true });
     this.mips = []; for (let i = 0; i < 4; i++) this.mips.push([0, 1].map(() => new THREE.WebGLRenderTarget(4, 4, { type: THREE.HalfFloatType, depthBuffer: false })));
@@ -113,6 +113,9 @@ export class Post {
       U.uSun.value.set(v.x * 0.5 + 0.5, v.y * 0.5 + 0.5, on * (1 - night));
       U.uSunCol.value.set(1, 0.82 + 0.12 * Math.min(1, env.sun.y * 3), 0.55 + 0.35 * Math.min(1, env.sun.y * 3));
     } else U.uSun.value.z = 0;
+    { const T = this.tune; U.uBloom.value *= T.bloom ?? 1; U.uExpo.value *= T.expo ?? 1; U.uSat.value += T.sat ?? 0; U.uContrast.value += T.con ?? 0;
+      U.uVig.value = T.vig ?? 0.28; U.uGrain.value = T.grain ?? 0.025; U.uSharp.value = T.sharp ?? 0.35; U.uFringe.value = T.fringe ?? 0.0004;
+      if (T.blur === 0) U.uSpeed.value = 0; if (T.shafts === 0) U.uSun.value.z = 0; }
     this.pass(FINAL, null);
     r.toneMapping = tm;
   }

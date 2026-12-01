@@ -133,8 +133,8 @@ const GFX = [
   ['upcine', 'Upscaled cinematic', 'Upscaled', 3, 4, 2, 2.6, 1, 3, 8192, 360, 2.5, 1], ['upmax', 'Upscaled maximum (strong GPU)', 'Upscaled', 3, 5, 2, 3, 1, 3, 8192, 420, 3, 1],
 ].map(a => ({ id: a[0], name: a[1], grp: a[2], d: a[3], bR: a[4], nR: a[5], deco: a[6], post: a[7], grass: a[8], sh: a[9], shR: a[10], px: a[11], up: !!a[12] }));
 const BASE_IDS = ['low', 'standard', 'high', 'ultra']; let GFXID = 'high';
-function applyGfx(g) {
-  GFXID = g.id; DETAIL = g.d; lowGfx = g.d === 0; ENV.low = lowGfx; ENV.detail = g.d;
+function applyGfx(g, keepGS) {
+  GFXID = g.id; if (!keepGS) resetGS(true); DETAIL = g.d; lowGfx = g.d === 0; ENV.low = lowGfx; ENV.detail = g.d;
   const deco0 = CFG.decoScale; CFG.buildRadius = g.bR; CFG.nearRadius = g.nR; CFG.decoScale = g.deco;
   postFx.enabled = !!g.post; grass.setDetail(g.grass); renderer.shadowMap.enabled = g.sh > 0; sky.setShadowRange(g.shR, g.sh || 1024);
   renderer.setPixelRatio(g.up ? g.px : Math.min(devicePixelRatio, g.px)); resize();
@@ -142,8 +142,60 @@ function applyGfx(g) {
   if (deco0 !== g.deco && state === 'play') for (const t of world.tiles.values()) if (t.status === 'built' && t.level > 0) t.level = -1; // rebuild decoration at the new density
   try { localStorage.setItem('rr.detail', Math.min(3, g.d)); localStorage.setItem('rr.gfx', g.id); } catch (e) {}
 }
-function setDetail(d) { applyGfx(GFX.find(g => g.id === BASE_IDS[d])); }
+function setDetail(d, keepGS) { applyGfx(GFX.find(g => g.id === BASE_IDS[d]), keepGS); }
 function setGfx(id) { const g = GFX.find(x => x.id === id); if (g) { applyGfx(g); toast('Graphics: ' + g.name, 1400); } }
+
+// v7 advanced graphics: 27 individual controls on top of the presets. Only values you change are stored (rr.gs); picking a preset clears them.
+let GS = {};
+const px2 = v => Math.pow(2, v);
+const GS_DEFS = [
+  // [key, label, group, kind, min, max, step, default(g), apply(v), fmt]
+  ['scale', 'Render scale', 'Sharpness', 'r', 0.4, 3, 0.05, g => g.up ? g.px : Math.min(devicePixelRatio, g.px), v => { renderer.setPixelRatio(v); resize(); }, v => v.toFixed(2) + '×'],
+  ['msaa', 'Anti-aliasing samples', 'Sharpness', 'r', 0, 8, 2, g => 4, v => { if (postFx.main.samples !== v) { postFx.main.samples = v; postFx.main.dispose(); } }, v => v ? v + '×' : 'off'],
+  ['sharp', 'Sharpening', 'Sharpness', 'r', 0, 1, 0.05, g => 0.35, v => { postFx.tune.sharp = v; }, v => v.toFixed(2)],
+  ['fringe', 'Lens colour fringe', 'Sharpness', 'r', 0, 0.003, 0.0001, g => 0.0004, v => { postFx.tune.fringe = v; }, v => (v * 1e4).toFixed(0)],
+  ['bR', 'Build distance (rings)', 'View', 'r', 1, 6, 1, g => g.bR, v => { CFG.buildRadius = v; }, v => v],
+  ['nR', 'Near-detail rings', 'View', 'r', 1, 3, 1, g => g.nR, v => { CFG.nearRadius = v; }, v => v],
+  ['deco', 'Trees and props density', 'View', 'r', 0, 3, 0.05, g => g.deco, v => { const o = CFG.decoScale; CFG.decoScale = v; if (o !== v && state === 'play') for (const t of world.tiles.values()) if (t.status === 'built' && t.level > 0) t.level = -1; }, v => v.toFixed(2) + '×'],
+  ['grass', 'Grass level', 'View', 'r', 0, 3, 1, g => g.grass, v => { grass.setDetail(v); }, v => ['off', 'sparse', 'normal', 'dense'][v]],
+  ['far', 'Far clip distance (m)', 'View', 'r', 5000, 60000, 1000, g => 60000, v => { camera.far = v; camera.updateProjectionMatrix(); }, v => (v / 1000) + ' km'],
+  ['fogm', 'Haze distance', 'View', 'r', 0.3, 3, 0.05, g => 1, v => {}, v => v.toFixed(2) + '×'],
+  ['fov', 'Field of view offset', 'View', 'r', -15, 30, 1, g => 0, v => {}, v => (v > 0 ? '+' : '') + v + '°'],
+  ['shOn', 'Shadows', 'Shadows', 'b', 0, 1, 1, g => g.sh > 0, v => { renderer.shadowMap.enabled = v; scene.traverse(o => { if (o.material) o.material.needsUpdate = true; }); }],
+  ['shSize', 'Shadow resolution', 'Shadows', 'r', 9, 13, 1, g => Math.log2(g.sh || 1024), v => { sky.setShadowRange(sky.shR || 150, px2(v)); }, v => px2(v)],
+  ['shR', 'Shadow range (m)', 'Shadows', 'r', 50, 500, 10, g => g.shR, v => { sky.setShadowRange(v, sky.sun.shadow.mapSize.x); }, v => v],
+  ['post', 'Post-processing', 'Look', 'b', 0, 1, 1, g => !!g.post, v => { postFx.enabled = v; }],
+  ['bloom', 'Bloom glow', 'Look', 'r', 0, 2, 0.05, g => 1, v => { postFx.tune.bloom = v; }, v => v.toFixed(2) + '×'],
+  ['expo', 'Exposure', 'Look', 'r', 0.5, 1.8, 0.05, g => 1, v => { postFx.tune.expo = v; }, v => v.toFixed(2) + '×'],
+  ['sat', 'Colour saturation', 'Look', 'r', -0.5, 0.6, 0.02, g => 0, v => { postFx.tune.sat = v; }, v => (v > 0 ? '+' : '') + v.toFixed(2)],
+  ['con', 'Contrast', 'Look', 'r', -0.2, 0.3, 0.01, g => 0, v => { postFx.tune.con = v; }, v => (v > 0 ? '+' : '') + v.toFixed(2)],
+  ['vig', 'Vignette', 'Look', 'r', 0, 0.8, 0.02, g => 0.28, v => { postFx.tune.vig = v; }, v => v.toFixed(2)],
+  ['grain', 'Film grain', 'Look', 'r', 0, 0.12, 0.005, g => 0.025, v => { postFx.tune.grain = v; }, v => v.toFixed(3)],
+  ['blur', 'Speed blur', 'Look', 'b', 0, 1, 1, g => true, v => { postFx.tune.blur = v ? 1 : 0; }],
+  ['shafts', 'Sun glare and light shafts', 'Look', 'b', 0, 1, 1, g => true, v => { postFx.tune.shafts = v ? 1 : 0; }],
+  ['precip', 'Rain and snow', 'Atmosphere', 'b', 0, 1, 1, g => true, v => {}],
+  ['vfog', 'Valley fog layer', 'Atmosphere', 'b', 0, 1, 1, g => true, v => {}],
+  ['clouds', 'Clouds', 'Atmosphere', 'b', 0, 1, 1, g => true, v => {}],
+  ['traffic', 'Traffic and pedestrians', 'World', 'r', 0, 2, 0.1, g => 1, v => { window.__rrGS = { traffic: v }; }, v => v.toFixed(1) + '×'],
+];
+const gsEff = k => { const d = GS_DEFS.find(x => x[0] === k); const g = GFX.find(x => x.id === GFXID) || GFX[3]; return GS[k] !== undefined ? GS[k] : d[7](g); };
+function setGS(k, v) { const d = GS_DEFS.find(x => x[0] === k); if (!d) return; GS[k] = v; try { d[8](v); localStorage.setItem('rr.gs', JSON.stringify(GS)); } catch (e) { console.warn('gfx', k, e); } }
+function resetGS(quiet) {
+  const had = Object.keys(GS).length; GS = {}; postFx.tune = {}; window.__rrGS = { traffic: 1 };
+  try { localStorage.removeItem('rr.gs'); } catch (e) {}
+  if (camera.far !== 60000) { camera.far = 60000; camera.updateProjectionMatrix(); } if (postFx.main.samples !== 4 && renderer.capabilities.isWebGL2) { postFx.main.samples = 4; postFx.main.dispose(); }
+  if (!quiet && had) { const g = GFX.find(x => x.id === GFXID); if (g) applyGfx(g); }
+}
+function restoreGS() {
+  let o = {}; try { o = JSON.parse(localStorage.getItem('rr.gs') || '{}') || {}; } catch (e) {}
+  for (const [k, v] of Object.entries(o)) if (GS_DEFS.some(d => d[0] === k)) setGS(k, v);
+}
+function gsAfterSky() {
+  if (GS.fogm !== undefined && scene.fog) { scene.fog.near *= GS.fogm; scene.fog.far = Math.max(450, scene.fog.far * GS.fogm); }
+  if (GS.precip === false) { sky.rain.visible = false; sky.snow.visible = false; }
+  if (GS.vfog === false) sky.vfog.visible = false;
+  sky.clouds.visible = GS.clouds !== false;
+}
 addEventListener('keyup', e => { if (KM[e.code]) keys[KM[e.code]] = false; });
 addEventListener('blur', () => { for (const k in keys) keys[k] = false; });
 // first-person look: drag the mouse (or swipe) to turn and look up/down; when driving in first person the view springs back
@@ -685,13 +737,14 @@ function frame(now) {
   // camera collision: keep the chase camera out of buildings
   if (state === 'play' && camMode !== 2 && !mdView && !(window.__rr && __rr.view)) { const cc = world.collide(camPos.x, camPos.z, 0.6, camPos.y - 2); if (cc.hit) { camPos.x = cc.x; camPos.z = cc.z; } }
   // speed widens the field of view a little
-  const spdNow = Math.abs(S.mode === 'drive' ? S.fwd || 0 : P.v); camera.fov += (((MD.air ? 62 : CAMFOV[camMode]) ?? 62) + Math.min(20, spdNow * 0.3) - camera.fov) * Math.min(1, dt * 3); camera.updateProjectionMatrix();
+  const spdNow = Math.abs(S.mode === 'drive' ? S.fwd || 0 : P.v); camera.fov += (((MD.air ? 62 : CAMFOV[camMode]) ?? 62) + (GS.fov || 0) + Math.min(20, spdNow * 0.3) - camera.fov) * Math.min(1, dt * 3); camera.updateProjectionMatrix();
   { const sp = Math.abs(S.fwd || 0), rough = state === 'play' && S.mode === 'drive' && !S.onRoad && S.vy === 0 ? Math.min(1, sp / 15) : 0; shakeT += dt * 30;
     camera.position.copy(camPos); camera.lookAt(camLook); g5.camera(camera); bumpK *= Math.exp(-dt * 6); camera.position.y += Math.sin(shakeT * 3.1) * 0.12 * bumpK; camera.position.y += Math.sin(shakeT * 1.7) * 0.06 * rough; camera.position.x += Math.sin(shakeT * 2.3) * 0.04 * rough; } sea.position.x = camPos.x; sea.position.z = camPos.z;
   { const [lon, lat] = here(), gh = world.heightAt(camPos.x, camPos.z), ct = world.get(world.center[0], world.center[1]);
     if (ct && ct.hg && ct.minH === undefined) { let mn = 1e9; for (const v of ct.hg) mn = Math.min(mn, v); ct.minH = mn; }
     camFwd.set(camLook.x - camPos.x, 0, camLook.z - camPos.z).normalize();
     envNow = sky.update(dt, camPos, lat, lon, isNaN(gh) ? camPos.y : gh, camFwd, ct && ct.minH !== undefined ? ct.minH : undefined); }
+  gsAfterSky();
   // headlights and brake lights
   { const on = headOn === null ? envNow.night > 0.3 || envNow.fog > 0.5 || ENV.rain : headOn; truck.userData.hl.intensity = on && S.mode === 'drive' ? 60 : 0; truck.userData.beamMat.uniforms.k.value = on && S.mode === 'drive' ? Math.max(0.15, envNow.night || 0) * (1 + (envNow.fog || 0)) : 0; truck.userData.lamp.material.color.setScalar(on ? 2.6 : 1).multiply(LAMPC); truck.userData.brake.material.color.setHex(keys.down && S.mode === 'drive' ? 0xff2a1a : on ? 0xa0200f : 0x6a1a10); if (keys.down && S.mode === 'drive') truck.userData.brake.material.color.multiplyScalar(2.2); }
   updateDust(dt); updateLeaves(dt); updateSplash(dt); updateGlow();
@@ -857,7 +910,8 @@ loadJSON(CFG.map).then(d => {
 });
 { const q = location.search.match(/[?&]detail=(\d)/); let d0 = null; try { d0 = localStorage.getItem('rr.detail'); } catch (e) {}
   const coarse = matchMedia('(pointer:coarse)').matches; let sg = null; try { sg = localStorage.getItem('rr.gfx'); } catch (e) {}
-  if (!q && sg && GFX.some(g => g.id === sg)) applyGfx(GFX.find(g => g.id === sg)); else setDetail(q ? Math.min(3, +q[1]) : d0 !== null ? Math.min(3, +d0) : coarse ? 1 : 2); }
+  if (!q && sg && GFX.some(g => g.id === sg)) applyGfx(GFX.find(g => g.id === sg), true); else setDetail(q ? Math.min(3, +q[1]) : d0 !== null ? Math.min(3, +d0) : 0, true);
+  restoreGS(); }
 TU = initTouch({ keys, onKey: (code, down = true) => document.body.dispatchEvent(new KeyboardEvent(down ? 'keydown' : 'keyup', { code, bubbles: true })), toggleFoot });
 window.__rr = { RIDE, w2ll, PH, ROUTE, GAS, HS, camera, XT, setGfx, GFX, listTrails, startTrail, openTrailPicker, getTrail: () => trail, g5, MD, atlas, job: () => job, setDetail: d => setDetail(d), ll2w: (lon, lat) => { const [fx, fy] = lonlatToTile(lon, lat); return [(fx - world.ox) * TS, (fy - world.oy) * TS]; }, view: null, S, P, world, life, travel, keys, setCam: m => camMode = m, CAM_NAMES, begin, toggleFoot, newJob, sky, ENV, fps: 0, renderer, TS };
 let fpsN = 0, fpsT = performance.now(); let govLow = 0, govSteps = 0;
@@ -865,3 +919,33 @@ setInterval(() => { const n = performance.now(); window.__rr.fps = Math.round(fp
   // v6.2 adaptive quality: two slow samples in a row (and the tab is visible) steps the detail preset down once, up to two steps
   if (state === 'play' && !pending && !document.hidden && window.__rr.fps > 0 && window.__rr.fps < 18) { govLow++; if (govLow >= 2 && govSteps < 2 && !window.__noGov) { govLow = 0; govSteps++; const i = BASE_IDS.indexOf(GFXID); if (i > 0) { setDetail(i - 1); toast('Running slowly, so graphics were lowered one step. Change it in the pause menu.', 3200); } else if (i < 0) { const lo = GFX.find(g => g.id === 'standard'); if (lo) applyGfx(lo); } } } else govLow = 0; }, 2000);
 requestAnimationFrame(frame);
+
+
+// Graphics button: always visible. Opens the preset picker plus one control per setting. Default is Low.
+{
+  const btn = document.createElement('button');
+  btn.id = 'gfxBtn'; btn.type = 'button'; btn.setAttribute('aria-haspopup', 'true');
+  btn.style.cssText = 'position:fixed;right:12px;bottom:44px;z-index:30;padding:8px 12px;border-radius:10px;border:1px solid rgba(255,250,240,.35);background:rgba(20,24,30,.78);color:#fff;font:600 13px/1 system-ui,Arial,sans-serif;cursor:pointer';
+  const pan = document.createElement('div');
+  pan.id = 'gfxPanel';
+  pan.style.cssText = 'position:fixed;right:12px;bottom:84px;z-index:31;width:min(340px,92vw);max-height:min(76vh,640px);overflow:auto;padding:12px;border-radius:12px;border:1px solid rgba(255,250,240,.35);background:rgba(20,24,30,.95);color:#fff;font:13px system-ui,Arial,sans-serif;display:none;flex-direction:column;gap:6px';
+  const groups = [...new Set(GS_DEFS.map(d => d[2]))];
+  pan.innerHTML = '<b style="font-size:15px">Graphics</b><label style="display:flex;flex-direction:column;gap:4px">Preset<select id="gfxSel" style="padding:9px;border-radius:8px">' + ['Lite', 'Standard', 'Upscaled'].map(gr => `<optgroup label="${gr}">` + GFX.filter(g => g.grp === gr).map(g => `<option value="${g.id}">${g.name}</option>`).join('') + '</optgroup>').join('') + '</select></label>'
+    + '<span style="opacity:.75">Low is fastest. Picking a preset resets the fine controls below. Shortcut: <kbd>G</kbd> cycles Low, Standard, High, Ultra.</span>'
+    + groups.map(gr => `<div style="margin-top:6px;font-weight:700;opacity:.9;border-top:1px solid rgba(255,255,255,.18);padding-top:6px">${gr}</div>` + GS_DEFS.filter(d => d[2] === gr).map(d => d[3] === 'b'
+      ? `<label style="display:flex;justify-content:space-between;align-items:center;gap:8px">${d[1]}<input type="checkbox" data-k="${d[0]}"></label>`
+      : `<label style="display:grid;grid-template-columns:1fr auto;gap:2px 8px"><span>${d[1]}</span><output data-o="${d[0]}" style="opacity:.8"></output><input style="grid-column:1/3;width:100%" type="range" data-k="${d[0]}" min="${d[4]}" max="${d[5]}" step="${d[6]}"></label>`).join('')).join('')
+    + '<div style="display:flex;gap:8px;margin-top:8px"><button type="button" id="gfxReset" style="flex:1;padding:8px;border-radius:8px">Reset fine controls</button><button type="button" id="gfxLow" style="flex:1;padding:8px;border-radius:8px">Reset to Low</button></div>';
+  document.body.appendChild(pan); document.body.appendChild(btn);
+  const sel = pan.querySelector('#gfxSel');
+  const fmt = (d, v) => d[9] ? d[9](+v) : v;
+  const sync = () => { for (const d of GS_DEFS) { const el = pan.querySelector(`[data-k="${d[0]}"]`); if (!el) continue; const v = gsEff(d[0]); if (d[3] === 'b') el.checked = !!v; else { el.value = v; const o = pan.querySelector(`[data-o="${d[0]}"]`); if (o) o.textContent = fmt(d, v); } } };
+  const label = () => { const g = GFX.find(x => x.id === GFXID); const nm = (g ? g.name.replace(/ \(.*\)$/, '') : 'Custom') + (Object.keys(GS).length ? ' +' + Object.keys(GS).length : ''); btn.textContent = '⚙ Graphics: ' + nm; if (g && sel.value !== g.id && document.activeElement !== sel) sel.value = g.id; };
+  sel.onchange = e => { setGfx(e.target.value); sync(); label(); };
+  pan.addEventListener('input', e => { const el = e.target, k = el.dataset.k; if (!k) return; const d = GS_DEFS.find(x => x[0] === k); const v = d[3] === 'b' ? el.checked : +el.value; setGS(k, v); const o = pan.querySelector(`[data-o="${k}"]`); if (o) o.textContent = fmt(d, v); label(); });
+  pan.querySelector('#gfxReset').onclick = () => { resetGS(false); sync(); label(); toast('Fine controls reset', 1200); };
+  pan.querySelector('#gfxLow').onclick = () => { setGfx('low'); sync(); label(); };
+  btn.onclick = () => { pan.style.display = pan.style.display === 'none' ? 'flex' : 'none'; sync(); label(); };
+  ['keydown', 'keyup', 'wheel', 'mousedown', 'pointerdown', 'touchstart'].forEach(t => pan.addEventListener(t, e => e.stopPropagation(), { passive: true }));
+  label(); setInterval(label, 700);
+}
