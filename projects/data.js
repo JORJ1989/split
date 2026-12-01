@@ -5048,5 +5048,208 @@ window.TOOLS=[
 "None found in scripts and styles"
 ]
 ]
+},
+{
+"id": "chopin",
+"name": "Chopin as MIDI",
+"url": "../tools/chopin/index.html",
+"img": "img/chopin.webp",
+"gif": "gif/chopin.gif",
+"gif2": "gif/chopin-2.gif",
+"kind": "Tool",
+"tags": [
+"Tool",
+"Music",
+"Piano",
+"Offline"
+],
+"desc": "A piano MIDI visualizer with a built-in Chopin library: falling-note roll, 88-key keyboard, sustain pedal and reverb. Import your own MIDI files too.",
+"long": "Chopin as MIDI (Multicart) plays piano MIDI files with a falling-note roll over an 88-key keyboard, with a sustain pedal, reverb, and key and time-signature controls. It comes with a library of Chopin pieces (nocturnes, études, ballades, mazurkas, waltzes, fantasies, sonata and preludes), and you can import your own MIDI files, folders or zips. Left and right hands are colour coded. It works offline and can be installed as an app. No accounts and no tracking.",
+"feats": [
+"Built-in Chopin library: 20 nocturnes, 16 études, 4 ballades, 32 mazurkas, 5 waltzes and more",
+"Falling-note roll over an 88-key piano keyboard",
+"Left hand and right hand colours, sustain pedal display",
+"Change key and time signature",
+"Import MIDI files, folders or zips",
+"Favourites, recently played, search and random piece",
+"Works offline and installs as an app"
+],
+"wiki": [
+[
+"Getting started",
+[
+"Pick a category on the left, such as Nocturnes or Études, then choose a piece. It loads into the player at the top right.",
+"Press the big play button to start. The notes fall onto the keyboard as the piece plays.",
+"Use Search pieces to find a piece by name or key."
+]
+],
+[
+"Playing",
+[
+"Use the play, previous and next buttons in the bottom bar, and the time shown to see how far along you are.",
+"Change Key to transpose the piece and Time to change the time signature display. Left hand and right hand are shown in different colours.",
+"Open Settings (the gear) for more options, and press ? for keyboard shortcuts."
+]
+],
+[
+"Your own music",
+[
+"Choose Import MIDI or zip to add files, or Import folder for a whole folder. You can also drop files anywhere on the page.",
+"Use Find free MIDIs for places to get more files, and Random piece to be surprised."
+]
+],
+[
+"Favourites and history",
+[
+"Click the star next to a piece to save it under Favourites.",
+"Recently played lists what you listened to last."
+]
+],
+[
+"Installing",
+[
+"On iPhone or iPad, open the site in Safari and use Share, then Add to Home Screen. In Chrome you can install it from the menu. It works offline after the first load."
+]
+]
+],
+"tech": [
+[
+"Location",
+"/tools/chopin"
+],
+[
+"Entry file",
+"index.html"
+],
+[
+"Package",
+"about 1 MB"
+],
+[
+"Rendering",
+"Canvas 2D with Web Audio piano"
+],
+[
+"Input",
+"keyboard, mouse, touch, MIDI file import"
+],
+[
+"Saved data",
+"Browser storage on this device"
+],
+[
+"Offline / install",
+"Installable web app with a service worker"
+],
+[
+"External requests",
+"None required to play the built-in library"
+]
+]
+},
+{
+"id": "emu",
+"name": "Emu",
+"url": "https://jorj2026.github.io/emu/",
+"img": "img/emu.webp",
+"kind": "Emulation",
+"hidden": "emu",
+"tags": [
+"Emulation",
+"Retro",
+"Browser"
+],
+"desc": "A personal game library for retro systems: import folders, ZIPs and ROMs, then pick a system and play.",
+"long": "Emu is a browser-based retro game library. Import a folder, ZIP files or ROMs, browse by system (2600, NES, GB, SNES, Game Gear, N64, GBC and more) and play. Your library is kept locally in the browser. Bring your own games. Source: https://github.com/JORJ2026/emu",
+"feats": [
+"Opens in a new page on GitHub Pages",
+"Retro game systems in the browser",
+"Bring your own games"
+],
+"external": true
+},
+{
+"id": "emubasic",
+"name": "Emu Basic",
+"url": "https://jorj2026.github.io/emubasic/",
+"img": "img/emubasic.webp",
+"kind": "Emulation",
+"hidden": "emu",
+"tags": [
+"Emulation",
+"Retro",
+"Browser"
+],
+"desc": "A simpler version of Emu: bring your own games, pick a system and play.",
+"long": "Emu Basic is a personal game library for the browser: bring your own games, pick a system and play. It is a lighter version of Emu.",
+"feats": [
+"Opens in a new page on GitHub Pages",
+"Retro game systems in the browser",
+"Bring your own games"
+],
+"external": true
+},
+{
+"id": "emulatorjsmod",
+"name": "EmulatorJS Mod",
+"url": "https://jorj2026.github.io/emulatorjsmod/",
+"img": "img/emulatorjsmod.webp",
+"kind": "Emulation",
+"hidden": "emu",
+"tags": [
+"Emulation",
+"Retro",
+"Browser"
+],
+"desc": "A modified EmulatorJS with a menu of ways to use it: basic player, collection, homebrew showcase and more.",
+"long": "EmulatorJS Mod is a modified build of EmulatorJS that runs retro games in the browser from the site's own files. A start page offers a basic player and ten use cases, such as My Collection and a Homebrew showcase.",
+"feats": [
+"Opens in a new page on GitHub Pages",
+"Retro game systems in the browser",
+"Bring your own games"
+],
+"external": true
+},
+{
+"id": "emulatorjsmodfix",
+"name": "EmulatorJS Mod (Fix)",
+"url": "https://jorj2026.github.io/emulatorjsmodfix/",
+"img": "img/emulatorjsmodfix.webp",
+"kind": "Emulation",
+"hidden": "emu",
+"tags": [
+"Emulation",
+"Retro",
+"Browser"
+],
+"desc": "A fixed and updated version of the EmulatorJS Mod, with the same start page of ways to play.",
+"long": "EmulatorJS Mod (Fix) is the corrected copy of EmulatorJS Mod. It offers the same menu of ways to play retro games in the browser using the site's own files.",
+"feats": [
+"Opens in a new page on GitHub Pages",
+"Retro game systems in the browser",
+"Bring your own games"
+],
+"external": true
+},
+{
+"id": "hb",
+"name": "Cartridge Shelf (hb)",
+"url": "https://jorj2026.github.io/hb/",
+"img": "img/hb.webp",
+"kind": "Emulation",
+"hidden": "emu",
+"tags": [
+"Emulation",
+"Retro",
+"Browser"
+],
+"desc": "A homebrew cartridge shelf: 16-bit, 32-bit and in-code games, each with a play button.",
+"long": "Cartridge Shelf is a browser-based library of homebrew games for 16-bit and 32-bit systems plus games made in code, each with a play button. It runs games through EmulatorJS.",
+"feats": [
+"Opens in a new page on GitHub Pages",
+"Retro game systems in the browser",
+"Bring your own games"
+],
+"external": true
 }
 ];
