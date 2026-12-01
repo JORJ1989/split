@@ -1148,6 +1148,10 @@ window.TOOLS=[
 "W A S D or arrow keys"
 ],
 [
+"Graphics / detail level (Low, Standard, High, Ultra)",
+"G cycles it, or open the pause menu (Esc) and use Graphics mode"
+],
+[
 "Run / jump (on foot)",
 "Shift / Space"
 ],
@@ -1166,14 +1170,27 @@ window.TOOLS=[
 [
 "Cruise control",
 "K"
+],
+[
+"Pause menu (graphics presets)",
+"Esc"
+],
+[
+"Camera",
+"C"
+],
+[
+"Atlas / jobs / logbook",
+"M / J / I"
 ]
 ],
 "howto": [
 "Pick a state, a city or town and an exact location, or choose a place on the map.",
-"Open Game options to set your vehicle, start, money, time, season, weather, camera and graphics.",
+"Open Game options to set your vehicle, start, money, time, season, weather, camera and graphics (the Graphics dropdown is here).",
 "Press Start here and take delivery jobs, using the atlas and logbook."
 ],
 "tips": [
+"If the game runs slowly, press G to lower the detail, or pick a Lite graphics mode in the pause menu. It also steps down by itself when it detects low frame rate.",
 "On touch screens swipe to look, pinch to zoom and double-tap to change camera.",
 "The atlas lets you pan and zoom to towns and gold landmark stars.",
 "This game streams map tiles and is the heaviest on your device."
