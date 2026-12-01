@@ -2070,7 +2070,11 @@ window.TOOLS=[
 "Skip lock-in",
 "Backslash ( \\\\ )"
 ]
-],
+,
+[
+"Switch camera (125 views)",
+"[ and ] cycle, 1 to 0 pick views 1-10, Shift+1-0 views 11-20, Alt+1-0 views 21-30, PgUp / PgDn jump 10, Home first person, End follow the guard"
+]],
 "howto": [
 "Start the demo and follow the objective markers.",
 "Interact with people and objects using E.",

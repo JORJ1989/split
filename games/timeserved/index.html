@@ -1607,9 +1607,75 @@ function playMusic(seed,kind){stopMusic();if(!audio.ctx)return;musicSeed=seed;co
     step++},60000/bpm/2)}
 function stopMusic(){if(musicTimer)clearInterval(musicTimer);musicTimer=null}
 
-// ===================== CAMERAS (exactly 25) — upgraded rig =====================
+// ===================== CAMERAS (25 core + 100 extra) — upgraded rig =====================
 const CAMS=['First person','Third person — close','Third person — far','Over right shoulder','Over left shoulder','Top down','Isometric','Corner security camera','Security monitor grid (4 feeds)','Fisheye door peephole','Through the tray slot','Officer\'s view','Cellmate / nearest inmate view','Side-scroller','Front-facing','Orbit','Free-fly photo camera','Cinematic auto-director','Handheld documentary','Dolly follow','Low floor angle','Dollhouse cutaway','Night vision','Film noir','Courtroom sketch'];
 const CAM_INFO=['Your own eyes. Head bob, lean (Q/Z), crouch (X).','Close chase cam with spring smoothing, look-ahead and wall fade.','Wide chase cam for navigating busy rooms.','Over the right shoulder with crosshair; ; swaps sides.','Over the left shoulder with crosshair; ; swaps sides.','Straight down. Wheel to change height; optional rotate-with-player.','True orthographic isometric. , and . rotate 90°.','Ceiling camera that keeps line of sight and tracks with lag.','Four live feeds; click a feed to open it full screen.','Real barrel-distortion fisheye through the door viewer.','Low letterboxed view through the food-tray slot.','Eyes of the officer escorting you — walk anywhere with WASD; he follows and keeps you in sight.','Eyes of the nearest inmate; N cycles inmates.','Side-on view along the room\'s long axis; optional orthographic.','Portrait framing in front of you.','Automatic orbit; drag the mouse to take over, wheel for radius.','Detached photo camera: Shift fast, Alt slow, Q/Z up/down, wheel FOV, P screenshot.','Context-aware director with six shot types and slow push-ins.','Documentary handheld with breathing and refocus wobble.','Camera on a dolly track along the room\'s long axis.','Floor-level hero angle with a slight Dutch tilt.','Walls facing the camera are cut away; , and . rotate.','Infrared look with animated grain and auto-gain at night.','High-contrast black and white with grain and blinds.','Courtroom sketch look with paper texture and 12 fps boil.'];
+// ===================== 100 EXTRA CAMERAS (26–125): chase, orbit, high, low, sweep, POV, two-shot, guard and inmate follow =====================
+const CAMX=[];(function(){
+  const add=(name,info,o)=>CAMX.push({name,info,...o});
+  // 1. Follow the guard first
+  add('Follow the guard','Chase camera that tails the officer wherever he walks.',{t:'G',k:'chase',back:3.2,up:1.5,side:0.4,fov:58});
+  add('Guard\'s eyes (walking)','Through the eyes of the officer as he walks his rounds.',{t:'G',k:'pov',fov:70});
+  add('Guard top-down','Straight down over the guard.',{t:'G',k:'high',up:9,off:0,fov:50});
+  add('Guard orbit','Slow orbit around the officer.',{t:'G',k:'orbit',r:4,up:1.8,sp:0.35,fov:55});
+  add('Guard low hero','Floor-level hero angle on the officer.',{t:'G',k:'low',up:0.25,d:2.6,fov:68,roll:0.05});
+  add('Guard over-shoulder','Over the officer\'s shoulder, watching what he watches.',{t:'G',k:'chase',back:1.1,up:0.55,side:0.38,fov:62,look:6});
+  add('Guard wide','Wide chase of the guard for tracking patrols.',{t:'G',k:'chase',back:7,up:3.4,side:0,fov:52});
+  add('Guard sweep','Pendulum sweep behind the guard.',{t:'G',k:'sweep',back:4.5,amp:1.6,up:1.8,fov:56});
+  add('Guard crane','Rising crane shot following the guard.',{t:'G',k:'crane',back:5,fov:54});
+  add('Guard telephoto','Long lens from far behind the guard.',{t:'G',k:'chase',back:13,up:2.2,side:0,fov:26});
+  add('Guard dutch','Tilted dutch angle on the guard.',{t:'G',k:'chase',back:3.4,up:1.0,side:0.6,fov:60,roll:0.17});
+  for(const [b,u] of [[2,1.1],[5,2.6]])add(`Guard chase ${b} m / ${u} m`,'Fixed-distance chase of the officer.',{t:'G',k:'chase',back:b,up:u,side:0,fov:58});
+  add('You and the guard','Two-shot that frames you and the officer together.',{t:'GP',k:'two',up:2.4,fov:60});
+  add('You and the guard, high','Higher two-shot of you and the officer.',{t:'GP',k:'two',up:6,fov:56});
+  add('You and the guard, low','Low two-shot of you and the officer.',{t:'GP',k:'two',up:0.5,fov:70});
+  // 2. Nearest inmate
+  add('Follow the nearest inmate','Chase camera on whoever is closest.',{t:'N',k:'chase',back:3,up:1.4,side:0.3,fov:58});
+  add('Inmate\'s eyes (walking)','Through the eyes of the nearest inmate.',{t:'N',k:'pov',fov:72});
+  add('Inmate top-down','Straight down over the nearest inmate.',{t:'N',k:'high',up:9,off:0,fov:50});
+  add('Inmate orbit','Slow orbit around the nearest inmate.',{t:'N',k:'orbit',r:3.5,up:1.6,sp:-0.4,fov:55});
+  add('Inmate low hero','Floor-level hero angle on the nearest inmate.',{t:'N',k:'low',up:0.25,d:2.4,fov:68,roll:-0.05});
+  add('Inmate over-shoulder','Over the shoulder of the nearest inmate.',{t:'N',k:'chase',back:1.1,up:0.55,side:-0.38,fov:62,look:6});
+  add('Inmate wide','Wide chase of the nearest inmate.',{t:'N',k:'chase',back:7,up:3.4,side:0,fov:52});
+  add('Inmate sweep','Pendulum sweep behind the nearest inmate.',{t:'N',k:'sweep',back:4.2,amp:1.5,up:1.7,fov:56});
+  add('You and the nearest inmate','Two-shot of you and the nearest inmate.',{t:'NP',k:'two',up:2.4,fov:60});
+  add('You and the nearest inmate, high','Higher two-shot.',{t:'NP',k:'two',up:6,fov:56});
+  add('You and the nearest inmate, low','Low two-shot.',{t:'NP',k:'two',up:0.5,fov:70});
+  // 3. Chase on you: back x up
+  for(const b of [1.2,2,3.5,5,8])for(const u of [0.4,1.2,2.6])add(`Chase ${b} m back, ${u} m up`,'Fixed-distance chase camera behind you.',{t:'P',k:'chase',back:b,up:u,side:0,fov:b<2?66:55});
+  // 4. Orbits on you
+  for(const r of [2,3.5,6,10])for(const u of [0.6,1.8,4])add(`Orbit ${r} m at ${u} m`,'Continuous orbit around you.',{t:'P',k:'orbit',r,up:u,sp:(r%2?-1:1)*(0.55-r*0.03),fov:55});
+  // 5. High
+  for(const u of [5,8,12,18,26]){add(`High ${u} m (north up)`,'High fixed-orientation camera above you.',{t:'P',k:'high',up:u,off:u*0.25,fov:50});add(`High ${u} m (rotating)`,'High camera that slowly rotates around you.',{t:'P',k:'high',up:u,off:u*0.3,spin:0.25,fov:50})}
+  // 6. Low
+  for(const u of [0.12,0.3,0.6])for(const d of [1.2,2.5,4.5])add(`Low ${u} m, ${d} m back`,'Floor-level camera trailing you.',{t:'P',k:'low',up:u,d,fov:d<2?78:62});
+  // 7. Sweeps
+  for(const a of [0.8,1.6,2.6])for(const b of [3,6])add(`Sweep ±${a} m, ${b} m back`,'Pendulum sweep behind you.',{t:'P',k:'sweep',back:b,amp:a,up:1.7,fov:56});
+  // 8. Lens and movement looks
+  add('Wide-angle close','Ultra-wide lens very close behind you.',{t:'P',k:'chase',back:1.5,up:0.9,side:0.2,fov:100});
+  add('Telephoto far','Long lens from a long way back.',{t:'P',k:'chase',back:14,up:2.6,side:0,fov:24});
+  add('Dutch left','Left-tilted chase.',{t:'P',k:'chase',back:3,up:1.1,side:0,fov:58,roll:0.2});
+  add('Dutch right','Right-tilted chase.',{t:'P',k:'chase',back:3,up:1.1,side:0,fov:58,roll:-0.2});
+  add('Handheld close','Shaky handheld camera close behind you.',{t:'P',k:'chase',back:2,up:1.0,side:0.3,fov:62,shake:1});
+  add('Slow push-in','A chase camera that slowly pushes in, then resets.',{t:'P',k:'push',fov:56});
+  add('Crane rise','Rising and falling crane shot.',{t:'P',k:'crane',back:5,fov:54});
+  add('Spiral out','A spiral that widens then closes.',{t:'P',k:'spiral',fov:55});
+  add('Your eyes, wide','First person with a wide lens.',{t:'P',k:'pov',fov:95});
+  add('Your eyes, tele','First person with a narrow lens.',{t:'P',k:'pov',fov:40});
+  add('Guard\'s eyes, wide','Wide-lens view through the officer\'s eyes.',{t:'G',k:'pov',fov:95});
+  add('Guard handheld','Shaky handheld camera behind the officer.',{t:'G',k:'chase',back:2.2,up:1.2,side:0.3,fov:62,shake:1});
+  add('Guard push-in','Slow push-in on the officer.',{t:'G',k:'push',fov:56});
+  add('Guard spiral','Widening spiral around the officer.',{t:'G',k:'spiral',fov:55});
+  add('Inmate crane','Rising crane shot over the nearest inmate.',{t:'N',k:'crane',back:5,fov:54});
+  add('Inmate spiral','Widening spiral around the nearest inmate.',{t:'N',k:'spiral',fov:55});
+  add('Inmate handheld','Shaky handheld camera behind the nearest inmate.',{t:'N',k:'chase',back:2.2,up:1.2,side:-0.3,fov:62,shake:1});
+  add('Inmate push-in','Slow push-in on the nearest inmate.',{t:'N',k:'push',fov:56});
+  add('Inmate telephoto','Long lens on the nearest inmate.',{t:'N',k:'chase',back:13,up:2.2,side:0,fov:26});
+  add('Inmate dutch','Tilted angle on the nearest inmate.',{t:'N',k:'chase',back:3.2,up:1.0,side:-0.6,fov:60,roll:-0.17});
+  add('Inmate\'s eyes, wide','Wide-lens view through the nearest inmate\'s eyes.',{t:'N',k:'pov',fov:95});
+})();
+if(CAMX.length!==100)console.warn('CAMX should have 100 cameras, has',CAMX.length);
+CAMS.push(...CAMX.map(c=>c.name));CAM_INFO.push(...CAMX.map(c=>c.info));
 const CUT_MODES=new Set([7,8,9,10,11,12,24]);
 const FOLLOW_MODES=new Set([1,2,3,4,18,19,20,22,23]);
 const ZOOM_DEF={1:3.0,2:7.2,3:1.4,4:1.4,5:12,6:14,13:9,14:1.8,15:4,18:2.5,19:3.2,20:2.4,21:12,22:2.2,23:4,24:8};
@@ -1685,6 +1751,30 @@ function fadeWall(m,on){if(on){if(!m.userData.fm){m.userData.om=m.material;const
 let playerOpacity=1;function setPlayerOpacity(o){if(Math.abs(o-playerOpacity)<0.02)return;playerOpacity=o;player.traverse(m=>{if(m.isMesh&&!m.userData.keep){m.material.transparent=o<1||!!m.material.userData.face;m.material.opacity=o}})}
 function longAxis(a){return(a.x[1]-a.x[0])>=(a.z[1]-a.z[0])?'x':'z'}
 let pivotVel=new THREE.Vector3();
+function camXTarget(code){
+  const out=[];for(const c of code){
+    if(c==='P'){const fw=fwd();out.push({p:head(),ry:Math.atan2(fw.x,fw.z)})}
+    else if(c==='G'){out.push({p:officer.position.clone().add(new THREE.Vector3(0,1.5,0)),ry:officer.rotation.y})}
+    else{const n=visibleInmates()[0];const fw=fwd();out.push(n?{p:n.mesh.position.clone().add(new THREE.Vector3(0,1.45,0)),ry:n.mesh.rotation.y}:{p:head(),ry:Math.atan2(fw.x,fw.z)})}}
+  return out}
+function camXRig(i,t,h){
+  const c=CAMX[i];const tg=camXTarget(c.t);const A=tg[0];const tp=A.p;const fv=new THREE.Vector3(Math.sin(A.ry),0,Math.cos(A.ry));const rt=new THREE.Vector3(fv.z,0,-fv.x);
+  let pos,look,fov=c.fov||58,roll=c.roll||0,smooth=0.12;const ph=i*1.7;
+  switch(c.k){
+  case 'chase':pos=tp.clone().addScaledVector(fv,-c.back).addScaledVector(rt,c.side||0);pos.y=tp.y-1.5+c.up;look=tp.clone().addScaledVector(fv,c.look||3);look.y=tp.y-0.15;break;
+  case 'orbit':{const a=t*c.sp+ph;pos=new THREE.Vector3(tp.x+Math.sin(a)*c.r,tp.y-1.5+c.up,tp.z+Math.cos(a)*c.r);look=tp.clone();look.y-=0.2;smooth=0.2;break}
+  case 'high':{const a=c.spin?t*c.spin:0;const off=c.off||0.001;pos=new THREE.Vector3(tp.x+Math.sin(a)*off,tp.y-1.5+c.up,tp.z+Math.cos(a)*off+0.001);look=tp.clone();look.y=0.8;smooth=0.2;break}
+  case 'low':pos=tp.clone().addScaledVector(fv,-c.d);pos.y=c.up;look=tp.clone().addScaledVector(fv,2);look.y=tp.y-0.6;break;
+  case 'sweep':{const a=Math.sin(t*0.5+ph)*c.amp;pos=tp.clone().addScaledVector(fv,-c.back).addScaledVector(rt,a*c.back*0.5);pos.y=tp.y-1.5+c.up;look=tp.clone();look.y-=0.2;smooth=0.18;break}
+  case 'pov':pos=tp.clone().addScaledVector(fv,0.14);look=pos.clone().addScaledVector(fv,5);look.y+=Math.sin(t*1.7+ph)*0.02;smooth=0.05;break;
+  case 'push':{const u=(t%24)/24;const back=7-5.4*u;pos=tp.clone().addScaledVector(fv,-back);pos.y=tp.y-1.5+1.3;look=tp.clone();look.y-=0.2;smooth=0.1;break}
+  case 'crane':{const up=3.2+2.6*Math.sin(t*0.25+ph);pos=tp.clone().addScaledVector(fv,-c.back);pos.y=tp.y-1.5+up;look=tp.clone();look.y-=0.3;smooth=0.2;break}
+  case 'spiral':{const r=3+3*(0.5+0.5*Math.sin(t*0.12));const a=t*0.5;pos=new THREE.Vector3(tp.x+Math.sin(a)*r,tp.y-1.5+1.2+r*0.4,tp.z+Math.cos(a)*r);look=tp.clone();look.y-=0.3;smooth=0.2;break}
+  case 'two':{const B=camXTarget(c.t[1])[0];const mid=tp.clone().add(B.p).multiplyScalar(0.5);const sep=tp.distanceTo(B.p);const dir=new THREE.Vector3().subVectors(B.p,tp).setY(0);if(dir.lengthSq()<1e-4)dir.set(1,0,0);dir.normalize();const perp=new THREE.Vector3(dir.z,0,-dir.x);const dist=Math.max(3.2,sep*0.95+2.4);pos=mid.clone().addScaledVector(perp,dist);pos.y=Math.max(0.3,c.up+mid.y-1.5);look=mid.clone();look.y-=0.2;fov=Math.min(80,(c.fov||60)+sep*1.2);smooth=0.18;break}
+  default:pos=tp.clone().add(new THREE.Vector3(0,3,-4));look=tp.clone()}
+  if(c.shake&&!CFG.reduceMotion){pos.x+=Math.sin(t*9.1)*0.03;pos.y+=Math.sin(t*7.3)*0.025;look.x+=Math.sin(t*5.2)*0.06}
+  if(c.k!=='pov'&&c.k!=='high')pos=clipSafe(tp,pos);
+  return{pos,look,fov,roll,smooth}}
 function computeCam(dt,t){
   const area=areaAt(player.position.x,player.position.z);const f=fwd(),right=new THREE.Vector3(f.z,0,-f.x);const RM=CFG.reduceMotion;
   let h=head();
@@ -1726,6 +1816,7 @@ function computeCam(dt,t){
   case 22:third(getZoom(22),0.5);break;
   case 23:third(getZoom(23),1.5);fov=50;roll=RM?0:0.14;break;
   case 24:pos=player.position.clone().add(new THREE.Vector3(getZoom(24)*0.75,getZoom(24)*0.75,getZoom(24)));look=h;fov=40;clip=false;break;
+  default:if(camIdx>=25){const r=camXRig(camIdx-25,t,h);pos=r.pos;look=r.look;fov=r.fov;roll=r.roll;smooth=r.smooth;clip=false}
   }
   if(clip)pos=clipSafe(h,pos);
   // tight room (e.g. your cell): if the chase camera is squeezed against you, switch to free look from your head
@@ -1771,7 +1862,7 @@ function applyFX(){const fx=$('#fx');const cls=['','','','xh','xh','','','sec','
   $('#gridlbl').style.display=camIdx===8?'grid':'none';
   if(CFG.camInfo){const c=activeCam();$('#caminfo').textContent=`cam ${camIdx+1} pos ${c.position.x.toFixed(1)},${c.position.y.toFixed(1)},${c.position.z.toFixed(1)} fov ${camera.fov.toFixed(0)} zoom ${getZoom(camIdx).toFixed(1)} ${orthoActive?'ortho':'persp'}`}else $('#caminfo').textContent=''}
 function flash(){const f=$('#fade');f.style.transition='none';f.style.opacity=CFG.reduceMotion?0.4:0.85;requestAnimationFrame(()=>{f.style.transition='opacity .3s';f.style.opacity=0})}
-function setCam(i,quiet){const prev=camIdx;camIdx=(i+25)%25;lookOff.y=lookOff.p=0;if(camIdx!==7)secForce=quiet==='grid'?secForce:null;
+function setCam(i,quiet){const prev=camIdx;camIdx=((i%CAMS.length)+CAMS.length)%CAMS.length;lookOff.y=lookOff.p=0;if(camIdx!==7)secForce=quiet==='grid'?secForce:null;
   if(CUT_MODES.has(camIdx)||CUT_MODES.has(prev)){snapCam=true;flash()}
   curDist=getZoom(camIdx);if(camIdx===16){flyPos.copy(camera.position);flyYaw.y=yaw;flyYaw.p=0}
   if(!quiet)toast('Camera '+(camIdx+1)+': '+CAMS[camIdx]);$('#camname').innerHTML=(CFG.favs.includes(camIdx)?'★ ':'')+(camIdx+1)+'. '+CAMS[camIdx]+' <span class="dim">'+keyName(K().cameras)+' to pick</span>';
@@ -1829,7 +1920,8 @@ addEventListener('keydown',e=>{lastInput='kb';
   if(camOptOpen()&&['Minus','Equal','Comma','Period','NumpadAdd','NumpadSubtract'].includes(e.code)){camOptAdj(['Minus','Comma','NumpadSubtract'].includes(e.code)?-1:1);return}
   const act=Object.keys(CFG.keys).find(k=>CFG.keys[k]===e.code&&ACTIONS[k]);
   if(act){if(e.repeat)return;ACTIONS[act]();return}
-  if(/^Digit[0-9]$/.test(e.code)&&!e.repeat){const n=+e.code[5];setCam(n===0?9:n-1)}});
+  if(/^Digit[0-9]$/.test(e.code)&&!e.repeat){const n=+e.code[5];setCam((n===0?9:n-1)+(e.shiftKey?10:0)+(e.altKey?20:0));if(e.altKey)e.preventDefault()}
+  else if(!e.repeat&&!e.ctrlKey&&!e.metaKey){if(e.code==='PageUp'){setCam(camIdx-10);e.preventDefault()}else if(e.code==='PageDown'){setCam(camIdx+10);e.preventDefault()}else if(e.code==='Home'){setCam(0);e.preventDefault()}else if(e.code==='End'){setCam(25);e.preventDefault()}}});
 addEventListener('keyup',e=>{keys[e.code]=false;if(e.code===K().forward)sprintLatch=false});
 addEventListener('blur',()=>{for(const k in keys)keys[k]=false;rdrag=false;if(CFG.pauseOnBlur&&mode==='play'&&S)setSpeed(0)});
 canvas.addEventListener('contextmenu',e=>e.preventDefault());
@@ -2080,8 +2172,8 @@ function cameraSelfTest(){const save={p:player.position.clone(),yaw,pitch,cam:ca
 function openCamTest(){const r=cameraSelfTest();showModal('Camera self-test',`<p><b>${r.pass}/${r.total}</b> checks passed (25 modes × 10 locations). Each check runs the camera for 90 frames and tests for: invalid positions, camera inside a wall, walls hiding you, and frame-to-frame jitter.</p><table>${r.rows.map(x=>`<tr><td>${x.fails.length?'❌':'✅'}</td><td>${x.m+1}. ${CAMS[x.m]}</td><td class="dim">${x.fails.map(esc).join('<br>')||'OK in all 10 locations'}</td></tr>`).join('')}</table>`,true)}
 // ---------- camera picker ----------
 function openCameras(){const A=areaAt(player.position.x,player.position.z);
-  showModal('Camera modes (25)','<div class="grid3">'+CAMS.map((c,i)=>`<div class="camcard ${i===camIdx?'on':''}" title="${esc(CAM_INFO[i])}"><button class="cambtn" data-c="${i}"><b>${i+1}</b> ${c}${i<10?` <kbd>${(i+1)%10}</kbd>`:''}</button><button class="star" data-fav="${i}">${CFG.favs.includes(i)?'★':'☆'}</button><div class="dim small">${esc(CAM_INFO[i])}</div></div>`).join('')+
-  `</div><p><button id="camtest">🧪 Run camera self-test</button> <button id="areacam">Always use current camera in ${esc(A.name)}</button> <button id="clrarea">Clear area cameras</button> <button id="rzoom">Reset zoom for this mode</button> <button id="rall">Reset all camera settings</button></p><p class="dim">[ ] cycle · Shift+[ ] cycle favourites (★) · 1–0 modes 1–10 · wheel/pinch zoom · ${keyName(K().recentre)} recentre · ${keyName(K().screenshot)} screenshot · ${keyName(K().camBookmark)} bookmark view · ${keyName(K().hideHud)} hide HUD</p>`,true);
+  showModal('Camera modes ('+CAMS.length+')','<div class="grid3">'+CAMS.map((c,i)=>`<div class="camcard ${i===camIdx?'on':''}" title="${esc(CAM_INFO[i])}"><button class="cambtn" data-c="${i}"><b>${i+1}</b> ${c}${i<10?` <kbd>${(i+1)%10}</kbd>`:''}</button><button class="star" data-fav="${i}">${CFG.favs.includes(i)?'★':'☆'}</button><div class="dim small">${esc(CAM_INFO[i])}</div></div>`).join('')+
+  `</div><p><button id="camtest">🧪 Run camera self-test</button> <button id="areacam">Always use current camera in ${esc(A.name)}</button> <button id="clrarea">Clear area cameras</button> <button id="rzoom">Reset zoom for this mode</button> <button id="rall">Reset all camera settings</button></p><p class="dim">[ ] cycle · Shift+[ ] cycle favourites (★) · 1–0 modes 1–10 · Shift+1–0 modes 11–20 · Alt+1–0 modes 21–30 · PgUp/PgDn ±10 · Home first person · End follow the guard · wheel/pinch zoom · ${keyName(K().recentre)} recentre · ${keyName(K().screenshot)} screenshot · ${keyName(K().camBookmark)} bookmark view · ${keyName(K().hideHud)} hide HUD</p>`,true);
   bind('[data-c]',b=>{setCam(+b.dataset.c);closeModal()});bind('[data-fav]',b=>{const i=+b.dataset.fav;CFG.favs=CFG.favs.includes(i)?CFG.favs.filter(x=>x!==i):[...CFG.favs,i];saveCfg();openCameras()});
   $('#camtest').onclick=openCamTest;$('#areacam').onclick=()=>{CFG.areaCams[A.key]=camIdx;saveCfg();toast(A.name+' will use '+CAMS[camIdx])};$('#clrarea').onclick=()=>{CFG.areaCams={};saveCfg();toast('Cleared')};
   $('#rzoom').onclick=()=>{delete CFG.zoom[camIdx];saveCfg();toast('Zoom reset')};$('#rall').onclick=()=>{CFG.zoom={};CFG.favs=[];CFG.areaCams={};CFG.fov=0;CFG.camSmooth=0.5;saveCfg();openCameras()}}
@@ -2111,7 +2203,7 @@ function openSettings(tab){if(tab)setTab=tab;const rng=(l,k,a,b,s)=>`<div class=
   bind('[data-k]',b=>{rebinding=b.dataset.k;openSettings('keys')});document.querySelectorAll('[data-k]').forEach(b=>b.oncontextmenu=e=>{e.preventDefault();CFG.keys[b.dataset.k]=DEF_KEYS[b.dataset.k];saveCfg();openSettings('keys')});
   const kr=$('#kreset');if(kr)kr.onclick=()=>{CFG.keys={...DEF_KEYS};saveCfg();openSettings('keys')}}
 function openHelp(){const rows=Object.entries(CFG.keys).map(([k,v])=>[k.replace(/([A-Z])/g,' $1').toLowerCase(),keyName(v)]);
-  showModal('Controls',`<p class="dim">Generated from your current bindings (${CFG.scheme} scheme).</p><table>${[['move','WASD / arrows · tank scheme: A/D turn'],['look','drag with left or right mouse, arrow keys, or click to capture (Alt releases)'],['camera options','C steps through them, Shift+C back, − / + change'],...rows,['cameras 1–10','number keys'],['favourite cameras','Shift + [ / ]'],['zoom','mouse wheel / pinch'],['quick rewind','Ctrl+Z'],['double-tap forward','sprint'],['mouse back/forward','cycle cameras'],['middle click','recentre'],['Ctrl+click / minimap click','walk there']].map(r=>`<tr><td>${r[0]}</td><td><kbd>${esc(r[1])}</kbd></td></tr>`).join('')}</table>`,true)}
+  showModal('Controls',`<p class="dim">Generated from your current bindings (${CFG.scheme} scheme).</p><table>${[['move','WASD / arrows · tank scheme: A/D turn'],['look','drag with left or right mouse, arrow keys, or click to capture (Alt releases)'],['camera options','C steps through them, Shift+C back, − / + change'],...rows,['cameras 1–10','number keys'],['cameras 11–30','Shift+1–0 (11–20), Alt+1–0 (21–30)'],['cameras ±10, first person, follow the guard','PgUp / PgDn, Home, End'],['favourite cameras','Shift + [ / ]'],['zoom','mouse wheel / pinch'],['quick rewind','Ctrl+Z'],['double-tap forward','sprint'],['mouse back/forward','cycle cameras'],['middle click','recentre'],['Ctrl+click / minimap click','walk there']].map(r=>`<tr><td>${r[0]}</td><td><kbd>${esc(r[1])}</kbd></td></tr>`).join('')}</table>`,true)}
 
 // ===================== IMPROVEMENT CHECKLIST (markable) =====================
 const CAM_IMP=[
@@ -2743,7 +2835,7 @@ function openMenu(){showModal('Menu',`<button id="m1">Resume</button> <button id
 function loadState(d){S=d.S;if(!S.cal)S.cal=[2026,11,1];TS.useCalendar(S);lastDayShown=null;styledFor='';TL.hourly=[];TL.daily=d.daily||[];TL.push(S);npcKey='';cellItemsKey='';if(mode!=='play')startPlay();rebuildPlayer();after();closeModal();toast('Loaded.')}
 function openDebug(){showModal('Debug panel',`<p>Run seed: ${S?S.seed:'—'}</p><button id="d1">Run acceptance tests</button> <button id="dct">🧪 Camera self-test</button> <button id="d2">+$100</button> <button id="d3">Jump +7 days</button> <button id="d4">Trigger visit now</button> <button id="d5">Trigger incident</button> <button id="d6">Release now</button>
   <p>Force on next new game: cellmate <select id="fc"><option value="">random</option><option value="1">yes</option><option value="0">no</option></select> pending <select id="fp"><option value="">random</option><option value="1">yes</option><option value="0">no</option></select> charge <select id="fch"><option value="-1">random</option>${TS.CHARGES.map((c,i)=>`<option value="${i}">${c[0]}</option>`).join('')}</select> <button id="d7">Start new game with these</button></p><div id="tout"></div>`,true);
-  $('#d1').onclick=()=>{const r=TS.runTests();r.push({name:'Camera list has exactly 25 modes',pass:CAMS.length===25});let bad=0;for(let i=0;i<25;i++){camIdx=i;try{computeCam(0.016,1);renderer.render(scene,camera)}catch(e){bad++}}camIdx=1;r.push({name:'All 25 cameras compute and render without error',pass:!bad});
+  $('#d1').onclick=()=>{const r=TS.runTests();r.push({name:'Camera list has 125 modes (25 core + 100 extra)',pass:CAMS.length===125});let bad=0;for(let i=0;i<CAMS.length;i++){camIdx=i;try{computeCam(0.016,1);renderer.render(scene,camera)}catch(e){bad++}}camIdx=1;r.push({name:'All 125 cameras compute and render without error',pass:!bad});
     $('#tout').innerHTML='<table>'+r.map(x=>`<tr><td>${x.pass?'✅':'❌'}</td><td>${esc(x.name)}</td><td class="dim">${esc(x.extra||'')}</td></tr>`).join('')+'</table>'};
   $('#dct').onclick=()=>{if(S)openCamTest()};if(!S)return;$('#d2').onclick=()=>{S.money+=100;after()};$('#d3').onclick=()=>skip(7*1440,'7 days');
   $('#d4').onclick=()=>{S.events.unshift({t:S.t+1,type:'visit',data:{i:0},imp:true});skip(2,'')};$('#d5').onclick=()=>{S.events.unshift({t:S.t+1,type:'conflict',data:{},imp:true});skip(2,'')};$('#d6').onclick=()=>{S.sentenceDays=0;S.case.pending=null;S.events=[];S.t=Math.floor(S.t/1440)*1440+1439;skip(2,'')};
