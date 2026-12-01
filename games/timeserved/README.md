@@ -25,6 +25,14 @@ Works on desktop (keyboard, mouse or gamepad), Android, iPhone and iPad (touch, 
 - **Minigames, emotes, daily challenges, achievements and hidden keepsakes.**
 - **Accessibility:** key rebinding, reduce motion, high contrast, subtitles and text size.
 
+## Visual upgrade (v2 look)
+
+- Rebuilt people: modelled bodies, knees/elbows animation, faces with eyes and brows, hair styles, ID patches, guard caps/belts/badges, contact shadows.
+- Procedural materials: painted block walls with wear, tiled floors, asphalt with court lines, grass, brushed steel, wood grain, chain-link fence.
+- Sky dome with clouds, sun glow, dusk colours and stars; sun shadows follow the player; reflections on metal; lamp halos; fill lights.
+- Detailed cells, dayroom, yard, courtroom and tree line; working wall clock.
+- Re-framed chase cameras (rule-of-thirds offset, speed FOV, gentle breathing).
+
 ## Repository layout
 
 ```
