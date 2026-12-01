@@ -21,6 +21,51 @@ window.TOOLS=[
 "Built-in tuner and jam tools",
 "Exports to Guitar Pro, Power Tab, MIDI and ASCII tab",
 "Installs and runs fully offline"
+],
+"gif2": "gif/fretlab-2.gif",
+"wiki": [
+[
+"Getting started",
+[
+"When the site opens it asks which version to use: Original, or the New Beta (2.21). You can switch at any time.",
+"Pick an instrument (guitar, bass, banjo, mandolin, ukulele, violin, viola, cello and more), then choose a scale, chord or interval to see it light up on the fretboard.",
+"Only the fretboard is shown at first; other sections start collapsed. Open the Menu button (top right) or press / to search sections and controls."
+]
+],
+[
+"Learn and practise",
+[
+"Lessons mode: 2,223 interactive lessons in 41 units, from absolute basics to advanced.",
+"Game mode: 100 games for notes, intervals, chords, scales, modes, keys and ear training.",
+"Jam Band: pick a demo song or progression and play along, with 59 drum grooves and 100 strumming patterns plus a metronome and count-in.",
+"Tab under the diagram follows the position you choose; use Open position for frets 0–5."
+]
+],
+[
+"Create and export",
+[
+"My library: make your own scales, chords, progressions, strumming patterns and drum grooves, and they appear in the menus.",
+"Video mode animates the current scale, chord, progression or quiz and exports GIF, MP4 or FLV (16:9, square or vertical).",
+"Tab and music export to ASCII, MIDI, Guitar Pro and Power Tab; the app also opens MIDI, Guitar Pro and Power Tab files and plays them on the neck."
+]
+],
+[
+"Shortcuts",
+[
+"H opens the header menu, G opens Navigate, / searches sections and controls.",
+"1–6 switch mode tabs, O toggles Simple view, F toggles Focus mode, Shift+T changes theme.",
+"Shift+D starts the guided demo and ? shows every shortcut."
+]
+],
+[
+"Troubleshooting",
+[
+"Sound does not play: click the page once first (browsers need a click), then press Play.",
+"Stop everything: press the Stop button that appears whenever audio is playing.",
+"Offline use: the large song and MIDI libraries are saved for offline use the first time you open them.",
+"Phone: use the Mobile / Desktop switch for a touch-friendly layout."
+]
+]
 ]
 },
 {
@@ -45,6 +90,53 @@ window.TOOLS=[
 "Editor tool library",
 "One-click backup and restore",
 "Works offline, data stays on your device"
+],
+"gif2": "gif/gsd-2.gif",
+"wiki": [
+[
+"Getting started",
+[
+"Open Get Stuff Done! and take the short guided tour (Skip it any time).",
+"The sidebar lists every app. Use the filter box to find one, and star the ones you use most.",
+"The first launch adds sample content. Click Clear sample at the bottom of the sidebar to remove only the samples; your own items stay.",
+"There is no sign-in and no server: everything is stored in this browser on this device."
+]
+],
+[
+"Using the core apps",
+[
+"Docs, Sheets and Slides: create one from the app list, then use the ribbon (File, Home, Plus) at the top. Sheets has hundreds of formula functions, charts and CSV import/export.",
+"Notes: write in Markdown with edit, split or preview modes, link notes with [[wiki links]] and organise with tags.",
+"Tasks, Calendar and Projects share data, so a task with a date shows on the Calendar.",
+"Contacts, Bookmarks and Files keep your lists and uploads in one place.",
+"Calculator and Tools: the Tools app holds 104 small tools, and every record app has a Plus button with extra data tools."
+]
+],
+[
+"Search and shortcuts",
+[
+"Ctrl/⌘ K opens the command palette. Search items, or type > for commands.",
+"Ctrl/⌘ Z and Ctrl/⌘ Shift Z undo and redo in every app; Ctrl/⌘ S saves now.",
+"Press ? to see every shortcut, or open Settings > Shortcuts for a searchable, printable list."
+]
+],
+[
+"Your data and backups",
+[
+"Save all saves instantly and downloads a complete backup file (gsd-backup-YYYY-MM-DD.json) with every item, setting and upload.",
+"Load saved restores a backup. Choose Replace (backup replaces everything) or Merge (adds missing items and keeps the newer copy).",
+"Make a backup before you clear browser data or move the folder; data is stored per browser and per address.",
+"Exports are available as files from each app, and GSD makes no network requests."
+]
+],
+[
+"Troubleshooting",
+[
+"My data disappeared: browser storage is per address, so open GSD at the same address you used before, then Load saved from a backup.",
+"Something was changed by mistake: press Ctrl/⌘ Z, or use the Undo button in the toast.",
+"Permissions inside GSD are not security; they only prevent accidental edits on this device."
+]
+]
 ]
 },
 {
@@ -69,6 +161,47 @@ window.TOOLS=[
 "Daily devotional with a short reflection",
 "Prayers, save/load and downloads",
 "Works offline"
+],
+"gif2": "gif/bible-verses-2.gif",
+"wiki": [
+[
+"Getting started",
+[
+"Pick a book and chapter from the menu, or use the search box to find a book or word.",
+"Use the left and right arrows to turn chapters. The app remembers where you stopped and resumes there.",
+"Change the text size from the controls if the reading is too small."
+]
+],
+[
+"Reading and finding verses",
+[
+"Browse all 66 books with chapter headings. The words of Jesus are shown in red and translators’ added words in italics.",
+"Browse scripture by topic, or press Random to read a random chapter or verse.",
+"Press Show random for a surprise passage when you do not know where to read."
+]
+],
+[
+"Save, highlight and write notes",
+[
+"Tap or click a verse to save it as a favourite, highlight it or attach a note.",
+"Open Save or load to back up your favourites, highlights and notes to a file, or restore them on another device."
+]
+],
+[
+"Devotional and survey",
+[
+"Open Devotional to read a short reflection drawn from twenty-five passages; Choose another devotional for a new one.",
+"Take the short survey and the app picks verses for your moment. Prayers are available from the top bar.",
+"Downloads let you save the Bible, your verses, topics, devotionals, survey results and prayers."
+]
+],
+[
+"Troubleshooting",
+[
+"Your saved verses are stored on this device, so use Save or load before clearing browser data.",
+"Offline: after the first open, the reader works without a connection. It can also be added to a phone’s home screen."
+]
+]
 ]
 },
 {
@@ -93,6 +226,47 @@ window.TOOLS=[
 "Spaced-repetition review",
 "Conjugation tables, grammar, pronunciation and reading",
 "20 games and a daily goal"
+],
+"gif2": "gif/polyglot-2.gif",
+"wiki": [
+[
+"Getting started",
+[
+"Open Polyglot and choose the language you want to learn. English is the base language; Spanish, French, Italian, German, Portuguese and Dutch are available side by side.",
+"Start with Today for your review, next lesson and daily goal.",
+"Use Lessons for the 50 lessons from A1 to B1; each has 26 chapters mixing flashcards, matching, spelling, fill the blank and more."
+]
+],
+[
+"Study tools",
+[
+"Review: spaced-repetition flashcards bring back words just before you forget them.",
+"Dictionary: look up words in the built-in dictionary of about 6,000 words.",
+"Conjugation and Grammar: tables for verbs and short grammar notes.",
+"Pronunciation and Reading: hear words and practise reading. Some speech voices only work online, depending on your browser."
+]
+],
+[
+"Games",
+[
+"Open Games for 20 games. Choose any language to play from and any other to practise.",
+"Games can be played from the keyboard: number keys, T and F, and typing in Letter Scramble."
+]
+],
+[
+"Progress and backup",
+[
+"Open Progress to see streaks and your daily goal.",
+"To move to another browser or computer, open Progress > Save and move your progress, export a backup, then import it on the other one."
+]
+],
+[
+"Troubleshooting",
+[
+"Progress is saved in the browser you use, so use the same browser each time.",
+"Vocabulary and lesson text have not been reviewed by native speakers; report anything that looks wrong."
+]
+]
 ]
 },
 {
@@ -117,11 +291,49 @@ window.TOOLS=[
 "Textbook PDFs built in",
 "Bookmarks",
 "Phone-friendly layout"
+],
+"gif2": "gif/pocketreference-2.gif",
+"wiki": [
+[
+"Getting started",
+[
+"Open Pocket Ref and use the search box at the top. Type a topic, a formula or a conversion such as “10 psi to kPa”; the shortcut is /.",
+"Use the left menu for Home, All calculators, Textbooks and Bookmarks & notes.",
+"Browse the categories on the home page; tap Expand all or Collapse all to open or close every group."
+]
+],
+[
+"Calculators and conversions",
+[
+"Use the Quick convert box on the home page for unit conversions.",
+"Open All calculators for the full list of calculators and pick the one you need, then enter your values."
+]
+],
+[
+"Textbooks and chapters",
+[
+"Open Textbooks to read the full chapter PDFs (for example automotive, pumps and tanks, fasteners, carpentry, steel and metals).",
+"Chapters cover mechanical engineering, construction, electrical and electronics, materials, fluids, music theory and more."
+]
+],
+[
+"Bookmarks and notes",
+[
+"Use Bookmarks & notes to keep the pages and references you use most."
+]
+],
+[
+"Troubleshooting",
+[
+"The textbook PDFs are large; give them a moment to load on a phone connection.",
+"Use the settings gear for display options."
+]
+]
 ]
 },
 {
 "id": "granstudy",
-"name": "Gran's Study Time",
+"name": "Gran’s Study Corner",
 "url": "../games/granstudy/index.html",
 "img": "img/granstudy.webp",
 "gif": "gif/granstudy.gif",
@@ -133,7 +345,7 @@ window.TOOLS=[
 "Offline"
 ],
 "desc": "Free, ad-free, private study tools for kids: math practice, spelling games and quizzes, and the Elk River Bandit game.",
-"long": "Gran's Study Time is a gentle learning hub for kids with no ads and no tracking. Gran's Math Tutor teaches and practises addition, subtraction and more with a friendly duck guide. Practice offers spelling games and quizzes, and the Elk River Bandit game is there as a reward. Day streaks and minutes-today keep gentle track of progress, and it installs as an offline app.",
+"long": "Gran’s Study Corner is a gentle learning hub for kids with no ads and no tracking. Gran's Math Tutor teaches and practises addition, subtraction and more with a friendly duck guide. Practice offers spelling games and quizzes, and the Elk River Bandit game is there as a reward. Day streaks and minutes-today keep gentle track of progress, and it installs as an offline app.",
 "feats": [
 "Gran's Math Tutor with a duck guide",
 "Spelling games and quizzes",
@@ -141,6 +353,46 @@ window.TOOLS=[
 "Day streak and minutes-today tracker",
 "No ads, private, kid friendly",
 "Installable and works offline"
+],
+"gif2": "gif/granstudy-2.gif",
+"wiki": [
+[
+"Getting started",
+[
+"Open Gran’s Study Corner and skip or step through the short welcome.",
+"The home screen shows your day streak, minutes today and a daily-goal ring.",
+"Choose Gran’s Math Tutor, Practice (spelling games and quizzes) or the Elk River Bandit game."
+]
+],
+[
+"Math tutor",
+[
+"Pick which operations you want to work on (addition, subtraction and more). You can choose more than one.",
+"Follow the duck guide: it teaches, then practises, then lets you play games."
+]
+],
+[
+"Practice and the Bandit game",
+[
+"Practice offers spelling games and quizzes.",
+"Elk River Bandit is a fun break: run, jump and spell down the river."
+]
+],
+[
+"Settings and progress",
+[
+"Open Settings for sound, theme (auto, light or dark), text size and reduce-motion options, and the player name.",
+"My progress shows a 7-day chart and your best streak.",
+"Use Download backup to save your data, Restore backup to load it, and Erase everything to start over."
+]
+],
+[
+"For parents",
+[
+"There are no ads and no tracking. Help and the Parents’ guide are in the footer.",
+"The app can be installed to the home screen and works offline."
+]
+]
 ]
 },
 {
@@ -201,7 +453,8 @@ window.TOOLS=[
 "Use the how-to-play demo (Ace demo) if you are new to a card game.",
 "No sign-up is needed, so just play."
 ]
-}
+},
+"gif2": "gif/playsomething-2.gif"
 },
 {
 "id": "lockdownii",
@@ -281,7 +534,8 @@ window.TOOLS=[
 "Settings include text size, high contrast, colourblind-safe indicators and a Gentle Story option.",
 "The original Player's Guide PDF ships with the game folder."
 ]
-}
+},
+"gif2": "gif/lockdownii-2.gif"
 },
 {
 "id": "elkriverbandit",
@@ -337,7 +591,8 @@ window.TOOLS=[
 "On a phone, use the on-screen buttons; add the game to your home screen with Install.",
 "The gear button opens tabbed settings and sound options."
 ]
-}
+},
+"gif2": "gif/elkriverbandit-2.gif"
 },
 {
 "id": "hollow-woods",
@@ -411,7 +666,8 @@ window.TOOLS=[
 "Unlock all levels is available if you want to jump around.",
 "Use Zoom to look ahead before a risky jump."
 ]
-}
+},
+"gif2": "gif/hollow-woods-2.gif"
 },
 {
 "id": "hollow-woods-ii",
@@ -482,7 +738,8 @@ window.TOOLS=[
 "The game keeps a backup of your last good save.",
 "Try Endless Runner when you want a break from puzzles."
 ]
-}
+},
+"gif2": "gif/hollow-woods-ii-2.gif"
 },
 {
 "id": "wildroot",
@@ -545,7 +802,8 @@ window.TOOLS=[
 "Use the Asset Index to look up items, recipes and creatures.",
 "Saves can be exported from the Saves menu."
 ]
-}
+},
+"gif2": "gif/wildroot-2.gif"
 },
 {
 "id": "lanternwoods",
@@ -618,7 +876,8 @@ window.TOOLS=[
 "Settings (F2) has sound, display and controller options, plus downloads for every platform.",
 "Press Enter to play and S for settings on the welcome screen."
 ]
-}
+},
+"gif2": "gif/lanternwoods-2.gif"
 },
 {
 "id": "timeserved",
@@ -677,7 +936,8 @@ window.TOOLS=[
 "Keys can be rebound, and accessibility options include reduce motion, high contrast and subtitles.",
 "On phones use the floating joystick and drag the right side to look."
 ]
-}
+},
+"gif2": "gif/timeserved-2.gif"
 },
 {
 "id": "meow",
@@ -730,7 +990,8 @@ window.TOOLS=[
 "Each pet has its own ability, so read its description before you start.",
 "Use the Levels & worlds button to jump to a level you have unlocked."
 ]
-}
+},
+"gif2": "gif/meow-2.gif"
 },
 {
 "id": "neon-borough",
@@ -782,7 +1043,8 @@ window.TOOLS=[
 "tips": [
 "Press J to open the city board and see what is going on."
 ]
-}
+},
+"gif2": "gif/neon-borough-2.gif"
 },
 {
 "id": "threadbare",
@@ -854,14 +1116,14 @@ window.TOOLS=[
 "Use Save Slots & Backup to keep your progress safe.",
 "Unlock All Factions is available in the menu."
 ]
-}
+},
+"gif2": "gif/threadbare-2.gif"
 },
 {
 "id": "wv",
 "name": "Ridgeline Roads",
 "url": "../games/wv/index.html",
 "img": "img/wv.webp",
-"gif": "gif/wv.gif",
 "kind": "Game",
 "tags": [
 "Game",
@@ -977,7 +1239,8 @@ window.TOOLS=[
 "Dash to dodge, and keep moving.",
 "Wardrobe and Battlers let you personalise your fighter."
 ]
-}
+},
+"gif2": "gif/pew-2.gif"
 },
 {
 "id": "cardarcade",
@@ -1031,7 +1294,8 @@ window.TOOLS=[
 "Chess and Othello have a computer opponent.",
 "Try the card tricks and card duels for something different."
 ]
-}
+},
+"gif2": "gif/cardarcade-2.gif"
 },
 {
 "id": "liberty-95",
@@ -1080,7 +1344,8 @@ window.TOOLS=[
 "The city is yours, the parking is not.",
 "Watch the police heat as you work jobs."
 ]
-}
+},
+"gif2": "gif/liberty-95-2.gif"
 },
 {
 "id": "listening-dark",
@@ -1134,7 +1399,8 @@ window.TOOLS=[
 "Controllers vibrate on calls and hits; you can turn this off in Settings.",
 "Hunters and hazards are heard before they are seen."
 ]
-}
+},
+"gif2": "gif/listening-dark-2.gif"
 },
 {
 "id": "tidewright",
@@ -1156,7 +1422,8 @@ window.TOOLS=[
 "Headphones recommended",
 "Saving when browser storage is available",
 "Single self-contained page"
-]
+],
+"gif2": "gif/tidewright-2.gif"
 },
 {
 "id": "3dshell01",
