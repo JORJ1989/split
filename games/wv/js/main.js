@@ -478,6 +478,7 @@ function frame(now) {
     else if (pending.t > 25 && world.ready(pending.x, pending.z)) finishSpawn();
   }
   let fwd = 0;
+  if (trail && state === 'play' && !pending) trailTick();
   if (state === 'play' && !pending && !g5.paused) {
     const n = dt > 0.025 ? 2 : 1;
     if (MD.active()) fwd = MD.step(dt); else for (let i = 0; i < n; i++) { fwd = drive(dt / n); if (S.mode === 'walk') walk(dt / n); }
@@ -607,6 +608,62 @@ function frame(now) {
   if (scene.fog) ENV.skyCol.value.copy(scene.fog.color); { const se = sky.sunDir ? sky.sunDir.y : 0.5; postFx.render(scene, camera, { night: ENV.night || 0, golden: se > -0.05 ? Math.max(0, 1 - Math.abs(se - 0.08) / 0.18) : 0, grey: sky.mix ? Math.min(1, Math.max(0, (sky.mix.cov - 0.5) * 2)) * 0.8 + (sky.mix.fog || 0) * 0.3 : 0, sun: sky.sunDir, speed: S.mode === 'drive' && !window.__noBlur ? Math.max(0, Math.min(1, (Math.hypot(S.vx || 0, S.vz || 0) - 22) / 18)) : 0 }); g5.afterRender(renderer.domElement); }
 }
 
+
+// ---------- v6 walk-a-trail mode: pick a footpath, track or cycleway in the loaded area and walk it ----------
+const TRAIL_TYPES = new Set(['footway', 'path', 'track', 'bridleway', 'cycleway']);
+let trail = null;
+function listTrails() {
+  const me = pos(), [cx, cy] = world.center, byName = new Map();
+  for (let dx = -2; dx <= 2; dx++) for (let dy = -2; dy <= 2; dy++) {
+    const t = world.get(cx + dx, cy + dy); if (!t || !t.pieces) continue;
+    const ox = (t.tx - world.ox) * TS, oz = (t.ty - world.oy) * TS;
+    for (const p of t.pieces) {
+      if (!TRAIL_TYPES.has(p.type) || p.bridge || p.total < 80) continue;
+      const nm = p.name || ('Unnamed ' + (p.type === 'track' ? 'track' : p.type === 'cycleway' ? 'cycleway' : 'trail'));
+      const pts = p.pts.map(q => [q[0] + ox, q[1] + oz]);
+      const d = Math.hypot(pts[0][0] - me.x, pts[0][1] - me.z);
+      const e = byName.get(nm) || { name: nm, type: p.type, len: 0, best: null, n: 0 };
+      e.len += p.total; e.n++; if (!e.best || p.total > e.best.total) e.best = { pts, total: p.total, d };
+      byName.set(nm, e);
+    }
+  }
+  return [...byName.values()].filter(e => e.best.total > 120 || e.name.indexOf('Unnamed') !== 0).sort((a, b) => a.best.d - b.best.d).slice(0, 60);
+}
+function startTrail(e, reverse) {
+  const pts = reverse ? e.best.pts.slice().reverse() : e.best.pts, a = pts[0], b = pts[pts.length - 1];
+  const dist = [0]; for (let i = 1; i < pts.length; i++) dist.push(dist[i - 1] + Math.hypot(pts[i][0] - pts[i - 1][0], pts[i][1] - pts[i - 1][1]));
+  if (MD.air) MD.setMode('delivery', true); if (MD.free) MD.toggleFree(false);
+  if (S.mode === 'drive') { S.vx = S.vz = 0; S.mode = 'walk'; if (audio) audio.g.gain.value = 0; }
+  P.x = a[0]; P.z = a[1]; P.h = Math.atan2(pts[Math.min(3, pts.length - 1)][0] - a[0], pts[Math.min(3, pts.length - 1)][1] - a[1]); P.vy = 0; P.y = world.heightAt(P.x, P.z); if (!(P.y === P.y)) P.y = S.y;
+  walker.visible = true; camInit = false; camMode = 0;
+  trail = { name: e.name, pts, dist, total: dist[dist.length - 1] };
+  setBeacon({ x: b[0], z: b[1] }, 0x6fe08a); toast('🥾 ' + e.name + ' · ' + g5.fmtDist(trail.total), 2600);
+}
+function stopTrail(msg) { trail = null; beacon.visible = false; if (msg) toast(msg, 2200); $('mode').innerHTML = 'On foot · <kbd>F</kbd> vehicle · <kbd>M</kbd> atlas'; }
+function trailTick() {
+  if (!trail || S.mode !== 'walk') { if (trail && S.mode !== 'walk') stopTrail(); return; }
+  let bi = 0, bd = 1e9; for (let i = 0; i < trail.pts.length; i++) { const d = Math.hypot(trail.pts[i][0] - P.x, trail.pts[i][1] - P.z); if (d < bd) { bd = d; bi = i; } }
+  const left = trail.total - trail.dist[bi], end = trail.pts[trail.pts.length - 1];
+  $('mode').innerHTML = `🥾 ${trail.name} · ${g5.fmtDist(left)} to go${bd > 25 ? ' · off the trail' : ''}`;
+  if (Math.hypot(end[0] - P.x, end[1] - P.z) < 9) { stopTrail('🏁 Trail complete: ' + trail.name); g5.chime && g5.chime(); }
+}
+function openTrailPicker() {
+  let ov = $('trailPick'); if (!ov) { ov = document.createElement('div'); ov.id = 'trailPick'; ov.className = 'ov'; ov.style.zIndex = 8; document.body.appendChild(ov); }
+  const list = listTrails(); ov.hidden = false;
+  ov.innerHTML = '<div class="panel"><h2>Walk a trail</h2><p class="small">Footpaths, tracks and cycleways in the area around you. Pick one to start at its beginning and walk it.</p><div id="trailList" style="max-height:52vh;overflow:auto;display:flex;flex-direction:column;gap:6px"></div><div class="row2"><button class="alt" id="trailX">Cancel</button></div></div>';
+  const box = ov.querySelector('#trailList');
+  if (!list.length) box.innerHTML = '<p>No trails found nearby. Try the atlas (M) to travel to a park or forest, such as Coopers Rock, Blackwater Falls or Harpers Ferry.</p>';
+  for (const e of list) {
+    const row = document.createElement('div'); row.style.cssText = 'display:flex;gap:6px';
+    const go = document.createElement('button'); go.className = 'alt'; go.style.flex = '1'; go.style.textAlign = 'left';
+    go.textContent = `${e.name} · ${e.type} · ${g5.fmtDist(e.best.total)} · ${g5.fmtDist(e.best.d)} away`; go.onclick = () => { ov.hidden = true; startTrail(e, false); };
+    const rv = document.createElement('button'); rv.className = 'alt'; rv.textContent = '⇄'; rv.title = 'Walk it from the other end'; rv.onclick = () => { ov.hidden = true; startTrail(e, true); };
+    row.append(go, rv); box.appendChild(row);
+  }
+  $('trailX').onclick = () => { ov.hidden = true; };
+}
+addEventListener('keydown', e => { const o = $('trailPick'); if (o && !o.hidden && e.code === 'Escape') { o.hidden = true; e.stopImmediatePropagation(); } }, true);
+
 // v5 gameplay layer
 g5 = initGame5({ pauseMenu: (box, resume) => {
     const bar = document.createElement('div'); bar.style.cssText = 'display:flex;flex-wrap:wrap;gap:8px;margin:10px 0';
@@ -614,7 +671,7 @@ g5 = initGame5({ pauseMenu: (box, resume) => {
     add('▶ Resume'); add('🗺️ Atlas', () => atlas.open(here())); add('🧭 Modes & weather', () => MD.openMenu());
     add('⚙️ Graphics: ' + DETAIL_NAMES[DETAIL], () => { setDetail((DETAIL + 1) % 4); toast('Detail: ' + DETAIL_NAMES[DETAIL], 1200); });
     add(soundOn ? '🔊 Sound on' : '🔈 Sound off', () => toggleSound()); add('⏩ Time-lapse', () => toast(sky.toggleLapse(), 1200)); add('🎥 Camera', () => { camMode = (camMode + 1) % CAM_NAMES.length; toast('Camera: ' + CAM_NAMES[camMode], 900); });
-    add('🛟 Back on the road', () => rescue('Back on the road')); add('🏠 Start menu', () => location.reload());
+    add('🥾 Walk a trail', () => openTrailPicker()); add('🛟 Back on the road', () => rescue('Back on the road')); add('🏠 Start menu', () => location.reload());
     box.insertBefore(bar, box.children[2] || null);
   }, S, P, keys, world, life, scene, camera, truck, ENV, beacon, toast, chime, audio: () => audio, soundOn: () => soundOn, playing: () => state === 'play' && !pending, job: () => job,
   addCash: n => { cash += n; save(); }, limit: () => curLimit, shake: k => { bumpK = Math.max(bumpK, k); } });
@@ -655,6 +712,6 @@ loadJSON(CFG.map).then(d => {
 { const q = location.search.match(/[?&]detail=(\d)/); let d0 = null; try { d0 = localStorage.getItem('rr.detail'); } catch (e) {}
   const coarse = matchMedia('(pointer:coarse)').matches; setDetail(q ? Math.min(3, +q[1]) : d0 !== null ? Math.min(3, +d0) : coarse ? 1 : 2); }
 TU = initTouch({ keys, onKey: (code, down = true) => document.body.dispatchEvent(new KeyboardEvent(down ? 'keydown' : 'keyup', { code, bubbles: true })), toggleFoot });
-window.__rr = { g5, MD, atlas, job: () => job, setDetail: d => setDetail(d), ll2w: (lon, lat) => { const [fx, fy] = lonlatToTile(lon, lat); return [(fx - world.ox) * TS, (fy - world.oy) * TS]; }, view: null, S, P, world, life, travel, keys, setCam: m => camMode = m, CAM_NAMES, begin, toggleFoot, newJob, sky, ENV, fps: 0, renderer, TS };
+window.__rr = { listTrails, startTrail, openTrailPicker, getTrail: () => trail, g5, MD, atlas, job: () => job, setDetail: d => setDetail(d), ll2w: (lon, lat) => { const [fx, fy] = lonlatToTile(lon, lat); return [(fx - world.ox) * TS, (fy - world.oy) * TS]; }, view: null, S, P, world, life, travel, keys, setCam: m => camMode = m, CAM_NAMES, begin, toggleFoot, newJob, sky, ENV, fps: 0, renderer, TS };
 let fpsN = 0, fpsT = performance.now(); setInterval(() => { const n = performance.now(); window.__rr.fps = Math.round(fpsN * 1000 / (n - fpsT)); fpsN = 0; fpsT = n; }, 2000);
 requestAnimationFrame(frame);
