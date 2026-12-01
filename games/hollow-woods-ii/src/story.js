@@ -170,6 +170,28 @@
     if (t > 13.1) { ctx.fillStyle = `rgba(0,0,0,${seg(t, 13.1, 14)})`; ctx.fillRect(0, 0, W, VH); }
   }
 
+  // Captions: the scenes are wordless, so a few short lines say what is happening.
+  const CAP = {
+    0: [[0.8, 4.5, 'He woke in the dark with nothing, not even his own name.'], [4.8, 8.2, 'Then a light fell from the sky, and it did not wait.'], [8.5, 11.6, 'He followed.']],
+    1: [[0.5, 3.2, 'The forest let go of him slowly.'], [3.4, 6.2, 'Something older than the trees was following the light.'], [6.4, 8.8, 'The caves opened like a mouth.']],
+    2: [[0.5, 3.2, 'The caves gave back only echoes.'], [3.4, 6.2, 'The shadow had learned his footsteps.'], [6.4, 8.8, 'Ruins rose where the dark ended.']],
+    3: [[0.5, 3.2, 'The ruins remembered a city that never slept.'], [3.4, 6.2, 'The shadow was bigger now. So was the light.'], [6.4, 8.8, 'Machines were still counting in the dark.']],
+    4: [[0.5, 3.2, 'The factory ran on nothing at all.'], [3.4, 6.2, 'He stopped running from it.'], [6.4, 8.8, 'Above the smoke, the mountains.']],
+    5: [[0.8, 4.2, 'At the summit, the light stopped leading.'], [4.5, 8.6, 'It had never been a guide. It was the part of him that kept going.'], [8.9, 12.2, 'They became one, and the night let go.'], [12.4, 13.8, 'Dawn.']],
+  };
+  function caption(ctx, id, t) {
+    const list = CAP[id] || [];
+    for (const [a, b, s] of list) {
+      if (t < a || t > b) continue;
+      const al = Math.min(1, (t - a) / 0.5, (b - t) / 0.5);
+      ctx.save(); ctx.globalAlpha = al;
+      const gr = ctx.createLinearGradient(0, VH - 150, 0, VH); gr.addColorStop(0, 'rgba(0,0,0,0)'); gr.addColorStop(1, 'rgba(0,0,0,.7)');
+      ctx.fillStyle = gr; ctx.fillRect(0, VH - 150, W, 150);
+      ctx.textAlign = 'center'; ctx.font = 'italic 24px Georgia, serif'; ctx.fillStyle = '#f0f0ea'; ctx.shadowColor = '#000'; ctx.shadowBlur = 8;
+      ctx.fillText(s, W / 2, VH - 50); ctx.restore(); break;
+    }
+  }
+
   H.story = {
     DURATION: DUR,
     draw(ctx, id, t) {
@@ -178,6 +200,7 @@
       const side = (H.VIEW.W - 960) / 2;
       if (side > 0) { ctx.fillStyle = '#000'; ctx.fillRect(0, 0, H.VIEW.W, VH); ctx.translate(side, 0); ctx.beginPath(); ctx.rect(0, 0, 960, VH); ctx.clip(); }
       if (id === 0) intro(ctx, t); else if (id === 5) finale(ctx, t); else journey(ctx, t, id);
+      caption(ctx, id, t);
       ctx.restore();
     },
   };
