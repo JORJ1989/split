@@ -57,7 +57,7 @@ function bar(v,warn){return `<div class="bar ${v<20?'r':v<45?'w':''}"><i style="
 function drawPanel(soft){
   if(!panel||panelI<0)return;
   if(soft&&panel.contains(document.activeElement)&&document.activeElement.type==='range')return;
-  const i=panelI,s=A.snap(i),c=C(i),job=A.job(i),ft=A.type(i);if(c.ftid!==ft.id){c.ftid=ft.id;c.temp=ft.nozzle},spool=A.spool(i),st=s.state,busy=st==='printing'||st==='paused';
+  const i=panelI,s=A.snap(i),c=C(i),job=A.job(i),ft=A.type(i),spool=A.spool(i),st=s.state,busy=st==='printing'||st==='paused';if(c.ftid!==ft.id){c.ftid=ft.id;c.temp=ft.nozzle}
   const jobOpts=A.jobs.map((j,k)=>j.kind==='lib'?'':`<option value="${k}" ${j===job?'selected':''}>${j.name}</option>`).join('');
   panel.innerHTML=`<div class="row"><h3>MACHINE ${String(i+1).padStart(2,'0')}${i===0?' · YOURS':''}</h3><span style="flex:1"></span><button data-a="prev">◂</button><button data-a="next">▸</button><button data-a="close">✕</button></div>
   <small>${STATE[st]||'READY'} · ${job.name}${busy?' · '+Math.floor(s.progress*100)+'%':''}</small>

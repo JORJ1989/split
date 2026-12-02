@@ -42,7 +42,7 @@ html.m #m-tabs button b{font-size:19px;font-weight:400}html.m #m-tabs button.on{
 /* farm overlays on a phone */
 html.m .farm-ui{display:none!important}
 html.m .farm-picker-box{width:100vw!important;max-width:none!important;height:100dvh!important;max-height:none!important;border-radius:0!important;overflow:auto}
-html.m #pf-care{position:fixed!important;left:0!important;right:0!important;top:auto!important;bottom:calc(60px + env(safe-area-inset-bottom))!important;width:100%!important;max-width:none!important;max-height:62dvh;border-left:0!important;border-top:1px solid #3a4e53;border-radius:14px 14px 0 0;z-index:950!important;padding-bottom:20px}
+html.m #pf-care{position:fixed!important;left:0!important;right:0!important;top:auto!important;bottom:calc(60px + env(safe-area-inset-bottom))!important;width:100%!important;max-width:none!important;max-height:62dvh;border-left:0!important;border-top:1px solid #3a4e53;border-radius:14px 14px 0 0;z-index:950!important;padding-bottom:20px;background:#12191c!important}
 html.m #pf-care button{min-height:40px;font-size:12px}
 html.m #pf-mc{position:fixed!important;inset:0 0 calc(60px + env(safe-area-inset-bottom)) 0!important;z-index:940!important}
 html.m #pf-mc .grid{grid-template-columns:1fr 1fr!important;gap:6px;padding:6px}
