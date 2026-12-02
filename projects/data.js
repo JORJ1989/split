@@ -1236,6 +1236,7 @@ window.TOOLS=[
 "img": "img/playsomething.webp",
 "gif": "gif/playsomething.gif",
 "kind": "Game",
+"pdf": {"label": "View full guide (PDF, 624 pages)", "url": "../games/playsomething/PlaySomething_Players_Guide.pdf", "note": "Every game's rules, setup options, boards and screenshots, plus how to use the app. About 30 MB."},
 "tags": [
 "Game",
 "Arcade",
@@ -5383,5 +5384,101 @@ window.TOOLS=[
 "Bring your own games"
 ],
 "external": true
+},
+{
+"id": "elkrivervalley",
+"name": "Elk River Valley Farm",
+"url": "../games/elkrivervalley/index.html",
+"img": "img/elkrivervalley.webp",
+"gif": "gif/elkrivervalley.gif",
+"kind": "Game",
+"tags": [
+"Game",
+"Farming",
+"Open World",
+"3D",
+"Story"
+],
+"desc": "Explore the Elk River valley in West Virginia in 3D and run Uncle Hank's farm in a story-driven homestead game.",
+"long": "A browser game set in Kanawha and Clay counties, West Virginia, built from OpenStreetMap data. Walk, drive, fly, swim and paddle through the real valley, or start Story mode: Uncle Hank's Homestead, a farming mystery in the made-up town of Laurel Bend. Plant and harvest six heirloom crops with hoe, watering can and sickle, tend hens, bees, apple trees, cows, goats, sheep and hogs, fix up Hank's '52 pickup, ride the Route 12 bus to town, and uncover the secret of Hank's five journal pages, his key, his lantern and his root cellar. Switch between 3D, a 2D map mode, a 2D Classic view and a full map at any time.",
+"feats": [
+"Real Kanawha and Clay county map data from OpenStreetMap",
+"Story mode: Uncle Hank's Homestead",
+"Farming with tools you hold, six heirloom crops and a calendar",
+"Barn animals, hens, beehives, apple trees and a root cellar",
+"Drive, fly, swim and paddle; 47 camera views",
+"3D, 2D map, 2D Classic and map views",
+"Autowalk plays a whole day for you",
+"Save to a file or a copyable code"
+],
+"guide": {
+"controls": [
+[
+"Walk",
+"W A S D"
+],
+[
+"Run",
+"Shift"
+],
+[
+"Jump",
+"Space"
+],
+[
+"Car",
+"E"
+],
+[
+"Fly",
+"F"
+],
+[
+"Camera view",
+"V"
+],
+[
+"Map",
+"M"
+],
+[
+"Menu / pause",
+"Esc"
+]
+],
+"howto": [
+"Press Click to start, or choose Story mode: Uncle Hank's Homestead.",
+"Follow the story card to find Hank's journal pages, then work the farm: till, plant, water and harvest.",
+"Ship crops in the crate before 5 PM, and feed animals so hens lay eggs.",
+"Use the Menu to save, switch views or start the tutorial and autowalk."
+],
+"tips": [
+"The first load reads about 57 MB of map data, so give it a moment.",
+"Right-click any panel to make it more opaque.",
+"2D Classic is a 1:1 twin of the 3D story world, so you can switch at any time."
+]
+},
+"tech": [
+[
+"Location",
+"/games/elkrivervalley"
+],
+[
+"Rendering",
+"WebGL (three.js r128 from cdnjs) and Canvas 2D"
+],
+[
+"Data",
+"OpenStreetMap (c) contributors, ODbL"
+],
+[
+"Input",
+"keyboard, mouse"
+],
+[
+"External requests",
+"cdnjs.cloudflare.com (three.js), fonts.googleapis.com"
+]
+]
 }
 ];

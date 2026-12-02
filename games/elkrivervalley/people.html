@@ -1,0 +1,37 @@
+<!DOCTYPE html><html><head><meta charset="utf-8"><title>People gallery · Elk River Valley Explorer</title>
+<style>body{margin:0;background:#11161b;color:#e8e8e8;font:14px system-ui,sans-serif;overflow:hidden}#ui{position:fixed;left:12px;top:12px;background:rgba(10,14,18,.85);padding:12px;border-radius:10px;max-width:300px;z-index:2}
+#ui select,#ui button{background:#222a32;color:#eee;border:1px solid #445;border-radius:6px;padding:4px 8px;margin:3px 0}#info{position:fixed;right:12px;top:12px;width:300px;max-height:90vh;overflow:auto;background:rgba(10,14,18,.85);padding:12px;border-radius:10px;display:none;z-index:2}
+#info img{width:128px;height:128px;border-radius:10px;background:#2a3440}#info pre{font-size:11px;white-space:pre-wrap}h1{font-size:16px;margin:0 0 6px}</style></head><body>
+<div id="ui"><h1>100 generated townsfolk</h1><div>Same rig, same animation set, different seeded recipes. Drag to orbit, scroll to zoom, click someone for their recipe & portrait.</div>
+<label>Where <select id="dk"><option>rural</option><option>downtown</option><option>residential</option><option>industrial</option><option>trail</option><option>waterfront</option><option>wild</option></select></label><br>
+<label>Weather <select id="wx"><option value="60">Mild 60°F</option><option value="85">Hot 85°F</option><option value="30">Cold 30°F</option><option value="r">Rain 55°F</option></select></label><br>
+<label>Animation <select id="an"><option>mixed</option><option>idle</option><option>walk</option><option>run</option><option>talk</option><option>wave</option><option>phone</option><option>text</option><option>sit</option></select></label><br>
+<button id="rs">🎲 New 100</button> <span id="st"></span></div><div id="info"></div>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script><script src="people.js"></script>
+<script>
+const rd=new THREE.WebGLRenderer({antialias:true});rd.setPixelRatio(Math.min(2,devicePixelRatio));rd.setSize(innerWidth,innerHeight);rd.outputEncoding=THREE.sRGBEncoding;rd.shadowMap.enabled=true;document.body.appendChild(rd.domElement);
+const sc=new THREE.Scene();sc.background=new THREE.Color(0x9fb7c9);sc.fog=new THREE.Fog(0x9fb7c9,30,70);sc.add(new THREE.HemisphereLight(0xdfeaff,0x5a4a3a,.7));
+const sun=new THREE.DirectionalLight(0xfff2dd,.95);sun.position.set(-12,20,-8);sun.castShadow=true;sun.shadow.mapSize.set(2048,2048);Object.assign(sun.shadow.camera,{left:-20,right:20,top:20,bottom:-20});sc.add(sun);
+const gr=new THREE.Mesh(new THREE.PlaneGeometry(200,200),new THREE.MeshLambertMaterial({color:0x5f7a45}));gr.rotation.x=-Math.PI/2;gr.receiveShadow=true;sc.add(gr);
+const cam=new THREE.PerspectiveCamera(40,innerWidth/innerHeight,.1,200);let yaw=Math.PI,pit=.25,dist=22;
+let people=[];let seed0=1;
+function make(){for(const p of people){sc.remove(p.m.obj);p.m.dispose();}people=[];const dk=document.getElementById('dk').value,w=document.getElementById('wx').value;
+  const ctx={district:dk,tempF:w==='r'?55:+w,rain:w==='r'};let tris=0;const t0=performance.now();
+  for(let i=0;i<100;i++){const R=HUM.recipe(seed0*1000+i,ctx);const m=HUM.mesh(R);m.skinned.receiveShadow=true;const x=(i%10-4.5)*1.6,z=(Math.floor(i/10)-4.5)*1.9;m.obj.position.set(x,0,z);m.obj.rotation.y=Math.PI+(Math.random()-.5)*.6;sc.add(m.obj);tris+=m.tris;
+    people.push({m,R,ph:Math.random()*6,an:['idle','idle','walk','talk','phone','text','wave','idle'][i%8],off:Math.random()*10});}
+  document.getElementById('st').textContent=`${(tris/100|0)} tris avg · built in ${Math.round(performance.now()-t0)} ms`;}
+make();
+['dk','wx'].forEach(id=>document.getElementById(id).onchange=make);document.getElementById('rs').onclick=()=>{seed0++;make();};
+let drag=null,moved=0;addEventListener('pointerdown',e=>{if(e.target!==rd.domElement)return;drag=[e.clientX,e.clientY];moved=0;});addEventListener('pointermove',e=>{if(!drag)return;yaw-=(e.clientX-drag[0])*.006;pit=Math.max(.02,Math.min(1.3,pit+(e.clientY-drag[1])*.004));moved+=Math.abs(e.clientX-drag[0])+Math.abs(e.clientY-drag[1]);drag=[e.clientX,e.clientY];});
+addEventListener('pointerup',e=>{if(drag&&moved<5)pickAt(e);drag=null;});addEventListener('wheel',e=>{dist=Math.max(3,Math.min(45,dist*(1+e.deltaY*.001)));});
+addEventListener('resize',()=>{rd.setSize(innerWidth,innerHeight);cam.aspect=innerWidth/innerHeight;cam.updateProjectionMatrix();});
+let focus=new THREE.Vector3(0,.9,0);
+function pickAt(e){const v=new THREE.Vector2(e.clientX/innerWidth*2-1,-(e.clientY/innerHeight)*2+1);const ray=new THREE.Raycaster();ray.setFromCamera(v,cam);let best=null,bd=1e9;
+  for(const p of people){const c=p.m.obj.position.clone().setY(p.R.height*.55);const d=ray.ray.distanceToPoint(c);if(d<.45){const dd=c.distanceTo(cam.position);if(dd<bd){bd=dd;best=p;}}}
+  const inf=document.getElementById('info');if(!best){inf.style.display='none';return;}focus.copy(best.m.obj.position).setY(best.R.height*.6);dist=Math.min(dist,5);
+  const url=HUM.portrait(best.R,128);inf.style.display='block';inf.innerHTML=`<img src="${url}"><h1>${best.R.role}, ${best.R.age}</h1><pre>${JSON.stringify(best.R,null,1)}</pre>`;}
+function loop(t){t/=1000;const an=document.getElementById('an').value;
+  for(const p of people){const a=an==='mixed'?p.an:an;const st=a==='walk'?{mode:'walk',speed:1.35*p.R.gait,phase:(t+p.off)*1.35*p.R.gait/(.42*p.R.height)*Math.PI}:a==='run'?{mode:'run',speed:5,phase:(t+p.off)*5/(.42*p.R.height*1.35)*Math.PI}:{mode:a,t:t+p.off,blink:((t+p.off)%3.3)<.12};p.m.apply(st);}
+  cam.position.set(focus.x+Math.sin(yaw)*Math.cos(pit)*dist,focus.y+Math.sin(pit)*dist,focus.z+Math.cos(yaw)*Math.cos(pit)*dist);cam.lookAt(focus);rd.render(sc,cam);requestAnimationFrame(loop);}
+requestAnimationFrame(loop);
+</script></body></html>
