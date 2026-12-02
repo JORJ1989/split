@@ -5995,9 +5995,10 @@ window.TOOLS=[
 "Offline"
 ],
 "desc": "Kestrel Point: a 3D industrial campus simulator. Build your own campus, then Make Something or Inspect Something station by station, or open God mode for the whole plant.",
-"long": "Kestrel Point is a live 3D manufacturing campus with 57 sites: pipe, valve, flange and fitting plants, advanced manufacturing, building materials, quality and testing, logistics, oil and gas, water, power, IT, mining and vehicles. A splash screen and start page offer two ways in. Press the key button for God mode, the full simulator with every plant, alarm, audit, course, test and engineering tool. Or choose Start campaign: pick the industries and plants you want, create your own campus (only those plants are built and shown), then play two things only. Make Something follows a product from raw material through every station to storage and shipping. Inspect Something follows only its inspection and test plan. While a run plays, the rest of the interface is hidden and a slim step bar docks at the bottom so the 3D view stays clear. Create an inspection lets you pick a product, choose which inspection points it includes, add your own points at any station, and save the result as a new demo you can run again. Any complete run can be exported as an MP4 video with the step captions. New: 100 animated lessons, 100 real-world catastrophe investigations, a floor-level walking guide, golf-cart and shuttle ride scenes, a Documented information section in campaign mode, optional MP3 soundtracks for exported videos, and controller and touch support.",
+"long": "Kestrel Point is a live 3D manufacturing campus with 57 sites: pipe, valve, flange and fitting plants, advanced manufacturing, building materials, quality and testing, logistics, oil and gas, water, power, IT, mining and vehicles. A splash screen and start page offer two ways in. Press the key button for God mode, the full simulator with every plant, alarm, audit, course, test and engineering tool. Or choose Start campaign: pick the industries and plants you want, create your own campus (only those plants are built and shown), then play two things only. Make Something follows a product from raw material through every station to storage and shipping. Inspect Something follows only its inspection and test plan. While a run plays, the rest of the interface is hidden and a slim step bar docks at the bottom so the 3D view stays clear. Create an inspection lets you pick a product, choose which inspection points it includes, add your own points at any station, and save the result as a new demo you can run again. Any complete run can be exported as an MP4 video with the step captions. New: a career campaign that grows from one plant to the whole campus, a visual polish layer, 150 animated lessons, 100 real-world catastrophe investigations, a floor-level walking guide, golf-cart and shuttle ride scenes, a Documented information section in campaign mode, optional MP3 soundtracks for exported videos, and controller and touch support.",
 "feats": [
 "Splash screen and start page with a key button for God mode and a Start campaign button",
+"Career campaign: start with one plant, learn its industry (briefing, floor tour, Make, Inspect, quiz) and master it to unlock the next — ranks from Trainee to Chief operating officer across every division",
 "Campaign: choose industries and plants and create your own campus; only the chosen plants are built, shown and listed",
 "Campaign shows only Make Something and Inspect Something, and hides all other interface while a run plays",
 "Docked, collapsible step bar that does not cover the 3D view; previous, next, auto-play and exit controls at the top",
@@ -6006,13 +6007,14 @@ window.TOOLS=[
 "Export any complete Make Something or Inspect Something run as an MP4 video with step captions (WebM in browsers that cannot record MP4)",
 "God mode: all plants, alarms, ISO 9001:2026 tour, audits, courses, tests, warehouse QA, manuals and engineering calculators",
 "Runs from its own folder with the 3D engine bundled; nothing to install",
-"50 animated quality lessons and 50 animated safety lessons (God mode → Lessons tab), each downloadable as an MP4",
+"100 animated quality lessons and 50 animated safety lessons (God mode → Lessons tab), each downloadable as an MP4",
 "100 real-world catastrophes and investigations (50 plant and process, 50 warehouse and storage) in the pause menu: timeline, 5-Whys root-cause analysis, Swiss-cheese barriers and lessons, each exportable as an MP4",
 "Optional MP3 soundtrack that loops under any exported video",
 "Your character rides a golf cart or the campus shuttle between areas during Make, Inspect and the floor guide (can be turned off in Settings)",
 "Floor-level walking guide, off by default, switched on from the pause menu; it walks with you to every station and explains it",
 "Campaign Documented information section: register of every quality, safety and operations manual for your campus",
-"Controller support (Gamepad API) and touch controls: on-screen joystick, pause, walk and zoom buttons"
+"Controller support (Gamepad API) and touch controls: on-screen joystick, pause, walk and zoom buttons",
+"Visual polish layer: landscaping and campus-wide trees, site light poles that glow at night, rooftop air handlers and vents, plinths in each plant's colour, bollards, office parking and flagpoles, drifting clouds and a colour-grade pass (can be turned off in Settings)"
 ],
 "gif2": "gif/manufacturingsim-2.gif",
 "guide": {
@@ -6072,6 +6074,10 @@ window.TOOLS=[
 [
 "Touch walk",
 "On-screen joystick (walk mode); drag to look"
+],
+[
+"Career campaign",
+"Press to start → Career campaign; objectives are on the 🎓 Career tab"
 ]
 ],
 "howto": [
@@ -6091,6 +6097,16 @@ window.TOOLS=[
 ]
 },
 "wiki": [
+[
+"Career campaign",
+[
+"Press to start, then Career campaign. You begin with one plant: P1 Valves.",
+"Open the 🎓 Career tab. Read the industry briefing (what the plant makes, who it serves, every station in order, standards and PPE), take the floor tour, play a Make Something and an Inspect Something run to the last step, and pass the 4-question industry quiz.",
+"When every objective is ticked the plant is mastered. Press Expand the campus: the campus is rebuilt with the next plant and it becomes your new assignment.",
+"Chapters follow the company's divisions: PVF manufacturing, quality and testing, logistics, advanced manufacturing, building materials, oil and gas, water, power and corporate. Your rank rises as you master plants.",
+"Progress is saved in this browser. Restart career is at the bottom of the tab."
+]
+],
 [
 "Getting started",
 [
