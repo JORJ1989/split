@@ -157,7 +157,7 @@ body.estop #top{box-shadow:inset 0 -3px 0 var(--bad)}
 @media (prefers-reduced-motion:reduce){.dot.bad{animation:none}#panel,#nav,.toast{transition:none}}
 </style>
 <script type="importmap">{"imports":{"three":"./vendor/three/build/three.module.min.js","three/addons/":"./vendor/three/addons/"}}</script>
-<style>body.ty-on>*:not(#ty):not(#ty-cv):not(#ty-setup):not(#kp-story):not(script):not(style){display:none!important}</style>
+<style>body.ty-on>*:not(#ty):not(#ty-cv):not(#ty-setup):not(#kp-story):not(#ll):not(#ll-out):not(#modal):not(script):not(style){display:none!important}</style>
 </head>
 <body>
 <div id="view" aria-label="3D view of the manufacturing complex"></div>
@@ -5361,7 +5361,7 @@ body.kp-play #kp-modebtn{display:none}
 </style>
 <div id="kp-start" role="dialog" aria-label="Start">
  <button class="key" id="kp-key" title="God mode — open the full simulator" aria-label="God mode">🔑</button>
- <div class="sc" id="kp-splash"><h1>MANUFACTURING POINT</h1><div class="sub">Integrated manufacturing simulator</div><button class="big" id="kp-go">▶ Press to start</button><button class="big" id="kp-ty" style="margin-left:10px;background:#141b22;color:#ffcf1f;border:2px solid #ffcf1f">🏗 Tycoon mode</button></div>
+ <div class="sc" id="kp-splash"><h1>MANUFACTURING POINT</h1><div class="sub">Integrated manufacturing simulator</div><button class="big" id="kp-go">▶ Press to start</button><button class="big" id="kp-ty" style="margin-left:10px;background:#141b22;color:#ffcf1f;border:2px solid #ffcf1f">🏗 Tycoon mode</button><button class="big" id="kp-ll" style="margin-left:10px;background:#141b22;color:#ef4136;border:2px solid #ef4136">⚠ Lessons Learned</button></div>
 </div>
 <div id="kp-ctl"><button data-act="mkNav" data-v="-1" aria-label="Previous step">◀</button><button data-act="mkAuto" id="kp-auto">▶ Auto</button><button data-act="mkNav" data-v="1" aria-label="Next step">▶</button><button data-act="mkRec" id="kp-recbtn" title="Play the whole run and save it as a video">⏺ Export MP4</button><button data-act="mkStop">Exit</button></div><div id="kp-rec" hidden><span class="rd"></span><b id="kp-rec-t">Recording</b> <button data-act="mkRecStop">Cancel</button></div><button id="kp-hudtog">▾ Hide steps</button><button id="kp-modebtn" hidden>☰ Menu</button>
 <script>
@@ -5375,6 +5375,7 @@ const demos=()=>{try{return JSON.parse(localStorage.getItem(DK)||'[]')}catch(e){
 const saveDemos=a=>{try{localStorage.setItem(DK,JSON.stringify(a))}catch(e){}};
 // single start: God mode (campaign modes removed)
 $('#kp-go').onclick=$('#kp-key').onclick=()=>{KPC.mode='god';$('#kp-start').hidden=true;go();};
+$('#kp-ll').onclick=()=>{KPC.mode='ll';document.body.classList.add('ty-on');$('#kp-start').hidden=true;import('./ll.js').then(()=>window.KPLessons.start()).catch(e=>{alert('Lessons Learned failed to load: '+e.message);location.reload();});};
 $('#kp-ty').onclick=()=>{KPC.mode='tycoon';document.body.classList.add('ty-on');$('#kp-start').hidden=true;import('./tycoon.js').then(()=>window.KPTycoon.start()).catch(e=>{alert('Tycoon mode failed to load: '+e.message);location.reload();});};
 // ---- hide unselected plants before geometry is merged ----
 KPC.hide=WS=>{if(KPC.mode!=='campaign')return;for(const id in WS.plants){if(KPC.sel.has(id))continue;const P=WS.plants[id];P.hidden=true;if(P.g)P.g.visible=false;if(P.lb)P.lb.visible=false;}};
@@ -5462,6 +5463,6 @@ A.demoDel=v=>{saveDemos(demos().filter(x=>x.id!==v));rr();};
 })();
 </script>
 
-<script src="learn-data.js"></script><script src="learn.js"></script><script src="host.js"></script>
+<script src="ll-data.js"></script><script src="learn-data.js"></script><script src="learn.js"></script><script src="host.js"></script>
 </body>
 </html>
