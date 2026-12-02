@@ -5994,39 +5994,35 @@ window.TOOLS=[
 "3D",
 "Offline"
 ],
-"desc": "Kestrel Point: a 3D industrial campus simulator. Build your own campus, then Make Something or Inspect Something station by station, or open God mode for the whole plant.",
-"long": "Kestrel Point is a live 3D manufacturing campus with 57 sites: pipe, valve, flange and fitting plants, advanced manufacturing, building materials, quality and testing, logistics, oil and gas, water, power, IT, mining and vehicles. A splash screen and start page offer two ways in. Press the key button for God mode, the full simulator with every plant, alarm, audit, course, test and engineering tool. Or choose Start campaign: pick the industries and plants you want, create your own campus (only those plants are built and shown), then play two things only. Make Something follows a product from raw material through every station to storage and shipping. Inspect Something follows only its inspection and test plan. While a run plays, the rest of the interface is hidden and a slim step bar docks at the bottom so the 3D view stays clear. Create an inspection lets you pick a product, choose which inspection points it includes, add your own points at any station, and save the result as a new demo you can run again. Any complete run can be exported as an MP4 video with the step captions. New: a career campaign that grows from one plant to the whole campus, a visual polish layer, 150 animated lessons, 100 real-world catastrophe investigations, a floor-level walking guide, golf-cart and shuttle ride scenes, a Documented information section in campaign mode, optional MP3 soundtracks for exported videos, and controller and touch support.",
+"desc": "Kestrel Point: a 3D industrial campus simulator with 157 plants — follow any product station by station with Make Something or Inspect Something, take the guided tour, and learn with 150 animated lessons.",
+"long": "Kestrel Point is a live 3D manufacturing campus. The main campus has 57 sites: pipe, valve, flange and fitting plants, advanced manufacturing, building materials, quality and testing, logistics, oil and gas, water, power, IT, mining and vehicles. North of it, the Industrial Park adds 100 more plants across nine industry groups: metal processes, plastics and rubber, aerospace and defense, electronics and electrical, machinery, transport, chemicals and life sciences, food, textiles and paper, and other industries. Press to start and the full simulator opens. Make Something follows a product from raw material to the customer; Inspect Something shows only its inspection and test plan. A guided tour visits every plant, a floor-level guide walks you through the stations, and 150 animated lessons plus 100 real-world incident investigations can be saved as MP4 videos.",
 "feats": [
-"Splash screen and start page with a key button for God mode and a Start campaign button",
-"Career campaign: start with one plant, learn its industry (briefing, floor tour, Make, Inspect, quiz) and master it to unlock the next — ranks from Trainee to Chief operating officer across every division",
-"Campaign: choose industries and plants and create your own campus; only the chosen plants are built, shown and listed",
-"Campaign shows only Make Something and Inspect Something, and hides all other interface while a run plays",
+"157 plants: the 57-site main campus plus a 100-plant Industrial Park (metal processes, plastics & rubber, aerospace & defense, electronics & electrical, machinery, transport, chemicals & life sciences, food/textiles/paper and other industries), each with 8 stations, live tags, products and routes",
+"Guided tour of every plant: 183 stops grouped by division, with a Next section button",
+"Every plant, alarm, ISO 9001:2026 tour, audit, course, test, warehouse QA check, manual and engineering tool in one simulator",
+"Documented information: register of every quality, safety and operations manual (Lessons tab)",
 "Docked, collapsible step bar that does not cover the 3D view; previous, next, auto-play and exit controls at the top",
 "Create an inspection: pick a product, tick the inspection points it includes, add your own at any station, save as a new demo",
 "Saved demos list with Run, MP4 export and Delete (stored in your browser)",
 "Export any complete Make Something or Inspect Something run as an MP4 video with step captions (WebM in browsers that cannot record MP4)",
-"God mode: all plants, alarms, ISO 9001:2026 tour, audits, courses, tests, warehouse QA, manuals and engineering calculators",
 "Runs from its own folder with the 3D engine bundled; nothing to install",
-"100 animated quality lessons and 50 animated safety lessons (God mode → Lessons tab), each downloadable as an MP4",
+"100 animated quality lessons and 50 animated safety lessons (Lessons tab), each downloadable as an MP4",
 "100 real-world catastrophes and investigations (50 plant and process, 50 warehouse and storage) in the pause menu: timeline, 5-Whys root-cause analysis, Swiss-cheese barriers and lessons, each exportable as an MP4",
 "Optional MP3 soundtrack that loops under any exported video",
 "Your character rides a golf cart or the campus shuttle between areas during Make, Inspect and the floor guide (can be turned off in Settings)",
 "Floor-level walking guide, off by default, switched on from the pause menu; it walks with you to every station and explains it",
-"Campaign Documented information section: register of every quality, safety and operations manual for your campus",
 "Controller support (Gamepad API) and touch controls: on-screen joystick, pause, walk and zoom buttons",
 "Visual polish layer: landscaping and campus-wide trees, site light poles that glow at night, rooftop air handlers and vents, plinths in each plant's colour, bollards, office parking and flagpoles, drifting clouds and a colour-grade pass (can be turned off in Settings)",
-"Large illuminated building signs on every plant (code, name and plant colour; they light up at night). Floating tags are off by default; God mode can turn plant tags or plant + station tags back on"
+"Large illuminated building signs on every plant (code, name and plant colour; they light up at night). Floating tags are off by default; God mode can turn plant tags or plant + station tags back on",
+"Make Something camera stays inside the building with your character instead of behind a wall",
+"Industrial Park can be switched off in Settings for slower devices"
 ],
 "gif2": "gif/manufacturingsim-2.gif",
 "guide": {
 "controls": [
 [
-"Open God mode",
-"Key button (top right of the splash or start page)"
-],
-[
-"Start a campaign",
-"Press to start, then Start campaign"
+"Start",
+"Press to start on the splash screen"
 ],
 [
 "Orbit the view",
@@ -6035,6 +6031,10 @@ window.TOOLS=[
 [
 "Zoom",
 "Scroll wheel or pinch"
+],
+[
+"Guided tour",
+"Tour button at the top; Next section skips a division"
 ],
 [
 "Step through a run",
@@ -6051,10 +6051,6 @@ window.TOOLS=[
 [
 "Export a run as video",
 "Export MP4 button during a run"
-],
-[
-"Back to the start page",
-"Menu button (campaign mode)"
 ],
 [
 "Pause menu",
@@ -6077,22 +6073,18 @@ window.TOOLS=[
 "On-screen joystick (walk mode); drag to look"
 ],
 [
-"Career campaign",
-"Press to start → Career campaign; objectives are on the 🎓 Career tab"
-],
-[
 "Floating tags (God mode)",
 "Tags button next to Cutaway roofs, or Pause → Settings → Floating tags"
 ]
 ],
 "howto": [
-"Press to start, then choose Start campaign.",
-"Tick the industries and plants for your campus, name it and press Create campus & start.",
-"In Make Something, pick a plant and product, set the quantity and destination, add any modifications and press Make it!",
-"Watch the run: the camera visits each station while the step bar shows the method, standards and live readings.",
-"In Inspect Something, pick a product and press Inspect it! to see only its inspection and test plan.",
-"In Create inspection, tick the points you want, add your own and press Save as new demo & watch it.",
-"Press Export MP4 during any run, or the MP4 button on a saved demo, to save it as a video."
+"Press to start.",
+"Pick a plant in the left panel, or press Tour to visit every plant.",
+"In Make Something, pick a plant and product, set the quantity and destination, and press Make it!",
+"Watch the run: the camera follows each station while the step bar shows the method, standards and live readings.",
+"In Inspect Something, pick a product and press Inspect it! to see its inspection and test plan.",
+"In Create inspection, tick the points you want and press Save as new demo & watch it.",
+"Press Export MP4 during any run to save it as a video."
 ],
 "tips": [
 "Start with one or two plants: the campus builds faster and the 3D view is smoother.",
@@ -6103,30 +6095,22 @@ window.TOOLS=[
 },
 "wiki": [
 [
-"Career campaign",
-[
-"Press to start, then Career campaign. You begin with one plant: P1 Valves.",
-"Open the 🎓 Career tab. Read the industry briefing (what the plant makes, who it serves, every station in order, standards and PPE), take the floor tour, play a Make Something and an Inspect Something run to the last step, and pass the 4-question industry quiz.",
-"When every objective is ticked the plant is mastered. Press Expand the campus: the campus is rebuilt with the next plant and it becomes your new assignment.",
-"Chapters follow the company's divisions: PVF manufacturing, quality and testing, logistics, advanced manufacturing, building materials, oil and gas, water, power and corporate. Your rank rises as you master plants.",
-"Progress is saved in this browser. Restart career is at the bottom of the tab."
-]
-],
-[
 "Getting started",
 [
-"The splash screen has a Press to start button and a key button. The key opens God mode straight away.",
-"The start page offers Start campaign, Continue campaign (if you have one saved) and God mode.",
-"The first load builds the whole 3D campus, so it can take a few seconds; a loading bar shows progress."
+"Press to start. The full simulator opens on the campus overview.",
+"Use the left panel to pick a plant, or press Tour for a guided walk past every plant.",
+"Make Something, Inspect Something, Create inspection, the lessons and Documented information are in the tabs on the right.",
+"Press Esc (or Start on a controller, ⏸ on a phone) for the pause menu: floor guide, catastrophes, staffing and settings."
 ]
 ],
 [
-"Building a campus (campaign)",
+"The Industrial Park",
 [
-"Each industry is a group with a tick box; tick it to take every plant in it, or tick plants one by one.",
-"Use Select all or Clear for quick changes, and give the campus a name.",
-"Press Create campus & start. Only the chosen plants are built, listed in the plant menu and offered in the product lists.",
-"Use the Menu button (left of the 3D view) to return to the start page and pick a different campus."
+"The park is north of the main campus: 100 plants in a 10 × 10 grid, one division per group of rows.",
+"Each plant has eight stations in order, live process tags, a product catalogue and a big building sign. Make Something routes park products down the park roads to the distribution centre.",
+"Camera views: press V to cycle views, including Industrial Park overview.",
+"The tour includes every park plant; use Next section to skip a division.",
+"If the simulator is slow, untick Pause → Settings → Industrial Park and reload."
 ]
 ],
 [
@@ -6163,13 +6147,6 @@ window.TOOLS=[
 "The simulator restarts the run, plays every step for about five seconds and records the 3D view with a caption bar showing the step, station, method and result.",
 "The file downloads automatically when the run finishes. Press Cancel in the red banner to stop early.",
 "Chrome, Edge and Safari save MP4; browsers that cannot record MP4 save WebM instead."
-]
-],
-[
-"God mode",
-[
-"Opens the full simulator with every plant, tab and tool, as before.",
-"Create inspection and saved demos are available here too, under Learn & do."
 ]
 ],
 [
