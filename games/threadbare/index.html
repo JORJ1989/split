@@ -744,7 +744,8 @@ function updPickups(dt){
  const p=PL;
  updThreads(dt);
  const it=L.item;if(it&&!it.got&&Math.abs(p.x+11-it.x)<24&&Math.abs(p.y+16-it.y)<34){it.got=1;sfx('ability');burst(it.x,it.y,'255,226,170',30);CAM.shake=5;showStory([ST[lvNow].item],null,'Found: '+F[lvNow].item);save();}
- const lv=L.lever;if(lv&&!lv.on&&Math.abs(p.x+11-lv.x)<34&&p.on){if(P.act){lv.on=1;sfx('lever');CAM.shake=6;burst(lv.x,GY-30,'255,210,150',16);banner={t:ST[lvNow].lever,d:3};}else hint='E  pull lever';}
+ const lv=L.lever;if(lv&&!lv.on&&Math.abs(p.x+11-lv.x)<34&&p.on){if(P.act||p.leverT>.35){lv.on=1;sfx('lever');CAM.shake=6;burst(lv.x,GY-30,'255,210,150',16);banner={t:ST[lvNow].lever,d:3};}else{hint='E  pull lever';p.leverT=(p.leverT||0)+dt;}}else if(!(lv&&!lv.on))p.leverT=0;
+ if(lv&&!lv.on&&L.gate&&Math.abs(p.x+11-L.gate.x)<150&&!hint)hint='The gate is shut. Find the lever and pull it (walk up to it).';
  for(const c of L.checks)if(!c.lit&&p.x>c.x-10){c.lit=1;p.hp=maxHP(lvNow);sfx('check');banner={t:'A candle catches. Stitches restored.',d:2};save();}
  else if(c.lit&&Math.abs(p.x-c.x)<30&&p.hp<maxHP(lvNow)&&c.x>120){p.hp=maxHP(lvNow);}
  const d=L.door;if(d&&Math.abs(p.x+11-(d.x+30))<40){if(it&&it.got){hint='E  open the door';if(P.act){sfx('door');showStory([ST[lvNow].boss],()=>startArena(),F[lvNow].boss.n);}}else hint='Locked. Find the '+F[lvNow].item+'.';}

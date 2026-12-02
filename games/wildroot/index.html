@@ -8372,7 +8372,7 @@ function mobRender(){
  <h3>World</h3><input type="text" id="mSeed" placeholder="World seed (blank = random)" value="${(ui.seed||'').toString().replace(/"/g,'')}"><div style="margin-top:10px;font-size:13px;color:var(--dim)">Item density <b id="mDenL">${denLabel(ui.density)}</b></div><input type="range" id="mDen" min="25" max="200" step="5" value="${ui.density}">
  <h3>Help</h3><div class="tg"><button data-mt="guide">📖 How to play</button><button data-mt="index">🔎 Asset index</button></div>
  <div class="foot"><button data-mt="desktop">🖥 Switch to desktop view</button></div></div>
- <div class="bar"><button class="sec" data-mt="guide">Guide</button><button class="primary" data-mt="play">▶ New Game</button></div>`;
+ <div class="bar"><button class="sec" data-mt="guide">Guide</button><button class="primary" data-mt="play">▶ START ${MODES[m][0].toUpperCase()}</button></div>`;
  drawCharPreviews();
 }
 function mobShow(){mobSet('1');document.body.classList.add('mobmode');if(TC.mode==='auto'&&isTouchDev()===false){}mobRender();const b=document.getElementById('mobBtn38');if(b)b.style.display='none'}
@@ -12868,4 +12868,23 @@ if(typeof screen!=='undefined'&&screen==='title'){persist();showTitle()}
 })();
 </script>
 <script src="../back-to-projects.js" defer></script>
+
+<style id="wr-startfix">
+#title #wr-act{position:sticky;bottom:var(--lbh,0px);z-index:5;background:linear-gradient(transparent,#0b0f09 30%);padding:14px 0 8px;margin-top:8px}
+#title #goNew{box-shadow:0 0 0 2px #000,0 0 14px rgba(240,194,90,.55);min-height:52px;flex:1 1 auto}
+#htp416{bottom:calc(var(--lbh,56px) + 70px)!important}
+body:has(#mhome) #htp416,body:has(#mhome) #wel418,body:has(#mhome) #lbar416{display:none!important}
+#mhome .bar{bottom:0;z-index:1201;padding-top:14px;background:linear-gradient(transparent,#0b1008 28%)}
+#mhome .bar .primary{box-shadow:0 0 0 2px #000,0 0 16px rgba(240,194,90,.6)}
+#mhome{padding-bottom:130px!important}
+@media (max-width:640px){#title{padding-bottom:calc(var(--lbh,56px) + 90px)}}
+</style>
+<script>
+(function(){
+ function fit(){var b=document.getElementById('lbar416');if(b)document.documentElement.style.setProperty('--lbh',b.offsetHeight+'px');
+  var g=document.getElementById('goNew');if(g&&!g.dataset.wrs){var m=document.querySelector('#title .card.on b');var n=m?m.textContent.replace(/\s*Mode$/,''):'';g.textContent='\u25B6 START '+(n?n.toUpperCase():'GAME');g.dataset.wrs=1;}}
+ new MutationObserver(fit).observe(document.documentElement,{childList:true,subtree:true});
+ addEventListener('resize',fit);setInterval(fit,1500);fit();
+})();
+</script>
 </body></html>
