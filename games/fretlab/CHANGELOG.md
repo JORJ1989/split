@@ -1,5 +1,10 @@
 # ManicRulesGuitar changelog
 
+## 2.22 – Section 19: Sound engines
+
+- All sound parts on one panel with plain explanations, one-tap engine choices, effect buttons, comparison and tours, undo, and saved set-ups.
+- See SECTION-IMPROVEMENTS.md.
+
 ## 2.21 – Section 18: Theory toolkit
 
 - Tools are searchable and grouped by category with descriptions, favourites, typing helpers and more ways to keep and export answers.

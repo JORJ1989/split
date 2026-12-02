@@ -1,6 +1,6 @@
 # Section-by-section cleanup (ManicRulesGuitar)
 
-The app has 71 main sections plus 4 panels inside Fretboard. Done: 1 Fretboard, 2 Controls, 3 Neck Diagram Explorer, 4 Theory Decks, 5 Piano and staff view, 6 Neck Designer, 7 Melodic patterns, 8 Practice, 9 Information, 10 Chord voicings, 11 Circle of fifths, 12 Favourites, 13 Tuner, 14 Settings, 15 Guitar tab, 16 Share, export & backup, 17 Standard notation, 18 Theory toolkit. Next: 19 Sound engines.
+The app has 71 main sections plus 4 panels inside Fretboard. Done: 1 Fretboard, 2 Controls, 3 Neck Diagram Explorer, 4 Theory Decks, 5 Piano and staff view, 6 Neck Designer, 7 Melodic patterns, 8 Practice, 9 Information, 10 Chord voicings, 11 Circle of fifths, 12 Favourites, 13 Tuner, 14 Settings, 15 Guitar tab, 16 Share, export & backup, 17 Standard notation, 18 Theory toolkit, 19 Sound engines. Next: 20 Drills & flashcards.
 
 # Section 1 – Fretboard
 
@@ -1877,3 +1877,106 @@ The section was an empty header; these build and polish a working panel.
 98. Messages are bold
 99. Keyboard focus is clear
 100. One column of cards on phones
+
+# Section 19 – Sound engines
+
+1. A “Your sound set-up” panel shows every part at once
+2. Guitar and tapped notes: a list, a Hear button and a plain explanation
+3. Keyboards: a list, a Hear button and a plain explanation
+4. Bass: a list, a Hear button and a plain explanation
+5. Drums: a list, a Hear button and a plain explanation
+6. A one-line summary says what each part uses now
+7. It warns when a part uses a different engine from the rest
+8. Hear all four parts one after another
+9. A Stop button silences a test early
+10. A “Quick choices” panel sets everything in one tap
+11. ManicRulesGuitar built-in for every part, with its description
+12. Howler.js for every part, with its description
+13. Tone.js for every part, with its description
+14. Wad for every part, with its description
+15. Pizzicato.js for every part, with its description
+16. ZzFX for every part, with its description
+17. jsfxr for every part, with its description
+18. Return everything to the app’s original choices
+19. Undo the last change
+20. Surprise me with a random engine for each part
+21. Compare two engines on the same notes
+22. The comparison says which engine is playing
+23. A “Effects” panel for the master sound
+24. Each effect is a button with a short description
+25. The strength slider shows a percentage
+26. Hear the effect on a chord
+27. Turn the effect off in one tap
+28. A line explains the chosen effect
+29. The limiter has a plain switch and an explanation
+30. A “Save and share” panel keeps your set-up
+31. Copy the set-up as text
+32. Save the set-up to a file
+33. Load a set-up file, with Undo
+34. Named set-ups can be saved in this browser
+35. A list loads or deletes a named set-up
+36. An “About the engines” panel explains the choices
+37. Each engine is described in plain words
+38. It says what changes and what stays the same
+39. It says what to try if you hear crackling
+40. It says when no sound is heard
+41. The previous controls stay under a switch
+42. The card header names the current guitar engine
+43. The panel remembers which parts were open
+44. Status from the engine is shown as a plain line
+45. A Hear button says when sound is blocked
+46. Reset guitar and tapped notes to its original engine
+47. Reset keyboards to its original engine
+48. Reset bass to its original engine
+49. Reset drums to its original engine
+50. Effect strength: Subtle (25%) in one tap
+51. Effect strength: Medium (50%) in one tap
+52. Effect strength: Strong (80%) in one tap
+53. Try ManicRulesGuitar built-in on the guitar without changing your choice
+54. Try Howler.js on the guitar without changing your choice
+55. Try Tone.js on the guitar without changing your choice
+56. Try Wad on the guitar without changing your choice
+57. Try Pizzicato.js on the guitar without changing your choice
+58. Try ZzFX on the guitar without changing your choice
+59. Try jsfxr on the guitar without changing your choice
+60. Hear every effect one after another, then restore yours
+61. Press H inside the card to hear the guitar sound
+62. Escape stops any running test
+63. A line counts the engines available for each part
+64. A line names the effect in use with its strength
+65. A line says whether the limiter is on
+66. Panels have comfortable margins
+67. Panels are framed
+68. Panel headings are bold and easy to tap
+69. Contents wrap into a grid
+70. Each part is a tile
+71. Part names are bold
+72. Explanations are small and quiet
+73. Lists fill the tile
+74. Buttons are easy to tap
+75. Chosen engines and effects are filled
+76. Quick choice buttons show their description
+77. Descriptions inside buttons are lighter
+78. Notes and status span the panel
+79. Empty info lines take no space
+80. Strength slider is wide
+81. Text boxes are easy to type in
+82. Messages are bold
+83. Checkboxes are large
+84. Help lists keep a readable width
+85. Keyboard focus is clear
+86. Phones use one column
+87. Tiles highlight when you are inside them
+88. Quick choice grid keeps equal heights
+89. Try buttons are compact
+90. Status lines wrap
+91. Hear buttons stand out
+92. Effect buttons keep their text left-aligned
+93. The strength output has steady digits
+94. Saved-set-up list fills its row
+95. Name box fills its row
+96. Summary markers are visible
+97. Disabled-looking tests keep full contrast
+98. Panel headings keep a clear gap from content
+99. Messages stay visible while scrolling long panels
+100. The limiter switch row is easy to hit
