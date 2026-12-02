@@ -1,5 +1,10 @@
 # ManicRulesGuitar changelog
 
+## 2.36 – Section 33: Neck Diagram Explorer – Export Studio
+
+- A quick-controls strip above the Export Studio page: open and close the studio, create exports, studio tabs, paper, orientation, columns, format, key choices, ZIP and Word saves, board and pattern controls, find, zoom, height, saved views, keys and look options. 100 improvements.
+- See SECTION-IMPROVEMENTS.md.
+
 ## 2.35 – Section 32: Library
 
 - Library (My library dialog): a quick strip with tab buttons and counts, filter, use-saved buttons, ready-made scales, chords, progressions, strums and grooves, name box, bulk tools, look options and help.

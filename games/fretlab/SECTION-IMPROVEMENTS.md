@@ -1,6 +1,6 @@
 # Section-by-section cleanup (ManicRulesGuitar)
 
-The app has 71 main sections plus 4 panels inside Fretboard. Done: 1 Fretboard, 2 Controls, 3 Neck Diagram Explorer, 4 Theory Decks, 5 Piano and staff view, 6 Neck Designer, 7 Melodic patterns, 8 Practice, 9 Information, 10 Chord voicings, 11 Circle of fifths, 12 Favourites, 13 Tuner, 14 Settings, 15 Guitar tab, 16 Share, export & backup, 17 Standard notation, 18 Theory toolkit, 19 Sound engines, 20 Drills & flashcards, 21 Practice tools, 22 Jam Band, 23 Song player, 24 Jam Strip, 25 Progression library, 26 Tab export, 27 Song Strip, 28 Study packages, 29 Jam DAW, 30 Jam Band 5, 31 Export Hub, 32 Library. Next: 33.
+The app has 71 main sections plus 4 panels inside Fretboard. Done: 1 Fretboard, 2 Controls, 3 Neck Diagram Explorer, 4 Theory Decks, 5 Piano and staff view, 6 Neck Designer, 7 Melodic patterns, 8 Practice, 9 Information, 10 Chord voicings, 11 Circle of fifths, 12 Favourites, 13 Tuner, 14 Settings, 15 Guitar tab, 16 Share, export & backup, 17 Standard notation, 18 Theory toolkit, 19 Sound engines, 20 Drills & flashcards, 21 Practice tools, 22 Jam Band, 23 Song player, 24 Jam Strip, 25 Progression library, 26 Tab export, 27 Song Strip, 28 Study packages, 29 Jam DAW, 30 Jam Band 5, 31 Export Hub, 32 Library, 33 Neck Diagram Explorer – Export Studio. Next: 34 Site Map.
 
 # Section 1 – Fretboard
 
@@ -3319,3 +3319,106 @@ The section was an empty header; these build and polish a working panel.
 98. Headings are smaller on phones
 99. Saved-item names wrap
 100. The panel does not print
+
+# Section 33 – Neck Diagram Explorer – Export Studio
+
+1. A “Quick controls” strip sits above the Export Studio page
+2. Reload, full screen and page lab buttons are repeated
+3. A button opens the Export Studio
+4. A button closes the Export Studio
+5. A button creates the export
+6. A line tells what the page is doing
+7. The card title shows whether the studio is open
+8. Frame height has four buttons
+9. The chosen height is remembered and applied again
+10. Jump to the top or bottom of the page
+11. A find box searches inside the page
+12. Find next and find previous buttons
+13. Page zoom has smaller, larger and reset buttons
+14. A line shows the zoom and height
+15. Print the page from here
+16. The “Fretboard tabs” area switches the main tabs
+17. The five fretboard tabs are big buttons
+18. Previous and next tab buttons
+19. The “Export Studio” area controls the studio
+20. The eleven studio tabs are copied here
+21. Check or uncheck the shown patterns
+22. Pick the current key, all keys or none
+23. Clear the search filters
+24. Run the studio export from here
+25. Paper size is a row of buttons
+26. Orientation is a row of buttons
+27. Columns are a row of buttons
+28. Diagrams per page is a list
+29. The export format is a list
+30. Border style is a row of buttons
+31. Page numbers are a row of buttons
+32. The “Save everything” area has the big exports
+33. Save all scales, chords or intervals as ZIP
+34. Save the circle-of-fifths ZIPs
+35. Save the JPG ZIPs for all strings
+36. A list picks any Word export
+37. Export the current diagram as a picture
+38. The “Board and pattern” area changes what is drawn
+39. Play and stop the pattern
+40. A random pattern button
+41. Tune the whole neck down or up
+42. The key is a list
+43. The pattern type is a list
+44. The pattern is a list
+45. The note labels are a row of buttons
+46. The instrument is a list
+47. The tuning preset is a row of buttons
+48. The start fret has − and + buttons
+49. The end fret has − and + buttons
+50. Fret numbers have a switch
+51. The capo has a switch and − + buttons
+52. Notes can be made bigger or smaller
+53. Reset the page settings, with a question first
+54. Run the app checks from here
+55. Play and stop the melodic exercise
+56. Add the picture to the slideshow or start it
+57. The “Saved views” area remembers set-ups
+58. Save the current set-up under a name
+59. Apply or delete a saved view
+60. Copy the set-up as text
+61. Save the set-up as a text file
+62. A history line lists your last actions
+63. The “Look” area changes this strip
+64. The look is applied again after changes
+65. The “Help” area explains the page
+66. Keys: [ and ] for tabs, / to find, e for the studio
+67. Open areas are remembered
+68. Buttons that need the page are disabled until it loads
+69. Messages from the strip are announced
+70. Reset this strip’s own settings
+71. The forced-open strip is visible when the card is open
+72. The strip hides when the card is closed
+73. The strip has comfortable spacing
+74. Areas are framed
+75. Area headings are bold and easy to tap
+76. The quick controls have their own frame
+77. Content wraps
+78. Buttons are easy to tap
+79. Chosen buttons are filled
+80. Info lines span the row
+81. Hints are small and quiet
+82. Messages are bold and stay visible
+83. Text boxes are easy to type in
+84. Lists are easy to tap
+85. Switch rows are easy to hit
+86. Button groups wrap
+87. Hidden parts take no room
+88. Help text keeps a readable width
+89. Keyboard focus is clear
+90. Disabled buttons look disabled
+91. The studio badge is quiet
+92. Phones let button groups share the row
+93. Large buttons for touch
+94. Compact mode tightens spacing
+95. High contrast uses black and white
+96. High contrast chosen buttons are yellow
+97. The page bar buttons are easier to tap
+98. The page bar wraps on phones
+99. The page frame has a clear edge
+100. The strip does not print
