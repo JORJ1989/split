@@ -220,5 +220,5 @@ $('#app').addEventListener('click',e=>{const a=e.target.closest('[data-c]');if(a
 const hc=t=>`<a class="hc" href="#app/${t.id}" title="${esc(t.name)}"><img src="${t.img}" alt=""><span class="hn">${esc(t.name)}</span><span class="hs">${esc(t.tags.filter(x=>x!==t.kind&&x!=='Offline')[0]||t.kind)}</span></a>`;const TORD=['granstudy','pocketreference','playsomething','gsd','polyglot','logo','fretlab'];const tfirst=TORD.map(id=>T.find(t=>t.id===id)).filter(Boolean);$('#hrow-t').innerHTML=tfirst.concat(T.filter(t=>t.kind==='Tool'&&!TORD.includes(t.id))).map(hc).join('');$('#hrow-g').innerHTML=T.filter(t=>t.kind==='Game').map(hc).join('')+T.filter(t=>t.kind==='Demo'||t.kind==='Not So Great'||t.kind==='Emulation'||t.kind==='Shell').map(hc).join('');
 cat();shelf();feat(0);rot();lib();route();
 </script>
-<script src="xmas.js?v=1"></script>
+<script src="xmas.js?v=1"></script><script src="greet.js?v=1"></script>
 </body></html>
