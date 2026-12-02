@@ -6336,6 +6336,54 @@ window.TOOLS=[
 "Let each finish coat dry before the next."
 ]
 },
+"wiki": [
+[
+"Getting started",
+[
+"Walk with WASD, click the view to look around.",
+"Grab a board from the rack or the scrap bin and carry it to the bench.",
+"Press B to work at the bench; number keys pick tool categories, and the drawer shows every variant in 3D."
+]
+],
+[
+"Plans by category",
+[
+"Open Tools & plans → Plans. Pick a category tile (Tables, Kitchen, Home, Outdoor, Garden, Gifts, Shop, Kids, Games), then a project type, then a plan.",
+"Search finds plans across every category.",
+"Pin a plan to keep it on screen; parts tick off as they match the cut list."
+]
+],
+[
+"Table plans",
+[
+"25 tables: end tables, coffee tables, nightstands, console / sofa tables, dining & café tables, kids’ tables, picnic tables, workbenches, a patio side table, a bar-height bistro table, a writing desk and a live-edge slab table.",
+"Heights follow real practice: 18″ coffee, 24″ end and nightstand, 30″ dining, desk and console, 34″ workbench, 42″ bar.",
+"Every part fits the shop’s stock (48″ boards, 30″ thick stock), with joinery, hardware and finish listed."
+]
+],
+[
+"Salvage and finishing",
+[
+"Choose a pry tool (key 0) and hold it on a pallet, crate, fence or old shelf to free boards.",
+"Brush finishes in coats and let them dry; burn designs with the burning tools."
+]
+]
+],
+"tech": [
+[
+"Engine",
+"three.js r128 (CDN)"
+],
+[
+"Files",
+"index.html + 11 scripts"
+],
+[
+"Saves",
+"Browser localStorage"
+]
+]
+},
 {
 "id": "woodworking-sim",
 "name": "Woodworking Sim",
