@@ -1,5 +1,10 @@
 # ManicRulesGuitar changelog
 
+## 2.33 – Section 30: Jam Band 5
+
+- Jam Band 5: a quick-controls panel mirroring the main options: play, tempo, tap, key, feel presets and sliders, dynamics, form, harmony, randomizers, displays, slots, copy buttons, search, saved mixes and help.
+- See SECTION-IMPROVEMENTS.md.
+
 ## 2.32 – Section 29: Jam DAW
 
 - Jam DAW: a quick-controls panel with play, demo jam picker, tempo, tap tempo, zoom, chord and section editing buttons, section sound, piano roll note buttons, chord chart copy, saved settings and help.

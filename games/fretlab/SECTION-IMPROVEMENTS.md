@@ -1,6 +1,6 @@
 # Section-by-section cleanup (ManicRulesGuitar)
 
-The app has 71 main sections plus 4 panels inside Fretboard. Done: 1 Fretboard, 2 Controls, 3 Neck Diagram Explorer, 4 Theory Decks, 5 Piano and staff view, 6 Neck Designer, 7 Melodic patterns, 8 Practice, 9 Information, 10 Chord voicings, 11 Circle of fifths, 12 Favourites, 13 Tuner, 14 Settings, 15 Guitar tab, 16 Share, export & backup, 17 Standard notation, 18 Theory toolkit, 19 Sound engines, 20 Drills & flashcards, 21 Practice tools, 22 Jam Band, 23 Song player, 24 Jam Strip, 25 Progression library, 26 Tab export, 27 Song Strip, 28 Study packages, 29 Jam DAW. Next: 30 Jam Band 5.
+The app has 71 main sections plus 4 panels inside Fretboard. Done: 1 Fretboard, 2 Controls, 3 Neck Diagram Explorer, 4 Theory Decks, 5 Piano and staff view, 6 Neck Designer, 7 Melodic patterns, 8 Practice, 9 Information, 10 Chord voicings, 11 Circle of fifths, 12 Favourites, 13 Tuner, 14 Settings, 15 Guitar tab, 16 Share, export & backup, 17 Standard notation, 18 Theory toolkit, 19 Sound engines, 20 Drills & flashcards, 21 Practice tools, 22 Jam Band, 23 Song player, 24 Jam Strip, 25 Progression library, 26 Tab export, 27 Song Strip, 28 Study packages, 29 Jam DAW, 30 Jam Band 5. Next: 31 Export Hub.
 
 # Section 1 – Fretboard
 
@@ -3010,3 +3010,106 @@ The section was an empty header; these build and polish a working panel.
 98. Compact mode shrinks buttons
 99. High contrast uses black and white
 100. High contrast chosen buttons are yellow
+
+# Section 30 – Jam Band 5
+
+1. A “Quick controls” strip sits above the 188 options
+2. One big button plays and stops the jam band
+3. A line says how many options are in use
+4. The playing tempo is written out
+5. Nudge the tempo by 1 or 5
+6. Tap tempo with a big button
+7. Half, double and round the tempo
+8. Raise or lower the key by a semitone
+9. Practice speed has its own slider
+10. Count-in, click and stop-after lists are repeated here
+11. Undo and redo for every setting
+12. Quick style buttons are copied here
+13. The “Feel and timing” area has sliders
+14. Humanize timing and loudness sliders
+15. Swing and rush-or-drag sliders
+16. Lay-back sliders for bass and melodies
+17. Accent sliders for beat 1 and the backbeat
+18. Drop-outs, ghost notes and strum spread
+19. Six ready-made feels: tight, human, loose, laid back, pushing, swing
+20. Random feel and clear feel buttons
+21. The “Dynamics” area has sliders
+22. Crescendo, decrescendo and breathing sliders
+23. Compress, expand and first-pass level
+24. Louder-every-N and fade-out lists
+25. Random dynamics button
+26. The “Form and passes” area
+27. Build-up and final-chord switches
+28. Change drums, bass, strum or melody every pass
+29. Breakdown, lead spot and stop-time lists
+30. Tempo ramp, limit, drift and ritardando sliders
+31. The “Harmony” area
+32. Sevenths, suspended and ninths
+33. Chance sliders: tritone, relative swap, colour
+34. Six harmony switches
+35. Key change step and how often
+36. Rotate or reverse the chords
+37. The “Randomizers” area
+38. Eight random buttons
+39. Lock switch for the randomizers
+40. The progression generator list and its button
+41. The “Tracks” area has mixer shortcuts
+42. Drums only, unmute all, solo next and random mix
+43. The “Displays” area switches on big-chord helpers
+44. Seven display switches
+45. Big chord panel size and place
+46. The “Sessions” area has slots, copy and practice log
+47. Quick slots A to D
+48. Copy buttons: chart, roman numerals, band, settings, link
+49. The practice log is repeated here
+50. Reset the options, with a question first
+51. Search the options from here
+52. The “My mixes” area keeps all settings under a name
+53. Save every option under a name
+54. Use, delete, or keep a mix in a file
+55. The “Look” area changes the panel
+56. Large buttons, compact panel and high contrast
+57. The “Help” area explains the panel
+58. Keys: J play, [ and ] tempo, U undo, R redo
+59. The card header shows how many options are in use
+60. Open areas are remembered
+61. The look is applied again after the options redraw
+62. Play and stop are announced to screen readers
+63. The panel has comfortable spacing
+64. Areas are framed
+65. Area headings are bold and easy to tap
+66. The quick controls have their own frame
+67. Content wraps
+68. Buttons are easy to tap
+69. Play is large and clear
+70. While playing, Play turns red
+71. Chosen buttons are filled
+72. Info lines span the row
+73. Empty info lines take no space
+74. Messages are bold and stay visible
+75. Text boxes are easy to type in
+76. Lists are easy to tap
+77. Slider rows have a label, a slider and a value
+78. Sliders are wide and easy to grab
+79. Slider values are bold and aligned
+80. Slider rows stack on phones
+81. Slider labels take the whole row on phones
+82. Switch rows are easy to hit
+83. Checkboxes are large
+84. Button groups wrap
+85. Help text keeps a readable width
+86. Keyboard focus is clear
+87. Phones make Play fill the row
+88. Hidden file pickers take no room
+89. The header badge is small and quiet
+90. Large buttons for touch
+91. Large buttons make sliders taller
+92. Compact mode tightens spacing
+93. Compact mode shrinks buttons
+94. High contrast uses black and white
+95. High contrast chosen buttons are yellow
+96. The old option list wraps neatly
+97. Old sliders are wider on phones
+98. Old option labels wrap
+99. The old search box is easier to use
+100. Old option rows have clear separators
