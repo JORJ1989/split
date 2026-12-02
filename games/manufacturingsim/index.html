@@ -158,7 +158,7 @@ body.estop #top{box-shadow:inset 0 -3px 0 var(--bad)}
 </style>
 <script src="ll-data.js"></script><script src="ql-data.js"></script>
 <script type="importmap">{"imports":{"three":"./vendor/three/build/three.module.min.js","three/addons/":"./vendor/three/addons/"}}</script>
-<style>body.ty-on>*:not(#ty):not(#ty-cv):not(#ty-setup):not(#kp-story):not(#ll):not(#ll-out):not(#modal):not(#ty-nav):not(#ty-tip):not(script):not(style){display:none!important}</style>
+<style>body.ty-on>*:not(#ty):not(#ty-cv):not(#ty-setup):not(#kp-story):not(#ll):not(#ll-out):not(#modal):not(#ty-nav):not(#ty-tip):not(#kpn-btn):not(#kpn-toast):not(script):not(style){display:none!important}</style>
 </head>
 <body>
 <div id="view" aria-label="3D view of the manufacturing complex"></div>
@@ -5379,7 +5379,7 @@ body.kp-play #kp-modebtn{display:none}
  <button class="key" id="kp-key" title="God mode — open the full simulator" aria-label="God mode">🔑</button>
  <div class="sc" id="kp-splash"><h1>MANUFACTURING POINT</h1><div class="sub">Integrated manufacturing simulator</div><button class="big" id="kp-go">▶ Press to start</button><button class="big" id="kp-ty" style="margin-left:10px;background:#141b22;color:#ffcf1f;border:2px solid #ffcf1f">🏗 Tycoon mode</button><button class="big" id="kp-ll" style="margin-left:10px;background:#141b22;color:#ef4136;border:2px solid #ef4136">⚠ Lessons Learned</button></div>
 </div>
-<div id="kp-ctl"><button data-act="mkNav" data-v="-1" aria-label="Previous step">◀</button><button data-act="mkAuto" id="kp-auto">▶ Auto</button><button data-act="mkNav" data-v="1" aria-label="Next step">▶</button><button data-act="mkRec" id="kp-recbtn" title="Play the whole run and save it as a video">⏺ Export MP4</button><button data-act="mkStop">Exit</button></div><div id="kp-rec" hidden><span class="rd"></span><b id="kp-rec-t">Recording</b> <button data-act="mkRecStop">Cancel</button></div><button id="kp-hudtog">▾ Hide steps</button><button id="kp-modebtn" hidden>☰ Menu</button>
+<div id="kp-ctl"><button data-act="mkNav" data-v="-1" aria-label="Previous step">◀</button><button data-act="mkAuto" id="kp-auto">▶ Auto</button><button data-act="mkNav" data-v="1" aria-label="Next step">▶</button><button data-kpn="toggle" title="Narration on/off (N)">🔇 Narration</button><button data-kpn="voice" title="Change voice (Y)">🗣</button><button data-act="mkRec" id="kp-recbtn" title="Play the whole run and save it as a video">⏺ Export MP4</button><button data-act="mkStop">Exit</button></div><div id="kp-rec" hidden><span class="rd"></span><b id="kp-rec-t">Recording</b> <button data-act="mkRecStop">Cancel</button></div><button id="kp-hudtog">▾ Hide steps</button><button id="kp-modebtn" hidden>☰ Menu</button>
 <script>
 (function(){
 const S=window.SIM,D=window.SIMDATA,$=s=>document.querySelector(s),esc=t=>String(t).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
@@ -5391,7 +5391,7 @@ const demos=()=>{try{return JSON.parse(localStorage.getItem(DK)||'[]')}catch(e){
 const saveDemos=a=>{try{localStorage.setItem(DK,JSON.stringify(a))}catch(e){}};
 // single start: God mode (campaign modes removed)
 $('#kp-go').onclick=$('#kp-key').onclick=()=>{KPC.mode='god';$('#kp-start').hidden=true;go();};
-$('#kp-ll').onclick=()=>{KPC.mode='ll';document.body.classList.add('ty-on');$('#kp-start').hidden=true;import('./ll.js?v=3').then(()=>window.KPLessons.start(window.__lld)).catch(e=>{alert('Lessons Learned failed to load: '+e.message);location.href=location.pathname;});};
+$('#kp-ll').onclick=()=>{KPC.mode='ll';document.body.classList.add('ty-on');$('#kp-start').hidden=true;import('./ll.js?v=4').then(()=>window.KPLessons.start(window.__lld)).catch(e=>{alert('Lessons Learned failed to load: '+e.message);location.href=location.pathname;});};
 $('#kp-ty').onclick=()=>{KPC.mode='tycoon';document.body.classList.add('ty-on');$('#kp-start').hidden=true;import('./tycoon.js?v=2').then(()=>window.KPTycoon.start()).catch(e=>{alert('Tycoon mode failed to load: '+e.message);location.reload();});};
 
 // ---- Lessons Learned: ?llp=N starts the simulator on that plant only; ?lld=N opens that demo ----
@@ -5425,8 +5425,8 @@ KPC.record=async(opts)=>{opts=opts||{};if(rec){S.toast('Already recording','warn
  const src=document.querySelector('#view canvas');if(!src||typeof MediaRecorder==='undefined'){S.toast('This browser cannot record video','bad');return;}
  const mime=(KPC.music?KPC.amimes:[]).concat(mimes).find(x=>MediaRecorder.isTypeSupported(x));if(!mime){S.toast('No video format available in this browser','bad');return;}
  const isMp4=/mp4/.test(mime),W=1280,H=720,out=document.createElement('canvas');out.width=W;out.height=H;const c=out.getContext('2d');
- const dwell=opts.dwell||5000,n=m.ph.length;let idx=0;const wasAuto=m.auto;m.auto=false;S.makeGo(0);
- const stream=out.captureStream(30);const mus=KPC.musicTrack&&KPC.musicTrack();if(mus)stream.addTrack(mus.track);const chunks=[];const mr=new MediaRecorder(stream,{mimeType:mime,audioBitsPerSecond:160000,videoBitsPerSecond:5000000});rec={mr,cancel:false,timer:null};
+ const nar=window.KPN&&KPN.on?await KPN.captureAudio():null;const dwell=opts.dwell||5000,n=m.ph.length;let idx=0;const wasAuto=m.auto;m.auto=false;S.makeGo(0);
+ const stream=out.captureStream(30);const mus=KPC.musicTrack&&KPC.musicTrack();const detach=window.KPN?KPN.attach(stream,mus,nar):(mus&&stream.addTrack(mus.track),()=>{});const chunks=[];const mr=new MediaRecorder(stream,{mimeType:mime,audioBitsPerSecond:160000,videoBitsPerSecond:5000000});rec={mr,cancel:false,timer:null};
  mr.ondataavailable=e=>{if(e.data&&e.data.size)chunks.push(e.data);};
  const bar=document.getElementById('kp-rec');if(bar)bar.hidden=false;
  const draw=()=>{const mk=S.make;if(!mk)return;const p=mk.ph[mk.i]||{};const sw=src.width,sh=src.height,k=Math.max(W/sw,H/sh);c.fillStyle='#0c0f12';c.fillRect(0,0,W,H);c.drawImage(src,(W-sw*k)/2,(H-sh*k)/2,sw*k,sh*k);
@@ -5439,9 +5439,9 @@ KPC.record=async(opts)=>{opts=opts||{};if(rec){S.toast('Already recording','warn
   c.fillStyle='rgba(255,207,31,.95)';c.font='700 22px Barlow,Arial,sans-serif';c.fillText('MANUFACTURING POINT',W-190,34);};
  rec.draw=draw;
  const done=new Promise(r=>{mr.onstop=r;});mr.start(500);
- const step=()=>{if(!rec||rec.cancel)return;if(S.kpRiding){rec.timer=setTimeout(step,300);return;}idx++;if(idx>=n){rec.timer=setTimeout(()=>mr.stop(),dwell*0.6);return;}S.makeGo(idx);const t=document.getElementById('kp-rec-t');if(t)t.textContent='Recording step '+(idx+1)+' of '+n;rec.timer=setTimeout(step,dwell);};
+ const step=()=>{if(!rec||rec.cancel)return;if(S.kpRiding||(window.KPN&&KPN.busy())){rec.timer=setTimeout(step,300);return;}idx++;if(idx>=n){rec.timer=setTimeout(()=>mr.stop(),dwell*0.6);return;}S.makeGo(idx);const t=document.getElementById('kp-rec-t');if(t)t.textContent='Recording step '+(idx+1)+' of '+n;rec.timer=setTimeout(step,dwell);};
  const t0=document.getElementById('kp-rec-t');if(t0)t0.textContent='Recording step 1 of '+n;rec.timer=setTimeout(step,dwell);
- await done;if(mus)mus.stop();const cancelled=rec&&rec.cancel;rec=null;if(bar)bar.hidden=true;if(wasAuto&&S.make)S.make.auto=true;
+ await done;if(mus)mus.stop();if(nar)nar.stop();detach();const cancelled=rec&&rec.cancel;rec=null;if(bar)bar.hidden=true;if(wasAuto&&S.make)S.make.auto=true;
  if(cancelled||!chunks.length){S.toast('Recording cancelled','warn');return;}
  const blob=new Blob(chunks,{type:mime.split(';')[0]});const a=document.createElement('a');a.href=URL.createObjectURL(blob);const base='manufacturing-'+(m.inspect?'inspection':'make')+'-'+m.sku.sku;a.download=base+(isMp4?'.mp4':'.webm');document.body.appendChild(a);a.click();setTimeout(()=>{URL.revokeObjectURL(a.href);a.remove();},4000);
  S.toast(isMp4?'Saved '+a.download:'This browser records WebM, not MP4 — saved '+a.download+'. Use Chrome, Edge or Safari for MP4.','ok');};
@@ -5488,6 +5488,6 @@ A.demoDel=v=>{saveDemos(demos().filter(x=>x.id!==v));rr();};
 })();
 </script>
 
-<script src="learn-data.js"></script><script src="learn.js"></script><script src="host.js"></script>
+<script src="learn-data.js"></script><script src="learn.js"></script><script src="host.js"></script><script src="narr.js?v=2"></script>
 </body>
 </html>
