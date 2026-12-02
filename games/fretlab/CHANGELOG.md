@@ -1,5 +1,10 @@
 # ManicRulesGuitar changelog
 
+## 2.28 – Section 25: Progression library
+
+- 100 improvements: search and category buttons, quick searches, length filter, previous/next/random/hear, favourites and recents, export style chips, sorting and compact views.
+- See SECTION-IMPROVEMENTS.md.
+
 ## 2.27 – Section 24: Jam Strip
 
 - 100 improvements: quick controls with a huge live chord display, tempo and key, instrument buttons, sizes and columns, chords-only and high-contrast looks, follow-the-chord scrolling, exports, spoken chord names and saved views.

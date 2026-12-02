@@ -1,6 +1,6 @@
 # Section-by-section cleanup (ManicRulesGuitar)
 
-The app has 71 main sections plus 4 panels inside Fretboard. Done: 1 Fretboard, 2 Controls, 3 Neck Diagram Explorer, 4 Theory Decks, 5 Piano and staff view, 6 Neck Designer, 7 Melodic patterns, 8 Practice, 9 Information, 10 Chord voicings, 11 Circle of fifths, 12 Favourites, 13 Tuner, 14 Settings, 15 Guitar tab, 16 Share, export & backup, 17 Standard notation, 18 Theory toolkit, 19 Sound engines, 20 Drills & flashcards, 21 Practice tools, 22 Jam Band, 23 Song player, 24 Jam Strip. Next: 25 Progression library.
+The app has 71 main sections plus 4 panels inside Fretboard. Done: 1 Fretboard, 2 Controls, 3 Neck Diagram Explorer, 4 Theory Decks, 5 Piano and staff view, 6 Neck Designer, 7 Melodic patterns, 8 Practice, 9 Information, 10 Chord voicings, 11 Circle of fifths, 12 Favourites, 13 Tuner, 14 Settings, 15 Guitar tab, 16 Share, export & backup, 17 Standard notation, 18 Theory toolkit, 19 Sound engines, 20 Drills & flashcards, 21 Practice tools, 22 Jam Band, 23 Song player, 24 Jam Strip, 25 Progression library. Next: 26 Tab export.
 
 # Section 1 – Fretboard
 
@@ -2495,3 +2495,106 @@ The section was an empty header; these build and polish a working panel.
 98. High contrast lights the playing chord
 99. The playing chord is outlined clearly
 100. Full screen gives the card a clean background
+
+# Section 25 – Progression library
+
+1. A “Quick controls” strip sits above the library
+2. A search box mirrors the real search
+3. A clear button empties the search
+4. The category list is shown as buttons
+5. Quick searches: ii–V–I, blues, canon, 12-bar, minor
+6. A count says how many progressions match
+7. A random progression button
+8. The open progression is named with its chords
+9. Previous and next progression buttons
+10. Hear the open progression
+11. A star keeps favourite progressions
+12. Favourites are buttons that reopen the progression
+13. Recently opened progressions are buttons
+14. The “Play and export” area gathers the options
+15. Playing style is shown as buttons
+16. Bars per chord is shown as buttons
+17. Repeats are shown as buttons
+18. A bass switch mirrors the real one
+19. Each export file type is one button
+20. Copy the chords of the open progression
+21. Copy the name and the chords together
+22. Export the whole category in each format
+23. Save the visible list as a text file
+24. Copy the visible list
+25. The “My progressions” area manages favourites
+26. Favourites can be copied as text
+27. Favourites can be saved to a file
+28. Favourites can be loaded from a file
+29. Remove all favourites, with Undo
+30. A line counts favourites and recents
+31. Recently opened items can be cleared
+32. The “Help” area explains the library
+33. Plain help explains the list
+34. Plain help explains the chord names
+35. Plain help explains the exports
+36. Keys: / search, N and P step, R random, H hear it
+37. A shortcut list is written out
+38. Reset this panel’s own saved items
+39. The card header shows the open progression
+40. Open areas are remembered
+41. Category and option buttons show what is chosen
+42. The open row is scrolled into view when stepping
+43. The list shows a count of favourites with a star on them
+44. A jump button goes to the Jam Band with this progression
+45. Double-tap a name to hear it straight away
+46. The list is announced to screen readers when it changes
+47. The list can be sorted from A to Z
+48. The list can show favourites only
+49. A compact list hides the chord lines
+50. Larger text for the list
+51. Filter the list by number of chords
+52. The open progression’s chord count is shown
+53. A length estimate uses the bars setting
+54. Random and hear in one tap
+55. Back to the top of the list
+56. The key line of the library is repeated
+57. Recent searches are buttons
+58. The list view options are applied again whenever the list redraws
+59. The strip has comfortable spacing
+60. Areas are framed
+61. Area headings are bold and easy to tap
+62. The quick controls have their own frame
+63. Content wraps
+64. Buttons are easy to tap
+65. Chosen buttons are filled
+66. Info lines span the row
+67. Empty info lines take no space
+68. Hints are small and quiet
+69. Messages are bold and stay visible
+70. The search box is wide and easy to type in
+71. Text boxes are easy to type in
+72. Switch rows are easy to hit
+73. Checkboxes are large
+74. Button groups wrap
+75. Category buttons scroll sideways on phones
+76. Help text keeps a readable width
+77. Keyboard focus is clear
+78. Hidden file pickers take no room
+79. Phones use full-width buttons for the main actions
+80. List rows have comfortable height
+81. List names are large enough to read
+82. Chord lines under the names stay readable
+83. The open row is clearly highlighted
+84. Favourites get a star in the list
+85. Hear-it buttons are easy to tap
+86. The list can scroll on its own on tall lists
+87. The note under the list is quiet
+88. Hover feedback on list rows
+89. Pressed buttons give feedback
+90. Disabled buttons keep contrast
+91. Details markers are visible
+92. Open areas have a divider under the heading
+93. Large screens use a wider max width
+94. The chip rows keep their size
+95. A sorted list stacks its rows in order
+96. Favourites only hides the other rows
+97. A compact list shows just the names
+98. Larger list text for easy reading
+99. Rows outside the chosen length are hidden
+100. Recent search buttons look like chips
