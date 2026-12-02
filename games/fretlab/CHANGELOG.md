@@ -1,5 +1,10 @@
 # ManicRulesGuitar changelog
 
+## 2.30 – Section 27: Song Strip
+
+- Song Strip: a quick-controls panel with play and stop, song picker, speed, page controls, display sizes, exports, copy, saved views and help.
+- See SECTION-IMPROVEMENTS.md.
+
 ## 2.29 – Section 26: Tab export
 
 - 100 improvements: searchable scale, chord, interval and pattern pickers, quick sets, undo last add, reverse/sort/shuffle/dedupe/filter for the list, layout buttons, export shortcuts and saved layouts.
