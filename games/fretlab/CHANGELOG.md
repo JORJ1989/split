@@ -1,5 +1,10 @@
 # ManicRulesGuitar changelog
 
+## 2.25 – Section 22: Jam Band
+
+- 100 improvements: quick controls for play, tempo, key, time signature, progressions, demos, band setups, mix solos, exports and saved jam settings.
+- See SECTION-IMPROVEMENTS.md.
+
 ## 2.24 – Section 21: Practice tools
 
 - 100 improvements: tool cards, timer presets and laps, routine and journal helpers, strum pattern tools, tone generator shortcuts, bigger controls.

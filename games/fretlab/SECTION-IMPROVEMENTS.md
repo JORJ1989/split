@@ -1,6 +1,6 @@
 # Section-by-section cleanup (ManicRulesGuitar)
 
-The app has 71 main sections plus 4 panels inside Fretboard. Done: 1 Fretboard, 2 Controls, 3 Neck Diagram Explorer, 4 Theory Decks, 5 Piano and staff view, 6 Neck Designer, 7 Melodic patterns, 8 Practice, 9 Information, 10 Chord voicings, 11 Circle of fifths, 12 Favourites, 13 Tuner, 14 Settings, 15 Guitar tab, 16 Share, export & backup, 17 Standard notation, 18 Theory toolkit, 19 Sound engines, 20 Drills & flashcards, 21 Practice tools. Next: 22 Jam Band.
+The app has 71 main sections plus 4 panels inside Fretboard. Done: 1 Fretboard, 2 Controls, 3 Neck Diagram Explorer, 4 Theory Decks, 5 Piano and staff view, 6 Neck Designer, 7 Melodic patterns, 8 Practice, 9 Information, 10 Chord voicings, 11 Circle of fifths, 12 Favourites, 13 Tuner, 14 Settings, 15 Guitar tab, 16 Share, export & backup, 17 Standard notation, 18 Theory toolkit, 19 Sound engines, 20 Drills & flashcards, 21 Practice tools, 22 Jam Band. Next: 23 Song player.
 
 # Section 1 – Fretboard
 
@@ -2186,3 +2186,106 @@ The section was an empty header; these build and polish a working panel.
 98. Strum steps wrap on phones
 99. Strum options line up in rows
 100. The tone volume slider is wide
+
+# Section 22 – Jam Band
+
+1. A “Quick controls” strip sits above all the options
+2. A big Play / Stop button reflects what is happening
+3. One line says tempo, key, time signature and beats per chord
+4. A tempo box mirrors the real tempo
+5. Tempo moves by 1 or 5 with buttons
+6. Tempo presets from slow to fast
+7. Slower and faster by 10 percent
+8. A Tap tempo button measures four taps
+9. The tempo gets a word like Andante
+10. A key list mirrors the real key
+11. Flat and sharp buttons step the key
+12. Time signature chips: 3/4, 4/4, 6/8, 5/4
+13. Beats per chord chips: 1, 2, 4, 8
+14. A count-in switch mirrors the real one
+15. A swing switch mirrors the real one
+16. A loop switch mirrors the real one
+17. Chips show which values are active
+18. Back to the basics in one tap
+19. Undo steps back through the last 20 changes
+20. The “Progression” area comes next
+21. A text box mirrors the real progression box
+22. A Use this button applies it
+23. Eight ready progressions are one tap each
+24. A random progression button
+25. Copy the progression as text
+26. Recent progressions are listed as buttons
+27. A hint explains chord names
+28. The “Demos and bands” area loads ready-made jams
+29. The loaded demo is named
+30. Previous, next and random demo buttons
+31. Open the full demo picker
+32. A band setup list mirrors the real one
+33. A random band setup button
+34. The “Mix” area gives quick solos
+35. The mix summary is repeated here
+36. A solo list picks one instrument
+37. Solo plays only that instrument, with Undo
+38. Bass and drums only, in one tap
+39. The “Export and share” area gathers every output
+40. Video, GIF and MP3 open from here
+41. Audio and video export, all demos and the Studio open from here
+42. Save the jam in the app’s own library
+43. Copy a plain-text summary of the jam
+44. The “My jam settings” area keeps named set-ups
+45. Name and save the current settings
+46. Load or delete a saved set-up
+47. Save the settings to a file
+48. Load settings from a file
+49. The “Help” area explains the quick controls
+50. Plain help explains what the quick controls do
+51. Plain help explains tempo and key
+52. Plain help explains the mix
+53. Keys: P play, - and = tempo, R random progression
+54. A shortcut list is written out
+55. Reset this panel’s own saved items
+56. The card header shows tempo and key
+57. Open areas are remembered
+58. Play and Stop are announced to screen readers
+59. A tempo slider from 40 to 220
+60. Half-time and double-time buttons
+61. Shift with minus or equals moves tempo by 5
+62. The chords of the progression are listed
+63. A length line says how long one pass lasts
+64. Clear the progression box
+65. Go back to I – IV – V – I
+66. Open every option group underneath
+67. The tempo box is tied to the card summary line
+68. The strip has comfortable spacing
+69. Areas are framed
+70. Area headings are bold and easy to tap
+71. The quick controls have their own frame
+72. Content wraps
+73. Buttons are easy to tap
+74. Play is large and clear
+75. While playing, Play turns red
+76. Active chips are filled
+77. Info lines span the row
+78. Empty info lines take no space
+79. Hints are small and quiet
+80. Messages are bold and stay visible
+81. Tempo box is wide enough for three digits
+82. Text boxes are easy to type in
+83. Lists are easy to tap
+84. Switch rows are easy to hit
+85. Checkboxes are large
+86. Recent progressions wrap
+87. Help text keeps a readable width
+88. Keyboard focus is clear
+89. Phones make Play fill the row
+90. Chips keep their text on one line
+91. Hidden file pickers take no room
+92. The quick controls stay visible when scrolling the card
+93. Tempo box and key list line up
+94. Buttons in a row have an even rhythm
+95. Large screens use a wider max width
+96. Selected progression buttons show pointer feedback
+97. Disabled buttons keep contrast
+98. Details markers are visible
+99. Open areas have a divider under the heading
+100. The tempo line is steady
