@@ -1472,6 +1472,7 @@ window.TOOLS=[
 "img": "img/elkriverbandit.webp",
 "gif": "gif/elkriverbandit.gif",
 "kind": "Game",
+"pdf": {"label": "View full reference (PDF, 15 pages)", "url": "../games/elkriverbandit/Elk-River-Bandit-Complete-Reference.pdf", "note": "Every screen, mode and setting, with screenshots"},
 "tags": [
 "Game",
 "Platformer",
