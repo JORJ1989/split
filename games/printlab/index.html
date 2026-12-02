@@ -1,0 +1,66 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="theme-color" content="#151d20">
+  <link rel="icon" href="data:,">
+  <title>Print Lab</title>
+  <link rel="stylesheet" href="style.css">
+  <link rel="stylesheet" href="pace.css">
+  <link rel="stylesheet" href="assembly.css">
+</head>
+<body>
+  <main class="game-shell">
+    <header class="topbar">
+      <a class="brand" href="#" aria-label="Print Lab"><span class="brand-icon">P</span><span>PRINT<span class="brand-light">LAB</span></span></a>
+      <div class="machine-live"><i></i><span>WORKSHOP 01</span><b>ONLINE</b></div>
+      <div class="wallet"><span class="coin-icon">◉</span><span id="credits">480</span><span class="wallet-label">CR</span></div>
+    </header>
+    <section class="play-area">
+      <div class="scene-wrap">
+        <div id="viewport" aria-label="Interactive 3D printer workshop">
+          <canvas id="scene"></canvas>
+          <div class="scene-shade"></div>
+          <div class="scene-label"><span class="live-dot"></span><span>FDM PRINTER</span><span class="label-divider">/</span><span class="muted">MK. II</span></div>
+          <button class="view-reset" id="reset-view" aria-label="Reset camera view" title="Reset view">⟳</button>
+          <div class="job-overlay">
+            <div class="job-readout"><span id="job-state">READY TO PRINT</span><span id="percent">0%</span></div>
+            <div class="progress-track"><span id="progress-fill"></span></div>
+            <div class="readout-bottom"><span id="time-estimate">EST. 01:42</span><span><i class="temp-dot"></i> NOZZLE <b id="temp">205°</b></span></div>
+          </div>
+        </div>
+      </div>
+      <aside class="control-panel">
+        <div class="panel-heading"><div><p class="overline">PRINT QUEUE <span>·</span> 05 FILES</p><h1>Choose a build</h1></div><span class="queue-icon">↗</span></div>
+        <div class="selected-job">
+          <div class="selected-copy"><span class="selected-label">CURRENT FILE</span><h2 id="selected-name">Orbital rocket</h2><span class="file-detail"><span id="file-weight">18</span> g <i></i> <span id="file-layers">142</span> layers <i></i> <span id="file-time">1h 42m</span></span></div>
+          <div class="mini-badge">STL<br><b>READY</b></div>
+        </div>
+        <div class="material-line"><span class="selected-label">FILAMENT · PLA</span><div class="color-options" aria-label="Choose filament color"><button class="color-chip active" data-color="#2878dd" style="--chip:#2878dd" aria-label="Ocean blue"></button><button class="color-chip" data-color="#dd7954" style="--chip:#dd7954" aria-label="Terracotta"></button><button class="color-chip" data-color="#a2b79c" style="--chip:#a2b79c" aria-label="Sage green"></button><button class="color-chip" data-color="#e6d9bd" style="--chip:#e6d9bd" aria-label="Bone white"></button></div></div>
+        <div class="job-list" id="job-list" aria-label="Print files"></div>
+        <div class="panel-footer">
+          <div class="speed-row"><span class="selected-label">PRINT PACE</span><div class="speed-switch" role="group" aria-label="Print pace"><button type="button" class="speed-option active" data-mode="real" aria-pressed="true">REAL TIME</button><button type="button" class="speed-option" data-mode="quick" aria-pressed="false">QUICK</button></div></div>
+          <div class="print-stats"><div><span class="selected-label">NOZZLE TEMP</span><strong><span id="panel-temp">205</span><small>°C</small></strong></div><div><span class="selected-label">BUILD PLATE</span><strong>60<small>°C</small></strong></div><div class="filament-stat" tabindex="0"><span class="selected-label">FILAMENT</span><strong><span id="spool-left">248</span><small>g</small></strong><span class="stat-tip" role="tooltip"><span>Type <b>PLA</b></span><span>Color <b id="tip-color">Ocean blue</b></span><span>Starting qty <b>248 g</b></span><span>Current qty <b id="tip-left">248 g</b></span></span></div></div>
+          <button class="print-button" id="print-button"><span class="button-icon">▶</span><span id="button-label">START PRINT</span><span class="button-cost" id="button-cost">− 18g</span></button>
+          <p class="touch-note"><span>↔</span> DRAG TO ORBIT <i>·</i> SCROLL TO ZOOM</p>
+        </div>
+      </aside>
+    </section>
+    <footer class="bottom-bar"><span><i class="footer-indicator"></i> SIMULATION RUNNING</span><span>PRINT LAB <b>v1.4</b></span><span id="collection-count">COLLECTION <b>0</b></span></footer>
+  </main>
+  <div class="assembly" id="assembly" hidden>
+    <div class="asm-view"><canvas id="asm-canvas"></canvas></div>
+    <aside class="asm-panel">
+      <div class="asm-top"><span id="asm-count">STEP 1 / 8</span><button class="asm-x" id="asm-close" aria-label="Close assembly">×</button></div>
+      <h2 id="asm-title"></h2>
+      <p id="asm-text"></p>
+      <div class="asm-choices" id="asm-choices"></div>
+      <p class="asm-feedback" id="asm-feedback"></p>
+      <button class="print-button" id="asm-action">NEXT</button>
+    </aside>
+  </div>
+  <div class="toast" id="toast" role="status" aria-live="polite"></div>
+  <script type="module" src="app.js"></script>
+</body>
+</html>

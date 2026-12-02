@@ -1,0 +1,68 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="theme-color" content="#151d20">
+  <link rel="icon" href="data:,">
+  <title>Print Lab</title>
+  <link rel="stylesheet" href="style.css">
+  <link rel="stylesheet" href="pace.css">
+  <link rel="stylesheet" href="studio.css">
+  <link rel="stylesheet" href="farm.css">
+</head>
+<body>
+  <main class="game-shell">
+    <header class="topbar">
+      <a class="brand" href="#" aria-label="Print Lab"><span class="brand-icon">P</span><span>PRINT<span class="brand-light">LAB</span></span></a>
+      <div class="machine-live"><i></i><span>WORKSHOP 01</span><b>ONLINE</b></div>
+      <button type="button" class="farm-toggle" id="farm-toggle" title="Zoom out to the whole print farm"><span>▦</span><span>FARM VIEW</span></button>
+      <div class="wallet"><span class="coin-icon">◉</span><span id="credits">480</span><span class="wallet-label">CR</span></div>
+    </header>
+    <section class="play-area">
+      <div class="scene-wrap">
+        <div id="viewport" aria-label="Interactive 3D printer workshop">
+          <canvas id="scene"></canvas>
+          <div class="scene-shade"></div>
+          <div class="scene-label"><span class="live-dot"></span><span>FDM PRINTER</span><span class="label-divider">/</span><span class="muted">MK. II</span></div>
+          <button class="view-reset" id="reset-view" aria-label="Reset camera view" title="Reset view">⟳</button>
+          <div class="farm-ui" id="farm-ui" hidden>
+            <div class="farm-hud">
+              <div class="farm-title"><div><span class="selected-label">PRINT FARM</span><strong id="farm-name">WORKSHOP WALL</strong></div><button type="button" id="farm-change">LAYOUT ▾</button></div>
+              <div class="farm-stats"><span><i class="d-busy"></i>PRINTING <b id="fs-print">0</b></span><span><i class="d-ready"></i>READY <b id="fs-ready">0</b></span><span><i class="d-done"></i>DONE <b id="fs-done">0</b></span></div>
+              <div class="farm-nav"><button type="button" id="farm-prev" aria-label="Previous machine">◂</button><span id="farm-sel">MACHINE 01</span><button type="button" id="farm-next" aria-label="Next machine">▸</button></div>
+              <div class="farm-actions"><button type="button" id="farm-startall">▶ START ALL READY</button><button type="button" id="farm-collect">✓ COLLECT ALL</button><button type="button" id="farm-enter" class="primary">ENTER MACHINE ↦</button></div>
+            </div>
+            <div class="farm-tip" id="farm-tip" hidden></div>
+          </div>
+          <div class="job-overlay">
+            <div class="job-readout"><span id="job-state">READY TO PRINT</span><span id="percent">0%</span></div>
+            <div class="progress-track"><span id="progress-fill"></span></div>
+            <div class="readout-bottom"><span id="time-estimate">EST. 01:42</span><span><i class="temp-dot"></i> NOZZLE <b id="temp">205°</b></span></div>
+          </div>
+        </div>
+      </div>
+      <aside class="control-panel">
+        <div class="panel-heading"><div><p class="overline">PRINT QUEUE <span>·</span> <span id="queue-count" class="plain">05</span> FILES</p><h1>Choose a build</h1></div><span class="queue-icon">↗</span></div>
+        <div class="selected-job">
+          <div class="selected-copy"><span class="selected-label">CURRENT FILE</span><h2 id="selected-name">Orbital rocket</h2><span class="file-detail"><span id="file-weight">18</span> g <i></i> <span id="file-layers">142</span> layers <i></i> <span id="file-time">1h 42m</span></span></div>
+          <div class="mini-badge"><span id="badge-kind">STL</span><br><b>READY</b></div>
+        </div>
+        <div class="material-line"><span class="selected-label">FILAMENT · PLA</span><div class="color-options" aria-label="Choose filament color"><button class="color-chip active" data-color="#2878dd" style="--chip:#2878dd" aria-label="Ocean blue"></button><button class="color-chip" data-color="#dd7954" style="--chip:#dd7954" aria-label="Terracotta"></button><button class="color-chip" data-color="#a2b79c" style="--chip:#a2b79c" aria-label="Sage green"></button><button class="color-chip" data-color="#e6d9bd" style="--chip:#e6d9bd" aria-label="Bone white"></button></div></div>
+        <div class="studio-row"><button type="button" class="tool-btn primary" id="open-studio" title="Edit models, pick a machine, slice and save G-code"><span>✎</span> PRINT STUDIO</button><button type="button" class="tool-btn" id="load-gcode" title="Load a .gcode file from your computer"><span>⇪</span> G-CODE</button><button type="button" class="tool-btn" id="open-sd" title="Files saved from Print Studio"><span>▤</span> SD CARD</button><input type="file" id="gcode-input" accept=".gcode,.gco,.g,.nc,.txt,text/plain" hidden></div>
+        <div class="job-list" id="job-list" aria-label="Print files"></div>
+        <div class="panel-footer">
+          <div class="speed-row"><span class="selected-label">PRINT PACE</span><div class="speed-switch" role="group" aria-label="Print pace"><button type="button" class="speed-option active" data-mode="real" aria-pressed="true">REAL TIME</button><button type="button" class="speed-option" data-mode="quick" aria-pressed="false">QUICK</button></div></div>
+          <div class="print-stats"><div><span class="selected-label">NOZZLE TEMP</span><strong><span id="panel-temp">205</span><small>°C</small></strong></div><div><span class="selected-label">BUILD PLATE</span><strong><span id="panel-bed">60</span><small>°C</small></strong></div><div id="spool-stat" class="spool-stat" role="button" tabindex="0" title="Click to buy a fresh 250 g spool (60 CR)"><span class="selected-label">FILAMENT ＋</span><strong><span id="spool-left">248</span><small>g</small></strong></div></div>
+          <button class="print-button" id="print-button"><span class="button-icon">▶</span><span id="button-label">START PRINT</span><span class="button-cost" id="button-cost">− 18g</span></button>
+          <p class="touch-note"><span>↔</span> DRAG TO ORBIT <i>·</i> SCROLL TO ZOOM</p>
+        </div>
+      </aside>
+    </section>
+    <footer class="bottom-bar"><span><i class="footer-indicator"></i> SIMULATION RUNNING</span><span>PRINT LAB <b>v1.4</b></span><span id="collection-count">COLLECTION <b>0</b></span></footer>
+  </main>
+  <div class="farm-picker" id="farm-picker" hidden role="dialog" aria-label="Choose a farm layout"><div class="farm-picker-box"><div class="farm-picker-head"><div><span class="selected-label">ZOOM OUT</span><h2>Choose your print farm</h2><p>Your printer joins the farm as machine 01. Click any machine to run it yourself.</p></div><button type="button" id="farm-close" aria-label="Close">✕</button></div><div class="farm-cards" id="farm-cards"></div></div></div>
+  <div class="toast" id="toast" role="status" aria-live="polite"></div>
+  <script type="module" src="app.js"></script>
+</body>
+</html>
