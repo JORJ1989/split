@@ -1,5 +1,10 @@
 # ManicRulesGuitar changelog
 
+## 2.27 – Section 24: Jam Strip
+
+- 100 improvements: quick controls with a huge live chord display, tempo and key, instrument buttons, sizes and columns, chords-only and high-contrast looks, follow-the-chord scrolling, exports, spoken chord names and saved views.
+- See SECTION-IMPROVEMENTS.md.
+
 ## 2.26 – Section 23: Song player
 
 - 100 improvements: quick controls for play, position, speed, loops, transpose, piece search and favourites, part and drum choices, exports and saved practice set-ups. Fixed: pressing Play after moving the position now starts from that position, not the beginning.

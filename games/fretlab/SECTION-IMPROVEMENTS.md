@@ -1,6 +1,6 @@
 # Section-by-section cleanup (ManicRulesGuitar)
 
-The app has 71 main sections plus 4 panels inside Fretboard. Done: 1 Fretboard, 2 Controls, 3 Neck Diagram Explorer, 4 Theory Decks, 5 Piano and staff view, 6 Neck Designer, 7 Melodic patterns, 8 Practice, 9 Information, 10 Chord voicings, 11 Circle of fifths, 12 Favourites, 13 Tuner, 14 Settings, 15 Guitar tab, 16 Share, export & backup, 17 Standard notation, 18 Theory toolkit, 19 Sound engines, 20 Drills & flashcards, 21 Practice tools, 22 Jam Band, 23 Song player. Next: 24 Jam Strip.
+The app has 71 main sections plus 4 panels inside Fretboard. Done: 1 Fretboard, 2 Controls, 3 Neck Diagram Explorer, 4 Theory Decks, 5 Piano and staff view, 6 Neck Designer, 7 Melodic patterns, 8 Practice, 9 Information, 10 Chord voicings, 11 Circle of fifths, 12 Favourites, 13 Tuner, 14 Settings, 15 Guitar tab, 16 Share, export & backup, 17 Standard notation, 18 Theory toolkit, 19 Sound engines, 20 Drills & flashcards, 21 Practice tools, 22 Jam Band, 23 Song player, 24 Jam Strip. Next: 25 Progression library.
 
 # Section 1 – Fretboard
 
@@ -2392,3 +2392,106 @@ The section was an empty header; these build and polish a working panel.
 98. Position and speed sliders have room above
 99. Search box has a clear icon on supporting browsers
 100. Buttons wrap long labels on small screens
+
+# Section 24 – Jam Strip
+
+1. A “Quick controls” strip sits above the Jam Strip
+2. One big button plays and stops the band
+3. The playing chord is shown very large
+4. The beat now playing is written out
+5. The next chord is announced ahead of time
+6. A tempo box mirrors the real tempo
+7. Tempo moves by 5 with two buttons
+8. Tempo presets: 60, 80, 100, 120, 140
+9. The key steps down or up a semitone
+10. A count-in switch mirrors the real one
+11. A swing switch mirrors the real one
+12. A loop switch mirrors the real one
+13. The “Show the strums of” list becomes buttons
+14. Previous and next instrument buttons
+15. A switch shows the playing chord on the other diagrams
+16. The “Display” area changes how the strip looks
+17. Four sizes: small, medium, large, extra large
+18. Choose how many chords sit in a row
+19. Chords only hides the strum dashes
+20. Hide or show the beat numbers
+21. Keep the big chord pinned while you scroll
+22. The strip scrolls to follow the playing chord
+23. A high-contrast look for stages and dim rooms
+24. Full screen for the whole card
+25. A reset puts the look back to normal
+26. The “Export and share” area gathers every output
+27. Video, SVG, PNG, PDF and DOCX open from here
+28. Copy the chords as a one-line text
+29. Copy the chords with their strums
+30. Save the chords and strums as a text file
+31. A line counts chords, beats and time per pass
+32. A legend explains the symbols
+33. Jump buttons go to each chord in the strip
+34. The “My views” area keeps named looks
+35. Name and save the current look and tempo
+36. Load or delete a saved view
+37. Save views to a file and load them back
+38. The “Help” area explains the strip
+39. Plain help explains what the strip shows
+40. Plain help explains the instrument buttons
+41. Plain help explains the display options
+42. Keys: P play, C chords only, plus and minus size, F full screen
+43. A shortcut list is written out
+44. Reset this panel’s own saved items
+45. The card header shows the chord now playing
+46. Open areas are remembered
+47. The look is applied again after the strip redraws
+48. The playing chord scrolls into view when following
+49. Play and stop are announced to screen readers
+50. Instrument and size buttons show what is chosen
+51. The tempo gets a word like Andante
+52. Slower and faster by 10 percent
+53. Half time and double time
+54. Tap tempo measures your taps
+55. The instrument being shown is named
+56. The pattern name is repeated here
+57. A button scrolls the strip back to the top
+58. Copy the chords as a table for documents
+59. Beat dots show where you are in the chord
+60. Speak each chord name aloud when it changes
+61. The strip has comfortable spacing
+62. Areas are framed
+63. Area headings are bold and easy to tap
+64. The quick controls have their own frame
+65. Content wraps
+66. Buttons are easy to tap
+67. Play is large and clear
+68. While playing, Play turns red
+69. Chosen buttons are filled
+70. The playing chord is shown in huge letters
+71. Info lines span the row
+72. Empty info lines take no space
+73. Hints are small and quiet
+74. Messages are bold and stay visible
+75. Tempo box is wide enough for three digits
+76. Text boxes are easy to type in
+77. Lists are easy to tap
+78. Switch rows are easy to hit
+79. Checkboxes are large
+80. Button groups wrap
+81. Help text keeps a readable width
+82. Keyboard focus is clear
+83. Phones make Play fill the row
+84. Hidden file pickers take no room
+85. Small size: compact chord boxes
+86. Medium size: the app’s own size
+87. Large size: bigger chord names
+88. Extra large size: readable from across the room
+89. Strum marks grow with the size
+90. Fixed number of chords per row (2)
+91. Fixed number of chords per row (3)
+92. Fixed number of chords per row (4)
+93. Fixed number of chords per row (6)
+94. Chords only hides the strum marks
+95. Beat numbers can be hidden
+96. The big chord can stay pinned
+97. High contrast uses black and white
+98. High contrast lights the playing chord
+99. The playing chord is outlined clearly
+100. Full screen gives the card a clean background
