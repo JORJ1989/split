@@ -5994,9 +5994,14 @@ window.TOOLS=[
 "3D",
 "Offline"
 ],
-"desc": "Kestrel Point: a 3D industrial campus simulator with 157 plants — follow any product station by station with Make Something or Inspect Something, take the guided tour, and learn with 150 animated lessons.",
-"long": "Kestrel Point is a live 3D manufacturing campus. The main campus has 57 sites: pipe, valve, flange and fitting plants, advanced manufacturing, building materials, quality and testing, logistics, oil and gas, water, power, IT, mining and vehicles. North of it, the Industrial Park adds 100 more plants across nine industry groups: metal processes, plastics and rubber, aerospace and defense, electronics and electrical, machinery, transport, chemicals and life sciences, food, textiles and paper, and other industries. Press to start and the full simulator opens. Make Something follows a product from raw material to the customer; Inspect Something shows only its inspection and test plan. A guided tour visits every plant, a floor-level guide walks you through the stations, and 150 animated lessons plus 100 real-world incident investigations can be saved as MP4 videos.",
+"desc": "Kestrel Point: a 3D industrial campus simulator with 157 plants — follow any product with Make Something, Ask Al the talk-show host or Chuck the machine expert, read every machine manual, learn the specs, or build your own company in Tycoon mode.",
+"long": "Kestrel Point is a live 3D manufacturing campus. The main campus has 57 sites: pipe, valve, flange and fitting plants, advanced manufacturing, building materials, quality and testing, logistics, oil and gas, water, power, IT, mining and vehicles. North of it, the Industrial Park adds 100 more plants across nine industry groups: metal processes, plastics and rubber, aerospace and defense, electronics and electrical, machinery, transport, chemicals and life sciences, food, textiles and paper, and other industries. Press to start and the full simulator opens. Make Something follows a product from raw material to the customer; Inspect Something shows only its inspection and test plan. A guided tour visits every plant, a floor-level guide walks you through the stations, and 150 animated lessons plus 100 real-world incident investigations can be saved as MP4 videos. Ask Al — el último hombre, a talk-show host — walks any plant and explains what it produces, its process, quality, safety and integrations, then makes five items and finds the odd one out. Ask Chuck explains and demos any machine. Every machine has a full reference manual, Learn Specs animates ASME B16.5 (ANSI), B36.10, B31.3, API 5L, material specs and 297 standards, and Tycoon mode starts you on an empty campus to build plants, buy machines, hire every role, win customers and survive acts of God.",
 "feats": [
+"Tycoon mode: start on an empty campus, build any of 156 plant types (or a second of one you run), buy every real machine, upgrade to Automated and Smart, hire 26 roles (operators to executives, HR, IT, IS, legal, EHS, AR/AP, ERP, ISR/FSR/SSR/CSR, account managers, buyers, supplier QE, auditors), win contracts, earn certifications and research advancements — while acts of God, catastrophes, cyber attacks, outages, lawsuits, recalls and OSHA inspections hit",
+"🎤 Ask Al — el último hombre: a talk-show host who walks any plant, explains products, process, quality, safety and integrations, makes five items and finds the odd one out (raises a real NCR); spoken voice; switch off in the pause menu",
+"🔧 Ask Chuck: pick any plant and machine; Chuck explains how it works, runs it while reading the live instruments, and covers lockout, maintenance and standards",
+"📖 A 12-section reference manual for every machine on campus (parameters and limits, LOTO points, procedure, maintenance, troubleshooting, spares, standards) — readable and printable",
+"📐 Learn Specs: animated lessons on ASME B16.5 (ANSI) flanges, B36.10 pipe schedules, B31.3, API 5L, 13 material specifications (chemistry, tensile test, pressure rating) and all 297 standards — each savable as MP4",
 "157 plants: the 57-site main campus plus a 100-plant Industrial Park (metal processes, plastics & rubber, aerospace & defense, electronics & electrical, machinery, transport, chemicals & life sciences, food/textiles/paper and other industries), each with 8 stations, live tags, products and routes",
 "Guided tour of every plant: 183 stops grouped by division, with a Next section button",
 "Every plant, alarm, ISO 9001:2026 tour, audit, course, test, warehouse QA check, manual and engineering tool in one simulator",
@@ -6023,7 +6028,7 @@ window.TOOLS=[
 "controls": [
 [
 "Start",
-"Press to start on the splash screen"
+"Press to start on the splash screen; 🏗 Tycoon mode for the business game"
 ],
 [
 "Orbit the view",
@@ -6084,6 +6089,14 @@ window.TOOLS=[
 [
 "Floating tags (God mode)",
 "Tags button next to Cutaway roofs, or Pause → Settings → Floating tags"
+],
+[
+"Ask Al / Ask Chuck",
+"Buttons in the top bar, or the pause menu; Esc ends the show"
+],
+[
+"Tycoon",
+"Click the map to place buildings · R rotates · Esc cancels · Space pauses"
 ]
 ],
 "howto": [
@@ -6110,6 +6123,33 @@ window.TOOLS=[
 "Use the left panel to pick a plant, or press Tour for a guided walk past every plant.",
 "Make Something, Inspect Something, Create inspection, the lessons and Documented information are in the tabs on the right.",
 "Press Esc (or Start on a controller, ⏸ on a phone) for the pause menu: floor guide, catastrophes, staffing and settings."
+]
+],
+[
+"Ask Al and Ask Chuck",
+[
+"Press 🎤 Ask Al and pick a plant. Al walks the floor station by station: what the plant produces, the process, quality, safety and how it connects to the rest of the campus.",
+"At the end he makes five items on a table, inspects each one and finds the one that is out of specification, then raises an NCR — it appears in the plant's quality records.",
+"Press 🔧 Ask Chuck, pick a plant and a machine. Chuck explains how it works, reads the live instruments, covers lockout and maintenance, and offers the full reference manual.",
+"Use ◀ ▶ to skip, ❚❚ to pause, 🔊 for the spoken voice. Al and Chuck are scripted from the simulator's data, not a live AI. Turn them off in Pause → AI host."
+]
+],
+[
+"Machine manuals and Learn Specs",
+[
+"Lessons → 📖 Machine manuals: pick a plant or search all machines; each manual has 12 sections and a Print button.",
+"Lessons → 📐 Learn specs: start with the ANSI/ASME essentials, then the material specifications, then any of the 297 standards grouped by type. Each plays in the lesson player and can be saved as an MP4."
+]
+],
+[
+"Tycoon mode",
+[
+"On the splash screen press 🏗 Tycoon mode, name your company and choose campus size and difficulty.",
+"Build → pick a plant type and size (S, M, L) and click the map. Plants & machines → buy one of every step (or Buy one of every missing machine). The line runs only when every step has a machine.",
+"Staff → hire what the company needs; short roles show in red and cause problems (low morale, outages, late payments, lawsuits, incidents).",
+"Sales → accept offers you can supply. Deliver each month; AR staff get you paid faster. Certifications open bigger customers.",
+"Grow with warehouses, offices, a QA lab, data center and substations, ERP upgrades and advancements. Build a second plant of a type or a new industry. The final goal: every machine type on Kestrel Point.",
+"The game saves every month; Continue appears on the setup screen."
 ]
 ],
 [

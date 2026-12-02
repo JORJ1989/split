@@ -157,6 +157,7 @@ body.estop #top{box-shadow:inset 0 -3px 0 var(--bad)}
 @media (prefers-reduced-motion:reduce){.dot.bad{animation:none}#panel,#nav,.toast{transition:none}}
 </style>
 <script type="importmap">{"imports":{"three":"./vendor/three/build/three.module.min.js","three/addons/":"./vendor/three/addons/"}}</script>
+<style>body.ty-on>*:not(#ty):not(#ty-cv):not(#ty-setup):not(#kp-story):not(script):not(style){display:none!important}</style>
 </head>
 <body>
 <div id="view" aria-label="3D view of the manufacturing complex"></div>
@@ -2489,7 +2490,7 @@ const pick=a=>a[Math.floor(Math.random()*a.length)];
 function seeded(str){let h=1779033703^str.length;for(let i=0;i<str.length;i++){h=Math.imul(h^str.charCodeAt(i),3432918353);h=h<<13|h>>>19;}return function(){h=Math.imul(h^h>>>16,2246822507);h=Math.imul(h^h>>>13,3266489909);h^=h>>>16;return (h>>>0)/4294967296;};}
 
 const STATE_TXT={RUN:'Running',IDLE:'Idle — line waiting',FAULT:'Fault',LOTO:'Locked out',STOP:'Stopped',ESTOP:'E-stop'};
-const FAULTS={press:['Hydraulic pressure low','Accumulator pre-charge fault','Ram position encoder fault'],furnace:['Flame failure — burner tripped','Thermocouple open circuit','Combustion air fan trip'],
+const FAULTS=window.KP_FAULTS={press:['Hydraulic pressure low','Accumulator pre-charge fault','Ram position encoder fault'],furnace:['Flame failure — burner tripped','Thermocouple open circuit','Combustion air fan trip'],
  cnc:['Spindle drive overload','Tool breakage detected','Coolant flow low','Guard door interlock open'],robot:['Servo axis 3 overload','Gripper vacuum lost','Safety fence door opened'],
  test:['Pump overload','Clamp pressure low','Pressure transmitter fault'],default:['Conveyor jam','Motor overload trip','PLC I/O module fault','Air pressure low','Guard interlock open']};
 
@@ -5072,7 +5073,8 @@ function kpCart(){if(RIDE.m)return;const P=(g,c,x,y,z,rx,ry,rz)=>part(g,c,x,y,z,
   .concat([1.05,-1.1].flatMap(z=>[-1,1].map(s=>P(G.cyl(.28,.28,.22,14),0x111111,s*.66,.28,z,0,0,PI/2)))));
  RIDE.m=dyn(mk(geo,M.vc,scene));RIDE.m.castShadow=true;RIDE.drv=worker(RIDE.m,0x1f7a4d,0xffffff,.32,-.15,PI);RIDE.drv.g.position.y=-.42;RIDE.m.visible=false;}
 function kpYou(){if(!YOU.w){YOU.w=worker(scene,0xffcf1f,0xffffff,0,0,0);YOU.w.g.visible=false;}return YOU.w;}
-function kpGuideW(){if(!GD.w){GD.w=worker(scene,0x2fbf71,0x2fbf71,0,0,0);GD.w.g.visible=false;}return GD.w;}
+const GDW={};const GDC={guide:[0x2fbf71,0x2fbf71],al:[0x1c2b4f,0x2a1a10],chuck:[0xe0702a,0xf2c200]};
+function kpGuideW(){const who=GD.who||'guide';if(!GDW[who]){GDW[who]=worker(scene,GDC[who][0],GDC[who][1],0,0,0);GDW[who].g.visible=false;if(who==='al'){const tie=new THREE.Mesh(new THREE.BoxGeometry(.07,.36,.02),new THREE.MeshStandardMaterial({color:0xc81e28}));tie.position.set(0,1.2,.13);GDW[who].g.add(tie);}}for(const k in GDW)if(k!==who)GDW[k].g.visible=false;GD.w=GDW[who];return GD.w;}
 function kpLegs(w,t,on){w.legs.forEach((l,i)=>l.rotation.x=on?Math.sin(t*9+i*PI)*.55:0);w.arms.forEach((a,i)=>a.rotation.x=on?Math.sin(t*9+i*PI+PI)*.45:0);}
 function kpPlantOf(id){const s=SIM.st[id];if(s)return s.plant;return D.PLANTS.find(p=>p.id===id)?id:null;}
 function kpRoad(pa,pb){const A=SIM.plants[pa]&&SIM.plants[pa].def,B=SIM.plants[pb]&&SIM.plants[pb].def;if(!A||!B)return null;const da=SIM.door(pa),db=SIM.door(pb);const za=A.pos[1],zb=B.pos[1];if(A.park||B.park){const Z=D.PARK.z0;const out=(d,z,P)=>P.park?[[d.dx,z],[d.x,z],[d.x,Z]]:[[d.dx,z],[d.x,z],[d.x,23],[450,23],[450,Z]];const qa=out(da,za,A),qb=out(db,zb,B).reverse();return qa.concat(qb);}
@@ -5104,20 +5106,22 @@ function kpHeroRide(){if(!RIDE.on||!HERO.m)return;const c=RIDE.m;HERO.m.position
 // ---- floor guide ----
 function kpStops(){const sel=window.KPC&&KPC.mode==='campaign'?KPC.sel:null;const out=[];D.PLANTS.forEach(p=>{if(sel&&!sel.has(p.id))return;if(!WS.plants[p.id]||!WS.plants[p.id].g.visible)return;p.stations.forEach(s=>{if(WS.st[s.id])out.push(s.id);});});return out;}
 function kpStand(id){const v=stWorld(id,0);const s=WS.st[id];const f=new THREE.Vector3(0,0,s.fcz+2.6);s.g.localToWorld(f);f.y=TERR(f.x,f.z);const pl=D.PLANTS.find(p=>p.id===kpPlantOf(id));if(pl&&pl.y&&pl.bld!=='outdoor')f.y=Math.max(f.y,pl.y);v.y=f.y;return {stand:f,look:v};}
-SIM.guideStart=(fromIdx)=>{const L=kpStops();if(!L.length){SIM.toast&&SIM.toast('No stations on this campus','warn');return;}if(SIM.make&&SIM.makeStop)SIM.makeStop();const w=kpGuideW(),y=kpYou();GD.L=L;GD.i=Math.max(0,Math.min(L.length-1,fromIdx||0));GD.on=true;GD.paused=false;
+SIM.guideStart=(fromIdx,list,who)=>{GD.who=who||'guide';GD.hold=GD.who!=='guide';const L=list&&list.length?list.filter(id=>WS.st[id]):kpStops();if(!L.length){SIM.toast&&SIM.toast('No stations on this campus','warn');return;}if(SIM.make&&SIM.makeStop)SIM.makeStop();const w=kpGuideW(),y=kpYou();GD.L=L;GD.i=Math.max(0,Math.min(L.length-1,fromIdx||0));GD.on=true;GD.paused=false;
  const st=kpStand(L[GD.i]);w.g.position.copy(st.stand);w.g.visible=true;y.g.visible=false;GD.state='dwell';GD.t=0;follow=null;tw=null;setMode('orbit');camera.position.copy(st.stand.clone().add(new THREE.Vector3(2,1.7,3)));controls.target.copy(st.look);SIM.kpGuideShow&&SIM.kpGuideShow(L[GD.i],GD.i,L.length);};
-SIM.guideStop=()=>{GD.on=false;rideStop();if(GD.w)GD.w.g.visible=false;if(YOU.w)YOU.w.g.visible=false;SIM.kpGuideShow&&SIM.kpGuideShow(null);};
+SIM.guideStop=()=>{GD.on=false;SIM.demo5Stop();rideStop();if(GD.w)GD.w.g.visible=false;if(YOU.w)YOU.w.g.visible=false;SIM.kpGuideShow&&SIM.kpGuideShow(null);};
 SIM.guideNav=d=>{if(!GD.on)return;if(RIDE.on){const f=RIDE.done;rideStop();}const n=GD.i+d;if(n<0||n>=GD.L.length)return;GD.go(n);};
-SIM.kpStops=()=>kpStops();SIM.guidePause=()=>{GD.paused=!GD.paused;return GD.paused;};SIM.guideNextArea=()=>{if(!GD.on)return;if(RIDE.on)rideStop();const pa=kpPlantOf(GD.L[GD.i]);let n=GD.i+1;while(n<GD.L.length&&kpPlantOf(GD.L[n])===pa)n++;if(n<GD.L.length)GD.go(n);};SIM.guideOn=()=>GD.on;
+SIM.kpStops=()=>kpStops();SIM.guideWho=()=>GD.on?GD.who||'guide':null;SIM.guideHold=b=>{GD.hold=!!b;};SIM.guideIdx=()=>GD.i;SIM.guideGo=n=>{if(!GD.on)return;if(RIDE.on)rideStop();if(n>=0&&n<GD.L.length)GD.go(n);};SIM.guidePause=()=>{GD.paused=!GD.paused;return GD.paused;};SIM.guideNextArea=()=>{if(!GD.on)return;if(RIDE.on)rideStop();const pa=kpPlantOf(GD.L[GD.i]);let n=GD.i+1;while(n<GD.L.length&&kpPlantOf(GD.L[n])===pa)n++;if(n<GD.L.length)GD.go(n);};SIM.guideOn=()=>GD.on;
 GD.go=n=>{const from=GD.L[GD.i],to=GD.L[n];GD.i=n;const pa=kpPlantOf(from),pb=kpPlantOf(to);const A=kpStand(from),B=kpStand(to);SIM.kpGuideShow&&SIM.kpGuideShow(to,n,GD.L.length,true);
  if(pa!==pb&&SIM.kpShuttle!==false){const q=kpRoad(pa,pb);if(q){GD.state='ride';rideStart(q,GD.w.g.position.clone(),B.stand,'Golf cart to '+SIM.plants[pb].def.short,()=>{GD.w.g.visible=true;GD.w.g.position.copy(B.stand);GD.state='dwell';GD.t=0;SIM.kpGuideShow&&SIM.kpGuideShow(to,n,GD.L.length);},[GD.w,kpYou()]);return;}}
  if(pa!==pb){GD.w.g.position.copy(B.stand);GD.state='dwell';GD.t=0;SIM.kpGuideShow&&SIM.kpGuideShow(to,n,GD.L.length);return;}
  GD.state='walk';GD.wa=GD.w.g.position.clone();GD.wb=B.stand;GD.t=0;GD.wd=Math.max(1.5,GD.wa.distanceTo(GD.wb)/2.6);};
 function guideTick(dt){if(!GD.on)return;if(GD.state==='ride')return;const w=GD.w,y=kpYou();const id=GD.L[GD.i];const S_=kpStand(id);
  if(GD.state==='walk'){GD.t+=dt;const k=Math.min(1,GD.t/GD.wd);w.g.position.copy(GD.wa.clone().lerp(GD.wb,k));w.g.rotation.y=Math.atan2(GD.wb.x-GD.wa.x,GD.wb.z-GD.wa.z);kpLegs(w,GD.t,k<1);if(k>=1){GD.state='dwell';GD.t=0;SIM.kpGuideShow&&SIM.kpGuideShow(id,GD.i,GD.L.length);}}
- else{kpLegs(w,0,false);const tl=S_.look.clone().sub(w.g.position);w.g.rotation.y=Math.atan2(tl.x,tl.z);if(!GD.paused){GD.t+=dt;if(GD.t>(SIM.kpGuideDwell||11)){if(GD.i<GD.L.length-1)GD.go(GD.i+1);else{GD.paused=true;SIM.kpGuideShow&&SIM.kpGuideShow(id,GD.i,GD.L.length,false,true);}}}}
+ else{kpLegs(w,0,false);const tl=S_.look.clone().sub(w.g.position);w.g.rotation.y=Math.atan2(tl.x,tl.z);if(!GD.paused&&!GD.hold){GD.t+=dt;if(GD.t>(SIM.kpGuideDwell||11)){if(GD.i<GD.L.length-1)GD.go(GD.i+1);else{GD.paused=true;SIM.kpGuideShow&&SIM.kpGuideShow(id,GD.i,GD.L.length,false,true);}}}}
  const fwd=new THREE.Vector3(Math.sin(w.g.rotation.y),0,Math.cos(w.g.rotation.y));const right=new THREE.Vector3(fwd.z,0,-fwd.x);
  const camAt=w.g.position.clone().sub(fwd.clone().multiplyScalar(4.2)).add(right.multiplyScalar(1.5)).add(new THREE.Vector3(0,1.7,0));const look=GD.state==='walk'?w.g.position.clone().add(fwd.multiplyScalar(5)).add(new THREE.Vector3(0,1.4,0)):S_.look.clone().add(new THREE.Vector3(0,1.3,0));
+ if(GD.state==='dwell'&&GD.who==='al'){const away=w.g.position.clone().sub(S_.look).setY(0);if(away.lengthSq()<.01)away.set(0,0,1);away.normalize();w.g.rotation.y=Math.atan2(away.x,away.z);const rt=new THREE.Vector3(away.z,0,-away.x);const at=w.g.position.clone().add(away.clone().multiplyScalar(5.2)).add(rt.multiplyScalar(1.4)).add(new THREE.Vector3(0,1.75,0));const lk=w.g.position.clone().lerp(S_.look,.35).add(new THREE.Vector3(0,1.45,0));kpCam(w.g.position.clone(),dt,at,lk,null,2,2.5);camera.lookAt(controls.target);return;}
+ if(GD.state==='dwell'&&GD.who==='chuck'){GD.orb=(GD.orb||0)+dt*.16;const c=S_.look.clone();const at=c.clone().add(new THREE.Vector3(Math.cos(GD.orb)*9,4.2,Math.sin(GD.orb)*9));const b=kpBldAt(c);if(b){at.x=Math.min(b.x1,Math.max(b.x0,at.x));at.z=Math.min(b.z1,Math.max(b.z0,at.z));}kpCam(c,dt,at,c.clone().add(new THREE.Vector3(0,1.2,0)),null,1.5,2);camera.lookAt(controls.target);return;}
  kpCam(w.g.position.clone(),dt,camAt,look,w.g.rotation.y,2.5,3);camera.lookAt(controls.target);}
 
 // keep the Make/Inspect follow camera inside the building the hero is in (never behind a wall)
@@ -5173,7 +5177,27 @@ function kpPark(){if(!D.PARK)return;const z0=D.PARK.z0,z1=D.PARK.z1;
  // park entrance sign
  const sg=grp(scene,450,0,z0+14);mk(G.plane(36,5),new THREE.MeshStandardMaterial({map:tex(signCanvas('KESTREL POINT INDUSTRIAL PARK','100 plants · 9 industry groups','#0f1a24','#ffcf1f',1280,180)),emissive:0x222222}),sg,0,6,.2);B(sg,37,5.6,.3,M.dark,0,3.2,0);for(const x of [-15,15])B(sg,.5,3.2,.5,M.dark,x,0,0);
  try{VIEWS.push({name:'Industrial Park — overview (100 plants)',p:[0,420,-560],t:[0,0,-1150]},{name:'Industrial Park — metal processes',p:[-200,120,-700],t:[-200,0,-820]},{name:'Industrial Park — food, textiles & paper',p:[300,120,-1300],t:[300,0,-1420]});}catch(e){}}
-function kpTick(dt){rideTick(dt);kpHeroRide();guideTick(dt);KPOL.tick(dt);if(!kpFollowing()){KC.prev=null;if(!tw&&mode==='orbit'&&!['chase','free','fp'].includes(kcam)&&!SIM.tour){if(!KC.anchor||KC.anchor.distanceTo(controls.target)>40)KC.anchor=controls.target.clone();kpCam(KC.anchor.clone(),dt,null,null,null);}else KC.anchor=null;}}
+// ---- "make five, inspect, find the difference" demo beside a station ----
+const D5={g:null};
+SIM.demo5=(stId,o)=>{SIM.demo5Stop();const s=WS.st[stId];if(!s)return false;const st=kpStand(stId);const away=st.stand.clone().sub(st.look).setY(0).normalize();const rt=new THREE.Vector3(away.z,0,-away.x);
+ const base=st.stand.clone().add(rt.clone().multiplyScalar(-2.2)).add(away.clone().multiplyScalar(.6));const g=new THREE.Group();g.position.copy(base);g.rotation.y=Math.atan2(rt.x,rt.z)+Math.PI/2;scene.add(g);
+ const tm=new THREE.MeshStandardMaterial({color:0x5b6670,roughness:.6,metalness:.3});const top=new THREE.Mesh(new THREE.BoxGeometry(3.6,.08,1.1),tm);top.position.y=.9;g.add(top);for(const x of [-1.7,1.7])for(const z of [-.45,.45]){const l=new THREE.Mesh(new THREE.BoxGeometry(.06,.9,.06),tm);l.position.set(x,.45,z);g.add(l);}
+ const col=new THREE.Color(o.color||'#9aa7b1');const items=[];for(let i=0;i<5;i++){let geo;const sh=o.shape||'box';
+  if(sh==='cyl')geo=new THREE.CylinderGeometry(.18,.18,.5,20);else if(sh==='disc')geo=new THREE.CylinderGeometry(.26,.26,.1,24);else if(sh==='vial')geo=new THREE.CylinderGeometry(.09,.09,.42,14);else if(sh==='pipe')geo=new THREE.CylinderGeometry(.13,.13,.62,18,1,true);else if(sh==='doc')geo=new THREE.BoxGeometry(.42,.03,.56);else if(sh==='ring')geo=new THREE.TorusGeometry(.2,.06,10,24);else geo=new THREE.BoxGeometry(.36,.3,.36);
+  const m=new THREE.Mesh(geo,new THREE.MeshStandardMaterial({color:col,roughness:.45,metalness:sh==='vial'||sh==='doc'?0:.55,emissive:0x000000,side:THREE.DoubleSide}));const x=-1.4+i*.7;const y=.94+(sh==='ring'?.06:sh==='doc'?.02:geo.parameters&&geo.parameters.height?geo.parameters.height/2:.15);m.position.set(x,y,0);if(sh==='pipe')m.rotation.z=Math.PI/2;if(sh==='ring')m.rotation.x=Math.PI/2;
+  if(i===o.bad){if(sh==='box'||sh==='doc')m.scale.set(1,1,1.18);else if(sh==='ring'||sh==='disc')m.scale.set(1.12,1,1.12);else m.scale.set(1,1.15,1);}m.scale.multiplyScalar(.001);g.add(m);items.push({m,x,y});}
+ const sc=new THREE.Mesh(new THREE.BoxGeometry(.06,.7,1.0),new THREE.MeshStandardMaterial({color:0x3d8bfd,emissive:0x3d8bfd,emissiveIntensity:1.5,transparent:true,opacity:.55}));sc.visible=false;g.add(sc);
+ const ring=new THREE.Mesh(new THREE.TorusGeometry(.36,.035,8,32),new THREE.MeshStandardMaterial({color:0xef4136,emissive:0xef4136,emissiveIntensity:2}));ring.rotation.x=Math.PI/2;ring.visible=false;g.add(ring);
+ D5.g=g;D5.items=items;D5.o=o;D5.t=0;D5.ph='make';D5.i=0;D5.sc=sc;D5.ring=ring;return true;};
+SIM.demo5Stop=()=>{if(D5.g){scene.remove(D5.g);D5.g.traverse(o=>{if(o.geometry)o.geometry.dispose();});}D5.g=null;};
+function demo5Tick(dt){if(!D5.g)return;const now=performance.now();dt=Math.min(.25,(now-(D5.last||now))/1000);D5.last=now;D5.t+=dt;const o=D5.o,it=D5.items;
+ if(D5.ph==='make'){const k=D5.t/.9;it.forEach((x,i)=>{const a=Math.max(0,Math.min(1,k-i));x.m.scale.setScalar(.001+a*(1-.001));if(i===o.bad&&a>0){const s=x.m.scale;const sh=o.shape||'box';if(sh==='box'||sh==='doc')s.z*=1.18;else if(sh==='ring'||sh==='disc'){s.x*=1.12;s.z*=1.12;}else s.y*=1.15;}x.m.position.y=x.y+(1-a)*.5;});
+  if(k>=5.2){D5.ph='scan';D5.t=0;D5.i=0;D5.sc.visible=true;o.onMade&&o.onMade();}}
+ else if(D5.ph==='scan'){const per=2.1,i=Math.min(4,Math.floor(D5.t/per)),f=(D5.t%per)/per;D5.sc.position.set(it[i].x-.3+f*.6,1.25,0);
+  if(i!==D5.i||D5.t<dt*1.5){if(i!==D5.i){const p=it[D5.i];p.m.material.emissive.setHex(D5.i===o.bad?0x9a1010:0x0f6a32);}D5.i=i;o.onItem&&o.onItem(i,i===o.bad);}
+  if(D5.t>=per*5){const p=it[4];p.m.material.emissive.setHex(4===o.bad?0x9a1010:0x0f6a32);D5.sc.visible=false;D5.ph='done';D5.t=0;const b=it[o.bad];D5.ring.position.set(b.x,.97,0);D5.ring.visible=true;o.onDone&&o.onDone();}}
+ else{D5.ring.scale.setScalar(1+.15*Math.sin(D5.t*5));const b=it[o.bad];b.m.position.y=b.y+.12+.06*Math.sin(D5.t*3);b.m.rotation.y+=dt*.8;}}
+function kpTick(dt){demo5Tick(dt);rideTick(dt);kpHeroRide();guideTick(dt);KPOL.tick(dt);if(!kpFollowing()){KC.prev=null;if(!tw&&mode==='orbit'&&!['chase','free','fp'].includes(kcam)&&!SIM.tour){if(!KC.anchor||KC.anchor.distanceTo(controls.target)>40)KC.anchor=controls.target.clone();kpCam(KC.anchor.clone(),dt,null,null,null);}else KC.anchor=null;}}
 SIM.kpLook=(dx,dy)=>{if(kpFollowing()){if(kcam!=='free')SIM.setCamStyle('free');const t=controls.target,o=camera.position.clone().sub(t);const sp=new THREE.Spherical().setFromVector3(o);sp.theta-=dx;sp.phi=Math.max(.08,Math.min(1.52,sp.phi-dy));o.setFromSpherical(sp);camera.position.copy(t).add(o);return;}if(mode==='walk'){yaw-=dx;pitch=Math.max(-1.3,Math.min(1.3,pitch-dy));}else if(mode==='orbit'){tw=null;follow=null;const t=controls.target,o=camera.position.clone().sub(t);const sp=new THREE.Spherical().setFromVector3(o);sp.theta-=dx;sp.phi=Math.max(.08,Math.min(1.52,sp.phi-dy));o.setFromSpherical(sp);camera.position.copy(t).add(o);}};
 SIM.kpZoom=f=>{if(mode!=='orbit')return;if(kpFollowing()&&kcam!=='free')SIM.setCamStyle('free');tw=null;const t=controls.target,o=camera.position.clone().sub(t).multiplyScalar(f);if(o.length()>2&&o.length()<1600)camera.position.copy(t).add(o);};
 SIM.kpMode=()=>mode;
@@ -5323,7 +5347,7 @@ body.kp-play #kp-modebtn{display:none}
 </style>
 <div id="kp-start" role="dialog" aria-label="Start">
  <button class="key" id="kp-key" title="God mode — open the full simulator" aria-label="God mode">🔑</button>
- <div class="sc" id="kp-splash"><h1>KESTREL POINT</h1><div class="sub">Integrated manufacturing simulator</div><button class="big" id="kp-go">▶ Press to start</button></div>
+ <div class="sc" id="kp-splash"><h1>KESTREL POINT</h1><div class="sub">Integrated manufacturing simulator</div><button class="big" id="kp-go">▶ Press to start</button><button class="big" id="kp-ty" style="margin-left:10px;background:#141b22;color:#ffcf1f;border:2px solid #ffcf1f">🏗 Tycoon mode</button></div>
 </div>
 <div id="kp-ctl"><button data-act="mkNav" data-v="-1" aria-label="Previous step">◀</button><button data-act="mkAuto" id="kp-auto">▶ Auto</button><button data-act="mkNav" data-v="1" aria-label="Next step">▶</button><button data-act="mkRec" id="kp-recbtn" title="Play the whole run and save it as a video">⏺ Export MP4</button><button data-act="mkStop">Exit</button></div><div id="kp-rec" hidden><span class="rd"></span><b id="kp-rec-t">Recording</b> <button data-act="mkRecStop">Cancel</button></div><button id="kp-hudtog">▾ Hide steps</button><button id="kp-modebtn" hidden>☰ Menu</button>
 <script>
@@ -5337,6 +5361,7 @@ const demos=()=>{try{return JSON.parse(localStorage.getItem(DK)||'[]')}catch(e){
 const saveDemos=a=>{try{localStorage.setItem(DK,JSON.stringify(a))}catch(e){}};
 // single start: God mode (campaign modes removed)
 $('#kp-go').onclick=$('#kp-key').onclick=()=>{KPC.mode='god';$('#kp-start').hidden=true;go();};
+$('#kp-ty').onclick=()=>{KPC.mode='tycoon';document.body.classList.add('ty-on');$('#kp-start').hidden=true;import('./tycoon.js').then(()=>window.KPTycoon.start()).catch(e=>{alert('Tycoon mode failed to load: '+e.message);location.reload();});};
 // ---- hide unselected plants before geometry is merged ----
 KPC.hide=WS=>{if(KPC.mode!=='campaign')return;for(const id in WS.plants){if(KPC.sel.has(id))continue;const P=WS.plants[id];P.hidden=true;if(P.g)P.g.visible=false;if(P.lb)P.lb.visible=false;}};
 // ---- campaign tabs, nav and catalog filters ----
@@ -5423,6 +5448,6 @@ A.demoDel=v=>{saveDemos(demos().filter(x=>x.id!==v));rr();};
 })();
 </script>
 
-<script src="learn-data.js"></script><script src="learn.js"></script>
+<script src="learn-data.js"></script><script src="learn.js"></script><script src="host.js"></script>
 </body>
 </html>

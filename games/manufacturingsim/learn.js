@@ -183,7 +183,7 @@ function loop(now){P.raf=requestAnimationFrame(loop);if(!P.story){P.last=now;ret
  if(P.play&&P.t>=s.dur+(P.rec?0:.6)){if(P.i<P.story.sc.length-1)go(P.i+1);else{P.play=false;if(P.rec)setTimeout(()=>P.rec&&P.rec.mr.state!=='inactive'&&P.rec.mr.stop(),400);}}
  const pb=$('#kps-play');if(pb)pb.textContent=P.play?'❚❚ Pause':'▶ Play';}
 A.kpsPrev=()=>{if(!P.rec)go(P.i-1);};A.kpsNext=()=>{if(!P.rec)go(P.i+1);};A.kpsPlay=()=>{if(P.rec)return;if(!P.play&&P.i===P.story.sc.length-1&&P.t>=P.story.sc[P.i].dur)go(0);P.play=!P.play;};A.kpsClose=close;
-A.kpsList=()=>{const l=P.list;close();if(l==='q'||l==='s'){A.tab&&A.tab(l==='q'?'kples':'kpsaf');}else if(l)S.pause('cat');};
+A.kpsList=()=>{const l=P.list;close();if(l==='specs'){A.tab&&A.tab('kpspecs');return;}if(l==='q'||l==='s'){A.tab&&A.tab(l==='q'?'kples':'kpsaf');}else if(l)S.pause('cat');};
 const vmimes=['video/mp4;codecs=avc1.640028','video/mp4;codecs=avc1.42E01E','video/mp4;codecs=avc1','video/mp4','video/webm;codecs=vp9','video/webm;codecs=vp8','video/webm'];
 A.kpsRec=async()=>{if(P.rec||!P.story)return;if(typeof MediaRecorder==='undefined'||!cv.captureStream){toast('This browser cannot record video','bad');return;}const mime=(KPC.music?KPC.amimes||[]:[]).concat(vmimes).find(x=>MediaRecorder.isTypeSupported(x));if(!mime){toast('No video format available in this browser','bad');return;}
  const stream=cv.captureStream(30);const mus=KPC.musicTrack();if(mus)stream.addTrack(mus.track);const chunks=[];const mr=new MediaRecorder(stream,{mimeType:mime,videoBitsPerSecond:5000000,audioBitsPerSecond:160000});P.rec={mr,cancel:false};mr.ondataavailable=e=>{if(e.data&&e.data.size)chunks.push(e.data);};
@@ -191,7 +191,8 @@ A.kpsRec=async()=>{if(P.rec||!P.story)return;if(typeof MediaRecorder==='undefine
  if(cancelled||!chunks.length){toast('Recording cancelled','warn');return;}const isMp4=/mp4/.test(mime);const blob=new Blob(chunks,{type:mime.split(';')[0]});const a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download=file+(isMp4?'.mp4':'.webm');document.body.appendChild(a);a.click();setTimeout(()=>{URL.revokeObjectURL(a.href);a.remove();},4000);toast(isMp4?'Saved '+a.download:'This browser records WebM, not MP4 — saved '+a.download,'ok');};
 document.addEventListener('keydown',e=>{if(ov.hidden)return;if(e.key==='Escape'){e.stopPropagation();e.preventDefault();close();}else if(e.key==='ArrowRight')A.kpsNext();else if(e.key==='ArrowLeft')A.kpsPrev();else if(e.key===' '){e.preventDefault();A.kpsPlay();}},true);
 A.kpLesson=v=>{const [k,i]=v.split(':');open(lessonStory(k,+i),k);};A.kpCase=v=>{const [k,i]=v.split(':');open(caseStory(k,+i),k);};
-S.kpOpenLesson=(k,i)=>A.kpLesson(k+':'+i);S.kpOpenCase=(k,i)=>A.kpCase(k+':'+i);
+S.kpOpenLesson=(k,i)=>A.kpLesson(k+':'+i);
+S.kpStory={open,V,header,caption,wrap,lines,ctext,box,rr,arrow,C,F,W,H,Y0,VH,seg,ez,cl,durFor,rnd,gauss};S.kpOpenCase=(k,i)=>A.kpCase(k+':'+i);
 
 // ---------- lesson tabs (God mode) and Documented information (campaign) ----------
 S.panelExt=S.panelExt||{};
