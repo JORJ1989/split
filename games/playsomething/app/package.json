@@ -1,7 +1,7 @@
 {
   "name": "games-hub",
   "productName": "Play Something!",
-  "version": "1.4.1",
+  "version": "1.4.2",
   "description": "260+ free card, casino, puzzle and arcade games. Works offline.",
   "author": "Play Something!",
   "main": "main.js",
