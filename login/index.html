@@ -1,0 +1,152 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Sign in · Jack’s Projects</title>
+<link rel="stylesheet" href="../style.css">
+<style>
+  .card{max-width:420px;margin:clamp(30px,10vh,100px) auto 0;padding:28px;border:1px solid var(--line);background:var(--surface);box-shadow:var(--shadow)}
+  .card h1{margin:0 0 4px;font:700 1.8rem/1.1 var(--serif);letter-spacing:-.02em}
+  .card p.sub{margin:0 0 20px;color:var(--muted)}
+  label{display:block;font-weight:600;font-size:.85rem;margin:14px 0 6px}
+  input[type=email],input[type=password],textarea{width:100%;height:44px;padding:0 12px;border:1px solid var(--line);background:var(--bg);color:var(--ink);font:inherit;outline:0}
+  textarea{height:140px;padding:10px 12px;resize:vertical}
+  input:focus,textarea:focus{border-color:var(--p)}
+  .btn{height:44px;padding:0 18px;border:0;background:var(--p);color:#fff;font-weight:700;cursor:pointer}
+  .btn.ghost{background:transparent;color:var(--ink);border:1px solid var(--line)}
+  .btn:disabled{opacity:.6;cursor:wait}
+  .row{display:flex;gap:10px;margin-top:18px}
+  .row .btn{flex:1}
+  .msg{margin-top:14px;min-height:1.3em;font-size:.9rem}
+  .msg.err{color:#C92A2A}.msg.ok{color:#2B8A3E}
+  .fav{display:flex;justify-content:space-between;align-items:center;padding:8px 0;border-bottom:1px solid var(--line)}
+  .fav button{border:0;background:none;color:var(--muted);cursor:pointer}
+  h2{font:700 1.1rem/1 var(--serif);margin:24px 0 8px}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <div class="top"><a class="pill" href="../projects/">&larr; Projects</a></div>
+
+  <!-- signed out -->
+  <div class="card" id="out" hidden>
+    <h1>Sign in</h1>
+    <p class="sub">Access is limited to approved accounts.</p>
+    <form id="form" autocomplete="on">
+      <label for="email">Email</label>
+      <input id="email" type="email" required autocomplete="email">
+      <label for="pw">Password</label>
+      <input id="pw" type="password" required minlength="8" autocomplete="current-password">
+      <div class="row">
+        <button class="btn" type="submit" id="signin">Sign in</button>
+        <button class="btn ghost" type="button" id="signup">Create account</button>
+      </div>
+      <p style="margin:14px 0 0"><a href="#" id="forgot">Forgot password?</a></p>
+      <div class="msg" id="msg" role="status"></div>
+    </form>
+  </div>
+
+  <!-- signed in -->
+  <div class="card" id="inn" hidden>
+    <h1>Welcome</h1>
+    <p class="sub" id="who"></p>
+
+    <h2>Favorite projects</h2>
+    <form id="favform" class="row" style="margin-top:0">
+      <input id="favname" type="text" placeholder="Project name" required style="flex:1;height:44px;padding:0 12px;border:1px solid var(--line);background:var(--bg);color:var(--ink);font:inherit">
+      <button class="btn" style="flex:none">Add</button>
+    </form>
+    <div id="favs"></div>
+
+    <h2>My notes</h2>
+    <textarea id="note" placeholder="Private notes, only you can see these"></textarea>
+    <div class="row"><button class="btn" id="savenote">Save note</button><button class="btn ghost" id="signout">Sign out</button></div>
+    <div class="msg" id="msg2" role="status"></div>
+  </div>
+</div>
+
+<script type="module">
+import { sb, REDIRECT } from "./auth.js";
+
+const $ = id => document.getElementById(id);
+const say = (el, text, kind) => { el.textContent = text; el.className = "msg " + (kind || ""); };
+let noteId = null;
+
+async function render(session) {
+  $("out").hidden = !!session;
+  $("inn").hidden = !session;
+  if (!session) return;
+  $("who").textContent = "Signed in as " + session.user.email;
+  loadFavs(); loadNote();
+}
+
+async function loadFavs() {
+  const { data, error } = await sb.from("favorites").select("id,project").order("created_at");
+  const box = $("favs"); box.textContent = "";
+  if (error) return say($("msg2"), error.message, "err");
+  data.forEach(f => {
+    const row = document.createElement("div"); row.className = "fav";
+    const name = document.createElement("span"); name.textContent = f.project;
+    const del = document.createElement("button"); del.textContent = "Remove"; del.setAttribute("aria-label", "Remove " + f.project);
+    del.onclick = async () => { await sb.from("favorites").delete().eq("id", f.id); loadFavs(); };
+    row.append(name, del); box.append(row);
+  });
+}
+
+async function loadNote() {
+  const { data } = await sb.from("notes").select("id,body").order("updated_at", { ascending: false }).limit(1);
+  noteId = data?.[0]?.id ?? null;
+  $("note").value = data?.[0]?.body ?? "";
+}
+
+$("form").addEventListener("submit", async e => {
+  e.preventDefault();
+  $("signin").disabled = true;
+  const { error } = await sb.auth.signInWithPassword({ email: $("email").value.trim(), password: $("pw").value });
+  $("signin").disabled = false;
+  if (error) say($("msg"), error.message, "err");
+});
+
+$("signup").onclick = async () => {
+  const email = $("email").value.trim(), password = $("pw").value;
+  if (!email || password.length < 8) return say($("msg"), "Enter an email and a password of at least 8 characters.", "err");
+  const { data, error } = await sb.auth.signUp({ email, password, options: { emailRedirectTo: REDIRECT } });
+  if (error) return say($("msg"), /not allowed|Database error/i.test(error.message) ? "This email is not approved for sign-up." : error.message, "err");
+  say($("msg"), data.session ? "Account created." : "Check your email to confirm your account, then sign in.", "ok");
+};
+
+$("forgot").onclick = async e => {
+  e.preventDefault();
+  const email = $("email").value.trim();
+  if (!email) return say($("msg"), "Enter your email first.", "err");
+  const { error } = await sb.auth.resetPasswordForEmail(email, { redirectTo: REDIRECT });
+  say($("msg"), error ? error.message : "If that account exists, a reset link is on its way.", error ? "err" : "ok");
+};
+
+$("favform").addEventListener("submit", async e => {
+  e.preventDefault();
+  const project = $("favname").value.trim(); if (!project) return;
+  const { error } = await sb.from("favorites").insert({ project });
+  say($("msg2"), error ? (error.code === "23505" ? "Already in your favorites." : error.message) : "", error ? "err" : "");
+  $("favname").value = ""; loadFavs();
+});
+
+$("savenote").onclick = async () => {
+  const body = $("note").value;
+  const q = noteId
+    ? sb.from("notes").update({ body, updated_at: new Date().toISOString() }).eq("id", noteId)
+    : sb.from("notes").insert({ body }).select("id").single();
+  const { data, error } = await q;
+  if (!error && !noteId && data) noteId = data.id;
+  say($("msg2"), error ? error.message : "Saved.", error ? "err" : "ok");
+};
+
+$("signout").onclick = () => sb.auth.signOut();
+
+sb.auth.onAuthStateChange((_evt, session) => render(session));
+const { data: { session } } = await sb.auth.getSession();
+render(session);
+</script>
+</body>
+</html>
