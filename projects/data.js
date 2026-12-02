@@ -355,6 +355,7 @@ window.TOOLS=[
 "img": "img/polyglot.webp",
 "gif": "gif/polyglot.gif",
 "kind": "Tool",
+"pdf": {"label": "View full reference (PDF, 59 pages)", "url": "../games/polyglot/Polyglot-Complete-Reference.pdf", "note": "Every page, lesson chapter, game and setting, with screenshots"},
 "tags": [
 "Tool",
 "Languages",
