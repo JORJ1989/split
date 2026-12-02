@@ -36,6 +36,29 @@ UI.quickPrint=function(name,tris){
 UI.openShapes=function(){if(!window.ShapesPack){G.toast('Shapes pack not found','bad');return}
  ShapesPack.open({onPick:(m,it)=>addTris(it.name,m.tris),onPrint:(m,it)=>UI.quickPrint(it.name,m.tris)})};
 
+
+/* ---------- export zip + real printer ---------- */
+UI.currentGcode=function(bed){
+ const mc=S.mc,sl=S.sl;if(!mc||mc.eng!=='fdm')throw new Error('Real-printer mode needs an FDM machine selected.');
+ if(sl.prog&&sl.prog.kind==='fdm'&&sl.prog.text)return sl.prog.text;
+ const mat=S.loaded?LS.mat(S.loaded.id):null,cfg=LS.fdmCfg(mc,mat);cfg.flavor='fdm';cfg.lh=Math.min(.28,(mc.nozzle||.4)*.8);cfg.lh1=Math.max(.2,cfg.lh);
+ return LS.slicePath(effModel(),mc,cfg).gcode};
+UI.exportCurrent=async function(){
+ const sl=S.sl,id=sl&&sl.model,m=id&&LS.MODELS[id];if(!m){G.toast('Pick a model first.','warn');return}
+ let gcode=null;try{gcode=UI.currentGcode()}catch(e){}
+ const name=(m.name||id).replace(/[^A-Za-z0-9._-]+/g,'_').slice(0,40)||'model';
+ if(m.src&&m.src.length){const t=new Float32Array(m.src),k=((m.opts&&m.opts.scale)||1)*((sl.scale||100)/100);let mn=[1e9,1e9,1e9],mx=[-1e9,-1e9,-1e9];
+  for(let i=0;i<t.length;i+=3)for(let j=0;j<3;j++){t[i+j]*=k;if(t[i+j]<mn[j])mn[j]=t[i+j];if(t[i+j]>mx[j])mx[j]=t[i+j]}
+  for(let i=0;i<t.length;i+=3){t[i]-=(mn[0]+mx[0])/2;t[i+1]-=(mn[1]+mx[1])/2;t[i+2]-=mn[2]}
+  const r=await Exporter.exportModel({name,tris:t,gcode,note:'Exported from Layer Shift (scale applied; rotations in the slicer are not baked in)'});G.toast('Exported '+r.files.length+' files as a zip','good');return}
+ // built-in analytic models: contour stack + G-code
+ const files=[],H=m.h||20,N=Math.min(60,Math.max(8,Math.round(H/1)));let svg='<?xml version="1.0"?>\n<svg xmlns="http://www.w3.org/2000/svg" viewBox="-5 -5 210 '+(N*0+210)+'" width="800" height="800"><rect x="-5" y="-5" width="210" height="210" fill="#f4f6f1"/>';
+ try{for(let i=0;i<N;i++){const z=(i+.5)*H/N,polys=LS.section(id,z);const op=(.15+.7*i/N).toFixed(2);for(const p of polys){if(!p.length)continue;svg+='<path fill="none" stroke="#2a5aa0" stroke-width=".3" stroke-opacity="'+op+'" d="'+p.map((q,j)=>(j?'L':'M')+(+q[0]+100).toFixed(2)+' '+(+q[1]+100).toFixed(2)).join('')+'Z"/>'}}}catch(e){}
+ svg+='</svg>';files.push({name:name+'/'+name+'_sections.svg',data:svg});if(gcode)files.push({name:name+'/'+name+'.gcode',data:gcode});
+ files.push({name:name+'/README.txt',data:'This is a built-in analytic Layer Shift model, so there is no triangle mesh to export. Included: layer contours as SVG and sliced G-code. Import an STL or use a Shapes Pack model for full STL/OBJ/3MF export.\n'});
+ const b=Exporter.zip(files),a=document.createElement('a');a.href=URL.createObjectURL(b);a.download=name+'_export.zip';document.body.appendChild(a);a.click();setTimeout(()=>a.remove(),3000);G.toast('Exported (contours + G-code; built-in model has no mesh)','good')};
+UI.realPrinter=function(){const mc=S.mc;RealPrinter.open({name:(S.sl&&S.sl.model&&LS.MODELS[S.sl.model]?LS.MODELS[S.sl.model].name:'current model'),getGcode:async bed=>UI.currentGcode(bed)})};
+
 /* ---------- file intake ---------- */
 async function onFile(file){
  const name=file.name,ext=(name.split('.').pop()||'').toLowerCase();
@@ -61,7 +84,7 @@ function modelPicker(b){const sl=S.sl,mc=S.mc;
  b.append(h('div',{class:'frm'},h('span',{text:'Model'}),h('select',{disabled:lock,onchange:e=>{sl.model=e.target.value;sl.prog=null;UI.render()}},ids.map(id=>h('option',{value:id,text:mdl(id).name+(mdl(id).custom?' ★':'')+' — '+(mdl(id).dims?mdl(id).dims.map(v=>fnum(v,0)).join('×'):'h '+mdl(id).h)+' mm',selected:id===sl.model})))));
  if(lock)b.append(h('div',{class:'fine',text:'The guide requires this model (unscaled).'}));
  else{
-  b.append(h('div',{class:'row'},btn('3D Shapes: Pack 1 (1800 models)',()=>UI.openShapes(),'sm primary'),fileBtn('Upload model / SVG / G-code','.stl,.obj,.ply,.3mf,.svg,.gcode,.gco,.nc,.txt'),h('span',{class:'fine',text:' …or drop a file here. Supports STL (binary/ASCII), OBJ, PLY, 3MF, SVG.'})));
+  b.append(h('div',{class:'row'},btn('3D Shapes: Pack 1 (1900 models)',()=>UI.openShapes(),'sm primary'),fileBtn('Upload model / SVG / G-code','.stl,.obj,.ply,.3mf,.svg,.gcode,.gco,.nc,.txt'),h('span',{class:'fine',text:' …or drop a file here. Supports STL (binary/ASCII), OBJ, PLY, 3MF, SVG.'})));
   b.append(slider('Scale','scale',sl,10,400,5,v=>v+' %',()=>{sl.prog=null}));
   if(S.uploads[sl.model]){const id=sl.model;b.append(h('div',{class:'row'},h('span',{class:'fine',text:'Orientation: '}),['rx','ry','rz'].map(ax=>[btn(ax.toUpperCase()+' −90°',()=>rotateUpload(id,ax,-90),'sm'),btn('+90°',()=>rotateUpload(id,ax,90),'sm')]),btn('Lay flat: rotate until the broad face is down',()=>{},'sm',{style:{display:'none'}})))}
   // SVG -> solid

@@ -268,6 +268,25 @@ async function sliceLib(job,thenStart){
   if(thenStart&&jobs[active]===job)button.click()}
  catch(e){libBusy=false;toast(e.message||'Slicing failed');updateUI()}}
 
+
+/* ---------- export zip + real printer ---------- */
+function jobTris(){
+ const job=jobs[active];if(!printModel)return null;printModel.updateMatrixWorld(true);const inv=new THREE.Matrix4().copy(printModel.matrixWorld).invert(),v=new THREE.Vector3(),out=[];
+ printModel.traverse(o=>{if(!o.isMesh||!o.geometry||!o.geometry.attributes.position)return;const g=o.geometry,p=g.attributes.position,ix=g.index,m=new THREE.Matrix4().multiplyMatrices(inv,o.matrixWorld),n=ix?ix.count:p.count;
+  for(let i=0;i<n;i++){v.fromBufferAttribute(p,ix?ix.getX(i):i).applyMatrix4(m);out.push(v.x,v.y,v.z)}});
+ if(!out.length)return null;let mn=[1e9,1e9,1e9],mx=[-1e9,-1e9,-1e9];for(let i=0;i<out.length;i+=3)for(let k=0;k<3;k++){if(out[i+k]<mn[k])mn[k]=out[i+k];if(out[i+k]>mx[k])mx[k]=out[i+k]}
+ const real=job.kind==='custom'||job.kind==='lib';let k=real?100:70/Math.max(mx[0]-mn[0],mx[1]-mn[1],mx[2]-mn[2],1e-6);
+ const cx=(mn[0]+mx[0])/2,cz=(mn[2]+mx[2])/2,t=new Float32Array(out.length);
+ for(let i=0;i<out.length;i+=3){t[i]=(out[i]-cx)*k;t[i+1]=-(out[i+2]-cz)*k;t[i+2]=(out[i+1]-mn[1])*k}
+ return t}
+async function jobGcode(bed){
+ const job=jobs[active];if(job.kind==='custom'&&job.gcode)return job.gcode;
+ const tris=jobTris();if(!tris)throw new Error('No model on the plate.');const mach=savedMachine();toast('Slicing for the real printer…');
+ const r=await sliceModel(tris,{...DEFAULT_SETTINGS,layerHeight:tris.length/9>60000?.3:.2},{...mach,bed:[bed[0]||mach.bed[0],bed[1]||mach.bed[1]]},[bed[0]||mach.bed[0],bed[1]||mach.bed[1]]);return r.gcode}
+document.querySelector('#open-export').addEventListener('click',async()=>{try{const job=jobs[active],t=jobTris();if(!t){toast('Put a model on the plate first.');return}
+ const r=await Exporter.exportModel({name:job.name,tris:t,gcode:job.kind==='custom'?job.gcode:null,thumb:job.image,note:'Exported from the print sim'});toast('Exported '+r.files.length+' files as a zip')}catch(e){toast(e.message||'Export failed')}});
+document.querySelector('#open-real').addEventListener('click',()=>{const job=jobs[active];RealPrinter.open({name:job.name,getGcode:jobGcode})});
+
 /* ---------- care / multicam hook (care.js) ---------- */
 function flyTo(i){const p=farm.slotPos(i);if(!p)return;const A0={t:target.clone(),r:orbit.radius,th:orbit.theta,ph:orbit.phi},T=new THREE.Vector3(p.x,p.y+.5,p.z);let th=farm.slotRot(i);while(th-A0.th>Math.PI)th-=2*Math.PI;while(th-A0.th<-Math.PI)th+=2*Math.PI;radLim[0]=2;const t0=performance.now();(function st(now){const k=Math.min(1,(now-t0)/700),e=k*k*(3-2*k);target.lerpVectors(A0.t,T,e);orbit.radius=A0.r+(3.4-A0.r)*e;orbit.theta=A0.th+(th-A0.th)*e;orbit.phi=A0.ph+(1.25-A0.ph)*e;cameraMove();if(k<1)requestAnimationFrame(st)})(t0)}
 function careAct(i,w,v){const live=i===cur,m=getM(i),busy=live?printing():(m.state==='printing'||m.state==='paused');

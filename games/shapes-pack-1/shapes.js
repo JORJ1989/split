@@ -4,7 +4,7 @@
 'use strict';
 const BASE=(document.currentScript&&document.currentScript.src||location.href).replace(/[^\/]*$/,'');
 let idx=null;
-const P={base:BASE,icons:{shapes:'◆',screws:'⚙',bolts:'⚒',washers:'◎',trees:'♣',veg:'❦',fruit:'❀',allen:'⬢',springs:'➰',gears:'⚙️',cogs:'✹',pipes:'═',valves:'⛶',flanges:'◉',fittings:'⌐',gaskets:'◌',fasteners:'⬡',wood:'▤'}};
+const P={base:BASE,icons:{shapes:'◆',screws:'⚙',bolts:'⚒',washers:'◎',trees:'♣',veg:'❦',fruit:'❀',allen:'⬢',springs:'➰',gears:'⚙️',cogs:'✹',pipes:'═',valves:'⛶',flanges:'◉',fittings:'⌐',gaskets:'◌',fasteners:'⬡',wood:'▤',pvc:'⊓'}};
 P.index=async function(){if(idx)return idx;const r=await fetch(BASE+'index.json');if(!r.ok)throw new Error('Shapes pack index not found');idx=await r.json();return idx};
 async function gunzip(buf){
  if(typeof DecompressionStream==='undefined')throw new Error('This browser cannot unpack the shapes (needs DecompressionStream).');

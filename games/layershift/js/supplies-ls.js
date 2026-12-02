@@ -20,5 +20,5 @@ const money=n=>'$'+(Math.round(n*100)/100);
 LS.openFilamentLibrary=()=>Su.open('filament',{money,spoolKg:1,action:'Buy 1 kg spool',spend,onChoose:({type,color})=>{const m=byType[type.id],s=state();if(!m||!s)return;const key=m.id+'|'+color.name;s.inv[key]=(s.inv[key]||0)+1000;const gg=LS.G||g.G;gg.toast&&gg.toast(type.name+' · '+color.name+' added to your materials (1 kg)','good');gg.save&&gg.save();LS.UI&&LS.UI.render&&LS.UI.render()}});
 LS.openToolbox=()=>Su.open('tools',{money:n=>'$'+Math.round(n),spend:c=>spend(Math.round(c))});
 const nav=document.getElementById('nav');
-if(nav){for(const [id,label,fn] of [['navfil','🎨 Filament',LS.openFilamentLibrary],['navtools','🧰 Tools',LS.openToolbox]]){const b=document.createElement('button');b.className='btn';b.id=id;b.innerHTML=label;b.onclick=fn;nav.insertBefore(b,nav.firstChild)}}
+if(nav){for(const [id,label,fn] of [['navfil','🎨 Filament',LS.openFilamentLibrary],['navtools','🧰 Tools',LS.openToolbox],['navexp','⬇ Export zip',()=>LS.UI.exportCurrent()],['navreal','🔌 Real printer',()=>LS.UI.realPrinter()]]){const b=document.createElement('button');b.className='btn';b.id=id;b.innerHTML=label;b.onclick=fn;nav.insertBefore(b,nav.firstChild)}}
 })(window);
