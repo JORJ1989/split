@@ -1,10 +1,10 @@
 /* 3D Shapes - Pack 1: shared loader and picker used by Layer Shift, Print Lab and Print Lab Farm.
-   1300 models in 13 packs (3D Shapes, Screws, Bolts, Washers, Trees, Vegetables, Fruit, Allen keys). */
+   1500 models in 15 packs (3D Shapes, Screws, Bolts, Washers, Trees, Vegetables, Fruit, Allen keys). */
 (function(g){
 'use strict';
 const BASE=(document.currentScript&&document.currentScript.src||location.href).replace(/[^\/]*$/,'');
 let idx=null;
-const P={base:BASE,icons:{shapes:'◆',screws:'⚙',bolts:'⚒',washers:'◎',trees:'♣',veg:'❦',fruit:'❀',allen:'⬢',springs:'➰',gears:'⚙️',cogs:'✹',pipes:'═',valves:'⛶'}};
+const P={base:BASE,icons:{shapes:'◆',screws:'⚙',bolts:'⚒',washers:'◎',trees:'♣',veg:'❦',fruit:'❀',allen:'⬢',springs:'➰',gears:'⚙️',cogs:'✹',pipes:'═',valves:'⛶',flanges:'◉',fittings:'⌐'}};
 P.index=async function(){if(idx)return idx;const r=await fetch(BASE+'index.json');if(!r.ok)throw new Error('Shapes pack index not found');idx=await r.json();return idx};
 async function gunzip(buf){
  if(typeof DecompressionStream==='undefined')throw new Error('This browser cannot unpack the shapes (needs DecompressionStream).');
@@ -33,7 +33,7 @@ P.css=`.sp-ov{position:fixed;inset:0;background:#000b;z-index:99999;display:flex
 .sp-ft{padding:8px 16px;border-top:1px solid #2b3544;color:#8d9aae;font-size:12px}`;
 P.open=async function(opts){
  opts=opts||{};if(!document.getElementById('sp-css')){const s=document.createElement('style');s.id='sp-css';s.textContent=P.css;document.head.appendChild(s)}
- const ov=document.createElement('div');ov.className='sp-ov';ov.innerHTML='<div class="sp-bx"><div class="sp-hd"><b>3D Shapes</b><small>Pack 1 - 1300 models</small><button class="sp-x">Close</button></div><div class="sp-tabs"></div><input class="sp-q" placeholder="Search this pack (for example M6, apple, oak, gear)..."><div class="sp-gr"></div><div class="sp-ft">Click a model to add it. Sizes are in millimetres.</div></div>';
+ const ov=document.createElement('div');ov.className='sp-ov';ov.innerHTML='<div class="sp-bx"><div class="sp-hd"><b>3D Shapes</b><small>Pack 1 - 1500 models</small><button class="sp-x">Close</button></div><div class="sp-tabs"></div><input class="sp-q" placeholder="Search this pack (for example M6, apple, oak, gear)..."><div class="sp-gr"></div><div class="sp-ft">Click a model to add it. Sizes are in millimetres.</div></div>';
  document.body.appendChild(ov);const close=()=>ov.remove();ov.querySelector('.sp-x').onclick=close;ov.addEventListener('mousedown',e=>{if(e.target===ov)close()});
  const esc=e=>{if(e.key==='Escape'){close();removeEventListener('keydown',esc)}};addEventListener('keydown',esc);
  let I;try{I=await P.index()}catch(e){ov.querySelector('.sp-gr').textContent=String(e.message||e);return}
