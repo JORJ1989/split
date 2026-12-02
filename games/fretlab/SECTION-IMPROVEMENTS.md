@@ -1,6 +1,6 @@
 # Section-by-section cleanup (ManicRulesGuitar)
 
-The app has 71 main sections plus 4 panels inside Fretboard. Done: 1 Fretboard, 2 Controls, 3 Neck Diagram Explorer, 4 Theory Decks, 5 Piano and staff view, 6 Neck Designer, 7 Melodic patterns, 8 Practice, 9 Information, 10 Chord voicings, 11 Circle of fifths, 12 Favourites, 13 Tuner, 14 Settings, 15 Guitar tab, 16 Share, export & backup, 17 Standard notation, 18 Theory toolkit, 19 Sound engines, 20 Drills & flashcards, 21 Practice tools, 22 Jam Band, 23 Song player, 24 Jam Strip, 25 Progression library, 26 Tab export, 27 Song Strip, 28 Study packages, 29 Jam DAW, 30 Jam Band 5, 31 Export Hub. Next: 32 Library.
+The app has 71 main sections plus 4 panels inside Fretboard. Done: 1 Fretboard, 2 Controls, 3 Neck Diagram Explorer, 4 Theory Decks, 5 Piano and staff view, 6 Neck Designer, 7 Melodic patterns, 8 Practice, 9 Information, 10 Chord voicings, 11 Circle of fifths, 12 Favourites, 13 Tuner, 14 Settings, 15 Guitar tab, 16 Share, export & backup, 17 Standard notation, 18 Theory toolkit, 19 Sound engines, 20 Drills & flashcards, 21 Practice tools, 22 Jam Band, 23 Song player, 24 Jam Strip, 25 Progression library, 26 Tab export, 27 Song Strip, 28 Study packages, 29 Jam DAW, 30 Jam Band 5, 31 Export Hub, 32 Library. Next: 33.
 
 # Section 1 – Fretboard
 
@@ -3216,3 +3216,106 @@ The section was an empty header; these build and polish a working panel.
 98. Format ticks sit in tidy columns
 99. The jump box has room to type
 100. Disabled buttons look disabled
+
+# Section 32 – Library
+
+1. A “Quick controls” strip sits at the top of the Library
+2. Tabs are big buttons you can tap
+3. Previous and next tab buttons
+4. A line counts what you saved in every tab
+5. A line says how many are shown in this tab
+6. A filter box narrows the saved list as you type
+7. A button clears the filter
+8. Use the first, last or a random saved item
+9. Step through saved items one by one
+10. Jump down to the saved list
+11. The “New item” area helps you make something
+12. The name box is repeated here
+13. Hear it and Save buttons
+14. Save-from-screen buttons are copied here
+15. Six ready-made scales to start from
+16. Seven ready-made chords to start from
+17. A button clears every chosen note
+18. Common progressions fill in the Roman numerals
+19. Common strums fill in the pattern
+20. Steps per beat are buttons for strums
+21. Beats in a groove are buttons
+22. Steps per beat in a groove are buttons
+23. Five ready-made grooves fill in the steps
+24. Clear the steps or try the groove
+25. The “Manage” area has bulk tools
+26. Delete everything in this tab, with a question first
+27. Export the whole library to a file
+28. Import a library file
+29. Open the second batch of library tools
+30. Copy the names in this tab
+31. Save the names in this tab as a text file
+32. Count the notes in each saved item
+33. The “Look” area changes the Library dialog
+34. Large buttons, compact and high contrast
+35. The “Help” area explains the Library
+36. Keys: [ and ] for tabs, / to find
+37. Open areas are remembered
+38. The look is applied again after the Library redraws
+39. Messages from the app are repeated and announced
+40. Parts of the strip show only on the tabs that need them
+41. Reset this panel’s own saved settings
+42. Preset buttons light up when they match your notes
+43. A hint for the Scales tab
+44. A hint for the Chords tab
+45. A hint for the Progressions tab
+46. A hint for the Strums tab
+47. A hint for the Drum grooves tab
+48. A hint and a shortcut for the Melodic patterns tab
+49. A shortcut opens the strum editor
+50. A close button sits at the top
+51. The chosen note names are written out
+52. A line counts the chosen notes
+53. A reminder says what happens with an empty name
+54. A warning appears if the name is already used
+55. Tab buttons show how many items each holds
+56. A tab change is announced to screen readers
+57. A back-to-top button at the bottom of the strip
+58. The strip has comfortable spacing
+59. Areas are framed
+60. Area headings are bold and easy to tap
+61. The quick controls have their own frame
+62. Content wraps
+63. Buttons are easy to tap
+64. Chosen buttons are filled
+65. Info lines span the row
+66. Empty info lines take no space
+67. Hints are small and quiet
+68. Messages are bold and stay visible
+69. Text boxes are easy to type in
+70. Lists are easy to tap
+71. Switch rows are easy to hit
+72. Button groups wrap
+73. Hidden parts take no room
+74. Help text keeps a readable width
+75. Keyboard focus is clear
+76. Phones let the tab buttons share the row
+77. Hidden file pickers take no room
+78. Large buttons for touch
+79. Large buttons also grow the saved-list buttons
+80. Compact mode tightens spacing
+81. Compact mode shrinks buttons
+82. High contrast uses black and white
+83. High contrast chosen buttons are yellow
+84. High contrast drum steps have a white edge
+85. Drum steps are larger on touch screens
+86. The drum table can scroll sideways on phones
+87. Saved-item rows are separated
+88. Saved-item buttons are easier to tap
+89. Note buttons are easier to tap
+90. Tabs wrap on narrow screens
+91. The dialog can use the full height on phones
+92. Name boxes in the old form are wider
+93. The old Done button is easy to hit
+94. Preset buttons are compact
+95. Tab hints use the full row
+96. The note buttons wrap with a gap
+97. Drum row names stay visible when scrolling
+98. Headings are smaller on phones
+99. Saved-item names wrap
+100. The panel does not print

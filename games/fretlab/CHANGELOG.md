@@ -1,5 +1,10 @@
 # ManicRulesGuitar changelog
 
+## 2.35 – Section 32: Library
+
+- Library (My library dialog): a quick strip with tab buttons and counts, filter, use-saved buttons, ready-made scales, chords, progressions, strums and grooves, name box, bulk tools, look options and help.
+- See SECTION-IMPROVEMENTS.md.
+
 ## 2.34 – Section 31: Export Hub
 
 - Export Hub: a quick-export panel with source buttons and search, one button per format, export several formats, one format for every source, request list, saved export sets and help.
