@@ -6260,5 +6260,128 @@ window.TOOLS=[
 "fonts.googleapis.com (Barlow font, optional)"
 ]
 ]
+},
+{
+"id": "offcut-workshop",
+"name": "Offcut Workshop",
+"url":"../games/offcut-workshop/index.html",
+"img": "img/offcut-workshop.webp",
+"gif": "gif/offcut-workshop.gif",
+"kind": "Game",
+"tags": [
+"3D",
+"woodworking",
+"simulation",
+"building",
+"DIY"
+],
+"desc": "A walkable 3D woodshop: grab boards and scraps, mark, saw, drill, plane, sand, join and finish real projects from 525 plans — including 25 tables.",
+"long": "Offcut Workshop is a warm, walkable 3D woodshop. Pull boards from the rack or the scrap bin, salvage wood from pallets and crates, then carry it to the bench and work it with real tools: pencils, squares and gauges; hand and power saws; five drills and 27 bits; planes, sanders, routers, chisels and clamps; glue, screws, dowels and joinery; and finishes you brush on and let dry. 525 plans in nine categories — Tables, Kitchen, Home, Outdoor, Garden, Gifts, Shop, Kids and Games — each with a materials list, cut list, tools and steps, and your parts tick off as they match. Every finished piece can produce a real-world build sheet. The shop saves itself in your browser.",
+"feats": [
+"Walk the shop and pick up real tools from a 3D tool wall",
+"Salvage boards from pallets, crates, fences and old shelves (nail holes and splits included)",
+"Mark, saw, drill, plane, sand, rout, chisel, join, clamp, finish and burn — every tool behaves like the real one",
+"525 plans in 9 categories, browsed by category and project type; 25 real-world table plans (end, coffee, nightstand, console, dining, kids’, picnic, bistro, workbench, desk, live-edge slab)",
+"Parts tick off the cut list as they match within ±1/8″",
+"Real-world build sheet for anything you make — copy it as text",
+"Undo, sound, phone controls; saves automatically"
+],
+"guide": {
+"controls": [
+[
+"Walk",
+"WASD or arrow keys; Shift to hurry"
+],
+[
+"Look",
+"Click the view, then move the mouse (Esc frees the cursor)"
+],
+[
+"Grab / use",
+"Aim the dot and click, or E"
+],
+[
+"Drop",
+"G"
+],
+[
+"Bench",
+"Click the bench or press B; drag to orbit, scroll to zoom"
+],
+[
+"Tool categories",
+"Number keys 1–0"
+],
+[
+"Undo",
+"Ctrl+Z"
+],
+[
+"Phone",
+"Drag the left side to walk, the right side to look; Use / Drop / Bench buttons"
+]
+],
+"howto": [
+"Walk to the wall rack or the yellow scrap bin and grab a board.",
+"Carry it to the bench and click the bench top to set it down.",
+"Pick a marking tool and strike your lines; saws lock onto them.",
+"Cut, drill, plane and sand the parts to size.",
+"Join the parts with glue, screws, dowels or joinery, then finish.",
+"Open Tools & plans → Plans, pick a category and a project, and pin it to track your parts."
+],
+"tips": [
+"Step up about 1½× in sandpaper grit at a time or scratches stay.",
+"End grain needs fasteners or joinery — glue alone will not hold.",
+"Hand saws want long, steady strokes; rushing wanders off the line.",
+"Let each finish coat dry before the next."
+]
+},
+"wiki": [
+[
+"Getting started",
+[
+"Walk with WASD, click the view to look around.",
+"Grab a board from the rack or the scrap bin and carry it to the bench.",
+"Press B to work at the bench; number keys pick tool categories, and the drawer shows every variant in 3D."
+]
+],
+[
+"Plans by category",
+[
+"Open Tools & plans → Plans. Pick a category tile (Tables, Kitchen, Home, Outdoor, Garden, Gifts, Shop, Kids, Games), then a project type, then a plan.",
+"Search finds plans across every category.",
+"Pin a plan to keep it on screen; parts tick off as they match the cut list."
+]
+],
+[
+"Table plans",
+[
+"25 tables: end tables, coffee tables, nightstands, console / sofa tables, dining & café tables, kids’ tables, picnic tables, workbenches, a patio side table, a bar-height bistro table, a writing desk and a live-edge slab table.",
+"Heights follow real practice: 18″ coffee, 24″ end and nightstand, 30″ dining, desk and console, 34″ workbench, 42″ bar.",
+"Every part fits the shop’s stock (48″ boards, 30″ thick stock), with joinery, hardware and finish listed."
+]
+],
+[
+"Salvage and finishing",
+[
+"Choose a pry tool (key 0) and hold it on a pallet, crate, fence or old shelf to free boards.",
+"Brush finishes in coats and let them dry; burn designs with the burning tools."
+]
+]
+],
+"tech": [
+[
+"Engine",
+"three.js r128 (CDN)"
+],
+[
+"Files",
+"index.html + 11 scripts"
+],
+[
+"Saves",
+"Browser localStorage"
+]
+]
 }
 ];
