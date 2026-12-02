@@ -1,6 +1,6 @@
 # Section-by-section cleanup (ManicRulesGuitar)
 
-The app has 71 main sections plus 4 panels inside Fretboard. Done: 1 Fretboard, 2 Controls, 3 Neck Diagram Explorer, 4 Theory Decks, 5 Piano and staff view, 6 Neck Designer, 7 Melodic patterns, 8 Practice, 9 Information, 10 Chord voicings, 11 Circle of fifths, 12 Favourites, 13 Tuner, 14 Settings, 15 Guitar tab, 16 Share, export & backup, 17 Standard notation, 18 Theory toolkit, 19 Sound engines, 20 Drills & flashcards, 21 Practice tools, 22 Jam Band. Next: 23 Song player.
+The app has 71 main sections plus 4 panels inside Fretboard. Done: 1 Fretboard, 2 Controls, 3 Neck Diagram Explorer, 4 Theory Decks, 5 Piano and staff view, 6 Neck Designer, 7 Melodic patterns, 8 Practice, 9 Information, 10 Chord voicings, 11 Circle of fifths, 12 Favourites, 13 Tuner, 14 Settings, 15 Guitar tab, 16 Share, export & backup, 17 Standard notation, 18 Theory toolkit, 19 Sound engines, 20 Drills & flashcards, 21 Practice tools, 22 Jam Band, 23 Song player. Next: 24 Jam Strip.
 
 # Section 1 – Fretboard
 
@@ -2289,3 +2289,106 @@ The section was an empty header; these build and polish a working panel.
 98. Details markers are visible
 99. Open areas have a divider under the heading
 100. The tempo line is steady
+
+# Section 23 – Song player
+
+1. A “Quick controls” strip sits above all the options
+2. One big button plays and pauses
+3. A Stop button sits beside it
+4. The piece, its length and its bars are shown
+5. A position slider mirrors the song position
+6. Skip back or forward 10 seconds
+7. Back to the start with one tap
+8. A Go to bar box jumps to any bar
+9. A tempo slider mirrors the real tempo
+10. The tempo is written as a percentage
+11. Speed presets: 50, 70, 85, 100 percent
+12. Slower and faster by 5 percent
+13. A count-in switch mirrors the real one
+14. A click track switch mirrors the real one
+15. A loop switch mirrors the real one
+16. A speed trainer switch mirrors the real one
+17. A re-finger for the neck switch mirrors the real one
+18. A show the tab switch mirrors the real one
+19. Loop bars: from and to, with a Loop these bars button
+20. Transpose down and up by a semitone, with a reading
+21. Practice, lead sheet and clean presets are one tap
+22. The “Piece” area chooses what to play
+23. A search box filters the piece list
+24. A piece list mirrors the real list
+25. Previous, next and random piece
+26. Open your own MIDI, Guitar Pro or Power Tab file
+27. A count says how many pieces match
+28. A line names the piece now loaded
+29. The “Parts and drums” area mutes or solos hands
+30. Hear both parts, treble only or bass only
+31. Mute the treble or the bass
+32. Drums: automatic or off
+33. Drum level presets
+34. The “Export and share” area gathers every output
+35. Each file type is one button
+36. Send the chords to Progressions
+37. Copy a plain-text summary of the piece
+38. The “My practice set-ups” area keeps named set-ups
+39. Name and save the speed, key, loop and switches
+40. Load or delete a saved set-up
+41. Save set-ups to a file and load them back
+42. The “Help” area explains the controls
+43. Plain help explains speed and the trainer
+44. Plain help explains looping a few bars
+45. Plain help explains parts and re-fingering
+46. Keys: P play, S stop, comma and period seek, [ ] speed
+47. A shortcut list is written out
+48. Reset this panel’s own saved items
+49. The card header shows the speed
+50. Open areas are remembered
+51. Play and pause are announced to screen readers
+52. Chips show which speed is active
+53. The loop bars boxes fill in from the real values
+54. A line says if a loop or trainer is active
+55. Back or forward one bar
+56. Restart and play in one tap
+57. Play from a chosen bar
+58. A speed box accepts any value from 25 to 200
+59. A line counts the parts and notes
+60. Silent practice turns the click and count-in off
+61. Stop looping with one tap
+62. Loop the whole piece
+63. Recently played pieces are buttons
+64. A star keeps favourite pieces
+65. Favourite pieces are listed as buttons
+66. Remember each piece you load in a recent list
+67. Jump to the tab below the controls
+68. The strip has comfortable spacing
+69. Areas are framed
+70. Area headings are bold and easy to tap
+71. The quick controls have their own frame
+72. Content wraps
+73. Buttons are easy to tap
+74. Play is large and clear
+75. While playing, the button is highlighted
+76. Active speed chips are filled
+77. Info lines span the row
+78. Empty info lines take no space
+79. Messages are bold and stay visible
+80. Sliders are wide and easy to drag
+81. Number boxes are easy to type in
+82. Text boxes are easy to type in
+83. Lists are easy to tap
+84. Switch rows are easy to hit
+85. Checkboxes are large
+86. Hints and help keep a readable width
+87. Keyboard focus is clear
+88. Phones make Play fill the row
+89. Hidden file pickers take no room
+90. The quick controls stay readable on any theme
+91. Buttons in a row keep their size
+92. Large screens use a wider max width
+93. Pressed buttons give feedback
+94. Disabled buttons keep contrast
+95. Details markers are visible
+96. Open areas have a divider under the heading
+97. Selected pieces stand out in the list
+98. Position and speed sliders have room above
+99. Search box has a clear icon on supporting browsers
+100. Buttons wrap long labels on small screens

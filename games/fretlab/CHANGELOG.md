@@ -1,5 +1,10 @@
 # ManicRulesGuitar changelog
 
+## 2.26 – Section 23: Song player
+
+- 100 improvements: quick controls for play, position, speed, loops, transpose, piece search and favourites, part and drum choices, exports and saved practice set-ups. Fixed: pressing Play after moving the position now starts from that position, not the beginning.
+- See SECTION-IMPROVEMENTS.md.
+
 ## 2.25 – Section 22: Jam Band
 
 - 100 improvements: quick controls for play, tempo, key, time signature, progressions, demos, band setups, mix solos, exports and saved jam settings.
