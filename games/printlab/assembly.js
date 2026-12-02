@@ -84,6 +84,9 @@ function init() {
   window.addEventListener('resize', () => { if (!ui.root.hidden) fit() });
   ui.action.addEventListener('click', onAction);
   ui.close.addEventListener('click', close);
+  { const sk = document.createElement('button'); sk.className = 'asm-skip'; sk.type = 'button'; sk.textContent = 'Skip to print';
+    sk.addEventListener('click', () => { localStorage.setItem(KEY, '1'); close(); if (onBuiltCb) onBuiltCb() });
+    ui.close.before(sk) }
 }
 
 function frame(token) {

@@ -18,3 +18,5 @@
 #asm-action{margin-top:auto}
 #asm-action:disabled{opacity:.35;cursor:default}
 @media(max-width:680px){.assembly{grid-template-columns:1fr;grid-template-rows:42% minmax(0,1fr)}.asm-panel{border-left:0;border-top:1px solid #344044;padding:16px}}
+
+.asm-skip{margin-left:auto;margin-right:8px;background:transparent;color:#bbd87a;border:1px solid #bbd87a88;border-radius:6px;padding:4px 8px;font:700 9px 'DM Mono',monospace;letter-spacing:.06em;cursor:pointer}.asm-skip:hover{background:#bbd87a22}

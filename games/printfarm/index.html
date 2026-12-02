@@ -10,6 +10,7 @@
   <link rel="stylesheet" href="pace.css">
   <link rel="stylesheet" href="studio.css">
   <link rel="stylesheet" href="farm.css">
+  <link rel="stylesheet" href="assembly.css">
 </head>
 <body>
   <main class="game-shell">
@@ -62,6 +63,17 @@
     <footer class="bottom-bar"><span><i class="footer-indicator"></i> SIMULATION RUNNING</span><span>PRINT LAB <b>v1.4</b></span><span id="collection-count">COLLECTION <b>0</b></span></footer>
   </main>
   <div class="farm-picker" id="farm-picker" hidden role="dialog" aria-label="Choose a farm layout"><div class="farm-picker-box"><div class="farm-picker-head"><div><span class="selected-label">ZOOM OUT</span><h2>Choose your print farm</h2><p>Your printer joins the farm as machine 01. Click any machine to run it yourself.</p></div><button type="button" id="farm-close" aria-label="Close">✕</button></div><div class="farm-cards" id="farm-cards"></div></div></div>
+  <div class="assembly" id="assembly" hidden>
+    <div class="asm-view"><canvas id="asm-canvas"></canvas></div>
+    <aside class="asm-panel">
+      <div class="asm-top"><span id="asm-count">STEP 1 / 8</span><button class="asm-x" id="asm-close" aria-label="Close assembly">×</button></div>
+      <h2 id="asm-title"></h2>
+      <p id="asm-text"></p>
+      <div class="asm-choices" id="asm-choices"></div>
+      <p class="asm-feedback" id="asm-feedback"></p>
+      <button class="print-button" id="asm-action">NEXT</button>
+    </aside>
+  </div>
   <div class="toast" id="toast" role="status" aria-live="polite"></div>
   <script src="../shapes-pack-1/shapes.js"></script>
   <script type="module" src="app.js"></script>
