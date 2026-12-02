@@ -6506,5 +6506,137 @@ window.TOOLS=[
 "Browser localStorage"
 ]
 ]
+},
+{
+  "id": "0h-shit",
+  "name": "0h $hit",
+  "url": "../tools/0h-shit/index.html",
+  "img": "img/0h-shit.webp",
+  "gif": "gif/0h-shit.gif",
+  "kind": "Tool",
+  "tags": [
+    "Tool",
+    "Budget",
+    "Finance",
+    "Household",
+    "Offline"
+  ],
+  "desc": "A phone-first household budget: Safe to Spend until payday, bills, shopping, meals, cars, debt, goals and workbook import/export.",
+  "long": "0h $hit is a phone-first household budget app built around one number: what is safe to spend until payday. It covers budget, bills, shopping and price checks, meals, cars and mileage, utilities, subscriptions, debt, goals, family, reports and workbook import/export. It is a single HTML file that works offline on one device; cloud sync needs the Claude version.",
+  "feats": [
+    "Safe to Spend until payday",
+    "Bills, budget and forecast",
+    "Shopping, price check and meals",
+    "Cars, mileage and home care",
+    "Debt, goals and subscriptions",
+    "Workbook (.xlsx) import and export",
+    "Works offline in one file"
+  ],
+  "tech": [
+    [
+      "Build",
+      "Single self-contained HTML file"
+    ],
+    [
+      "Storage",
+      "IndexedDB in the browser"
+    ],
+    [
+      "Tests",
+      "Playwright (tools/0h-shit/tests)"
+    ]
+  ]
+},
+{
+  "id": "homefix3d",
+  "name": "HomeFix 3D",
+  "url": "../games/homefix3d/index.html",
+  "img": "img/homefix3d.webp",
+  "gif": "gif/homefix3d.gif",
+  "kind": "Game",
+  "tags": [
+    "3D",
+    "home repair",
+    "DIY",
+    "simulation",
+    "safety",
+    "plumbing",
+    "electrical"
+  ],
+  "desc": "A walkable 3D home-repair simulator: diagnose and fix plumbing, electrical, car and building jobs, with guided, pro and sandbox modes.",
+  "long": "HomeFix 3D puts you in a 3D workshop and home-repair environment. Pick a mode (Guided with hints, Pro with real consequences, or Sandbox to break things), then pick a job from more than 400 — 3D station jobs and drills covering plumbing, water and sewer, automotive, shop basics and projects. Use the tool wheel, read the explanations, follow the safety rules and check the service manual. It is an educational simulation, not a substitute for professional training or manufacturer service data.",
+  "feats": [
+    "Guided, Pro and Sandbox modes",
+    "400+ jobs, including 3D station jobs and drills",
+    "Tool wheel, socket sizes, torque and impact modes",
+    "Explain-what-you-see and inspection",
+    "Service manual and PPE checks",
+    "Works with a keyboard, gamepad or touch screen"
+  ],
+  "guide": {
+    "controls": [
+      [
+        "Walk",
+        "WASD"
+      ],
+      [
+        "Use / pick up",
+        "E"
+      ],
+      [
+        "Explain what you see",
+        "X"
+      ],
+      [
+        "Tool wheel / tools 1–9",
+        "Q, 1–9"
+      ],
+      [
+        "Direction / socket size",
+        "R, , ."
+      ],
+      [
+        "Torque / impact",
+        "[ ]"
+      ],
+      [
+        "Inspect",
+        "F"
+      ],
+      [
+        "Objectives / PPE / manual",
+        "O, P, M"
+      ],
+      [
+        "Wait 5 min",
+        "T"
+      ],
+      [
+        "Inventory / jobs / crouch",
+        "I, J, C"
+      ]
+    ],
+    "howto": [
+      "Choose Guided, Pro or Sandbox on the start screen.",
+      "Press J to pick a job, then walk to its station.",
+      "Use X to explain what you are looking at and Q for the tool wheel.",
+      "Follow the safety rules and check PPE before you start.",
+      "Use the service manual (M) when you need specs."
+    ]
+  },
+  "tech": [
+    [
+      "Engine",
+      "three.js r160 (CDN)"
+    ],
+    [
+      "Files",
+      "index.html (single file)"
+    ],
+    [
+      "Saves",
+      "Browser localStorage"
+    ]
+  ]
 }
 ];
