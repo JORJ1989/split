@@ -1,4 +1,11 @@
 /* Manufacturing Point — NARRATED MODE
+   VOICE ENGINES (press T to switch, Y / Shift+Y to change voice inside the engine):
+     browser = your browser's built-in speech (instant, no download)
+     kokoro  = Kokoro-82M neural voice running in your browser (kokoro-js from jsDelivr; WebGPU or WASM; model downloads from Hugging Face on first use, tens of MB, then cached)
+     piper   = Piper neural voices running in your browser (@mintplex-labs/piper-tts-web from jsDelivr; voice file downloads on first use)
+     server  = any OpenAI-compatible /v1/audio/speech server you run (e.g. kokoro-web / Kokoro-FastAPI); URL is asked once and saved
+   Neural engines play through WebAudio, so the MP4 exporter records them directly (no tab-audio sharing prompt).
+   If a neural engine fails to load, narration falls back to the browser voice and says so.
    Reads catastrophe stories, lessons, Lessons Learned demos, Make Something and Inspect Something aloud with the browser's
    built-in speech (no internet AI). 🔊 button or N = narration on/off · Y / Shift+Y = next / previous voice.
    MP4 export: browsers cannot record speech synthesis directly, so when narration is on the exporter asks to share THIS TAB's audio
@@ -7,26 +14,68 @@
 'use strict';
 const LS={get:(k,d)=>{try{const v=localStorage.getItem(k);return v==null?d:JSON.parse(v);}catch(e){return d;}},set:(k,v)=>{try{localStorage.setItem(k,JSON.stringify(v));}catch(e){}}};
 const SS=window.speechSynthesis;
-const N=window.KPN={on:LS.get('kp.narr',false),vname:LS.get('kp.nvoice',null),pending:0,last:'',paused:false,ok:!!SS&&typeof SpeechSynthesisUtterance!=='undefined'};
+const N=window.KPN={on:LS.get('kp.narr',false),vname:LS.get('kp.nvoice',null),pending:0,last:'',paused:false,ok:!!SS&&typeof SpeechSynthesisUtterance!=='undefined',engine:LS.get('kp.neng','browser')};
+const ENG=['browser','kokoro','piper','server'];
+const ENAME={browser:'Browser voices',kokoro:'Kokoro (neural)',piper:'Piper (neural)',server:'Server (OpenAI-compatible)'};
+const NV={kokoro:['af_heart','af_bella','am_michael','bf_emma','bm_george'],
+ piper:['en_US-hfc_female-medium','en_US-hfc_male-medium','en_US-lessac-medium','en_US-ryan-medium','en_GB-alan-medium'],
+ server:['af_heart','af_bella','am_michael','bf_emma','bm_george']};
+const NVLAB={af_heart:'Heart (US f)',af_bella:'Bella (US f)',am_michael:'Michael (US m)',bf_emma:'Emma (UK f)',bm_george:'George (UK m)'};
+if(ENG.indexOf(N.engine)<0)N.engine='browser';
+const neural=()=>N.engine!=='browser';
+N.canSpeak=()=>neural()||N.ok;
+const nvoice=e=>{const v=LS.get('kp.nv.'+e,null);return NV[e].indexOf(v)>=0?v:NV[e][0];};
 let voices=[];function loadV(){if(!SS)return;const all=SS.getVoices()||[];const en=all.filter(v=>/^en/i.test(v.lang));voices=en.length?en:all;}loadV();if(SS)SS.onvoiceschanged=loadV;
 const toast=(t,k)=>{try{(window.SIM&&SIM.toast)?SIM.toast(t,k||'ok'):0;}catch(e){}const el=document.getElementById('kpn-toast');if(el){el.textContent=t;el.hidden=false;clearTimeout(el._t);el._t=setTimeout(()=>el.hidden=true,3500);}};
 N.voice=()=>{if(!voices.length)loadV();return voices.find(v=>v.name===N.vname)||voices.find(v=>/^en-US/i.test(v.lang))||voices[0]||null;};
-N.vlabel=()=>{const v=N.voice();return v?v.name.replace(/^(Microsoft|Google)\s+/,'')+' ('+v.lang+')':'default voice';};
-function sync(){const b=document.getElementById('kpn-btn');if(b){b.textContent=N.on?'🔊':'🔇';b.title=(N.on?'Narration ON':'Narration OFF')+' — click or press N. Voice: '+N.vlabel()+' — press Y to change.';b.classList.toggle('on',N.on);}
+N.vlabel=()=>{if(neural()){const v=nvoice(N.engine);return ENAME[N.engine]+' — '+(NVLAB[v]||v);}const v=N.voice();return v?v.name.replace(/^(Microsoft|Google)\s+/,'')+' ('+v.lang+')':'default voice';};
+function sync(){const b=document.getElementById('kpn-btn');if(b){b.textContent=N.on?'🔊':'🔇';b.title=(N.on?'Narration ON':'Narration OFF')+' — click or press N. Voice: '+N.vlabel()+' — Y changes voice, T changes engine ('+ENG.map(e=>ENAME[e]).join(' / ')+').';b.classList.toggle('on',N.on);}
  document.querySelectorAll('[data-kpn]').forEach(x=>{x.textContent=N.on?'🔊 Narration':'🔇 Narration';x.classList.toggle('pri',N.on);});}
 N.sync=sync;
-N.stop=()=>{N.pending=0;N.last='';try{SS&&SS.cancel();}catch(e){}};
+
+// ---- neural engines: synthesise -> AudioBuffer -> WebAudio (also feeds a MediaStream for MP4 export) ----
+const A={ctx:null,dest:null,gen:0,Q:[],cur:null,running:-1,kokoro:null,piper:null,failed:{}};
+function actx(){if(!A.ctx){const C=window.AudioContext||window.webkitAudioContext;A.ctx=new C();A.dest=A.ctx.createMediaStreamDestination();}if(A.ctx.state==='suspended'&&!N.paused)A.ctx.resume();return A.ctx;}
+const dec=async blob=>{const ab=await blob.arrayBuffer();return await new Promise((res,rej)=>actx().decodeAudioData(ab,res,rej));};
+async function loadKokoro(){if(A.kokoro)return A.kokoro;A.kokoro=(async()=>{toast('Loading Kokoro voice — first time downloads tens of MB…','warn');const m=await import('https://cdn.jsdelivr.net/npm/kokoro-js@1.2.0/+esm');const gpu=!!navigator.gpu;
+  try{return await m.KokoroTTS.from_pretrained('onnx-community/Kokoro-82M-v1.0-ONNX',{dtype:gpu?'fp32':'q8',device:gpu?'webgpu':'wasm'});}
+  catch(e){if(!gpu)throw e;return await m.KokoroTTS.from_pretrained('onnx-community/Kokoro-82M-v1.0-ONNX',{dtype:'q8',device:'wasm'});}})();A.kokoro.then(()=>toast('Kokoro ready'),()=>{A.kokoro=null;});return A.kokoro;}
+async function loadPiper(){if(A.piper)return A.piper;A.piper=(async()=>{toast('Loading Piper voice — first time downloads the voice file…','warn');return await import('https://cdn.jsdelivr.net/npm/@mintplex-labs/piper-tts-web/+esm');})();A.piper.catch(()=>{A.piper=null;});return A.piper;}
+async function synth(text,eng){const v=nvoice(eng);
+ if(eng==='kokoro'){const t=await loadKokoro();const a=await t.generate(text,{voice:v});return await dec(a.toBlob());}
+ if(eng==='piper'){const p=await loadPiper();const blob=await p.predict({text,voiceId:v});return await dec(blob);}
+ if(eng==='server'){const url=LS.get('kp.nserver','http://localhost:8880/v1/audio/speech');const r=await fetch(url,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({model:'kokoro',voice:v,input:text,response_format:'wav'})});if(!r.ok)throw new Error('server '+r.status);return await dec(await r.blob());}
+ throw new Error('unknown engine');}
+function fallback(e,eng){const msg=String(e&&e.message||e).slice(0,90);A.failed[eng]=1;toast(ENAME[eng]+' failed ('+msg+') — using browser voice','bad');N.engine='browser';LS.set('kp.neng','browser');sync();
+ // re-speak whatever was queued with the browser voice
+ const rest=A.Q.map(i=>i.text);N.stop();rest.forEach(t=>N.say(t));}
+function pump(){if(A.running===A.gen)return;A.running=A.gen;(async()=>{const my=A.gen;
+ try{while(A.Q.length&&my===A.gen){const it=A.Q[0];A.Q.slice(0,2).forEach(i=>{if(!i.p)i.p=synth(i.text,i.eng);});let buf=null;
+  try{buf=await it.p;}catch(e){if(my===A.gen)fallback(e,it.eng);break;}
+  if(my!==A.gen)break;A.Q.shift();
+  await new Promise(res=>{const c=actx();const src=c.createBufferSource();src.buffer=buf;src.connect(c.destination);src.connect(A.dest);src.onended=()=>res();A.cur=src;src.start();});
+  A.cur=null;if(my===A.gen)N.pending=Math.max(0,N.pending-1);}}
+ finally{if(A.running===my)A.running=false;}}
+ )();}
+N.stop=()=>{N.pending=0;N.last='';try{SS&&SS.cancel();}catch(e){}A.gen++;A.Q=[];try{A.cur&&A.cur.stop();}catch(e){}A.cur=null;if(A.ctx&&A.ctx.state==='suspended'&&!N.paused)A.ctx.resume();};
 N.busy=()=>N.on&&N.ok&&(N.pending>0);
-N.pause=p=>{N.paused=!!p;try{if(!SS)return;p?SS.pause():SS.resume();}catch(e){}};
+N.pause=p=>{N.paused=!!p;try{if(A.ctx)p?A.ctx.suspend():A.ctx.resume();}catch(e){}try{if(!SS)return;p?SS.pause():SS.resume();}catch(e){}};
 function chunks(t){t=String(t||'').replace(/[★✓✗•…→–—]/g,m=>m==='→'?', ':' ').replace(/\s+/g,' ').trim();if(!t)return[];const out=[];let cur='';t.split(/(?<=[.!?;:])\s+/).forEach(s=>{if((cur+' '+s).length>190&&cur){out.push(cur);cur=s;}else cur=cur?cur+' '+s:s;});if(cur)out.push(cur);return out;}
-N.say=(text,flush)=>{if(!N.on||!N.ok)return;if(flush)N.stop();const v=N.voice();chunks(text).forEach(c=>{const u=new SpeechSynthesisUtterance(c);if(v)u.voice=v;u.rate=.98;u.pitch=1;N.pending++;let fin=false;const end=()=>{if(!fin){fin=true;N.pending=Math.max(0,N.pending-1);}};u.onend=end;u.onerror=end;try{SS.speak(u);}catch(e){end();}});if(N.paused)try{SS.pause();}catch(e){}};
+N.say=(text,flush)=>{if(!N.on||!N.canSpeak())return;if(flush)N.stop();
+ if(neural()){actx();const eng=N.engine;chunks(text).forEach(c=>{A.Q.push({text:c,eng,p:null});N.pending++;});pump();return;}
+ const v=N.voice();chunks(text).forEach(c=>{const u=new SpeechSynthesisUtterance(c);if(v)u.voice=v;u.rate=.98;u.pitch=1;N.pending++;let fin=false;const end=()=>{if(!fin){fin=true;N.pending=Math.max(0,N.pending-1);}};u.onend=end;u.onerror=end;try{SS.speak(u);}catch(e){end();}});if(N.paused)try{SS.pause();}catch(e){}};
 // caption hook: say each new caption once
 N.cap=txt=>{if(!N.on||!txt)return;const k=String(txt).slice(0,40);if(k===N.last)return;N.last=k;N.say(txt);};
 N.reset=()=>{N.last='';};
-N.toggle=()=>{if(!N.ok){toast('This browser has no speech synthesis','bad');return;}N.on=!N.on;LS.set('kp.narr',N.on);if(!N.on)N.stop();else{N.say('Narration on. Voice: '+N.vlabel().replace(/\(.*\)/,''),true);}sync();toast(N.on?'Narration on — voice '+N.vlabel()+' (Y changes voice)':'Narration off');document.dispatchEvent(new CustomEvent('kpn',{detail:'toggle'}));};
-N.nextVoice=d=>{if(!voices.length)loadV();if(!voices.length){toast('No voices available','warn');return;}const i=Math.max(0,voices.findIndex(v=>v===N.voice()));const v=voices[(i+(d||1)+voices.length)%voices.length];N.vname=v.name;LS.set('kp.nvoice',v.name);sync();toast('Narration voice: '+N.vlabel());if(N.on)N.say('This is the voice '+v.name.replace(/^(Microsoft|Google)\s+/,'').replace(/\(.*\)/,'')+'.',true);};
+N.toggle=()=>{if(!N.canSpeak()){toast('This browser has no speech synthesis','bad');return;}N.on=!N.on;LS.set('kp.narr',N.on);if(!N.on)N.stop();else{N.say('Narration on.',true);}sync();toast(N.on?'Narration on — '+N.vlabel()+' (Y voice, T engine)':'Narration off');document.dispatchEvent(new CustomEvent('kpn',{detail:'toggle'}));};
+N.nextEngine=d=>{const i=ENG.indexOf(N.engine);let n=(i+(d||1)+ENG.length)%ENG.length;if(n===0&&!N.ok&&!window.speechSynthesis)n=(n+1)%ENG.length;
+ const e=ENG[n];if(e==='server'&&!LS.get('kp.nserver',null)){let u=null;try{u=window.prompt('URL of your OpenAI-compatible speech server (POST /v1/audio/speech):','http://localhost:8880/v1/audio/speech');}catch(x){}if(!u){toast('Server voice needs a URL — staying on '+ENAME[N.engine],'warn');return;}LS.set('kp.nserver',u);}
+ N.stop();N.engine=e;LS.set('kp.neng',e);sync();toast('Narration engine: '+N.vlabel());if(e==='kokoro')loadKokoro().catch(x=>fallback(x,'kokoro'));if(e==='piper')loadPiper().catch(x=>fallback(x,'piper'));
+ if(N.on)N.say('This is the '+ENAME[e].replace(/\(.*\)/,'')+' voice.',true);};
+N.nextVoice=d=>{if(neural()){const L=NV[N.engine],i=L.indexOf(nvoice(N.engine)),v=L[(i+(d||1)+L.length)%L.length];LS.set('kp.nv.'+N.engine,v);sync();toast('Narration voice: '+N.vlabel());if(N.on)N.say('This is the voice '+(NVLAB[v]||v).replace(/\(.*\)/,'')+'.',true);return;}
+ if(!voices.length)loadV();if(!voices.length){toast('No voices available','warn');return;}const i=Math.max(0,voices.findIndex(v=>v===N.voice()));const v=voices[(i+(d||1)+voices.length)%voices.length];N.vname=v.name;LS.set('kp.nvoice',v.name);sync();toast('Narration voice: '+N.vlabel());if(N.on)N.say('This is the voice '+v.name.replace(/^(Microsoft|Google)\s+/,'').replace(/\(.*\)/,'')+'.',true);};
 // ---- audio capture for MP4 export (needs a user click; browser asks the user to share this tab's audio) ----
-N.captureAudio=async()=>{if(!N.on)return null;if(!navigator.mediaDevices||!navigator.mediaDevices.getDisplayMedia){toast('This browser cannot record narration into the MP4 — captions only','warn');return null;}
+N.captureAudio=async()=>{if(!N.on)return null;if(neural()){actx();return {track:A.dest.stream.getAudioTracks()[0],stop:()=>{}};}if(!navigator.mediaDevices||!navigator.mediaDevices.getDisplayMedia){toast('This browser cannot record narration into the MP4 — captions only','warn');return null;}
  try{toast('Choose “This tab” and tick “Also share tab audio” so the narration goes into the video','warn');const s=await navigator.mediaDevices.getDisplayMedia({video:true,audio:true,preferCurrentTab:true,selfBrowserSurface:'include',systemAudio:'include'});const a=s.getAudioTracks();s.getVideoTracks().forEach(t=>t.stop());if(!a.length){toast('No tab audio was shared — the MP4 will have captions but no voice','warn');return null;}return {track:a[0],stop:()=>a.forEach(t=>t.stop())};}
  catch(e){toast('Narration not recorded (sharing declined) — the MP4 will have captions only','warn');return null;}};
 N.attach=(stream,mus,nar)=>{const ts=[mus&&mus.track,nar&&nar.track].filter(Boolean);if(!ts.length)return()=>{};if(ts.length===1){stream.addTrack(ts[0]);return()=>{};}
@@ -35,11 +84,11 @@ N.attach=(stream,mus,nar)=>{const ts=[mus&&mus.track,nar&&nar.track].filter(Bool
 const css=document.createElement('style');css.textContent=`#kpn-btn{position:fixed;right:12px;bottom:84px;z-index:700;width:46px;height:46px;border-radius:50%;border:2px solid #2b3744;background:#141b22f2;color:#e7ecef;font-size:22px;cursor:pointer;display:flex;align-items:center;justify-content:center;padding:0}#kpn-btn.on{border-color:#ffcf1f;background:#2a2410}#kpn-btn:hover{border-color:#ffcf1f}body.hideUI #kpn-btn{display:none}
 #kpn-toast{position:fixed;right:68px;bottom:92px;z-index:700;max-width:min(380px,80vw);background:#0f1418f2;border:1px solid #ffcf1f;border-radius:8px;padding:6px 10px;color:#e7ecef;font:13px Barlow,sans-serif}#kpn-toast[hidden]{display:none}
 @media (max-width:700px){#kpn-btn{bottom:130px;width:40px;height:40px;font-size:18px}}`;document.head.appendChild(css);
-const b=document.createElement('button');b.id='kpn-btn';b.setAttribute('aria-label','Narration');b.textContent=N.on?'🔊':'🔇';b.onclick=()=>N.toggle();b.oncontextmenu=e=>{e.preventDefault();N.nextVoice(1);};document.body.appendChild(b);
+const b=document.createElement('button');b.id='kpn-btn';b.setAttribute('aria-label','Narration');b.textContent=N.on?'🔊':'🔇';b.onclick=()=>N.toggle();b.oncontextmenu=e=>{e.preventDefault();N.nextVoice(1);};b.ondblclick=()=>N.nextEngine(1);document.body.appendChild(b);
 const tt=document.createElement('div');tt.id='kpn-toast';tt.hidden=true;document.body.appendChild(tt);
 setInterval(()=>{const st=document.getElementById('kp-start');b.style.display=(st&&!st.hidden)?'none':'';},500);
-document.addEventListener('click',e=>{const x=e.target.closest&&e.target.closest('[data-kpn]');if(!x)return;e.preventDefault();e.stopPropagation();if(x.dataset.kpn==='voice')N.nextVoice(1);else N.toggle();},true);
-addEventListener('keydown',e=>{if(/INPUT|SELECT|TEXTAREA/.test((document.activeElement||{}).tagName||''))return;if(e.ctrlKey||e.metaKey||e.altKey)return;const k=e.key.toLowerCase();if(k==='n'){N.toggle();}else if(k==='y'){N.nextVoice(e.shiftKey?-1:1);}},true);
+document.addEventListener('click',e=>{const x=e.target.closest&&e.target.closest('[data-kpn]');if(!x)return;e.preventDefault();e.stopPropagation();if(x.dataset.kpn==='voice')N.nextVoice(1);else if(x.dataset.kpn==='engine')N.nextEngine(1);else N.toggle();},true);
+addEventListener('keydown',e=>{if(/INPUT|SELECT|TEXTAREA/.test((document.activeElement||{}).tagName||''))return;if(e.ctrlKey||e.metaKey||e.altKey)return;const k=e.key.toLowerCase();if(k==='n'){N.toggle();}else if(k==='y'){N.nextVoice(e.shiftKey?-1:1);}else if(k==='t'){N.nextEngine(e.shiftKey?-1:1);}},true);
 addEventListener('pagehide',()=>N.stop());
 // ---- Make Something / Inspect Something and in-sim catastrophes ----
 function wire(){const S=window.SIM;if(!S||!S.makeGo)return setTimeout(wire,300);
