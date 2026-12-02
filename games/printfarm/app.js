@@ -3,10 +3,11 @@ import {layerCount,analyzeGcode} from './gcode.js';
 import {createPrintPath,setGhost} from './print-effects.js';
 import {createStudio} from './editor.js';
 import {openSd} from './sdui.js';
-import {fmtDuration} from './slicer.js';
+import {fmtDuration,sliceModel,DEFAULT_SETTINGS} from './slicer.js';
 import {findMachine,effectiveMachine} from './machines.js';
 import {createFarm,CONFIGS} from './farm.js';
 import {isBuilt,openAssembly} from './assembly.js';
+let libCat='demo',libQ='',libSel=null,libBusy=false,libIndex=null;
 const jobs=[
 {name:'Orbital rocket',short:'Rocket',image:'img/job-rocket.png',grams:18,layers:494,time:'1h 42m',height:1.48,kind:'rocket'},
 {name:'Ribbed vase',short:'Vase',image:'img/job-vase.png',grams:32,layers:494,time:'2h 18m',height:1.48,kind:'vase'},
@@ -55,7 +56,7 @@ function clearDeposit(){if(depositMesh){printRoot.remove(depositMesh);depositMes
 function clearModel(){clearDeposit();if(printModel){printRoot.remove(printModel);const materials=new Set();printModel.traverse(o=>{if(o.geometry)o.geometry.dispose();if(o.material)materials.add(o.material);if(o.userData.sourceMaterial)materials.add(o.userData.sourceMaterial);if(o.userData.ghostMaterial)materials.add(o.userData.ghostMaterial)});materials.forEach(m=>m.dispose());printModel=null}}
 function gear(material){const shape=new THREE.Shape(),teeth=14;for(let i=0;i<teeth*4;i++){const a=i*Math.PI*2/(teeth*4),r=(i%4===0||i%4===3)?.43:.52,x=Math.cos(a)*r,z=Math.sin(a)*r;if(!i)shape.moveTo(x,z);else shape.lineTo(x,z)}shape.closePath();const hole=new THREE.Path();hole.absarc(0,0,.13,0,Math.PI*2,true);shape.holes.push(hole);const g=new THREE.ExtrudeGeometry(shape,{depth:.17,bevelEnabled:true,bevelSegments:2,steps:1,bevelSize:.025,bevelThickness:.025,curveSegments:2});g.rotateX(-Math.PI/2);fmesh(g,material,printModel,[0,.1,0]);const other=fmesh(g.clone(),filament('#d88a57'),printModel,[.38,.08,.3]);other.rotation.y=.22;cyl(printModel,[0,.28,0],.1,.1,.32,mat('#454d4b',.45,.55),24)}
 function makeModel(job,color){clearModel();filamentMats=[];printModel=new THREE.Group();printRoot.add(printModel);const body=filament(color),accent=filament(new THREE.Color(color).multiplyScalar(.78).getStyle());
- if(job.kind==='custom'){for(const g of job.geometries||[])fmesh(g.clone(),body,printModel)}else if(job.kind==='rocket'){
+ if(job.kind==='custom'||job.kind==='lib'){for(const g of job.geometries||[])fmesh(g.clone(),body,printModel)}else if(job.kind==='rocket'){
   fmesh(new THREE.CylinderGeometry(.25,.29,.86,36),body,printModel,[0,.46,0]);fmesh(new THREE.ConeGeometry(.25,.38,36),body,printModel,[0,1.08,0]);fmesh(new THREE.CylinderGeometry(.06,.06,.08,20),accent,printModel,[0,.05,0]);
   for(let i=0;i<3;i++){const s=new THREE.Shape();s.moveTo(0,0);s.lineTo(.32,.03);s.lineTo(.23,.42);s.lineTo(.09,.34);s.closePath();const g=new THREE.ExtrudeGeometry(s,{depth:.075,bevelEnabled:true,bevelSegments:1,steps:1,bevelSize:.025,bevelThickness:.025});g.translate(0,.1,-.0375);fmesh(g,accent,printModel,[0,0,0]).rotation.y=i*Math.PI*2/3}
   const ring=fmesh(new THREE.TorusGeometry(.09,.035,10,28),filament('#e5d9bc'),printModel,[0,.67,.245]);
@@ -79,10 +80,10 @@ function toast(text){const t=document.querySelector('#toast');t.textContent=text
 function updateUI(){const j=jobs[active],n=Math.floor(progress*100);fillbar.style.width=n+'%';pct.textContent=n+'%';document.querySelector('#selected-name').textContent=j.name;document.querySelector('#queue-count').textContent=String(jobs.length).padStart(2,'0');document.querySelector('#badge-kind').textContent=j.kind==='custom'?'GCODE':'STL';document.querySelector('#file-weight').textContent=j.grams;document.querySelector('#file-layers').textContent=j.layers;document.querySelector('#file-time').textContent=j.time;document.querySelector('#time-estimate').textContent=state==='printing'||state==='paused'?'LAYER '+Math.max(1,Math.floor(progress*j.layers))+' / '+j.layers+' · '+formatClock(printDuration-elapsed)+' LEFT':(printMode==='real'?'REAL EST. '+j.time.toUpperCase():'QUICK EST. 38S');document.querySelectorAll('.speed-option').forEach(option=>{const activeOption=option.dataset.mode===printMode;option.classList.toggle('active',activeOption);option.setAttribute('aria-pressed',String(activeOption))});document.querySelector('#spool-left').textContent=spoolLeft;document.querySelector('#credits').textContent=credits;document.querySelector('#collection-count').innerHTML='COLLECTION <b>'+collected+'</b>';const base=j.nozzleTemp||205,temp=state==='printing'?Math.round(base+10*Math.sin(elapsed*1.8)):base;document.querySelector('#panel-bed').textContent=j.bedTemp||60;document.querySelector('#panel-temp').textContent=temp;document.querySelector('#temp').textContent=temp+'°';
  if(state==='ready'||state==='empty'){stateText.textContent=state==='empty'?'BUILD PLATE CLEAR':(isBuilt()?'READY TO PRINT':'ASSEMBLY REQUIRED');buttonText.textContent=isBuilt()?'START PRINT':'BUILD PRINTER';buttonCost.textContent='− '+j.grams+'g'}else if(state==='printing'){stateText.textContent='PRINTING · LAYER BY LAYER';buttonText.textContent='PAUSE PRINT';buttonCost.textContent=''}else if(state==='paused'){stateText.textContent='PRINT PAUSED';buttonText.textContent='RESUME PRINT';buttonCost.textContent=''}else{stateText.textContent='PRINT COMPLETE';buttonText.textContent='COLLECT PRINT';buttonCost.textContent='+ 42 CR'}
 }
-function drawJobs(){const list=document.querySelector('#job-list');list.replaceChildren();jobs.forEach((j,i)=>{const b=document.createElement('button');b.type='button';b.className='job-card'+(i===active?' selected':'');b.setAttribute('aria-pressed',String(i===active));b.setAttribute('aria-label','Select '+j.name);const img=document.createElement('img');img.src=j.image;img.alt='';const label=document.createElement('span');label.textContent=j.short;b.append(img,label);b.addEventListener('click',()=>{if(state==='printing'||state==='paused'){toast('Finish this print before changing files.');return}active=i;progress=0;state='ready';bedGroup.position.z=0;height=makeModel(jobs[active],color);setGhost(printModel,true);drawJobs();updateUI()});list.append(b)})}
+function drawJobs(){const list=document.querySelector('#job-list');list.replaceChildren();if(libCat!=='demo'){drawLib(list);return}jobs.forEach((j,i)=>{const b=document.createElement('button');b.type='button';b.className='job-card'+(i===active?' selected':'');b.setAttribute('aria-pressed',String(i===active));b.setAttribute('aria-label','Select '+j.name);const img=document.createElement('img');img.src=j.image;img.alt='';const label=document.createElement('span');label.textContent=j.short;b.append(img,label);b.addEventListener('click',()=>{if(state==='printing'||state==='paused'){toast('Finish this print before changing files.');return}active=i;progress=0;state='ready';bedGroup.position.z=0;height=makeModel(jobs[active],color);setGhost(printModel,true);drawJobs();updateUI()});list.append(b)})}
 drawJobs();height=makeModel(jobs[0],color);setGhost(printModel,true);updateUI();
 document.querySelectorAll('.color-chip').forEach(chip=>chip.addEventListener('click',()=>{if(state==='printing'||state==='paused'){toast('Finish the current print to change filament.');return}color=chip.dataset.color;if(spoolWindingMaterial)spoolWindingMaterial.color.set(color);filamentPath.material.color.set(color);document.querySelectorAll('.color-chip').forEach(c=>c.classList.toggle('active',c===chip));height=makeModel(jobs[active],color);setGhost(printModel,true);if(state==='complete')state='ready';updateUI()}));
-button.addEventListener('click',()=>{if(!isBuilt()){openAssembly(updateUI);return}
+button.addEventListener('click',()=>{if(!isBuilt()){openAssembly(updateUI);return}if((state==='ready'||state==='empty')&&jobs[active].kind==='lib'){sliceLib(jobs[active],true);return}
  if(state==='printing'){state='paused';updateUI();return}if(state==='paused'){state='printing';updateUI();return}
  if(state==='complete'){collected++;credits+=42;progress=0;state='ready';height=makeModel(jobs[active],color);setGhost(printModel,true);bedGroup.position.z=0;updateUI();toast('Print collected · 42 credits added');return}
  const job=jobs[active];if(spoolLeft<job.grams){toast('Needs '+job.grams+' g but only '+spoolLeft+' g left — tap FILAMENT to buy a spool.');return}spoolLeft-=job.grams;elapsed=0;progress=0;printDuration=durationFor(job);state='printing';bedGroup.position.z=0;const path=createPrintPath(job,color);gcodeSegments=path.segments;depositMesh=path.mesh;printRoot.add(depositMesh);if(printModel)printModel.scale.y=1;setGhost(printModel,true);if(spoolWindingMaterial)spoolWindingMaterial.color.set(color);filamentPath.material.color.set(color);updateUI();
@@ -231,6 +232,42 @@ function animate(now){requestAnimationFrame(animate);const dt=Math.max(0,(now-la
  else if(state!=='paused'){gantry.position.y=THREE.MathUtils.damp(gantry.position.y,3.65,2,dt);toolhead.position.y=gantry.position.y;toolhead.position.x=Math.sin(now*.0007)*.12;toolhead.position.z=0}
  glow.material.color.set(state==='printing'?'#ff9d50':'#e6a45f');if(!studioOpen&&(!low||now-lastFrame>900)){renderer.render(scene,camera);lastFrame=now}}
 requestAnimationFrame(animate);
+
+/* ---------- Library browser: any shapes-pack object on the plate, print in one tap ---------- */
+const libSel_=document.querySelector('#lib-cat'),libSearch=document.querySelector('#lib-q');
+if(libSel_&&window.ShapesPack){ShapesPack.index().then(I=>{libIndex=I;libSel_.innerHTML='<option value="demo">Demo objects & my files</option>'+I.packs.map(p=>'<option value="'+p.id+'">'+(ShapesPack.icons[p.id]||'')+' '+p.name+' ('+p.count+')</option>').join('');}).catch(()=>{libSel_.parentElement.hidden=true});
+ libSel_.addEventListener('change',()=>{libCat=libSel_.value;libSearch.hidden=libCat==='demo';drawJobs()});libSearch.addEventListener('input',()=>{libQ=libSearch.value.trim().toLowerCase();drawJobs()})}
+function drawLib(list){
+ const p=libIndex&&libIndex.packs.find(x=>x.id===libCat);if(!p){list.textContent='Loading…';return}
+ list.classList.add('lib-list');const items=p.items.filter(it=>!libQ||it.name.toLowerCase().includes(libQ));
+ for(const it of items.slice(0,300)){const b=document.createElement('div');b.className='job-card lib-card'+(libSel===it.id?' selected':'');b.setAttribute('role','button');b.tabIndex=0;
+  const ic=document.createElement('div');ic.className='lib-ic';ic.textContent=ShapesPack.icons[p.id]||'◆';const nm=document.createElement('span');nm.textContent=it.name;const dm=document.createElement('small');dm.textContent=it.dim.map(x=>+(+x).toFixed(0)).join('×')+' mm';
+  const go=document.createElement('button');go.type='button';go.className='lib-go';go.textContent='▶ PRINT';go.title='Slice and print now';
+  b.append(ic,nm,dm,go);b.addEventListener('click',e=>{libPick(it,e.target===go)});list.appendChild(b)}
+ if(items.length>300){const n=document.createElement('div');n.className='lib-more';n.textContent='Showing 300 of '+items.length+'. Use search to narrow.';list.appendChild(n)}
+ if(!items.length)list.textContent='No matches.'}
+function libJob(m,it){
+ const mach=savedMachine(),bed=mach.bed,[dx,dy,dz]=m.dim,k=Math.min(1,bed[0]*.9/Math.max(dx,1e-6),bed[1]*.9/Math.max(dy,1e-6),(mach.maxZ||200)*.95/Math.max(dz,1e-6));
+ const tr=new Float32Array(m.tris),cx=dx/2,cy=dy/2;for(let i=0;i<tr.length;i+=3){tr[i]=(tr[i]-cx)*k;tr[i+1]=(tr[i+1]-cy)*k;tr[i+2]=tr[i+2]*k}
+ const pos=new Float32Array(tr.length);for(let i=0;i<tr.length;i+=3){pos[i]=tr[i]*.01;pos[i+1]=tr[i+2]*.01;pos[i+2]=-tr[i+1]*.01}
+ const geo=new THREE.BufferGeometry();geo.setAttribute('position',new THREE.BufferAttribute(pos,3));geo.computeVertexNormals();
+ const vol=dx*dy*dz*k*k*k*.22,grams=Math.max(1,Math.round(vol*1.24/1000)),layers=Math.max(1,Math.ceil(dz*k/.2)),secs=Math.max(120,Math.round(grams*150+layers*9));
+ const c=document.createElement('canvas');c.width=c.height=160;const x=c.getContext('2d');x.fillStyle='#e9ece4';x.fillRect(0,0,160,160);x.fillStyle='#31413b';x.font='700 54px sans-serif';x.textAlign='center';x.fillText(ShapesPack.icons[it.id.split('/')[0]]||'◆',80,95);x.font='700 12px monospace';x.fillText('LIBRARY',80,138);
+ return{id:'lib'+Date.now().toString(36),name:it.name.slice(0,40),short:it.name.slice(0,9),image:c.toDataURL(),grams,layers,time:'≈ '+fmtDuration(secs),realSeconds:secs,height:dz*k/100,kind:'lib',tris:tr,geometries:[geo],libItem:it.id}}
+async function libPick(it,go){
+ if(libBusy)return;if(printing()){toast('Finish the current print first.');return}
+ libSel=it.id;let m;try{toast('Loading '+it.name+'…');m=await ShapesPack.load(it)}catch(e){toast(e.message||'Could not load the model');return}
+ const last=jobs[jobs.length-1];if(last&&last.kind==='lib'&&jobs.length>5)jobs.pop();
+ const job=libJob(m,it);jobs.push(job);active=jobs.length-1;progress=0;state='ready';bedGroup.position.z=0;height=makeModel(job,color);setGhost(printModel,true);drawJobs();updateUI();
+ toast(go?'Slicing '+it.name+'…':'On the plate: '+it.name+' — press START PRINT to slice and print');if(go)sliceLib(job,true)}
+async function sliceLib(job,thenStart){
+ if(libBusy)return;libBusy=true;const mach=savedMachine(),st=document.querySelector('#job-state');
+ try{const big=job.tris.length/9>60000;const r=await sliceModel(job.tris,{...DEFAULT_SETTINGS,layerHeight:big?.3:.2,infill:12},mach,mach.bed,(p,t)=>{if(st)st.textContent='SLICING · '+Math.round(p*100)+'%'});
+  Object.assign(job,{kind:'custom',gcode:r.gcode,grams:Math.max(1,Math.round(r.grams)),layers:r.layers,time:fmtDuration(r.seconds),realSeconds:r.seconds,height:r.height/100,bed:mach.bed.slice(),origin:[mach.bed[0]/2,mach.bed[1]/2],flipY:true,nozzleTemp:DEFAULT_SETTINGS.nozzleTemp,bedTemp:DEFAULT_SETTINGS.bedTemp,machine:mach.brand+' '+mach.name,source:'library'});delete job.tris;
+  if(jobs[active]===job){height=makeModel(job,color);setGhost(printModel,true)}drawJobs();updateUI();libBusy=false;
+  if(thenStart&&jobs[active]===job)button.click()}
+ catch(e){libBusy=false;toast(e.message||'Slicing failed');updateUI()}}
+
 /* ---------- care / multicam hook (care.js) ---------- */
 function flyTo(i){const p=farm.slotPos(i);if(!p)return;const A0={t:target.clone(),r:orbit.radius,th:orbit.theta,ph:orbit.phi},T=new THREE.Vector3(p.x,p.y+.5,p.z);let th=farm.slotRot(i);while(th-A0.th>Math.PI)th-=2*Math.PI;while(th-A0.th<-Math.PI)th+=2*Math.PI;radLim[0]=2;const t0=performance.now();(function st(now){const k=Math.min(1,(now-t0)/700),e=k*k*(3-2*k);target.lerpVectors(A0.t,T,e);orbit.radius=A0.r+(3.4-A0.r)*e;orbit.theta=A0.th+(th-A0.th)*e;orbit.phi=A0.ph+(1.25-A0.ph)*e;cameraMove();if(k<1)requestAnimationFrame(st)})(t0)}
 function careAct(i,w,v){const live=i===cur,m=getM(i),busy=live?printing():(m.state==='printing'||m.state==='paused');

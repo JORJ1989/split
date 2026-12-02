@@ -21,8 +21,20 @@ function addTris(name,tris,note){
  const probe=LS.mesh.prepare(tris,{scale:1});const dims=probe.dims||[1,1,1];const vol=S.mc.vol;const k=Math.min(1,.9*Math.min(vol[0]/dims[0],vol[1]/dims[1],vol[2]/dims[2]));
  const opts={scale:k<1?k:1,rx:0,ry:0,rz:0};const nm=name.replace(/\.[^.]+$/,'');const id=LS.addMeshModel(nm,tris,opts);S.uploads[id]={tris,opts,name:nm};S.sl.model=id;S.sl.scale=100;S.sl.prog=null;
  G.toast('Model loaded: '+nm+' ('+(tris.length/9|0)+' triangles'+(k<1?', scaled '+Math.round(k*100)+'% to fit':'')+')','good');UI.render()}
+UI.quickPrint=function(name,tris){
+ addTris(name,tris);const mc=S.mc;
+ if(mc.eng!=='fdm'){G.toast('Model loaded. Slice it in the Computer panel for this machine type.','warn');UI.open('comp');return}
+ if(!S.loaded){const items=UI.invItems(x=>x.mat&&x.mat.eng==='fdm'&&LS.compat(mc,x.mat).ok);const it=items[0];
+  if(!it){G.toast('No filament in stock. Buy a spool with the 🎨 Filament button or at the shelf.','warn');return}
+  if(S.ender&&!S.built.includes('hotend')){G.toast('This Ender-2 kit has no hotend yet. Finish the build or skip the guide first.','warn');return}
+  S.loaded={id:it.id,color:it.color,key:it.key};const w=window.W||LS.W;try{w&&w.ctl&&w.ctl().spoolColor(LS.colorHex(it.color))}catch(e){}}
+ try{const mat=LS.mat(S.loaded.id),sl=S.sl;const cfg=LS.fdmCfg(mc,mat);cfg.flavor='fdm';cfg.lh=Math.min(.28,(mc.nozzle||.4)*.8);cfg.lh1=Math.max(.2,cfg.lh);sl.cfg=cfg;sl.cfgMat=mat.id;
+  const id=effModel(),r=LS.slicePath(id,mc,Object.assign({},cfg));const label=mdl(sl.model).name;
+  const p=wrap({kind:'fdm',render:null,mode:'fdm',text:r.gcode,stats:r.stats,modelId:id,modelBase:sl.model,gate:sl.model,cfg:Object.assign({},cfg),mat,matKey:S.loaded.key,label,color:LS.colorHex(S.loaded.color)});
+  if(!G.start(p)){S.tab='slicer';UI.open('comp')}else{UI.open(null);G.fly('machine')}}
+ catch(e){G.toast('Quick print failed: '+e.message,'bad');console.error(e)}};
 UI.openShapes=function(){if(!window.ShapesPack){G.toast('Shapes pack not found','bad');return}
- ShapesPack.open({onPick:(m,it)=>addTris(it.name,m.tris)})};
+ ShapesPack.open({onPick:(m,it)=>addTris(it.name,m.tris),onPrint:(m,it)=>UI.quickPrint(it.name,m.tris)})};
 
 /* ---------- file intake ---------- */
 async function onFile(file){
@@ -49,7 +61,7 @@ function modelPicker(b){const sl=S.sl,mc=S.mc;
  b.append(h('div',{class:'frm'},h('span',{text:'Model'}),h('select',{disabled:lock,onchange:e=>{sl.model=e.target.value;sl.prog=null;UI.render()}},ids.map(id=>h('option',{value:id,text:mdl(id).name+(mdl(id).custom?' ★':'')+' — '+(mdl(id).dims?mdl(id).dims.map(v=>fnum(v,0)).join('×'):'h '+mdl(id).h)+' mm',selected:id===sl.model})))));
  if(lock)b.append(h('div',{class:'fine',text:'The guide requires this model (unscaled).'}));
  else{
-  b.append(h('div',{class:'row'},btn('3D Shapes: Pack 1 (1600 models)',()=>UI.openShapes(),'sm primary'),fileBtn('Upload model / SVG / G-code','.stl,.obj,.ply,.3mf,.svg,.gcode,.gco,.nc,.txt'),h('span',{class:'fine',text:' …or drop a file here. Supports STL (binary/ASCII), OBJ, PLY, 3MF, SVG.'})));
+  b.append(h('div',{class:'row'},btn('3D Shapes: Pack 1 (1800 models)',()=>UI.openShapes(),'sm primary'),fileBtn('Upload model / SVG / G-code','.stl,.obj,.ply,.3mf,.svg,.gcode,.gco,.nc,.txt'),h('span',{class:'fine',text:' …or drop a file here. Supports STL (binary/ASCII), OBJ, PLY, 3MF, SVG.'})));
   b.append(slider('Scale','scale',sl,10,400,5,v=>v+' %',()=>{sl.prog=null}));
   if(S.uploads[sl.model]){const id=sl.model;b.append(h('div',{class:'row'},h('span',{class:'fine',text:'Orientation: '}),['rx','ry','rz'].map(ax=>[btn(ax.toUpperCase()+' −90°',()=>rotateUpload(id,ax,-90),'sm'),btn('+90°',()=>rotateUpload(id,ax,90),'sm')]),btn('Lay flat: rotate until the broad face is down',()=>{},'sm',{style:{display:'none'}})))}
   // SVG -> solid

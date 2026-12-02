@@ -4,7 +4,7 @@
 'use strict';
 const BASE=(document.currentScript&&document.currentScript.src||location.href).replace(/[^\/]*$/,'');
 let idx=null;
-const P={base:BASE,icons:{shapes:'◆',screws:'⚙',bolts:'⚒',washers:'◎',trees:'♣',veg:'❦',fruit:'❀',allen:'⬢',springs:'➰',gears:'⚙️',cogs:'✹',pipes:'═',valves:'⛶',flanges:'◉',fittings:'⌐',gaskets:'◌'}};
+const P={base:BASE,icons:{shapes:'◆',screws:'⚙',bolts:'⚒',washers:'◎',trees:'♣',veg:'❦',fruit:'❀',allen:'⬢',springs:'➰',gears:'⚙️',cogs:'✹',pipes:'═',valves:'⛶',flanges:'◉',fittings:'⌐',gaskets:'◌',fasteners:'⬡',wood:'▤'}};
 P.index=async function(){if(idx)return idx;const r=await fetch(BASE+'index.json');if(!r.ok)throw new Error('Shapes pack index not found');idx=await r.json();return idx};
 async function gunzip(buf){
  if(typeof DecompressionStream==='undefined')throw new Error('This browser cannot unpack the shapes (needs DecompressionStream).');
@@ -32,7 +32,7 @@ P.css=`.sp-ov{position:fixed;inset:0;background:#000b;z-index:99999;display:flex
 .sp-gr{flex:1;overflow:auto;padding:0 16px 12px;display:grid;grid-template-columns:repeat(auto-fill,minmax(170px,1fr));gap:8px;align-content:start}
 .sp-c{background:#1e2632;border:1px solid #2b3544;border-radius:10px;padding:9px 11px;cursor:pointer;text-align:left;color:inherit}.sp-c:hover{border-color:#ff8a2b;background:#273244}.sp-c.on{border-color:#ff8a2b;background:#33291f}.sp-c b{display:block;font-size:13px}.sp-c span{color:#8d9aae;font-size:11.5px}.sp-c i{float:right;font-style:normal;opacity:.7;font-size:16px;margin-left:6px}
 .sp-pv{position:relative;flex:1;min-height:200px;background:radial-gradient(circle at 50% 30%,#2a3445,#0f141b);border:1px solid #2b3544;border-radius:10px;overflow:hidden}.sp-pv canvas{width:100%;height:100%;display:block;touch-action:none}.sp-pv em{position:absolute;left:0;right:0;top:50%;text-align:center;color:#8d9aae;font-style:normal}
-.sp-info{font-size:12.5px;color:#c7d0de;line-height:1.5;min-height:62px}.sp-info b{color:#fff;font-size:14px}.sp-add{background:#ff8a2b;border:0;color:#1a1006;font-weight:800;border-radius:10px;padding:12px;font-size:15px;cursor:pointer}.sp-add:disabled{opacity:.4}
+.sp-info{font-size:12.5px;color:#c7d0de;line-height:1.5;min-height:62px}.sp-info b{color:#fff;font-size:14px}.sp-add{background:#ff8a2b;border:0;color:#1a1006;font-weight:800;border-radius:10px;padding:12px;font-size:15px;cursor:pointer}.sp-add:disabled{opacity:.4}.sp-now{margin-top:6px}
 .sp-ft{padding:7px 16px;border-top:1px solid #2b3544;color:#8d9aae;font-size:12px}
 @media(max-width:760px){.sp-bx{width:100vw;height:100dvh;border-radius:0}.sp-main{flex-direction:column}.sp-right{width:auto;border-left:0;border-bottom:1px solid #2b3544;order:-1;flex-direction:row;flex-wrap:wrap;padding:8px}.sp-pv{flex:0 0 100%;height:30vh;min-height:150px;flex:none}.sp-info{flex:1;min-width:150px}.sp-add{align-self:stretch;flex:0 0 120px}.sp-gr{grid-template-columns:1fr 1fr}.sp-tabs{max-height:90px;padding:8px 10px 0}.sp-q{margin:8px 10px;width:calc(100% - 20px)}.sp-ft{display:none}}`;
 /* tiny WebGL2 flat-shaded previewer (no dependencies) */
@@ -62,7 +62,7 @@ function previewer(canvas){
 P.previewer=previewer;
 P.open=async function(opts){
  opts=opts||{};if(!document.getElementById('sp-css')){const s=document.createElement('style');s.id='sp-css';s.textContent=P.css;document.head.appendChild(s)}
- const ov=document.createElement('div');ov.className='sp-ov';ov.innerHTML='<div class="sp-bx"><div class="sp-hd"><b>3D Shapes</b><small></small><button class="sp-x">Close</button></div><div class="sp-main"><div class="sp-left"><div class="sp-tabs"></div><input class="sp-q" placeholder="Search models (for example M6, apple, oak, gear, valve)..."><div class="sp-gr"></div></div><div class="sp-right"><div class="sp-pv"><canvas></canvas><em>Select a model to preview it</em></div><div class="sp-info">Tap a model to see it in 3D. Drag to rotate, scroll or pinch to zoom.</div><button class="sp-add" disabled>Add to plate</button></div></div><div class="sp-ft">Click a model to preview it; double-click or press Add to use it. Sizes are in millimetres.</div></div>';
+ const ov=document.createElement('div');ov.className='sp-ov';ov.innerHTML='<div class="sp-bx"><div class="sp-hd"><b>3D Shapes</b><small></small><button class="sp-x">Close</button></div><div class="sp-main"><div class="sp-left"><div class="sp-tabs"></div><input class="sp-q" placeholder="Search models (for example M6, apple, oak, gear, valve)..."><div class="sp-gr"></div></div><div class="sp-right"><div class="sp-pv"><canvas></canvas><em>Select a model to preview it</em></div><div class="sp-info">Tap a model to see it in 3D. Drag to rotate, scroll or pinch to zoom.</div><button class="sp-add" disabled>Add to plate</button><button class="sp-add sp-now" disabled style="display:none;background:#2fd4c0">⚡ Print now</button></div></div><div class="sp-ft">Click a model to preview it; double-click or press Add to use it. Sizes are in millimetres.</div></div>';
  document.body.appendChild(ov);let pv=null;const close=()=>{if(pv)pv.destroy();ov.remove();removeEventListener('keydown',esc)};ov.querySelector('.sp-x').onclick=close;ov.addEventListener('mousedown',e=>{if(e.target===ov)close()});
  function esc(e){if(e.key==='Escape')close()}addEventListener('keydown',esc);
  let I;try{I=await P.index()}catch(e){ov.querySelector('.sp-gr').textContent=String(e.message||e);return}
@@ -70,10 +70,12 @@ P.open=async function(opts){
  const tabs=ov.querySelector('.sp-tabs'),gr=ov.querySelector('.sp-gr'),q=ov.querySelector('.sp-q'),info=ov.querySelector('.sp-info'),add=ov.querySelector('.sp-add'),em=ov.querySelector('.sp-pv em');
  try{pv=previewer(ov.querySelector('canvas'))}catch(e){pv=null}if(!pv)em.textContent='3D preview needs WebGL2';
  let cur=opts.pack||'*',sel=null,selItem=null,tk=0;
- const useIt=async()=>{if(!selItem)return;add.disabled=true;try{const m=await P.load(selItem);const it=selItem;close();opts.onPick&&opts.onPick(m,it)}catch(e){alert(e.message||e);add.disabled=false}};
- add.onclick=useIt;
- const choose=async(it,el)=>{selItem=it;gr.querySelectorAll('.sp-c.on').forEach(x=>x.classList.remove('on'));if(el)el.classList.add('on');add.disabled=true;const my=++tk;info.innerHTML='<b></b><br>Loading...';info.querySelector('b').textContent=it.name;
-  try{const m=await P.load(it);if(my!==tk)return;em.style.display='none';if(pv)pv.set(m);info.innerHTML='<b></b><br>'+it.dim.map(x=>+(+x).toFixed(1)).join(' x ')+' mm<br>'+it.tris.toLocaleString()+' triangles<br>Pack: '+(I.packs.find(p=>it.id.startsWith(p.id+'/'))||{}).name;info.querySelector('b').textContent=it.name;add.disabled=false}catch(e){info.textContent=String(e.message||e)}};
+ const now=ov.querySelector('.sp-now');if(opts.onPrint)now.style.display='';
+ const useIt=async(printNow)=>{if(!selItem)return;add.disabled=true;now.disabled=true;try{const m=await P.load(selItem);const it=selItem;close();if(printNow===true&&opts.onPrint)opts.onPrint(m,it);else opts.onPick&&opts.onPick(m,it)}catch(e){alert(e.message||e);add.disabled=false;now.disabled=false}};
+ now.onclick=()=>useIt(true);
+ add.onclick=()=>useIt();
+ const choose=async(it,el)=>{selItem=it;gr.querySelectorAll('.sp-c.on').forEach(x=>x.classList.remove('on'));if(el)el.classList.add('on');add.disabled=true;now.disabled=true;const my=++tk;info.innerHTML='<b></b><br>Loading...';info.querySelector('b').textContent=it.name;
+  try{const m=await P.load(it);if(my!==tk)return;em.style.display='none';if(pv)pv.set(m);info.innerHTML='<b></b><br>'+it.dim.map(x=>+(+x).toFixed(1)).join(' x ')+' mm<br>'+it.tris.toLocaleString()+' triangles<br>Pack: '+(I.packs.find(p=>it.id.startsWith(p.id+'/'))||{}).name;info.querySelector('b').textContent=it.name;add.disabled=false;now.disabled=false}catch(e){info.textContent=String(e.message||e)}};
  const draw=()=>{tabs.innerHTML='';const mk=(id,label)=>{const b=document.createElement('button');b.textContent=label;if(id===cur)b.className='on';b.onclick=()=>{cur=id;draw()};tabs.appendChild(b)};
   mk('*','All packs ('+total+')');I.packs.forEach(p=>mk(p.id,(P.icons[p.id]||'')+' '+p.name+' ('+p.count+')'));
   const t=q.value.trim().toLowerCase();gr.innerHTML='';let shown=0;

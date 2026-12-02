@@ -58,7 +58,7 @@ function drawPanel(soft){
   if(!panel||panelI<0)return;
   if(soft&&panel.contains(document.activeElement)&&document.activeElement.type==='range')return;
   const i=panelI,s=A.snap(i),c=C(i),job=A.job(i),ft=A.type(i);if(c.ftid!==ft.id){c.ftid=ft.id;c.temp=ft.nozzle},spool=A.spool(i),st=s.state,busy=st==='printing'||st==='paused';
-  const jobOpts=A.jobs.map((j,k)=>`<option value="${k}" ${j===job?'selected':''}>${j.name}</option>`).join('');
+  const jobOpts=A.jobs.map((j,k)=>j.kind==='lib'?'':`<option value="${k}" ${j===job?'selected':''}>${j.name}</option>`).join('');
   panel.innerHTML=`<div class="row"><h3>MACHINE ${String(i+1).padStart(2,'0')}${i===0?' · YOURS':''}</h3><span style="flex:1"></span><button data-a="prev">◂</button><button data-a="next">▸</button><button data-a="close">✕</button></div>
   <small>${STATE[st]||'READY'} · ${job.name}${busy?' · '+Math.floor(s.progress*100)+'%':''}</small>
   ${c.fault?`<div class="fault"><b>⚠ ${faultName(c.fault)}</b><div class="row"><button class="p" data-a="fix">🔧 Fix it</button></div></div>`:''}

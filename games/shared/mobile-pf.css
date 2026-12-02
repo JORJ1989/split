@@ -1,0 +1,55 @@
+/* Mobile mode for Print Lab / Print Farm: html.m, tab bar + one section at a time */
+#m-tabs,#m-farm,#m-care,#m-toggle{display:none}
+html.m,html.m body{overscroll-behavior:none}
+html.m body{overflow:hidden}
+html.m .game-shell{height:100dvh;min-height:0;display:flex;flex-direction:column}
+html.m .topbar{height:46px;padding:0 10px;gap:6px;flex:none}
+html.m .machine-live,html.m .wallet-label,html.m .brand>span:last-child{display:none}
+html.m .farm-toggle{height:34px;padding:0 10px;font-size:10px}
+html.m #m-toggle{display:inline-flex;align-items:center;justify-content:center;height:34px;min-width:34px;background:#1d2a2e;color:#e8efe6;border:1px solid #3a4e53;border-radius:8px;font-size:15px}
+html.m .play-area{display:flex!important;flex-direction:column;flex:1;min-height:0;overflow:hidden}
+html.m .scene-wrap{flex:none;height:40dvh;min-height:210px}
+html.m #viewport{height:100%}
+html.m .job-overlay{left:8px;right:8px;bottom:8px;padding:8px 10px}
+html.m .touch-note,html.m .scene-label,html.m .bottom-bar{display:none}
+html.m .view-reset{width:40px;height:40px;top:8px;right:8px}
+html.m .control-panel{flex:1;min-height:0;overflow:auto;padding:12px 14px calc(76px + env(safe-area-inset-bottom))!important;border-left:0;border-top:1px solid #2b3b3f}
+html.m .control-panel>*{display:none!important}
+html.m[data-tab=print] .control-panel>.selected-job,html.m[data-tab=print] .control-panel>.panel-footer{display:block!important}
+html.m[data-tab=files] .control-panel>.lib-bar{display:flex!important}
+html.m[data-tab=files] .control-panel>.files-row{display:grid!important;grid-template-columns:1fr 1fr 1fr;gap:8px}
+html.m[data-tab=files] .control-panel>.job-list{display:grid!important;grid-template-columns:repeat(3,1fr);gap:8px;max-height:none}
+html.m[data-tab=fil] .control-panel>.material-line,html.m[data-tab=fil] .control-panel>.selected-job{display:flex!important}
+html.m[data-tab=fil] .control-panel>.fil-row{display:grid!important;grid-template-columns:1fr;gap:10px}
+html.m[data-tab=farm] .control-panel>#m-farm,html.m[data-tab=care] .control-panel>#m-care{display:block!important}
+html.m .control-panel button,html.m .tool-btn{min-height:46px;font-size:11px}
+html.m .print-button{min-height:56px;font-size:14px}
+html.m .job-card{padding:6px}html.m .job-card img{max-height:78px}html.m .job-card span{font-size:10px}
+html.m .speed-option{min-height:40px}
+html.m .color-chip{width:34px;height:34px}
+html.m #m-farm .farm-hud{position:static!important;width:auto!important;max-width:none!important;background:transparent;border:0;padding:0;box-shadow:none;display:block}
+html.m #m-farm .farm-hud button{min-height:46px}
+html.m #m-farm .farm-actions{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+html.m #m-farm .farm-nav{display:flex;gap:8px;align-items:center;margin:10px 0}html.m #m-farm .farm-nav span{flex:1;text-align:center}
+html.m #m-care{display:none}
+html.m #m-care h3{margin:0 0 10px;font:800 13px system-ui;letter-spacing:.06em;color:#e8efe6}
+html.m #m-care .mc-grid{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+html.m #m-care button{min-height:64px;background:#233236;color:#e8efe6;border:1px solid #3a4e53;border-radius:10px;font:700 12px system-ui;padding:8px}
+html.m #m-care small{display:block;color:#93a7a3;margin:10px 0 0;font:12px system-ui}
+html.m #m-tabs{display:flex;position:fixed;left:0;right:0;bottom:0;height:calc(60px + env(safe-area-inset-bottom));padding-bottom:env(safe-area-inset-bottom);background:#0f1719;border-top:1px solid #2b3b3f;z-index:900}
+html.m #m-tabs button{flex:1;background:transparent;border:0;color:#93a7a3;font:700 10px system-ui;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:3px}
+html.m #m-tabs button b{font-size:19px;font-weight:400}html.m #m-tabs button.on{color:#bbd87a;box-shadow:inset 0 2px 0 #bbd87a}
+/* farm overlays on a phone */
+html.m .farm-ui{display:none!important}
+html.m .farm-picker-box{width:100vw!important;max-width:none!important;height:100dvh!important;max-height:none!important;border-radius:0!important;overflow:auto}
+html.m #pf-care{position:fixed!important;left:0!important;right:0!important;top:auto!important;bottom:calc(60px + env(safe-area-inset-bottom))!important;width:100%!important;max-width:none!important;max-height:62dvh;border-left:0!important;border-top:1px solid #3a4e53;border-radius:14px 14px 0 0;z-index:950!important;padding-bottom:20px}
+html.m #pf-care button{min-height:40px;font-size:12px}
+html.m #pf-mc{position:fixed!important;inset:0 0 calc(60px + env(safe-area-inset-bottom)) 0!important;z-index:940!important}
+html.m #pf-mc .grid{grid-template-columns:1fr 1fr!important;gap:6px;padding:6px}
+html.m #pf-mc .top button{min-height:40px}
+html.m #pf-prompt{bottom:calc(76px + env(safe-area-inset-bottom))!important}
+html.m .su-bx{width:100vw!important;height:100dvh!important;border-radius:0!important}
+html.m .su-body{flex-direction:column!important}html.m .su-body>.su-col{width:auto!important;flex:1!important;border-right:0!important;border-bottom:1px solid #2b3b3f}
+html.m .su-grid{grid-template-columns:repeat(3,1fr)!important}
+html.m .toast{bottom:calc(72px + env(safe-area-inset-bottom))}
+html.m .job-list.lib-list{grid-template-columns:repeat(2,1fr)!important;max-height:none}html.m .lib-go{min-height:34px;font-size:10px}html.m .lib-bar select,html.m .lib-bar input{min-height:44px;font-size:12px}
