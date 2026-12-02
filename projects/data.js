@@ -6028,7 +6028,7 @@ window.TOOLS=[
 "controls": [
 [
 "Start",
-"Press to start on the splash screen; 🏗 Tycoon mode for the business game; ⚠ Lessons Learned for 100 real disasters, each a full animated demo you can download as MP4"
+"Press to start on the splash screen; 🏗 Tycoon mode for the business game; ⚠ Lessons Learned for 200 real disasters and 50 quality worst-case escapes, each a full animated demo you can download as MP4 — and 🏭 Run this plant to start the simulator on that plant"
 ],
 [
 "Orbit the view",
