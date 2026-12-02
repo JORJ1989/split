@@ -152,7 +152,7 @@ h2{color:var(--hi);font:400 14px/1 Calibri,Carlito,"Segoe UI",Arial,sans-serif;t
 <section class="view" id="v-prof" hidden><main><div class="shelf"><h2>Jack</h2><p class="empty">Nothing here yet.</p></div></main></section>
 
 <footer class="foot"><span>Projects</span><a href="../legacy/" class="legl">Legacy projects page &rarr;</a><span>&#9679; Online</span></footer>
-<script src="data.js?v=20261202a8"></script>
+<script src="data.js?v=20261202a9"></script>
 <script>
 const ALLT=window.TOOLS,SH=(()=>{try{return localStorage.getItem('showShells')==='1'}catch(e){return false}})(),SD=(()=>{try{return localStorage.getItem('showDemos')==='1'}catch(e){return false}})(),SE=(()=>{try{return localStorage.getItem('showEmu')==='1'}catch(e){return false}})(),SN=(()=>{try{return localStorage.getItem('showNSG')==='1'}catch(e){return false}})(),T=ALLT.filter(t=>!t.hidden||(t.hidden==='shell'&&SH)||(t.hidden==='demo'&&SD)||(t.hidden==='nsg'&&SN)||(t.hidden==='emu'&&SE)),$=s=>document.querySelector(s),esc=t=>String(t).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
 const tabs=[...document.querySelectorAll('.menu button')];

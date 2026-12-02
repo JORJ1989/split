@@ -6014,7 +6014,8 @@ window.TOOLS=[
 "Floor-level walking guide, off by default, switched on from the pause menu; it walks with you to every station and explains it",
 "Campaign Documented information section: register of every quality, safety and operations manual for your campus",
 "Controller support (Gamepad API) and touch controls: on-screen joystick, pause, walk and zoom buttons",
-"Visual polish layer: landscaping and campus-wide trees, site light poles that glow at night, rooftop air handlers and vents, plinths in each plant's colour, bollards, office parking and flagpoles, drifting clouds and a colour-grade pass (can be turned off in Settings)"
+"Visual polish layer: landscaping and campus-wide trees, site light poles that glow at night, rooftop air handlers and vents, plinths in each plant's colour, bollards, office parking and flagpoles, drifting clouds and a colour-grade pass (can be turned off in Settings)",
+"Large illuminated building signs on every plant (code, name and plant colour; they light up at night). Floating tags are off by default; God mode can turn plant tags or plant + station tags back on"
 ],
 "gif2": "gif/manufacturingsim-2.gif",
 "guide": {
@@ -6078,6 +6079,10 @@ window.TOOLS=[
 [
 "Career campaign",
 "Press to start → Career campaign; objectives are on the 🎓 Career tab"
+],
+[
+"Floating tags (God mode)",
+"Tags button next to Cutaway roofs, or Pause → Settings → Floating tags"
 ]
 ],
 "howto": [
