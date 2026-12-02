@@ -1,6 +1,11 @@
 import * as THREE from './three.module.min.js';
-import {layerCount} from './gcode.js';
+import {layerCount,analyzeGcode} from './gcode.js';
 import {createPrintPath,setGhost} from './print-effects.js';
+import {createStudio} from './editor.js';
+import {openSd} from './sdui.js';
+import {fmtDuration} from './slicer.js';
+import {findMachine,effectiveMachine} from './machines.js';
+import {createFarm,CONFIGS} from './farm.js';
 import {isBuilt,openAssembly} from './assembly.js';
 const jobs=[
 {name:'Orbital rocket',short:'Rocket',image:'img/job-rocket.png',grams:18,layers:494,time:'1h 42m',height:1.48,kind:'rocket'},
@@ -13,7 +18,7 @@ const colors=['#2878dd','#dd7954','#a2b79c','#e6d9bd'], viewport=document.queryS
 const low=Boolean(window.websim?.lowGpu), renderer=new THREE.WebGLRenderer({canvas,antialias:!low,alpha:false,powerPreference:'high-performance'});
 renderer.setPixelRatio(Math.min(devicePixelRatio||1,low?1:1.6));renderer.shadowMap.enabled=!low;renderer.shadowMap.type=THREE.PCFSoftShadowMap;renderer.outputColorSpace=THREE.SRGBColorSpace;renderer.toneMapping=THREE.ACESFilmicToneMapping;renderer.toneMappingExposure=1.08;
 const scene=new THREE.Scene();scene.background=new THREE.Color('#c7ceca');scene.fog=new THREE.Fog('#c7ceca',10,22);
-const camera=new THREE.PerspectiveCamera(35,1,.1,60),target=new THREE.Vector3(0,2.02,0);let orbit={theta:.72,phi:1.12,radius:10.5};
+const camera=new THREE.PerspectiveCamera(35,1,.1,140),target=new THREE.Vector3(0,2.02,0);let orbit={theta:.72,phi:1.12,radius:10.5};
 function cameraMove(){orbit.phi=THREE.MathUtils.clamp(orbit.phi,.32,1.48);camera.position.set(target.x+orbit.radius*Math.sin(orbit.phi)*Math.sin(orbit.theta),target.y+orbit.radius*Math.cos(orbit.phi),target.z+orbit.radius*Math.sin(orbit.phi)*Math.cos(orbit.theta));camera.lookAt(target)}cameraMove();
 const mat=(c,r=.5,metal=.05,e={})=>new THREE.MeshStandardMaterial({color:c,roughness:r,metalness:metal,...e});
 const M={frame:mat('#333c3d',.38,.72),edge:mat('#647170',.32,.68),dark:mat('#202829',.45,.42),glass:mat('#aac8c7',.22,.24,{transparent:true,opacity:.15,side:THREE.DoubleSide}),metal:mat('#c1c6bd',.28,.78),black:mat('#161c1d',.44,.35),wall:mat('#abb5b0',.92),shelf:mat('#7c786e',.67),desk:mat('#a08c72',.72)};
@@ -50,7 +55,7 @@ function clearDeposit(){if(depositMesh){printRoot.remove(depositMesh);depositMes
 function clearModel(){clearDeposit();if(printModel){printRoot.remove(printModel);const materials=new Set();printModel.traverse(o=>{if(o.geometry)o.geometry.dispose();if(o.material)materials.add(o.material);if(o.userData.sourceMaterial)materials.add(o.userData.sourceMaterial);if(o.userData.ghostMaterial)materials.add(o.userData.ghostMaterial)});materials.forEach(m=>m.dispose());printModel=null}}
 function gear(material){const shape=new THREE.Shape(),teeth=14;for(let i=0;i<teeth*4;i++){const a=i*Math.PI*2/(teeth*4),r=(i%4===0||i%4===3)?.43:.52,x=Math.cos(a)*r,z=Math.sin(a)*r;if(!i)shape.moveTo(x,z);else shape.lineTo(x,z)}shape.closePath();const hole=new THREE.Path();hole.absarc(0,0,.13,0,Math.PI*2,true);shape.holes.push(hole);const g=new THREE.ExtrudeGeometry(shape,{depth:.17,bevelEnabled:true,bevelSegments:2,steps:1,bevelSize:.025,bevelThickness:.025,curveSegments:2});g.rotateX(-Math.PI/2);fmesh(g,material,printModel,[0,.1,0]);const other=fmesh(g.clone(),filament('#d88a57'),printModel,[.38,.08,.3]);other.rotation.y=.22;cyl(printModel,[0,.28,0],.1,.1,.32,mat('#454d4b',.45,.55),24)}
 function makeModel(job,color){clearModel();filamentMats=[];printModel=new THREE.Group();printRoot.add(printModel);const body=filament(color),accent=filament(new THREE.Color(color).multiplyScalar(.78).getStyle());
- if(job.kind==='rocket'){
+ if(job.kind==='custom'){for(const g of job.geometries||[])fmesh(g.clone(),body,printModel)}else if(job.kind==='rocket'){
   fmesh(new THREE.CylinderGeometry(.25,.29,.86,36),body,printModel,[0,.46,0]);fmesh(new THREE.ConeGeometry(.25,.38,36),body,printModel,[0,1.08,0]);fmesh(new THREE.CylinderGeometry(.06,.06,.08,20),accent,printModel,[0,.05,0]);
   for(let i=0;i<3;i++){const s=new THREE.Shape();s.moveTo(0,0);s.lineTo(.32,.03);s.lineTo(.23,.42);s.lineTo(.09,.34);s.closePath();const g=new THREE.ExtrudeGeometry(s,{depth:.075,bevelEnabled:true,bevelSegments:1,steps:1,bevelSize:.025,bevelThickness:.025});g.translate(0,.1,-.0375);fmesh(g,accent,printModel,[0,0,0]).rotation.y=i*Math.PI*2/3}
   const ring=fmesh(new THREE.TorusGeometry(.09,.035,10,28),filament('#e5d9bc'),printModel,[0,.67,.245]);
@@ -66,12 +71,12 @@ function makeModel(job,color){clearModel();filamentMats=[];printModel=new THREE.
  }else gear(body);
  printModel.scale.y=1;return job.height;
 }
-let active=0,color='#2878dd',height=jobs[0].height,progress=0,state='ready',collected=0,credits=480,spoolLeft=248,elapsed=0,printMode='real',printDuration=0;const quickDuration=38;
+let studioOpen=false,active=0,color='#2878dd',height=jobs[0].height,progress=0,state='ready',collected=0,credits=480,spoolLeft=248,elapsed=0,printMode='real',printDuration=0;const quickDuration=38;
 function durationFor(job){return printMode==='real'?job.realSeconds:quickDuration}
 function formatClock(seconds){seconds=Math.max(0,Math.ceil(seconds));if(seconds<60)return seconds+'s';const hours=Math.floor(seconds/3600),minutes=Math.ceil((seconds%3600)/60);return hours?hours+'h '+minutes+'m':minutes+'m'}
 const fillbar=document.querySelector('#progress-fill'),pct=document.querySelector('#percent'),stateText=document.querySelector('#job-state'),button=document.querySelector('#print-button'),buttonText=document.querySelector('#button-label'),buttonCost=document.querySelector('#button-cost');let toastTimer;
 function toast(text){const t=document.querySelector('#toast');t.textContent=text;t.classList.add('show');clearTimeout(toastTimer);toastTimer=setTimeout(()=>t.classList.remove('show'),2200)}
-function updateUI(){const j=jobs[active],n=Math.floor(progress*100);fillbar.style.width=n+'%';pct.textContent=n+'%';document.querySelector('#selected-name').textContent=j.name;document.querySelector('#file-weight').textContent=j.grams;document.querySelector('#file-layers').textContent=j.layers;document.querySelector('#file-time').textContent=j.time;document.querySelector('#time-estimate').textContent=state==='printing'||state==='paused'?'LAYER '+Math.max(1,Math.floor(progress*j.layers))+' / '+j.layers+' · '+formatClock(printDuration-elapsed)+' LEFT':(printMode==='real'?'REAL EST. '+j.time.toUpperCase():'QUICK EST. 38S');document.querySelectorAll('.speed-option').forEach(option=>{const activeOption=option.dataset.mode===printMode;option.classList.toggle('active',activeOption);option.setAttribute('aria-pressed',String(activeOption))});document.querySelector('#spool-left').textContent=spoolLeft;document.querySelector('#tip-left').textContent=spoolLeft+' g';document.querySelector('#tip-color').textContent=document.querySelector('.color-chip[data-color="'+color+'"]').getAttribute('aria-label');document.querySelector('#credits').textContent=credits;document.querySelector('#collection-count').innerHTML='COLLECTION <b>'+collected+'</b>';const temp=state==='printing'?Math.round(205+10*Math.sin(elapsed*1.8)):205;document.querySelector('#panel-temp').textContent=temp;document.querySelector('#temp').textContent=temp+'°';
+function updateUI(){const j=jobs[active],n=Math.floor(progress*100);fillbar.style.width=n+'%';pct.textContent=n+'%';document.querySelector('#selected-name').textContent=j.name;document.querySelector('#queue-count').textContent=String(jobs.length).padStart(2,'0');document.querySelector('#badge-kind').textContent=j.kind==='custom'?'GCODE':'STL';document.querySelector('#file-weight').textContent=j.grams;document.querySelector('#file-layers').textContent=j.layers;document.querySelector('#file-time').textContent=j.time;document.querySelector('#time-estimate').textContent=state==='printing'||state==='paused'?'LAYER '+Math.max(1,Math.floor(progress*j.layers))+' / '+j.layers+' · '+formatClock(printDuration-elapsed)+' LEFT':(printMode==='real'?'REAL EST. '+j.time.toUpperCase():'QUICK EST. 38S');document.querySelectorAll('.speed-option').forEach(option=>{const activeOption=option.dataset.mode===printMode;option.classList.toggle('active',activeOption);option.setAttribute('aria-pressed',String(activeOption))});document.querySelector('#spool-left').textContent=spoolLeft;document.querySelector('#credits').textContent=credits;document.querySelector('#collection-count').innerHTML='COLLECTION <b>'+collected+'</b>';const base=j.nozzleTemp||205,temp=state==='printing'?Math.round(base+10*Math.sin(elapsed*1.8)):base;document.querySelector('#panel-bed').textContent=j.bedTemp||60;document.querySelector('#panel-temp').textContent=temp;document.querySelector('#temp').textContent=temp+'°';
  if(state==='ready'||state==='empty'){stateText.textContent=state==='empty'?'BUILD PLATE CLEAR':(isBuilt()?'READY TO PRINT':'ASSEMBLY REQUIRED');buttonText.textContent=isBuilt()?'START PRINT':'BUILD PRINTER';buttonCost.textContent='− '+j.grams+'g'}else if(state==='printing'){stateText.textContent='PRINTING · LAYER BY LAYER';buttonText.textContent='PAUSE PRINT';buttonCost.textContent=''}else if(state==='paused'){stateText.textContent='PRINT PAUSED';buttonText.textContent='RESUME PRINT';buttonCost.textContent=''}else{stateText.textContent='PRINT COMPLETE';buttonText.textContent='COLLECT PRINT';buttonCost.textContent='+ 42 CR'}
 }
 function drawJobs(){const list=document.querySelector('#job-list');list.replaceChildren();jobs.forEach((j,i)=>{const b=document.createElement('button');b.type='button';b.className='job-card'+(i===active?' selected':'');b.setAttribute('aria-pressed',String(i===active));b.setAttribute('aria-label','Select '+j.name);const img=document.createElement('img');img.src=j.image;img.alt='';const label=document.createElement('span');label.textContent=j.short;b.append(img,label);b.addEventListener('click',()=>{if(state==='printing'||state==='paused'){toast('Finish this print before changing files.');return}active=i;progress=0;state='ready';bedGroup.position.z=0;height=makeModel(jobs[active],color);setGhost(printModel,true);drawJobs();updateUI()});list.append(b)})}
@@ -80,19 +85,165 @@ document.querySelectorAll('.color-chip').forEach(chip=>chip.addEventListener('cl
 button.addEventListener('click',()=>{if(!isBuilt()){openAssembly(updateUI);return}
  if(state==='printing'){state='paused';updateUI();return}if(state==='paused'){state='printing';updateUI();return}
  if(state==='complete'){collected++;credits+=42;progress=0;state='ready';height=makeModel(jobs[active],color);setGhost(printModel,true);bedGroup.position.z=0;updateUI();toast('Print collected · 42 credits added');return}
- const job=jobs[active];if(spoolLeft<job.grams){toast('Not enough filament on the spool.');return}spoolLeft-=job.grams;elapsed=0;progress=0;printDuration=durationFor(job);state='printing';bedGroup.position.z=0;const path=createPrintPath(job,color);gcodeSegments=path.segments;depositMesh=path.mesh;printRoot.add(depositMesh);if(printModel)printModel.scale.y=1;setGhost(printModel,true);printModel.visible=false;if(spoolWindingMaterial)spoolWindingMaterial.color.set(color);filamentPath.material.color.set(color);updateUI();
+ const job=jobs[active];if(spoolLeft<job.grams){toast('Needs '+job.grams+' g but only '+spoolLeft+' g left — tap FILAMENT to buy a spool.');return}spoolLeft-=job.grams;elapsed=0;progress=0;printDuration=durationFor(job);state='printing';bedGroup.position.z=0;const path=createPrintPath(job,color);gcodeSegments=path.segments;depositMesh=path.mesh;printRoot.add(depositMesh);if(printModel)printModel.scale.y=1;setGhost(printModel,true);if(spoolWindingMaterial)spoolWindingMaterial.color.set(color);filamentPath.material.color.set(color);updateUI();
 });
-let dragging=false,lastX=0,lastY=0;
-viewport.addEventListener('pointerdown',e=>{if(e.target.closest('button'))return;dragging=true;lastX=e.clientX;lastY=e.clientY;viewport.setPointerCapture(e.pointerId)});
-viewport.addEventListener('pointermove',e=>{if(!dragging)return;const dx=e.clientX-lastX,dy=e.clientY-lastY;lastX=e.clientX;lastY=e.clientY;orbit.theta-=dx*.006;orbit.phi+=dy*.005;cameraMove()});viewport.addEventListener('pointerup',()=>dragging=false);viewport.addEventListener('pointercancel',()=>dragging=false);
-viewport.addEventListener('wheel',e=>{e.preventDefault();orbit.radius=THREE.MathUtils.clamp(orbit.radius+e.deltaY*.006,7,14);cameraMove()},{passive:false});
-document.querySelector('#reset-view').addEventListener('click',()=>{orbit={theta:.72,phi:1.12,radius:10.5};cameraMove()});
+/* ---------- Print Studio / G-code files ---------- */
+const geomCache=new Map(),printing=()=>state==='printing'||state==='paused';
+function savedMachine(){try{return effectiveMachine(findMachine(JSON.parse(localStorage.getItem('printlab.studio.machine'))))}catch{return effectiveMachine(findMachine('k1'))}}
+function placeholderThumb(){const c=document.createElement('canvas');c.width=c.height=160;const x=c.getContext('2d');x.fillStyle='#e9ece4';x.fillRect(0,0,160,160);for(let i=0;i<9;i++){x.fillStyle=i%2?'#7fa05f':'#9bbb7d';const w=96-Math.abs(i-4)*6;x.fillRect(80-w/2,112-i*9,w,7)}x.fillStyle='#31413b';x.font='700 15px monospace';x.textAlign='center';x.fillText('G-CODE',80,140);return c.toDataURL()}
+function jobFromGcode(name,text,extra={}){
+ const info=analyzeGcode(text);if(!(info.filamentMm>0)||!(info.height>0))throw new Error('no printable moves');
+ let origin;if(extra.bed)origin=[extra.bed[0]/2,extra.bed[1]/2];else if(info.bed)origin=[info.bed[0]/2,info.bed[1]/2];else if(info.minX>=-1&&info.minY>=-1){const m=savedMachine();origin=[m.bed[0]/2,m.bed[1]/2]}else origin=[0,0];
+ const secs=Math.max(30,info.seconds||600);
+ return{id:'job'+Date.now().toString(36),name:name.slice(0,40),short:name.slice(0,9),image:extra.image||placeholderThumb(),grams:Math.max(1,Math.round(info.grams)),layers:Math.max(1,info.layers),time:fmtDuration(secs),realSeconds:secs,height:info.height/100,kind:'custom',gcode:text,origin,flipY:true,
+  nozzleTemp:extra.nozzleTemp||info.nozzleTemp||210,bedTemp:extra.bedTemp||info.bedTemp||60,geometries:extra.geometries,machine:extra.machine||info.machine||'',sdId:extra.sdId,source:extra.source||'file'};
+}
+function addJob(job){
+ jobs.push(job);if(job.sdId&&job.geometries)geomCache.set(job.sdId,job.geometries);
+ if(printing()){drawJobs();updateUI();toast('Added to the queue — finish the current print first.');return}
+ active=jobs.length-1;progress=0;state='ready';bedGroup.position.z=0;height=makeModel(jobs[active],color);setGhost(printModel,true);drawJobs();updateUI();
+ toast('Loaded '+job.name+' · '+job.layers+' layers · '+job.time);
+}
+const studio=createStudio({toast,onOpen:open=>{studioOpen=open},onSend:addJob});
+document.querySelector('#open-studio').addEventListener('click',()=>{const j=jobs[active];studio.open({color,addKind:j&&j.kind!=='custom'?j.kind:null})});
+const gcodeInput=document.querySelector('#gcode-input');
+document.querySelector('#load-gcode').addEventListener('click',()=>{if(printing()){toast('Finish this print before loading a file.');return}gcodeInput.click()});
+gcodeInput.addEventListener('change',async()=>{const f=gcodeInput.files[0];gcodeInput.value='';if(!f)return;
+ try{addJob(jobFromGcode(f.name.replace(/\.[^.]+$/,''),await f.text(),{source:'file'}))}catch{toast('That does not look like a printable G-code file.')}});
+document.querySelector('#open-sd').addEventListener('click',()=>openSd({toast,onLoad:(f,text)=>{if(printing()){toast('Finish this print before loading a file.');return}
+ try{addJob(jobFromGcode(f.name,text,{image:f.thumb,bed:f.bed,nozzleTemp:f.nozzleTemp,bedTemp:f.bedTemp,machine:f.machine,sdId:f.id,geometries:geomCache.get(f.id),source:'sd'}))}catch{toast('That file has no printable moves.')}}}));
+const buySpool=()=>{if(credits<60){toast('You need 60 credits for a new spool.');return}credits-=60;spoolLeft=Math.min(1000,spoolLeft+250);updateUI();toast('Fresh 250 g spool loaded · −60 credits')};
+const spoolStat=document.querySelector('#spool-stat');spoolStat.addEventListener('click',buySpool);spoolStat.addEventListener('keydown',e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();buySpool()}});
+/* ---------- Print farm: many machines, one shared workshop ---------- */
+const farm=createFarm(scene),hemi=scene.children.find(o=>o.isHemisphereLight),baseObjs=scene.children.filter(o=>!o.isLight&&o!==farm.root);
+const baseLook={bg:scene.background.clone(),fog:scene.fog.clone(),hemi:hemi?hemi.intensity:2,key:key.intensity,shadow:key.castShadow};
+const careMul=[],fleet=[],liveSnap={},view=[];let cur=0,farmCfgId=null,farmLast=0,lastClick={i:-1,t:0},mvCam=null;
+try{farmCfgId=localStorage.getItem('printlab.farm.cfg')}catch{}
+const $=s=>document.querySelector(s),ui=$('#farm-ui'),tip=$('#farm-tip'),picker=$('#farm-picker'),ray=new THREE.Raycaster(),ndc=new THREE.Vector2();
+function newMachine(i){
+ const a=i%jobs.length>4?i%5:i%5,m={active:a,color:colors[i%4],height:jobs[a].height,progress:0,state:'ready',elapsed:0,printDuration:0,spoolLeft:248,printModel:null,filamentMats:[],depositMesh:null,gcodeSegments:[]};
+ const r=((i+7)*2654435761>>>0)%100,job=jobs[a];
+ if(r<34){m.state='printing';m.progress=.08+(r*7%80)/100;m.printDuration=durationFor(job);m.elapsed=m.progress*m.printDuration;m.spoolLeft-=job.grams}
+ else if(r<44){m.state='complete';m.progress=1;m.printDuration=durationFor(job);m.elapsed=m.printDuration;m.spoolLeft-=job.grams}
+ return m}
+const getM=i=>fleet[i]||(fleet[i]=newMachine(i));
+function dropDeposit(m){if(m.depositMesh){m.depositMesh.geometry.dispose();m.depositMesh.material.dispose();m.depositMesh=null}m.gcodeSegments=[]}
+function dropModel(m){dropDeposit(m);if(m.printModel){m.printModel.traverse(o=>{if(o.geometry)o.geometry.dispose();if(o.material)o.material.dispose()});m.printModel=null}m.filamentMats=[]}
+function saveReg(m){Object.assign(m,{active,color,height,progress,state,elapsed,printDuration,spoolLeft,printModel,filamentMats,depositMesh,gcodeSegments});if(printModel)printRoot.remove(printModel);if(depositMesh)printRoot.remove(depositMesh);printModel=null;depositMesh=null;filamentMats=[];gcodeSegments=[]}
+function loadReg(m){
+ active=m.active;color=m.color;progress=m.progress;state=m.state;elapsed=m.elapsed;printDuration=m.printDuration;spoolLeft=m.spoolLeft;bedGroup.position.z=0;
+ printModel=null;depositMesh=null;filamentMats=[];gcodeSegments=[];
+ if(m.printModel){printModel=m.printModel;filamentMats=m.filamentMats;printRoot.add(printModel);height=m.height}else{height=makeModel(jobs[active],color);setGhost(printModel,true)}
+ if(state!=='ready'&&state!=='empty'){
+  const job=jobs[active];depositMesh=m.depositMesh;gcodeSegments=m.gcodeSegments;
+  if(!depositMesh){const p=createPrintPath(job,color);gcodeSegments=p.segments;depositMesh=p.mesh}
+  printRoot.add(depositMesh);
+  if(state==='complete'){depositMesh.count=job.kind==='custom'&&!(job.geometries&&job.geometries.length)?gcodeSegments.length:0;setGhost(printModel,false)}else{depositMesh.count=Math.floor(progress*gcodeSegments.length);setGhost(printModel,true)}
+ }
+ if(spoolWindingMaterial)spoolWindingMaterial.color.set(color);filamentPath.material.color.set(color);
+ document.querySelectorAll('.color-chip').forEach(c=>c.classList.toggle('active',c.dataset.color===color));
+ m.printModel=m.depositMesh=null;
+}
+function selectMachine(i){if(i!==cur){saveReg(getM(cur));loadReg(getM(i));cur=i;drawJobs();updateUI()}farm.setSelected(cur);farmHud()}
+function syncLive(){liveSnap.state=state;liveSnap.progress=progress;liveSnap.color=color;liveSnap.spoolLeft=spoolLeft;liveSnap.active=active}
+function snap(i){if(i===cur){syncLive();return liveSnap}return getM(i)}
+function farmTick(dt,now){
+ const n=farm.count;if(!n)return;
+ for(let i=0;i<n;i++){if(i===cur)continue;const m=fleet[i];if(!m||m.state!=='printing')continue;m.elapsed+=dt*(careMul[i]??1);m.progress=Math.min(1,m.elapsed/m.printDuration);if(m.depositMesh)m.depositMesh.count=Math.floor(m.progress*m.gcodeSegments.length);if(m.progress>=1){m.state='complete';if(m.depositMesh){const j=jobs[m.active];m.depositMesh.count=j.kind==='custom'&&!(j.geometries&&j.geometries.length)?m.gcodeSegments.length:0}}}
+ if(viewMode!=='farm')return;
+ for(let i=0;i<n;i++)view[i]=snap(i);farm.update(view,now/1000);
+ if(now-farmLast>300){farmLast=now;farmHud()}
+}
+const STATE_TXT={ready:'READY',printing:'PRINTING',paused:'PAUSED',complete:'DONE',empty:'READY'};
+function farmHud(force){
+ const n=farm.count;if(!n||!farm.cfg)return;let p=0,r=0,d=0;for(let i=0;i<n;i++){const s=snap(i).state;if(s==='printing'||s==='paused')p++;else if(s==='complete')d++;else r++}
+ $('#fs-print').textContent=p;$('#fs-ready').textContent=r;$('#fs-done').textContent=d;$('#farm-name').textContent=farm.cfg.name.toUpperCase();
+ const s=snap(cur);$('#farm-sel').textContent='MACHINE '+String(cur+1).padStart(2,'0')+' / '+String(n).padStart(2,'0')+(cur===0?' · YOURS':'')+' · '+STATE_TXT[s.state||'ready']+(s.state==='printing'?' '+Math.floor(s.progress*100)+'%':'');
+ $('.scene-label span:nth-child(2)').textContent=viewMode==='farm'?'FARM · '+farm.cfg.name.toUpperCase():'FDM PRINTER';
+ $('.scene-label .muted').textContent=viewMode==='farm'?String(n)+' MACHINES':(farm.cfg?'UNIT '+String(cur+1).padStart(2,'0')+'/'+String(n).padStart(2,'0'):'MK. II');
+}
+function pointerRay(e){const r=canvas.getBoundingClientRect();ndc.set((e.clientX-r.left)/r.width*2-1,-((e.clientY-r.top)/r.height)*2+1);ray.setFromCamera(ndc,camera);return farm.pick(ray)}
+function farmHover(e){if(e.target.closest('button,.farm-ui'))return;const i=pointerRay(e);farm.setHover(i);if(i<0){tip.hidden=true;return}const s=snap(i),j=jobs[s.active];tip.hidden=false;tip.textContent='#'+String(i+1).padStart(2,'0')+(i===0?' (yours)':'')+' · '+j.short+' · '+(STATE_TXT[s.state]||'READY')+(s.state==='printing'?' '+Math.floor(s.progress*100)+'%':'');
+ const r=viewport.getBoundingClientRect();tip.style.left=Math.min(r.width-170,e.clientX-r.left+14)+'px';tip.style.top=(e.clientY-r.top+14)+'px'}
+function farmClick(e){const i=pointerRay(e);if(i<0)return;const now=performance.now(),dbl=lastClick.i===i&&now-lastClick.t<420;lastClick={i,t:now};selectMachine(i);if(dbl)setView('machine')}
+function applyFarmCam(){const c=farm.env.cam;orbit={theta:c.theta,phi:c.phi,radius:c.radius};target.set(...c.target);radLim[0]=c.minR;radLim[1]=c.maxR;cameraMove()}
+function applyLook(on){if(on){const e=farm.env;scene.background=new THREE.Color(e.bg);scene.fog=new THREE.Fog(e.fog[0],e.fog[1],e.fog[2]);if(hemi)hemi.intensity=baseLook.hemi*e.sun;key.intensity=baseLook.key*Math.max(.3,e.sun);key.castShadow=false}else{scene.background=baseLook.bg;scene.fog=baseLook.fog;if(hemi)hemi.intensity=baseLook.hemi;key.intensity=baseLook.key;key.castShadow=baseLook.shadow}}
+function setView(mode){
+ if(mode===viewMode)return;
+ if(mode==='farm'){if(!farm.count){openPicker();return}
+  mvCam={orbit:{...orbit},target:target.clone()};viewMode='farm';baseObjs.forEach(o=>o.visible=false);farm.setVisible(true);applyLook(true);applyFarmCam();ui.hidden=false;$('#farm-toggle').classList.add('on');$('#farm-toggle span:last-child').textContent='MACHINE VIEW';
+  $('.touch-note').innerHTML='<span>↔</span> DRAG ORBIT <i>·</i> SHIFT/RIGHT-DRAG PAN <i>·</i> DOUBLE-CLICK ENTERS';
+ }else{viewMode='machine';baseObjs.forEach(o=>o.visible=true);farm.setVisible(false);applyLook(false);tip.hidden=true;if(mvCam){orbit=mvCam.orbit;target.copy(mvCam.target)}radLim[0]=7;radLim[1]=14;cameraMove();ui.hidden=true;$('#farm-toggle').classList.remove('on');$('#farm-toggle span:last-child').textContent='FARM VIEW';
+  $('.touch-note').innerHTML='<span>↔</span> DRAG TO ORBIT <i>·</i> SCROLL TO ZOOM'}
+ farmHud();
+}
+function buildFarm(id){
+ const c=CONFIGS.find(x=>x.id===id)||CONFIGS[0];
+ if(cur>=c.count)selectMachine(0);
+ farm.build(c.id);farmCfgId=c.id;try{localStorage.setItem('printlab.farm.cfg',c.id)}catch{}
+ for(let i=0;i<farm.count;i++)getM(i);farm.setSelected(cur);
+ if(viewMode==='farm'){applyLook(true);applyFarmCam()}else setView('farm');
+ farmHud();toast(c.name+' · '+farm.count+' machines online');
+}
+function drawPreview(cv,id){const x=cv.getContext('2d'),W=cv.width,H=cv.height;const th={wall:['#cfd6d2','#5d6b6a','#7ccfc4'],rack:['#3a3834','#c49a62','#6fd0a0'],mega:['#1c2430','#2c4a86','#4aa8ff'],shelf:['#0d0e10','#26292b','#ff8a3a']}[id];
+ x.fillStyle=th[0];x.fillRect(0,0,W,H);const cell=(px,py,w,h)=>{x.fillStyle=th[2];x.fillRect(px,py,w,h);x.strokeStyle=th[1];x.lineWidth=1;x.strokeRect(px-.5,py-.5,w+1,h+1)};
+ if(id==='mega'){for(const s of [0,1])for(let r=0;r<4;r++)for(let k=0;k<8;k++)cell(s?W*.58+r*14:W*.1+r*14,12+k*13,11,10);x.fillStyle='#e8c83a';x.fillRect(W/2-1,8,2,H-16)}
+ else{const cfg=CONFIGS.find(c=>c.id===id),gw=Math.min(W-24,cfg.cols*21),gh=cfg.rows*26,ox=(W-gw)/2,oy=(H-gh)/2,cw=gw/cfg.cols;for(let r=0;r<cfg.rows;r++){x.fillStyle=th[1];x.fillRect(ox-4,oy+r*26+22,gw+8,3);for(let k=0;k<cfg.cols;k++)cell(ox+k*cw+2,oy+r*26+2,cw-4,19)}}}
+function openPicker(){
+ const box=$('#farm-cards');box.replaceChildren();
+ CONFIGS.forEach(c=>{const b=document.createElement('button');b.type='button';b.className='farm-card'+(c.id===farmCfgId?' sel':'');const cv=document.createElement('canvas');cv.width=220;cv.height=120;drawPreview(cv,c.id);
+  const t=document.createElement('strong');t.textContent=c.name;const d=document.createElement('span');d.textContent=c.blurb;const n=document.createElement('em');n.textContent=c.count+' MACHINES';b.append(cv,t,d,n);
+  b.addEventListener('click',()=>{picker.hidden=true;buildFarm(c.id)});box.append(b)});
+ picker.hidden=false;
+}
+$('#farm-toggle').addEventListener('click',()=>{if(viewMode==='farm')setView('machine');else setView('farm')});
+$('#farm-change').addEventListener('click',openPicker);$('#farm-close').addEventListener('click',()=>picker.hidden=true);
+$('#farm-enter').addEventListener('click',()=>setView('machine'));
+$('#farm-prev').addEventListener('click',()=>selectMachine((cur-1+farm.count)%farm.count));
+$('#farm-next').addEventListener('click',()=>selectMachine((cur+1)%farm.count));
+$('#farm-startall').addEventListener('click',()=>{let n=0;for(let i=0;i<farm.count;i++){
+ if(i===cur){if((state==='ready'||state==='empty')&&spoolLeft>=jobs[active].grams){button.click();n++}continue}
+ const m=getM(i),job=jobs[m.active];if(m.state!=='ready'||m.spoolLeft<job.grams)continue;m.spoolLeft-=job.grams;m.elapsed=0;m.progress=0;m.printDuration=durationFor(job);m.state='printing';dropDeposit(m);n++}
+ updateUI();farmHud();toast(n?'Started '+n+' machine'+(n>1?'s':''):'Nothing to start — machines busy or out of filament')});
+$('#farm-collect').addEventListener('click',()=>{let n=0;for(let i=0;i<farm.count;i++){
+ if(i===cur){if(state==='complete'){button.click();n++}continue}
+ const m=getM(i);if(m.state!=='complete')continue;collected++;credits+=42;m.state='ready';m.progress=0;m.elapsed=0;dropModel(m);n++}
+ updateUI();farmHud();toast(n?'Collected '+n+' print'+(n>1?'s':'')+' · +'+n*42+' credits':'No finished prints to collect')});
+addEventListener('keydown',e=>{if(viewMode!=='farm'||studioOpen||!picker.hidden||e.target.closest('input,textarea'))return;if(e.key==='ArrowRight')selectMachine((cur+1)%farm.count);else if(e.key==='ArrowLeft')selectMachine((cur-1+farm.count)%farm.count);else if(e.key==='Enter')setView('machine');else if(e.key==='Escape')setView('machine')});
+let dragging=false,lastX=0,lastY=0,downX=0,downY=0,panning=false,viewMode='machine';const radLim=[7,14];
+viewport.addEventListener('pointerdown',e=>{if(e.target.closest('button,.farm-ui'))return;downX=e.clientX;downY=e.clientY;panning=viewMode==='farm'&&(e.button===2||e.shiftKey);dragging=true;lastX=e.clientX;lastY=e.clientY;viewport.setPointerCapture(e.pointerId)});
+viewport.addEventListener('pointermove',e=>{if(!dragging){if(viewMode==='farm')farmHover(e);return}const dx=e.clientX-lastX,dy=e.clientY-lastY;lastX=e.clientX;lastY=e.clientY;if(panning){const k=orbit.radius*.0016;target.x-=Math.cos(orbit.theta)*dx*k;target.z+=Math.sin(orbit.theta)*dx*k;target.y=THREE.MathUtils.clamp(target.y+dy*k,.5,9)}else{orbit.theta-=dx*.006;orbit.phi+=dy*.005}cameraMove()});viewport.addEventListener('pointerup',e=>{const was=dragging;dragging=false;if(was&&viewMode==='farm'&&!panning&&Math.hypot(e.clientX-downX,e.clientY-downY)<5&&!e.target.closest('button,.farm-ui'))farmClick(e)});viewport.addEventListener('contextmenu',e=>{if(viewMode==='farm')e.preventDefault()});viewport.addEventListener('pointercancel',()=>dragging=false);
+viewport.addEventListener('wheel',e=>{e.preventDefault();orbit.radius=THREE.MathUtils.clamp(orbit.radius+e.deltaY*(viewMode==='farm'?.02:.006),radLim[0],radLim[1]);cameraMove()},{passive:false});
+document.querySelector('#reset-view').addEventListener('click',()=>{if(viewMode==='farm'){applyFarmCam();return}orbit={theta:.72,phi:1.12,radius:10.5};cameraMove()});
 function fit(){const w=viewport.clientWidth,h=viewport.clientHeight;if(!w||!h)return;renderer.setSize(w,h,false);camera.aspect=w/h;camera.updateProjectionMatrix()}new ResizeObserver(fit).observe(viewport);fit();
-document.querySelectorAll('.speed-option').forEach(option=>option.addEventListener('click',()=>{const next=option.dataset.mode;if(next===printMode)return;printMode=next;if(state==='printing'||state==='paused'){printDuration=durationFor(jobs[active]);elapsed=progress*printDuration}updateUI()}));
+document.querySelectorAll('.speed-option').forEach(option=>option.addEventListener('click',()=>{const next=option.dataset.mode;if(next===printMode)return;printMode=next;if(state==='printing'||state==='paused'){printDuration=durationFor(jobs[active]);elapsed=progress*printDuration}fleet.forEach((m,i)=>{if(m&&i!==cur&&(m.state==='printing'||m.state==='paused')){m.printDuration=durationFor(jobs[m.active]);m.elapsed=m.progress*m.printDuration}});updateUI()}));
 let last=performance.now(),lastFrame=0;
-function animate(now){requestAnimationFrame(animate);const dt=Math.max(0,(now-last)/1000);last=now;
- if(state==='printing'){elapsed+=dt;progress=Math.min(elapsed/printDuration,1);const cursor=progress*gcodeSegments.length,index=Math.min(Math.floor(cursor),Math.max(0,gcodeSegments.length-1));if(depositMesh)depositMesh.count=index;const segment=gcodeSegments[index];if(segment){const t=Math.min(1,cursor-index),x=THREE.MathUtils.lerp(segment.a.x,segment.b.x,t),z=THREE.MathUtils.lerp(segment.a.z,segment.b.z,t),layerY=THREE.MathUtils.lerp(segment.a.y,segment.b.y,t);bedGroup.position.z=-z;toolhead.position.x=x;toolhead.position.z=0;const nozzleY=1.055+layerY;gantry.position.y=THREE.MathUtils.damp(gantry.position.y,nozzleY+.84,12,dt);toolhead.position.y=gantry.position.y}if(progress>=1){state='complete';if(depositMesh)depositMesh.count=0;bedGroup.position.z=0;setGhost(printModel,false);printModel.visible=true;toolhead.position.x=0;toast('Print complete · ready to collect')}updateUI()}
+function animate(now){requestAnimationFrame(animate);const dt=Math.max(0,(now-last)/1000);last=now;farmTick(dt,now);
+ if(state==='printing'){elapsed+=dt*(careMul[cur]??1);progress=Math.min(elapsed/printDuration,1);const cursor=progress*gcodeSegments.length,index=Math.min(Math.floor(cursor),Math.max(0,gcodeSegments.length-1));if(depositMesh)depositMesh.count=index;const segment=gcodeSegments[index];if(segment){const t=Math.min(1,cursor-index),x=THREE.MathUtils.lerp(segment.a.x,segment.b.x,t),z=THREE.MathUtils.lerp(segment.a.z,segment.b.z,t),layerY=THREE.MathUtils.lerp(segment.a.y,segment.b.y,t);bedGroup.position.z=-z;toolhead.position.x=x;toolhead.position.z=0;const nozzleY=1.055+layerY;gantry.position.y=THREE.MathUtils.damp(gantry.position.y,nozzleY+.84,12,dt);toolhead.position.y=gantry.position.y}if(progress>=1){state='complete';if(depositMesh){const cj=jobs[active];depositMesh.count=cj.kind==='custom'&&!(cj.geometries&&cj.geometries.length)?gcodeSegments.length:0}bedGroup.position.z=0;setGhost(printModel,false);toolhead.position.x=0;toast('Print complete · ready to collect')}updateUI()}
  else if(state!=='paused'){gantry.position.y=THREE.MathUtils.damp(gantry.position.y,3.65,2,dt);toolhead.position.y=gantry.position.y;toolhead.position.x=Math.sin(now*.0007)*.12;toolhead.position.z=0}
- glow.material.color.set(state==='printing'?'#ff9d50':'#e6a45f');if(!low||now-lastFrame>900){renderer.render(scene,camera);lastFrame=now}}
+ glow.material.color.set(state==='printing'?'#ff9d50':'#e6a45f');if(!studioOpen&&(!low||now-lastFrame>900)){renderer.render(scene,camera);lastFrame=now}}
 requestAnimationFrame(animate);
-
+/* ---------- care / multicam hook (care.js) ---------- */
+function flyTo(i){const p=farm.slotPos(i);if(!p)return;const A0={t:target.clone(),r:orbit.radius,th:orbit.theta,ph:orbit.phi},T=new THREE.Vector3(p.x,p.y+.5,p.z);let th=farm.slotRot(i);while(th-A0.th>Math.PI)th-=2*Math.PI;while(th-A0.th<-Math.PI)th+=2*Math.PI;radLim[0]=2;const t0=performance.now();(function st(now){const k=Math.min(1,(now-t0)/700),e=k*k*(3-2*k);target.lerpVectors(A0.t,T,e);orbit.radius=A0.r+(3.4-A0.r)*e;orbit.theta=A0.th+(th-A0.th)*e;orbit.phi=A0.ph+(1.25-A0.ph)*e;cameraMove();if(k<1)requestAnimationFrame(st)})(t0)}
+function careAct(i,w,v){const live=i===cur,m=getM(i),busy=live?printing():(m.state==='printing'||m.state==='paused');
+ const reset=fn=>{if(live)saveReg(m);fn(m);if(live)loadReg(m);drawJobs();updateUI();farmHud()};
+ const S=live?state:m.state;
+ switch(w){
+  case 'spool':if(live)spoolLeft=v;else m.spoolLeft=v;break;
+  case 'pause':if(S==='printing'){if(live)state='paused';else m.state='paused'}break;
+  case 'resume':if(S==='paused'){if(live)state='printing';else m.state='printing'}break;
+  case 'cancel':reset(x=>{x.state='ready';x.progress=0;x.elapsed=0;dropModel(x)});break;
+  case 'start':{const job=jobs[live?active:m.active];if(S!=='ready'&&S!=='empty')return false;if((live?spoolLeft:m.spoolLeft)<job.grams){toast('Needs '+job.grams+' g of filament');return false}
+   if(live){button.click()}else{m.spoolLeft-=job.grams;m.elapsed=0;m.progress=0;m.printDuration=durationFor(job);m.state='printing';dropDeposit(m)}break}
+  case 'collect':if(S!=='complete')return false;if(live)button.click();else{collected++;credits+=42;m.state='ready';m.progress=0;m.elapsed=0;dropModel(m)}break;
+  case 'color':if(busy)return false;reset(x=>{x.color=v;dropModel(x)});break;
+  case 'job':if(busy)return false;reset(x=>{x.active=v;dropModel(x)});break;
+ }
+ updateUI();farmHud();return true}
+window.PFCare={THREE,renderer,scene,camera,canvas,jobs,farm,toast,snap,setView,fly:flyTo,act:careAct,colors,
+ select:selectMachine,farmCam:applyFarmCam,
+ get count(){return farm.count},get cur(){return cur},get view(){return viewMode},get credits(){return credits},
+ spend(c){if(credits<c){toast('Not enough credits ('+c+' CR needed)');return false}credits-=c;updateUI();return true},
+ mul:i=>careMul[i]??1,setMul:(i,v)=>{careMul[i]=v},target:()=>target,orbit:()=>orbit,
+ spool:i=>i===cur?spoolLeft:getM(i).spoolLeft,job:i=>jobs[i===cur?active:getM(i).active],color:i=>i===cur?color:getM(i).color};
+import('./care.js').catch(e=>console.warn('care.js',e));

@@ -1,0 +1,22 @@
+[hidden]{display:none!important}
+.farm-toggle{height:32px;display:flex;align-items:center;gap:8px;padding:0 12px;border:1px solid #bbd87a66;border-radius:6px;background:#bbd87a14;color:#dfeab9;font:700 10px 'DM Mono',monospace;letter-spacing:.1em;cursor:pointer}
+.farm-toggle:hover,.farm-toggle.on{background:#bbd87a;color:#18221f}
+.farm-ui{position:absolute;inset:0;pointer-events:none;z-index:2}
+.farm-hud{position:absolute;left:18px;top:50px;width:262px;padding:12px;border:1px solid #ffffff30;border-radius:10px;background:#141c1be0;backdrop-filter:blur(12px);display:grid;gap:10px;pointer-events:auto;font:9px 'DM Mono',monospace;letter-spacing:.08em;color:#c9d2cc}
+.farm-title{display:flex;justify-content:space-between;align-items:center;gap:8px}.farm-title strong{display:block;margin-top:3px;font:800 13px Manrope,sans-serif;letter-spacing:.06em;color:#f2f3ee}
+.farm-hud button{font:700 9px 'DM Mono',monospace;letter-spacing:.08em;color:#e6ebe0;background:#ffffff12;border:1px solid #ffffff26;border-radius:6px;padding:8px 9px;cursor:pointer}
+.farm-hud button:hover{background:#ffffff26}.farm-hud button.primary{background:#bbd87a;color:#18221f;border-color:#bbd87a}
+.farm-stats{display:flex;gap:12px}.farm-stats b{color:#fff;margin-left:3px}.farm-stats i{display:inline-block;width:7px;height:7px;border-radius:50%;margin-right:5px}
+.d-busy{background:#ff9d50}.d-ready{background:#7ccfc4}.d-done{background:#bbd87a}
+.farm-nav{display:flex;align-items:center;justify-content:space-between;gap:6px}.farm-nav span{flex:1;text-align:center;color:#f2f3ee}
+.farm-actions{display:grid;gap:6px}
+.farm-tip{position:absolute;padding:5px 9px;border-radius:5px;background:#101615ee;border:1px solid #ffffff30;color:#f2f3ee;font:10px 'DM Mono',monospace;white-space:nowrap;pointer-events:none}
+.farm-picker{position:fixed;inset:0;z-index:40;display:grid;place-items:center;background:#0a0f0ecc;backdrop-filter:blur(6px);padding:18px}
+.farm-picker-box{width:min(980px,100%);max-height:100%;overflow:auto;padding:22px;border-radius:14px;border:1px solid #ffffff22;background:#182120}
+.farm-picker-head{display:flex;justify-content:space-between;gap:14px;margin-bottom:16px}.farm-picker-head h2{margin:4px 0;font:800 22px Manrope,sans-serif;color:#f2f3ee}.farm-picker-head p{margin:0;color:#93a09c;font-size:13px}
+.farm-picker-head>button{align-self:flex-start;width:34px;height:34px;border-radius:50%;border:1px solid #ffffff30;background:none;color:#fff;cursor:pointer}
+.farm-cards{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:12px}
+.farm-card{display:grid;gap:5px;text-align:left;padding:10px;border-radius:10px;border:1px solid #ffffff22;background:#ffffff08;color:#e6ebe0;cursor:pointer;font:12px 'DM Sans',sans-serif}
+.farm-card:hover,.farm-card.sel{border-color:#bbd87a;background:#bbd87a14}.farm-card canvas{width:100%;height:auto;border-radius:6px;margin-bottom:4px}
+.farm-card strong{font:800 14px Manrope,sans-serif;color:#fff}.farm-card span{color:#9aa7a2;font-size:12px;min-height:30px}.farm-card em{font:normal 9px 'DM Mono',monospace;letter-spacing:.1em;color:#bbd87a}
+@media(max-width:680px){.farm-toggle span:first-child{display:none}.farm-toggle{padding:0 8px;font-size:8px}.farm-hud{left:8px;top:44px;width:200px;padding:8px}.machine-live{display:none}}

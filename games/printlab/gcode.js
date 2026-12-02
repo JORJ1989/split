@@ -38,15 +38,53 @@ export function buildGcode(job){
  }
  lines.push('M104 S0','M140 S0','G0 X0 Y0 Z180','M84');return lines.join('\n');
 }
-export function parseGcode(source){
- const segments=[];let x=0,y=0,z=0,e=0,layer=0;
- for(const line of source.split('\n')){
+export function parseGcode(source,opts={}){
+ const segments=[],ox=opts.origin?opts.origin[0]:0,oy=opts.origin?opts.origin[1]:0,fy=opts.flipY?-1:1;
+ let x=0,y=0,z=0,e=0,layer=0,relE=false,relXYZ=false;
+ for(let line of source.split('\n')){
   if(line.startsWith(';LAYER:')){layer=Number(line.slice(7))||layer;continue}
-  if(!line.startsWith('G0 ')&&!line.startsWith('G1 '))continue;
-  const next={x,y,z,e};for(const token of line.match(/[XYZE][-+]?(?:\d+\.?\d*|\.\d+)/g)||[]){const key=token[0].toLowerCase();next[key]=Number(token.slice(1))}
-  if(line.startsWith('G1 ')&&next.e>e){const a={x:x/UNIT,y:z/UNIT,z:y/UNIT},b={x:next.x/UNIT,y:next.z/UNIT,z:next.y/UNIT};if(Math.hypot(b.x-a.x,b.z-a.z)>.0001)segments.push({a,b,layer})}
-  x=next.x;y=next.y;z=next.z;e=next.e;
+  const cut=line.indexOf(';');if(cut>=0)line=line.slice(0,cut);line=line.trim();if(!line)continue;
+  const cmd=line.split(/\s+/,1)[0].toUpperCase();
+  if(cmd==='M82'){relE=false;continue}if(cmd==='M83'){relE=true;continue}if(cmd==='G90'){relXYZ=false;continue}if(cmd==='G91'){relXYZ=true;continue}
+  if(cmd==='G92'){for(const t of line.match(/[XYZE][-+]?(?:\d+\.?\d*|\.\d+)/gi)||[]){const k=t[0].toLowerCase(),v=Number(t.slice(1));if(k==='e')e=v;else if(k==='x')x=v;else if(k==='y')y=v;else z=v}continue}
+  if(cmd!=='G0'&&cmd!=='G1')continue;
+  const next={x,y,z};let de=0;
+  for(const t of line.match(/[XYZE][-+]?(?:\d+\.?\d*|\.\d+)/gi)||[]){const k=t[0].toLowerCase(),v=Number(t.slice(1));
+   if(k==='e')de=relE?v:v-e;else next[k]=relXYZ?next[k]+v:v}
+  if(cmd==='G1'&&de>0){const a={x:(x-ox)/UNIT,y:z/UNIT,z:fy*(y-oy)/UNIT},b={x:(next.x-ox)/UNIT,y:next.z/UNIT,z:fy*(next.y-oy)/UNIT};if(Math.hypot(b.x-a.x,b.z-a.z)>.0001)segments.push({a,b,layer})}
+  x=next.x;y=next.y;z=next.z;e=relE?e+de:e+de;
  }
  return segments;
+}
+// Reads any G-code file: bounds, layers, estimated time, filament use. Used for files loaded from disk / SD card.
+export function analyzeGcode(source){
+ const info={layers:0,height:0,seconds:0,filamentMm:0,grams:0,minX:1e9,minY:1e9,maxX:-1e9,maxY:-1e9,bed:null,machine:'',nozzleTemp:0,bedTemp:0,filamentDia:1.75};
+ let x=0,y=0,z=0,e=0,f=1800,relE=false,relXYZ=false,markers=0;const zs=new Set();let est=0;
+ for(let line of source.split('\n')){
+  if(line.startsWith(';')){let m;
+   if(line.startsWith(';LAYER:'))markers++;
+   else if((m=line.match(/^;\s*PRINTLAB_BED:\s*([\d.]+)\s*x\s*([\d.]+)/)))info.bed=[+m[1],+m[2]];
+   else if((m=line.match(/^;\s*PRINTLAB_MACHINE:\s*(.+)$/)))info.machine=m[1].trim();
+   else if((m=line.match(/^;\s*PRINTLAB_NOZZLE_TEMP:\s*(\d+)/)))info.nozzleTemp=+m[1];
+   else if((m=line.match(/^;\s*PRINTLAB_BED_TEMP:\s*(\d+)/)))info.bedTemp=+m[1];
+   else if((m=line.match(/^;TIME:\s*(\d+)/)))est=+m[1];
+   continue}
+  const cut=line.indexOf(';');if(cut>=0)line=line.slice(0,cut);line=line.trim();if(!line)continue;
+  const cmd=line.split(/\s+/,1)[0].toUpperCase();
+  if(cmd==='M82'){relE=false;continue}if(cmd==='M83'){relE=true;continue}if(cmd==='G90'){relXYZ=false;continue}if(cmd==='G91'){relXYZ=true;continue}
+  if(cmd==='M104'||cmd==='M109'){const m=line.match(/S(\d+)/i);if(m&&+m[1]>0&&!info.nozzleTemp)info.nozzleTemp=+m[1];continue}
+  if(cmd==='M140'||cmd==='M190'){const m=line.match(/S(\d+)/i);if(m&&+m[1]>0&&!info.bedTemp)info.bedTemp=+m[1];continue}
+  if(cmd==='G92'){for(const t of line.match(/[XYZE][-+]?(?:\d+\.?\d*|\.\d+)/gi)||[]){const k=t[0].toLowerCase(),v=Number(t.slice(1));if(k==='e')e=v;else if(k==='x')x=v;else if(k==='y')y=v;else z=v}continue}
+  if(cmd!=='G0'&&cmd!=='G1')continue;
+  const n={x,y,z};let de=0;
+  for(const t of line.match(/[XYZEF][-+]?(?:\d+\.?\d*|\.\d+)/gi)||[]){const k=t[0].toLowerCase(),v=Number(t.slice(1));if(k==='f')f=v||f;else if(k==='e')de=relE?v:v-e;else n[k]=relXYZ?n[k]+v:v}
+  const d=Math.hypot(n.x-x,n.y-y,n.z-z);if(d>0)info.seconds+=d/(f/60);
+  if(cmd==='G1'&&de>0){info.filamentMm+=de;if(Math.hypot(n.x-x,n.y-y)>1e-4){info.minX=Math.min(info.minX,x,n.x);info.maxX=Math.max(info.maxX,x,n.x);info.minY=Math.min(info.minY,y,n.y);info.maxY=Math.max(info.maxY,y,n.y)}if(n.z>info.height)info.height=n.z;zs.add(Math.round(n.z*1000))}
+  x=n.x;y=n.y;z=n.z;e+=de;
+ }
+ if(est>0)info.seconds=est;else info.seconds=Math.round(info.seconds*1.25+120);
+ info.layers=markers>1?markers:zs.size;
+ info.grams=info.filamentMm*Math.PI*(info.filamentDia/2)**2*1.24e-3;
+ return info;
 }
 export function layerCount(job){return Math.ceil(job.height/LAYER_HEIGHT)}

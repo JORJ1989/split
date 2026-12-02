@@ -13,18 +13,18 @@ export function setGhost(model,enabled){
  });
 }
 export function createPrintPath(job,color){
- const segments=parseGcode(buildGcode(job));
+ const segments=job.gcode?parseGcode(job.gcode,{origin:job.origin,flipY:job.flipY}):parseGcode(buildGcode(job));
  const geometry=new THREE.CylinderGeometry(1,1,1,6,1,false);
  const material=materialFor(color);
  const instances=new THREE.InstancedMesh(geometry,material,segments.length);
  instances.instanceMatrix.setUsage(THREE.StaticDrawUsage);
- const dummy=new THREE.Object3D(),up=new THREE.Vector3(0,1,0),direction=new THREE.Vector3(),rotation=new THREE.Quaternion();
+ const radius=job.gcode?0.0021:0.003,dummy=new THREE.Object3D(),up=new THREE.Vector3(0,1,0),direction=new THREE.Vector3(),rotation=new THREE.Quaternion();
  for(let i=0;i<segments.length;i++){
   const s=segments[i];direction.set(s.b.x-s.a.x,s.b.y-s.a.y,s.b.z-s.a.z);const length=direction.length();
   if(length<1e-5)continue;
   rotation.setFromUnitVectors(up,direction.normalize());
   dummy.position.set((s.a.x+s.b.x)/2,(s.a.y+s.b.y)/2,(s.a.z+s.b.z)/2);
-  dummy.quaternion.copy(rotation);dummy.scale.set(.003,length+.003,.003);dummy.updateMatrix();instances.setMatrixAt(i,dummy.matrix);
+  dummy.quaternion.copy(rotation);dummy.scale.set(radius,length+radius,radius);dummy.updateMatrix();instances.setMatrixAt(i,dummy.matrix);
  }
  instances.computeBoundingSphere();instances.count=0;
  return {mesh:instances,segments};
