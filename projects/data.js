@@ -244,6 +244,7 @@ window.TOOLS=[
 "img": "img/bible-verses.webp",
 "gif": "gif/bible-verses.gif",
 "kind": "Tool",
+"pdf": {"label": "View full reference (PDF, 26 pages)", "url": "../games/bible-verses/Bible-Verses-Complete-Reference.pdf", "note": "Every control, dialog, prayer, the devotional and survey, with screenshots"},
 "tags": [
 "Tool",
 "Reading",
