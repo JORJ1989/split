@@ -6,7 +6,11 @@ window.TOOLS=[
 "img": "img/fretlab.webp",
 "gif": "gif/fretlab.gif",
 "kind": "Tool",
-"pdf": {"label": "View full reference (PDF, 266 pages)", "url": "../games/fretlab/Guitar-Explorer-Complete-Reference.pdf", "note": "Every menu, section, setting, lab panel, option list, shortcut and feature of the Guitar Explorer (ManicRulesGuitar 2.21), with screenshots."},
+"pdf": {
+"label": "View full reference (PDF, 266 pages)",
+"url": "../games/fretlab/Guitar-Explorer-Complete-Reference.pdf",
+"note": "Every menu, section, setting, lab panel, option list, shortcut and feature of the Guitar Explorer (ManicRulesGuitar 2.21), with screenshots."
+},
 "tags": [
 "Tool",
 "Music",
@@ -122,7 +126,11 @@ window.TOOLS=[
 "img": "img/gsd.webp",
 "gif": "gif/gsd.gif",
 "kind": "Tool",
-"pdf": {"label": "View full reference (PDF, 298 pages)", "url": "../games/gsd/GSD-Complete-Reference.pdf", "note": "Every app, tool, setting, shortcut and feature of GSD, with screenshots."},
+"pdf": {
+"label": "View full reference (PDF, 298 pages)",
+"url": "../games/gsd/GSD-Complete-Reference.pdf",
+"note": "Every app, tool, setting, shortcut and feature of GSD, with screenshots."
+},
 "tags": [
 "Tool",
 "Productivity",
@@ -244,7 +252,11 @@ window.TOOLS=[
 "img": "img/bible-verses.webp",
 "gif": "gif/bible-verses.gif",
 "kind": "Tool",
-"pdf": {"label": "View full reference (PDF, 26 pages)", "url": "../games/bible-verses/Bible-Verses-Complete-Reference.pdf", "note": "Every control, dialog, prayer, the devotional and survey, with screenshots"},
+"pdf": {
+"label": "View full reference (PDF, 26 pages)",
+"url": "../games/bible-verses/Bible-Verses-Complete-Reference.pdf",
+"note": "Every control, dialog, prayer, the devotional and survey, with screenshots"
+},
 "tags": [
 "Tool",
 "Reading",
@@ -356,7 +368,11 @@ window.TOOLS=[
 "img": "img/polyglot.webp",
 "gif": "gif/polyglot.gif",
 "kind": "Tool",
-"pdf": {"label": "View full reference (PDF, 59 pages)", "url": "../games/polyglot/Polyglot-Complete-Reference.pdf", "note": "Every page, lesson chapter, game and setting, with screenshots"},
+"pdf": {
+"label": "View full reference (PDF, 59 pages)",
+"url": "../games/polyglot/Polyglot-Complete-Reference.pdf",
+"note": "Every page, lesson chapter, game and setting, with screenshots"
+},
 "tags": [
 "Tool",
 "Languages",
@@ -1240,7 +1256,11 @@ window.TOOLS=[
 "img": "img/playsomething.webp",
 "gif": "gif/playsomething.gif",
 "kind": "Game",
-"pdf": {"label": "View full guide (PDF, 624 pages)", "url": "../games/playsomething/PlaySomething_Players_Guide.pdf", "note": "Every game's rules, setup options, boards and screenshots, plus how to use the app. About 30 MB."},
+"pdf": {
+"label": "View full guide (PDF, 624 pages)",
+"url": "../games/playsomething/PlaySomething_Players_Guide.pdf",
+"note": "Every game's rules, setup options, boards and screenshots, plus how to use the app. About 30 MB."
+},
 "tags": [
 "Game",
 "Arcade",
@@ -1344,7 +1364,11 @@ window.TOOLS=[
 "img": "img/lockdownii.webp",
 "gif": "gif/lockdownii.gif",
 "kind": "Game",
-"pdf": {"label": "View full guide (PDF, 100 pages)", "url": "../games/lockdownii/LockDown-II-Complete-Players-Guide.pdf", "note": "Every mode, setting, survivor, item, recipe, enemy, site, Long Walk level, Pod and Year Inside system, feat and release note in v2.3.0, with screenshots."},
+"pdf": {
+"label": "View full guide (PDF, 100 pages)",
+"url": "../games/lockdownii/LockDown-II-Complete-Players-Guide.pdf",
+"note": "Every mode, setting, survivor, item, recipe, enemy, site, Long Walk level, Pod and Year Inside system, feat and release note in v2.3.0, with screenshots."
+},
 "tags": [
 "Game",
 "Survival",
@@ -1472,7 +1496,11 @@ window.TOOLS=[
 "img": "img/elkriverbandit.webp",
 "gif": "gif/elkriverbandit.gif",
 "kind": "Game",
-"pdf": {"label": "View full reference (PDF, 15 pages)", "url": "../games/elkriverbandit/Elk-River-Bandit-Complete-Reference.pdf", "note": "Every screen, mode and setting, with screenshots"},
+"pdf": {
+"label": "View full reference (PDF, 15 pages)",
+"url": "../games/elkriverbandit/Elk-River-Bandit-Complete-Reference.pdf",
+"note": "Every screen, mode and setting, with screenshots"
+},
 "tags": [
 "Game",
 "Platformer",
@@ -2080,8 +2108,7 @@ window.TOOLS=[
 [
 "Skip lock-in",
 "Backslash ( \\\\ )"
-]
-,
+],
 [
 "Switch camera (125 views)",
 "[ and ] cycle, 1 to 0 pick views 1-10, Shift+1-0 views 11-20, Alt+1-0 views 21-30, PgUp / PgDn jump 10, Home first person, End follow the guard"
@@ -2089,7 +2116,8 @@ window.TOOLS=[
 [
 "Autoplay (PC plays for you)",
 "Insert key, or Menu > Autoplay. Time runs at 10x to 60x, the character walks to meals, yard, library and visits and answers prompts. Press a movement key to take over"
-]],
+]
+],
 "howto": [
 "Start the demo and follow the objective markers.",
 "Interact with people and objects using E.",
@@ -4242,7 +4270,97 @@ window.TOOLS=[
 "Haunted House X (VR ready)"
 ],
 "gif2": "gif/3dshell16-2.gif",
-"guide": {"controls": [["Drive", "W A S D or arrow keys"], ["Handbrake", "Space"], ["Pick up / drop off rider, spray", "E"], ["Start duty mission (bus, taxi, police, fire, ambulance)", "F"], ["Siren (wail, yelp, off)", "Q"], ["Camera / view", "C or V (Shift+C goes back), or number keys 1 to 0"], ["Horn", "H"], ["Cruise control", "X (then + and - to adjust)"], ["Autopilot", "T"], ["Speed units mph / km/h", "U"], ["Reset to the road ($50)", "R"], ["Roadside assistance when out of fuel", "G"], ["Big map and waypoints", "Tab"], ["Almanac", "J"], ["Mute", "M"], ["Pause menu", "Esc"], ["On foot", "WASD, mouse look, Shift sprint, Space jump, X crouch, Z emote, Y yell, L light, N auto-walk"], ["Planes", "Shift / Ctrl for pitch"]], "howto": ["Press Continue on the splash screen, then pick a vehicle in Garage and a start place in World.", "Open Play and choose Rideshare. Glowing cyan beacons are riders: stop beside one and press E.", "Follow the yellow route to the orange gate and press E again. Fast drop-offs earn bigger tips.", "Use Tab for the big map, drop waypoints and follow a route.", "Try other Play options: Taxi, Pick Up & Deliver, Police, Firetruck, Ambulance, Race Track or WRC Rally."], "tips": ["Auto-walk: get out (E), press N and the walker strolls along roads or toward your waypoint on its own, changing view every 15 seconds through 32 camera views. Open Camera in the menu to choose the interval, where to walk and which views to include. Press S to stop.", "Red lights, stop-sign violations, crashes and hitting people cost money and raise your wanted level; at 2 stars police chase you, and breaking line of sight for 20 seconds escapes them.", "Refuel at gas stations and repair at garages. Press G for roadside help if you run dry.", "Collect 24 gems and spot birds and plants for progress goals.", "Rides in the menu (bus, taxi, ambulance, police car) take you somewhere without driving.", "If it runs slowly, lower Graphics and Traffic amount in the menu."]},
+"guide": {
+"controls": [
+[
+"Drive",
+"W A S D or arrow keys"
+],
+[
+"Handbrake",
+"Space"
+],
+[
+"Pick up / drop off rider, spray",
+"E"
+],
+[
+"Start duty mission (bus, taxi, police, fire, ambulance)",
+"F"
+],
+[
+"Siren (wail, yelp, off)",
+"Q"
+],
+[
+"Camera / view",
+"C or V (Shift+C goes back), or number keys 1 to 0"
+],
+[
+"Horn",
+"H"
+],
+[
+"Cruise control",
+"X (then + and - to adjust)"
+],
+[
+"Autopilot",
+"T"
+],
+[
+"Speed units mph / km/h",
+"U"
+],
+[
+"Reset to the road ($50)",
+"R"
+],
+[
+"Roadside assistance when out of fuel",
+"G"
+],
+[
+"Big map and waypoints",
+"Tab"
+],
+[
+"Almanac",
+"J"
+],
+[
+"Mute",
+"M"
+],
+[
+"Pause menu",
+"Esc"
+],
+[
+"On foot",
+"WASD, mouse look, Shift sprint, Space jump, X crouch, Z emote, Y yell, L light, N auto-walk"
+],
+[
+"Planes",
+"Shift / Ctrl for pitch"
+]
+],
+"howto": [
+"Press Continue on the splash screen, then pick a vehicle in Garage and a start place in World.",
+"Open Play and choose Rideshare. Glowing cyan beacons are riders: stop beside one and press E.",
+"Follow the yellow route to the orange gate and press E again. Fast drop-offs earn bigger tips.",
+"Use Tab for the big map, drop waypoints and follow a route.",
+"Try other Play options: Taxi, Pick Up & Deliver, Police, Firetruck, Ambulance, Race Track or WRC Rally."
+],
+"tips": [
+"Auto-walk: get out (E), press N and the walker strolls along roads or toward your waypoint on its own, changing view every 15 seconds through 32 camera views. Open Camera in the menu to choose the interval, where to walk and which views to include. Press S to stop.",
+"Red lights, stop-sign violations, crashes and hitting people cost money and raise your wanted level; at 2 stars police chase you, and breaking line of sight for 20 seconds escapes them.",
+"Refuel at gas stations and repair at garages. Press G for roadside help if you run dry.",
+"Collect 24 gems and spot birds and plants for progress goals.",
+"Rides in the menu (bus, taxi, ambulance, police car) take you somewhere without driving.",
+"If it runs slowly, lower Graphics and Traffic amount in the menu."
+]
+},
 "tech": [
 [
 "Location",
@@ -5494,13 +5612,129 @@ window.TOOLS=[
 "img": "img/layershift.webp",
 "gif": "gif/layershift.gif",
 "kind": "Game",
-"tags": ["Game", "Simulation", "3D printing", "Fabrication", "3D", "Offline"],
+"tags": [
+"Game",
+"Simulation",
+"3D printing",
+"Fabrication",
+"3D",
+"Offline"
+],
 "desc": "A 3D-fabrication simulator: pick one of 155 machines, build the Ender-2 kit piece by piece, slice real G-code and run print jobs for cash.",
 "long": "Layer Shift puts you in a small fabrication shop with one machine. Choose from 155 machines in 17 families (FDM printers, resin, powder bed, binder jetting, material jetting, directed energy, sheet lamination, CNC routers and Cricut-style cutters), plus 285 materials in 14 categories. The Ender-2 kit has a full piece-by-piece build with a 42-task manual, tools, torque, wiring, voltage, bed leveling and a first-layer test. At the computer you load a model or SVG, set print settings, slice to G-code, and the machine runs it with a real simulator. Take jobs from the board, buy materials, keep the machine in condition and watch the cash. Farm mode runs a whole room of printers at once, and the demo lets a PC build, calibrate and test-print an Ender-2 by itself.",
-"feats": ["Mobile mode for phones: compact HUD, bottom menu bar, full-screen panels, 2-column multicam, virtual joystick (📱 button toggles)", "155 machines in 17 families: FDM, resin, powder, binder jet, material jet, DED, sheet, CNC router, cutters", "285 materials in 14 categories, with compatibility checks", "Full Ender-2 kit build: 14 steps, 42 tasks, 25 parts, tools and quizzes", "Computer with slicer, G-code editor, terminal and reference", "Jobs board, shelf, bench, cash and machine condition", "Farm mode: four farm layouts with up to 18 machines", "Watch-the-demo mode with speed control", "Save and continue, runs offline in the browser", "3D Shapes Pack 1: 2,000 STL models (shapes, screws, bolts, washers, allen keys, springs, gears, cogs, pipes, valves, flanges, fittings, gaskets, fasteners, wood, pvc, trees, vegetables, fruit) in the model picker", "Walk up to any farm machine (E) to service it: configure, supplies, calibrate, adjust, fix faults and check jobs", "Multicam (V): live grid of every machine's print", "Filament library: 650 extra filament types and 1,000 named colours (buy a 1 kg spool of any combination)", "Toolbox shop with 500 tools", "Export zip: STL (binary and ASCII), OBJ, PLY, OFF, AMF, 3MF, SVG views, G-code and info in one download", "Real printer mode: stream G-code to a real Ender or other Marlin printer over USB (Web Serial) or upload to OctoPrint / Moonraker, with safety checks", "Object library of 2,000 models with 3D preview and one-tap Print now"],
+"feats": [
+"Mobile mode for phones: compact HUD, bottom menu bar, full-screen panels, 2-column multicam, virtual joystick (📱 button toggles)",
+"155 machines in 17 families: FDM, resin, powder, binder jet, material jet, DED, sheet, CNC router, cutters",
+"285 materials in 14 categories, with compatibility checks",
+"Full Ender-2 kit build: 14 steps, 42 tasks, 25 parts, tools and quizzes",
+"Computer with slicer, G-code editor, terminal and reference",
+"Jobs board, shelf, bench, cash and machine condition",
+"Farm mode: four farm layouts with up to 18 machines",
+"Watch-the-demo mode with speed control",
+"Save and continue, runs offline in the browser",
+"3D Shapes Pack 1: 2,000 STL models (shapes, screws, bolts, washers, allen keys, springs, gears, cogs, pipes, valves, flanges, fittings, gaskets, fasteners, wood, pvc, trees, vegetables, fruit) in the model picker",
+"Walk up to any farm machine (E) to service it: configure, supplies, calibrate, adjust, fix faults and check jobs",
+"Multicam (V): live grid of every machine's print",
+"Filament library: 650 extra filament types and 1,000 named colours (buy a 1 kg spool of any combination)",
+"Toolbox shop with 500 tools",
+"Export zip: STL (binary and ASCII), OBJ, PLY, OFF, AMF, 3MF, SVG views, G-code and info in one download",
+"Real printer mode: stream G-code to a real Ender or other Marlin printer over USB (Web Serial) or upload to OctoPrint / Moonraker, with safety checks",
+"Object library of 2,000 models with 3D preview and one-tap Print now"
+],
 "gif2": "gif/layershift-2.gif",
-"guide": {"controls": [["Look around", "Drag with the mouse"], ["Walk", "W A S D"], ["Open the assembly guide", "G"], ["Machine panel", "M"], ["Computer (slicer, G-code, terminal)", "C"], ["Material shelf", "T"], ["Bench", "B"], ["Jobs board", "J"], ["Time warp", "- and + in the top bar"], ["Go to a station", "Click it in the room or use the bottom buttons"]], "howto": ["On the start screen pick a category, then a machine. Ender-2 (kit) is the full build; Just print skips straight to a ready machine.", "Choose Single machine, Just print or Farm mode. Watch the demo shows the build with no input.", "Kit mode: open the guide (G), tick the safety checklist, then follow each numbered step. Parts glow in the room where they go.", "At the Computer (C) choose a model or load an STL, OBJ, SVG or G-code file, set layer height, infill and speeds, then slice and send to the machine.", "Take jobs (J), buy material on the shelf (T), run prints and deliver parts to earn cash.", "Use the time warp to skip long prints. Your game saves automatically and the Continue button on the start screen resumes it."], "tips": ["Turn on Show hints in the build manual to highlight the right answers while you learn.", "Match the material to the machine: the shelf shows compatibility and hotend or bed limits.", "Draft is fast, Fine is slow. Pick the layer height to suit the job.", "Farm mode is easiest on the Garage Rack farm, where one Ender-2 kit is mixed with ready printers.", "Specs and prices are stylised approximations, not manufacturer data."]},
-"tech": [["Location", "github.com/JORJ2026/shelf/layershift"], ["Entry file", "index.html + 10 scripts"], ["Package", "0.9 MB in 13 files"], ["Rendering", "WebGL (three.js r128, bundled)"], ["Input", "keyboard, mouse, touch"], ["Saved data", "localStorage (layer-shift-v2)"], ["External requests", "None (three.js is bundled locally)"], ["Source repo", "JORJ2026/start (bundled)"]]
+"guide": {
+"controls": [
+[
+"Look around",
+"Drag with the mouse"
+],
+[
+"Walk",
+"W A S D"
+],
+[
+"Open the assembly guide",
+"G"
+],
+[
+"Machine panel",
+"M"
+],
+[
+"Computer (slicer, G-code, terminal)",
+"C"
+],
+[
+"Material shelf",
+"T"
+],
+[
+"Bench",
+"B"
+],
+[
+"Jobs board",
+"J"
+],
+[
+"Time warp",
+"- and + in the top bar"
+],
+[
+"Go to a station",
+"Click it in the room or use the bottom buttons"
+]
+],
+"howto": [
+"On the start screen pick a category, then a machine. Ender-2 (kit) is the full build; Just print skips straight to a ready machine.",
+"Choose Single machine, Just print or Farm mode. Watch the demo shows the build with no input.",
+"Kit mode: open the guide (G), tick the safety checklist, then follow each numbered step. Parts glow in the room where they go.",
+"At the Computer (C) choose a model or load an STL, OBJ, SVG or G-code file, set layer height, infill and speeds, then slice and send to the machine.",
+"Take jobs (J), buy material on the shelf (T), run prints and deliver parts to earn cash.",
+"Use the time warp to skip long prints. Your game saves automatically and the Continue button on the start screen resumes it."
+],
+"tips": [
+"Turn on Show hints in the build manual to highlight the right answers while you learn.",
+"Match the material to the machine: the shelf shows compatibility and hotend or bed limits.",
+"Draft is fast, Fine is slow. Pick the layer height to suit the job.",
+"Farm mode is easiest on the Garage Rack farm, where one Ender-2 kit is mixed with ready printers.",
+"Specs and prices are stylised approximations, not manufacturer data."
+]
+},
+"tech": [
+[
+"Location",
+"github.com/JORJ2026/shelf/layershift"
+],
+[
+"Entry file",
+"index.html + 10 scripts"
+],
+[
+"Package",
+"0.9 MB in 13 files"
+],
+[
+"Rendering",
+"WebGL (three.js r128, bundled)"
+],
+[
+"Input",
+"keyboard, mouse, touch"
+],
+[
+"Saved data",
+"localStorage (layer-shift-v2)"
+],
+[
+"External requests",
+"None (three.js is bundled locally)"
+],
+[
+"Source repo",
+"JORJ2026/start (bundled)"
+]
+]
 },
 {
 "id": "printlab",
@@ -5509,13 +5743,116 @@ window.TOOLS=[
 "img": "img/printlab.webp",
 "gif": "gif/printlab.gif",
 "kind": "Game",
-"tags": ["Game", "Simulation", "3D printing", "3D", "Relaxing", "Offline"],
+"tags": [
+"Game",
+"Simulation",
+"3D printing",
+"3D",
+"Relaxing",
+"Offline"
+],
 "desc": "A cosy 3D-printer workshop: assemble your printer step by step, then print five models layer by layer.",
 "long": "Print Lab is a calm workshop simulator. Your printer arrives as a kit: work through an eight-step assembly with a multiple-choice check at each stage, and the 3D model builds up as you install each part. Once it is ready, pick a model (an orbital rocket, ribbed vase, pocket bot, succulent pot or planetary gear), choose a filament colour, and start the print. The nozzle follows real G-code so you watch the object grow layer by layer, with live nozzle and bed temperature, filament use and an estimated time. Switch between real-time and quick pace, orbit and zoom the camera freely, collect finished prints for credits and keep an eye on your filament.",
-"feats": ["Mobile mode for phones: compact HUD, bottom menu bar, full-screen panels, 2-column multicam, tabbed Print/Files/Filament/Farm/Care screens (📱 button toggles)", "Eight-step Ender-2 style printer assembly with a quiz on each step, plus a Skip to print button", "Five models: rocket, vase, pocket bot, planter, planetary gear", "Four filament colours with live filament count", "Layer-by-layer printing from real G-code", "Real-time and quick pace", "Orbit and zoom camera", "Credits for collected prints", "Runs offline in the browser", "3D Shapes Pack 1: 2,000 STL models in Print Studio", "Farm View with a choice of 4 farm layouts (wall, rack, mega, showcase)", "Walk-up machine service (E) and Multicam (V) across the whole farm", "Filament library: 650 filament types and 1,000 named colours", "Toolbox: 500 tools you can buy; owned tools lower fault odds in the farm sims", "Export zip: STL (binary and ASCII), OBJ, PLY, OFF, AMF, 3MF, SVG views, G-code and info in one download", "Real printer mode: stream G-code to a real Ender or other Marlin printer over USB (Web Serial) or upload to OctoPrint / Moonraker, with safety checks", "Object library of 2,000 models with 3D preview and one-tap Print now"],
+"feats": [
+"Mobile mode for phones: compact HUD, bottom menu bar, full-screen panels, 2-column multicam, tabbed Print/Files/Filament/Farm/Care screens (📱 button toggles)",
+"Eight-step Ender-2 style printer assembly with a quiz on each step, plus a Skip to print button",
+"Five models: rocket, vase, pocket bot, planter, planetary gear",
+"Four filament colours with live filament count",
+"Layer-by-layer printing from real G-code",
+"Real-time and quick pace",
+"Orbit and zoom camera",
+"Credits for collected prints",
+"Runs offline in the browser",
+"3D Shapes Pack 1: 2,000 STL models in Print Studio",
+"Farm View with a choice of 4 farm layouts (wall, rack, mega, showcase)",
+"Walk-up machine service (E) and Multicam (V) across the whole farm",
+"Filament library: 650 filament types and 1,000 named colours",
+"Toolbox: 500 tools you can buy; owned tools lower fault odds in the farm sims",
+"Export zip: STL (binary and ASCII), OBJ, PLY, OFF, AMF, 3MF, SVG views, G-code and info in one download",
+"Real printer mode: stream G-code to a real Ender or other Marlin printer over USB (Web Serial) or upload to OctoPrint / Moonraker, with safety checks",
+"Object library of 2,000 models with 3D preview and one-tap Print now"
+],
 "gif2": "gif/printlab-2.gif",
-"guide": {"controls": [["Orbit the camera", "Drag"], ["Zoom", "Scroll wheel or pinch"], ["Choose a model", "Click a model card (Rocket, Vase, Bot, Planter, Gear)"], ["Choose a colour", "Click a filament dot"], ["Print pace", "REAL TIME or QUICK"], ["Start / pause / resume", "The big button at the bottom right"], ["Reset the view", "The circle arrow at the top of the 3D view"]], "howto": ["Press BUILD PRINTER to start the assembly. Read each step, pick the correct answer, then press INSTALL and NEXT.", "When all eight steps are done the printer is ready and the button changes to START PRINT.", "Pick a model and a filament colour. The card shows weight, layers and estimated time.", "Choose QUICK if you do not want to wait for a real-time print, then press START PRINT.", "Pause or resume at any time. When the print finishes, press COLLECT PRINT to earn credits.", "Watch the filament amount: each print uses grams of filament."], "tips": ["The correct assembly answer is highlighted, so the quiz teaches rather than blocks you.", "Heavier models such as the gear use more filament than the rocket.", "Real-time pace is relaxing to watch; Quick is best when you just want results.", "Your assembly progress is remembered in this browser."]},
-"tech": [["Location", "github.com/JORJ2026/shelf/printlab"], ["Entry file", "index.html"], ["Package", "2.2 MB in 23 files"], ["Rendering", "WebGL (three.js r160, bundled)"], ["Input", "keyboard, mouse, touch"], ["Saved data", "localStorage (printlab-built)"], ["External requests", "None (three.js is bundled locally; fonts fall back if offline)"], ["Source repo", "JORJ2026/start (bundled)"]]
+"guide": {
+"controls": [
+[
+"Orbit the camera",
+"Drag"
+],
+[
+"Zoom",
+"Scroll wheel or pinch"
+],
+[
+"Choose a model",
+"Click a model card (Rocket, Vase, Bot, Planter, Gear)"
+],
+[
+"Choose a colour",
+"Click a filament dot"
+],
+[
+"Print pace",
+"REAL TIME or QUICK"
+],
+[
+"Start / pause / resume",
+"The big button at the bottom right"
+],
+[
+"Reset the view",
+"The circle arrow at the top of the 3D view"
+]
+],
+"howto": [
+"Press BUILD PRINTER to start the assembly. Read each step, pick the correct answer, then press INSTALL and NEXT.",
+"When all eight steps are done the printer is ready and the button changes to START PRINT.",
+"Pick a model and a filament colour. The card shows weight, layers and estimated time.",
+"Choose QUICK if you do not want to wait for a real-time print, then press START PRINT.",
+"Pause or resume at any time. When the print finishes, press COLLECT PRINT to earn credits.",
+"Watch the filament amount: each print uses grams of filament."
+],
+"tips": [
+"The correct assembly answer is highlighted, so the quiz teaches rather than blocks you.",
+"Heavier models such as the gear use more filament than the rocket.",
+"Real-time pace is relaxing to watch; Quick is best when you just want results.",
+"Your assembly progress is remembered in this browser."
+]
+},
+"tech": [
+[
+"Location",
+"github.com/JORJ2026/shelf/printlab"
+],
+[
+"Entry file",
+"index.html"
+],
+[
+"Package",
+"2.2 MB in 23 files"
+],
+[
+"Rendering",
+"WebGL (three.js r160, bundled)"
+],
+[
+"Input",
+"keyboard, mouse, touch"
+],
+[
+"Saved data",
+"localStorage (printlab-built)"
+],
+[
+"External requests",
+"None (three.js is bundled locally; fonts fall back if offline)"
+],
+[
+"Source repo",
+"JORJ2026/start (bundled)"
+]
+]
 },
 {
 "id": "printfarm",
@@ -5524,13 +5861,122 @@ window.TOOLS=[
 "img": "img/printfarm.webp",
 "gif": "gif/printfarm.gif",
 "kind": "Game",
-"tags": ["Game", "Simulation", "3D printing", "Slicer", "3D", "Offline"],
+"tags": [
+"Game",
+"Simulation",
+"3D printing",
+"Slicer",
+"3D",
+"Offline"
+],
 "desc": "Print Lab with an in-game slicer and model editor, plus a Farm View that runs up to 64 printers at once.",
 "long": "Print Lab Farm adds a full slicing workflow to the Print Lab workshop. Print Studio lets you pick a printer (Creality Ender and K1 family, Prusa MK4S, Bambu A1 mini or a generic Marlin machine), add the built-in models, basic shapes or your own STL files, then move, rotate, scale, lay flat, mirror, arrange and copy them on the plate. A dependency-free slicer builds real Marlin-style G-code with walls, skins, infill, speeds, temperatures, retraction and a prime line, with a layer preview and time, filament and weight estimates. Save the G-code, keep it on the virtual SD card, or send it straight to the printer and watch the exact toolpath play back. Farm View zooms out to a whole print farm in four layouts, from a 9-machine showcase shelf to a 64-machine warehouse, where you can start every ready machine at once.",
-"feats": ["Mobile mode for phones: compact HUD, bottom menu bar, full-screen panels, 2-column multicam, tabbed Print/Files/Filament/Farm/Care screens (📱 button toggles)", "Print Studio: in-game model editor and slicer", "Ten printer profiles with bed sizes, speeds and temperatures", "Import STL files by button or drag and drop", "Move, rotate, scale, lay flat, mirror, arrange, copy, undo and redo", "Slicer settings, layer preview and time, filament and weight estimates", "Save G-code, virtual SD card, load your own G-code", "Send to printer with exact toolpath playback", "Farm View: Workshop Wall (24), Compact Rack (18), Mega Farm (64), Showcase Shelf (9)", "Buy filament spools with credits", "Runs offline in the browser", "3D Shapes Pack 1: 2,000 STL models (shapes, screws, bolts, washers, allen keys, springs, gears, cogs, pipes, valves, flanges, fittings, gaskets, fasteners, wood, pvc, trees, vegetables, fruit)", "Walk-up machine service (E): add filament, replace nozzle, calibrate bed, adjust speed/temp/flow, fix jams and clogs, control jobs", "Multicam (V): grid of every machine's print with Start all / Collect all", "Filament library: 650 filament types and 1,000 named colours", "Toolbox: 500 tools you can buy; owned tools lower fault odds in the farm sims", "Export zip: STL (binary and ASCII), OBJ, PLY, OFF, AMF, 3MF, SVG views, G-code and info in one download", "Real printer mode: stream G-code to a real Ender or other Marlin printer over USB (Web Serial) or upload to OctoPrint / Moonraker, with safety checks", "Object library of 2,000 models with 3D preview and one-tap Print now"],
+"feats": [
+"Mobile mode for phones: compact HUD, bottom menu bar, full-screen panels, 2-column multicam, tabbed Print/Files/Filament/Farm/Care screens (📱 button toggles)",
+"Print Studio: in-game model editor and slicer",
+"Ten printer profiles with bed sizes, speeds and temperatures",
+"Import STL files by button or drag and drop",
+"Move, rotate, scale, lay flat, mirror, arrange, copy, undo and redo",
+"Slicer settings, layer preview and time, filament and weight estimates",
+"Save G-code, virtual SD card, load your own G-code",
+"Send to printer with exact toolpath playback",
+"Farm View: Workshop Wall (24), Compact Rack (18), Mega Farm (64), Showcase Shelf (9)",
+"Buy filament spools with credits",
+"Runs offline in the browser",
+"3D Shapes Pack 1: 2,000 STL models (shapes, screws, bolts, washers, allen keys, springs, gears, cogs, pipes, valves, flanges, fittings, gaskets, fasteners, wood, pvc, trees, vegetables, fruit)",
+"Walk-up machine service (E): add filament, replace nozzle, calibrate bed, adjust speed/temp/flow, fix jams and clogs, control jobs",
+"Multicam (V): grid of every machine's print with Start all / Collect all",
+"Filament library: 650 filament types and 1,000 named colours",
+"Toolbox: 500 tools you can buy; owned tools lower fault odds in the farm sims",
+"Export zip: STL (binary and ASCII), OBJ, PLY, OFF, AMF, 3MF, SVG views, G-code and info in one download",
+"Real printer mode: stream G-code to a real Ender or other Marlin printer over USB (Web Serial) or upload to OctoPrint / Moonraker, with safety checks",
+"Object library of 2,000 models with 3D preview and one-tap Print now"
+],
 "gif2": "gif/printfarm-2.gif",
-"guide": {"controls": [["Orbit / zoom the camera", "Drag / scroll"], ["Pan (farm and studio)", "Shift or right-drag"], ["Enter a machine in Farm View", "Double-click it"], ["Studio: Move / Rotate / Scale", "M / R / S"], ["Studio: Lay flat / Arrange / Delete", "L / A / D or Del"], ["Studio: Undo / Redo", "Ctrl+Z / Ctrl+Shift+Z"], ["Studio: leave a tool", "Esc"], ["Print pace", "REAL TIME or QUICK"]], "howto": ["From the main screen pick a model and press START PRINT, or open PRINT STUDIO to make your own.", "In Print Studio choose your machine, add or import models and position them on the plate.", "Press SLICE, check the layer preview and estimates, then SAVE G-CODE and/or SEND TO PRINTER.", "Back on the main screen press START PRINT to play your own G-code on the virtual printer.", "G-CODE loads a .gcode file from your computer. SD CARD lists files saved from the Studio.", "Press FARM VIEW, choose a layout, click machines to run them, or START ALL READY. Double-click to enter one."], "tips": ["Slicing handles overlapping shells by merging them. Supports are not included yet.", "Tap FILAMENT to buy a 250 g spool for 60 credits when you run low.", "The workshop printer is 300 x 200 x 200 mm, so larger machines are clamped to that.", "G-code can use corner or centre origin and absolute or relative extrusion."]},
-"tech": [["Location", "github.com/JORJ2026/shelf/printfarm"], ["Entry file", "index.html + print_lab_farm.html (single file)"], ["Package", "2.3 MB in 29 files"], ["Rendering", "WebGL (three.js r160, bundled)"], ["Input", "keyboard, mouse, touch"], ["Saved data", "localStorage (printlab.studio.machine, printlab.farm.cfg, SD card)"], ["External requests", "None (three.js is bundled locally)"], ["Source repo", "JORJ2026/start (bundled)"]]
+"guide": {
+"controls": [
+[
+"Orbit / zoom the camera",
+"Drag / scroll"
+],
+[
+"Pan (farm and studio)",
+"Shift or right-drag"
+],
+[
+"Enter a machine in Farm View",
+"Double-click it"
+],
+[
+"Studio: Move / Rotate / Scale",
+"M / R / S"
+],
+[
+"Studio: Lay flat / Arrange / Delete",
+"L / A / D or Del"
+],
+[
+"Studio: Undo / Redo",
+"Ctrl+Z / Ctrl+Shift+Z"
+],
+[
+"Studio: leave a tool",
+"Esc"
+],
+[
+"Print pace",
+"REAL TIME or QUICK"
+]
+],
+"howto": [
+"From the main screen pick a model and press START PRINT, or open PRINT STUDIO to make your own.",
+"In Print Studio choose your machine, add or import models and position them on the plate.",
+"Press SLICE, check the layer preview and estimates, then SAVE G-CODE and/or SEND TO PRINTER.",
+"Back on the main screen press START PRINT to play your own G-code on the virtual printer.",
+"G-CODE loads a .gcode file from your computer. SD CARD lists files saved from the Studio.",
+"Press FARM VIEW, choose a layout, click machines to run them, or START ALL READY. Double-click to enter one."
+],
+"tips": [
+"Slicing handles overlapping shells by merging them. Supports are not included yet.",
+"Tap FILAMENT to buy a 250 g spool for 60 credits when you run low.",
+"The workshop printer is 300 x 200 x 200 mm, so larger machines are clamped to that.",
+"G-code can use corner or centre origin and absolute or relative extrusion."
+]
+},
+"tech": [
+[
+"Location",
+"github.com/JORJ2026/shelf/printfarm"
+],
+[
+"Entry file",
+"index.html + print_lab_farm.html (single file)"
+],
+[
+"Package",
+"2.3 MB in 29 files"
+],
+[
+"Rendering",
+"WebGL (three.js r160, bundled)"
+],
+[
+"Input",
+"keyboard, mouse, touch"
+],
+[
+"Saved data",
+"localStorage (printlab.studio.machine, printlab.farm.cfg, SD card)"
+],
+[
+"External requests",
+"None (three.js is bundled locally)"
+],
+[
+"Source repo",
+"JORJ2026/start (bundled)"
+]
+]
 },
 {
 "id": "manufacturingsim",
@@ -5549,7 +5995,7 @@ window.TOOLS=[
 "Offline"
 ],
 "desc": "Kestrel Point: a 3D industrial campus simulator. Build your own campus, then Make Something or Inspect Something station by station, or open God mode for the whole plant.",
-"long": "Kestrel Point is a live 3D manufacturing campus with 57 sites: pipe, valve, flange and fitting plants, advanced manufacturing, building materials, quality and testing, logistics, oil and gas, water, power, IT, mining and vehicles. A splash screen and start page offer two ways in. Press the key button for God mode, the full simulator with every plant, alarm, audit, course, test and engineering tool. Or choose Start campaign: pick the industries and plants you want, create your own campus (only those plants are built and shown), then play two things only. Make Something follows a product from raw material through every station to storage and shipping. Inspect Something follows only its inspection and test plan. While a run plays, the rest of the interface is hidden and a slim step bar docks at the bottom so the 3D view stays clear. Create an inspection lets you pick a product, choose which inspection points it includes, add your own points at any station, and save the result as a new demo you can run again. Any complete run can be exported as an MP4 video with the step captions.",
+"long": "Kestrel Point is a live 3D manufacturing campus with 57 sites: pipe, valve, flange and fitting plants, advanced manufacturing, building materials, quality and testing, logistics, oil and gas, water, power, IT, mining and vehicles. A splash screen and start page offer two ways in. Press the key button for God mode, the full simulator with every plant, alarm, audit, course, test and engineering tool. Or choose Start campaign: pick the industries and plants you want, create your own campus (only those plants are built and shown), then play two things only. Make Something follows a product from raw material through every station to storage and shipping. Inspect Something follows only its inspection and test plan. While a run plays, the rest of the interface is hidden and a slim step bar docks at the bottom so the 3D view stays clear. Create an inspection lets you pick a product, choose which inspection points it includes, add your own points at any station, and save the result as a new demo you can run again. Any complete run can be exported as an MP4 video with the step captions. New: 100 animated lessons, 100 real-world catastrophe investigations, a floor-level walking guide, golf-cart and shuttle ride scenes, a Documented information section in campaign mode, optional MP3 soundtracks for exported videos, and controller and touch support.",
 "feats": [
 "Splash screen and start page with a key button for God mode and a Start campaign button",
 "Campaign: choose industries and plants and create your own campus; only the chosen plants are built, shown and listed",
@@ -5559,7 +6005,14 @@ window.TOOLS=[
 "Saved demos list with Run, MP4 export and Delete (stored in your browser)",
 "Export any complete Make Something or Inspect Something run as an MP4 video with step captions (WebM in browsers that cannot record MP4)",
 "God mode: all plants, alarms, ISO 9001:2026 tour, audits, courses, tests, warehouse QA, manuals and engineering calculators",
-"Runs from its own folder with the 3D engine bundled; nothing to install"
+"Runs from its own folder with the 3D engine bundled; nothing to install",
+"50 animated quality lessons and 50 animated safety lessons (God mode → Lessons tab), each downloadable as an MP4",
+"100 real-world catastrophes and investigations (50 plant and process, 50 warehouse and storage) in the pause menu: timeline, 5-Whys root-cause analysis, Swiss-cheese barriers and lessons, each exportable as an MP4",
+"Optional MP3 soundtrack that loops under any exported video",
+"Your character rides a golf cart or the campus shuttle between areas during Make, Inspect and the floor guide (can be turned off in Settings)",
+"Floor-level walking guide, off by default, switched on from the pause menu; it walks with you to every station and explains it",
+"Campaign Documented information section: register of every quality, safety and operations manual for your campus",
+"Controller support (Gamepad API) and touch controls: on-screen joystick, pause, walk and zoom buttons"
 ],
 "gif2": "gif/manufacturingsim-2.gif",
 "guide": {
@@ -5599,6 +6052,26 @@ window.TOOLS=[
 [
 "Back to the start page",
 "Menu button (campaign mode)"
+],
+[
+"Pause menu",
+"Esc · Start button · ⏸ on touch screens"
+],
+[
+"Floor guide on/off",
+"Pause menu → Floor guide"
+],
+[
+"Ride scenes on/off",
+"Pause menu → Settings → Travel between areas"
+],
+[
+"Controller",
+"D-pad / left stick move menu focus, A select, B back, LB/RB previous/next step, sticks walk and look, triggers zoom"
+],
+[
+"Touch walk",
+"On-screen joystick (walk mode); drag to look"
 ]
 ],
 "howto": [
@@ -5676,6 +6149,24 @@ window.TOOLS=[
 [
 "Opens the full simulator with every plant, tab and tool, as before.",
 "Create inspection and saved demos are available here too, under Learn & do."
+]
+],
+[
+"Lessons, case studies and videos",
+[
+"God mode: open the Lessons tab and pick one of 50 quality or 50 safety lessons; the camera flies to the station and an animated example plays with captions.",
+"Pause menu → Catastrophes → Jump to real-world catastrophes: pick one of 100 cases (plants or warehouses). Each plays the timeline, the 5 Whys, the failed barriers and the lessons. Real cases are simplified training summaries; composite cases are marked.",
+"In any player press ⏺ Download MP4. Press 🎵 first to add an optional MP3 that loops under the video.",
+"Make or Inspect runs: the ⏺ Export MP4 button records the whole run; the 🎵 button adds the same soundtrack."
+]
+],
+[
+"Floor guide, rides and controllers",
+[
+"Pause menu → Floor guide: On. A guide in a green vest walks you station to station at floor level; Back, Next, Next area and Guide off are on the panel. It is separate from the lessons.",
+"Moving between plants, you ride a golf cart (or the campus shuttle to the distribution centre or pipe yard). Turn ride scenes off in Pause → Settings.",
+"Plug in a controller: D-pad or left stick moves the yellow focus ring through menus, A selects, B goes back, Start pauses.",
+"On a phone: the ⏸ button opens the pause menu, 🚶 switches walk mode, and the joystick walks."
 ]
 ]
 ],
