@@ -1,6 +1,6 @@
 # Section-by-section cleanup (ManicRulesGuitar)
 
-The app has 71 main sections plus 4 panels inside Fretboard. Done: 1 Fretboard, 2 Controls, 3 Neck Diagram Explorer, 4 Theory Decks, 5 Piano and staff view, 6 Neck Designer, 7 Melodic patterns, 8 Practice, 9 Information, 10 Chord voicings, 11 Circle of fifths, 12 Favourites, 13 Tuner, 14 Settings, 15 Guitar tab, 16 Share, export & backup, 17 Standard notation, 18 Theory toolkit, 19 Sound engines. Next: 20 Drills & flashcards.
+The app has 71 main sections plus 4 panels inside Fretboard. Done: 1 Fretboard, 2 Controls, 3 Neck Diagram Explorer, 4 Theory Decks, 5 Piano and staff view, 6 Neck Designer, 7 Melodic patterns, 8 Practice, 9 Information, 10 Chord voicings, 11 Circle of fifths, 12 Favourites, 13 Tuner, 14 Settings, 15 Guitar tab, 16 Share, export & backup, 17 Standard notation, 18 Theory toolkit, 19 Sound engines, 20 Drills & flashcards. Next: 21 Practice tools.
 
 # Section 1 – Fretboard
 
@@ -1980,3 +1980,106 @@ The section was an empty header; these build and polish a working panel.
 98. Panel headings keep a clear gap from content
 99. Messages stay visible while scrolling long panels
 100. The limiter switch row is easy to hit
+
+# Section 20 – Drills & flashcards
+
+1. The “Now practising” strip is always on top
+2. It names the current drill and says what it trains
+3. Previous drill button
+4. Next drill button
+5. A random drill button
+6. A star keeps a drill as a favourite
+7. Today’s progress is repeated here with a bar
+8. A Weak spots shortcut sits beside the controls
+9. The “Choose a drill” area opens by default
+10. A search box filters all 30 drills as you type
+11. Favourites are listed first for quick access
+12. Recently used drills are listed next
+13. The “Keys and scales” section lists 8 drills with a description each
+14. The “Intervals” section lists 3 drills with a description each
+15. The “Chords” section lists 3 drills with a description each
+16. The “On the neck” section lists 2 drills with a description each
+17. The “Ear training” section lists 3 drills with a description each
+18. The “Reading and timing” section lists 3 drills with a description each
+19. The “Mixed and review” section lists 5 drills with a description each
+20. An empty search explains itself
+21. A clear-search button resets the list
+22. A line counts the drills shown
+23. The “This session” area counts right and wrong
+24. Choose how many questions make a session
+25. A live score line shows right, wrong and accuracy
+26. A line shows the streak for this drill
+27. Start a fresh session in one tap
+28. A message appears when the session length is reached
+29. A table lists each drill used in this session
+30. The hardest drill this session is named
+31. Today’s total is counted across sessions
+32. The “Review answers” area lists what you answered
+33. Only wrong answers can be shown
+34. A list shows the latest 30 answers with ✓ or ✗
+35. Practise the drill of the latest wrong answer
+36. Copy the review as text
+37. Save the review as a text file
+38. Save the review as a spreadsheet (CSV)
+39. Clear the review, with Undo
+40. The history keeps the last 300 answers only
+41. Every answered question is logged once
+42. The “Settings and help” area groups the extras
+43. The Drills lab opens from here
+44. Move on automatically after a right answer
+45. Press S to skip, H for the 50:50 hint, N for next
+46. Square brackets move to the previous or next drill
+47. Slash jumps to the drill search box
+48. A shortcut list is written out
+49. Plain help explains how a drill works
+50. Plain help explains the ear drills
+51. Plain help explains flashcards and boxes
+52. Plain help explains the learning path
+53. The classic controls stay under a switch
+54. Reset this panel’s own settings
+55. The card header names the current drill
+56. Open areas are remembered
+57. A right answer can move on by itself after a moment
+58. Focus moves to Next after an answer and to the first answer after a new question
+59. The result is announced to screen readers
+60. A button goes to the next favourite in turn
+61. Favourites can be copied as a list
+62. Drill names stay consistent across panel and tabs
+63. Panels have comfortable spacing
+64. Areas are framed
+65. Area headings are bold and easy to tap
+66. The practising strip has its own frame
+67. Content wraps into a grid
+68. Drill groups use a grid of buttons
+69. Headings inside areas are compact
+70. Drill buttons show a description
+71. Descriptions inside buttons are lighter
+72. The current drill is filled
+73. Buttons are easy to tap
+74. Info lines span the row
+75. Empty info lines take no space
+76. Hints are small and quiet
+77. Search box is wide and easy to type in
+78. Lists fill their row
+79. The progress bar is wide
+80. Messages are bold and stay visible
+81. Checkboxes are large
+82. Switch rows are easy to hit
+83. The review list is readable
+84. Review rows have a divider
+85. Wrong answers stand out
+86. Help text keeps a readable width
+87. Keyboard focus is clear
+88. Phones use a single column of drills
+89. The question is large and clear
+90. Answers are big buttons in a grid
+91. Answer buttons are easy to tap
+92. Right answers are clearly green
+93. Wrong answers are clearly red
+94. Feedback text is large
+95. The Next question button is wide
+96. Skip and hint buttons are easy to tap
+97. Streak line is steady and quiet
+98. Scoreboard tables scroll on phones
+99. Learning path checkboxes are large
+100. Learning path rows have room

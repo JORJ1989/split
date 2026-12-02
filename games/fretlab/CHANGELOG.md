@@ -1,5 +1,10 @@
 # ManicRulesGuitar changelog
 
+## 2.23 – Section 20: Drills & flashcards
+
+- 100 improvements: drill picker with search, favourites and recents, session score and review, keyboard shortcuts, bigger answer buttons.
+- See SECTION-IMPROVEMENTS.md.
+
 ## 2.22 – Section 19: Sound engines
 
 - All sound parts on one panel with plain explanations, one-tap engine choices, effect buttons, comparison and tours, undo, and saved set-ups.
