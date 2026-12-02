@@ -122,6 +122,7 @@ window.TOOLS=[
 "img": "img/gsd.webp",
 "gif": "gif/gsd.gif",
 "kind": "Tool",
+"pdf": {"label": "View full reference (PDF, 298 pages)", "url": "../games/gsd/GSD-Complete-Reference.pdf", "note": "Every app, tool, setting, shortcut and feature of GSD, with screenshots."},
 "tags": [
 "Tool",
 "Productivity",
