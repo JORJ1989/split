@@ -1,5 +1,10 @@
 # ManicRulesGuitar changelog
 
+## 2.32 – Section 29: Jam DAW
+
+- Jam DAW: a quick-controls panel with play, demo jam picker, tempo, tap tempo, zoom, chord and section editing buttons, section sound, piano roll note buttons, chord chart copy, saved settings and help.
+- See SECTION-IMPROVEMENTS.md.
+
 ## 2.31 – Section 28: Study packages
 
 - Study packages: a quick-controls panel with one-click PDF download, include switches, ready-made packages, paper and dots buttons, copy and save, saved settings, download list and help.

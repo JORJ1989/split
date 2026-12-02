@@ -1,6 +1,6 @@
 # Section-by-section cleanup (ManicRulesGuitar)
 
-The app has 71 main sections plus 4 panels inside Fretboard. Done: 1 Fretboard, 2 Controls, 3 Neck Diagram Explorer, 4 Theory Decks, 5 Piano and staff view, 6 Neck Designer, 7 Melodic patterns, 8 Practice, 9 Information, 10 Chord voicings, 11 Circle of fifths, 12 Favourites, 13 Tuner, 14 Settings, 15 Guitar tab, 16 Share, export & backup, 17 Standard notation, 18 Theory toolkit, 19 Sound engines, 20 Drills & flashcards, 21 Practice tools, 22 Jam Band, 23 Song player, 24 Jam Strip, 25 Progression library, 26 Tab export, 27 Song Strip, 28 Study packages. Next: 29 Jam DAW.
+The app has 71 main sections plus 4 panels inside Fretboard. Done: 1 Fretboard, 2 Controls, 3 Neck Diagram Explorer, 4 Theory Decks, 5 Piano and staff view, 6 Neck Designer, 7 Melodic patterns, 8 Practice, 9 Information, 10 Chord voicings, 11 Circle of fifths, 12 Favourites, 13 Tuner, 14 Settings, 15 Guitar tab, 16 Share, export & backup, 17 Standard notation, 18 Theory toolkit, 19 Sound engines, 20 Drills & flashcards, 21 Practice tools, 22 Jam Band, 23 Song player, 24 Jam Strip, 25 Progression library, 26 Tab export, 27 Song Strip, 28 Study packages, 29 Jam DAW. Next: 30 Jam Band 5.
 
 # Section 1 – Fretboard
 
@@ -2907,3 +2907,106 @@ The section was an empty header; these build and polish a working panel.
 98. The old download button is larger
 99. The old option row wraps on phones
 100. The old options are easier to tap
+
+# Section 29 – Jam DAW
+
+1. A “Quick controls” strip sits above the Jam DAW
+2. One big button plays and stops the demo jam
+3. The chosen chord is shown in large letters
+4. The chord now playing is written out
+5. A line sums up the jam: chords, bars, beats and time
+6. A demo jam list mirrors the real one
+7. Previous and next demo jam buttons
+8. A random demo jam button
+9. A tempo slider mirrors the BPM box
+10. The tempo is written out and has presets
+11. Slower and faster by 5 BPM
+12. Tap tempo sets the BPM from your taps
+13. Timeline zoom has buttons and a slider
+14. The “Edit chord” area changes the chosen chord
+15. The chord position is written out
+16. Previous and next chord buttons
+17. First and last chord buttons
+18. Root note shown as twelve buttons
+19. Chord type shown as a list
+20. Quick chord types: major, minor, 7, major 7, minor 7, dim, sus4
+21. Chord length shown as buttons: 1, 2, 3, 4, 6, 8 beats
+22. Raise or lower the chord by a semitone
+23. Name a section from here
+24. Move the chord left or right
+25. Duplicate or insert a chord
+26. Split or merge chords
+27. Delete a chord, with a question first
+28. Add a chord at the end
+29. Undo and redo for chords
+30. Whole sections can be copied and moved
+31. Delete a section, with a question first
+32. The “Section sound” area sets drums, bass and guitar
+33. The section’s chord range is written out
+34. Drums list mirrors the real one
+35. Bass style shown as buttons
+36. Guitar 1 style shown as buttons
+37. Keys, melody, solo, guitar 2 and drums switches
+38. The “Piano roll” area edits demo songs
+39. A piece list mirrors the real one
+40. Play and stop the piece
+41. Which part to add notes to, as buttons
+42. Snap size as buttons
+43. Piano roll zoom slider
+44. Note buttons: delete, semitone up and down
+45. Note buttons: octave up and down
+46. Note buttons: longer, shorter, earlier, later, copy a bar
+47. Undo, redo and reset for the piece
+48. The note count is repeated here
+49. Export the edited piece in four formats
+50. The “Copy and save” area writes the chords as text
+51. Copy the chord chart, one section per line
+52. Copy the chords on one line
+53. Save the chord chart as a text file
+54. The “My jams” area keeps named looks and tempos
+55. Name and save the tempo, zoom and look
+56. Use or delete a saved setting, or keep it in a file
+57. The “Look” area changes the panel and chord boxes
+58. Four chord box sizes
+59. Large buttons, compact panel and high contrast
+60. The “Help” area explains the Jam DAW
+61. Keys: J play, [ and ] chord, U undo, R redo, D duplicate, S split, M merge, T tap
+62. The card header shows tempo and chord
+63. Open areas are remembered
+64. The look is applied again after the DAW redraws
+65. Play and stop are announced to screen readers
+66. Chosen buttons show what is selected
+67. The panel has comfortable spacing
+68. Areas are framed
+69. Area headings are bold and easy to tap
+70. The quick controls have their own frame
+71. Content wraps
+72. Buttons are easy to tap
+73. Play is large and clear
+74. While playing, Play turns red
+75. Chosen buttons are filled
+76. The chosen chord is shown in huge letters
+77. Info lines span the row
+78. Empty info lines take no space
+79. Messages are bold and stay visible
+80. Text boxes are easy to type in
+81. Lists are easy to tap
+82. Sliders are wide and easy to grab
+83. Switch rows are easy to hit
+84. Checkboxes are large
+85. Button groups wrap
+86. Keyboard focus is clear
+87. Phones make Play fill the row
+88. Hidden file pickers take no room
+89. The header badge is small and quiet
+90. Small chord boxes
+91. Large chord boxes are taller
+92. Large chord boxes need a taller timeline
+93. Extra large chord boxes are taller still
+94. Extra large boxes need an even taller timeline
+95. The playing chord has a strong red bar
+96. Large buttons for touch
+97. Compact mode tightens spacing
+98. Compact mode shrinks buttons
+99. High contrast uses black and white
+100. High contrast chosen buttons are yellow
