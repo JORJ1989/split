@@ -1,5 +1,10 @@
 # ManicRulesGuitar changelog
 
+## 2.31 – Section 28: Study packages
+
+- Study packages: a quick-controls panel with one-click PDF download, include switches, ready-made packages, paper and dots buttons, copy and save, saved settings, download list and help.
+- See SECTION-IMPROVEMENTS.md.
+
 ## 2.30 – Section 27: Song Strip
 
 - Song Strip: a quick-controls panel with play and stop, song picker, speed, page controls, display sizes, exports, copy, saved views and help.

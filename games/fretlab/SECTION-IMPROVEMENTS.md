@@ -1,6 +1,6 @@
 # Section-by-section cleanup (ManicRulesGuitar)
 
-The app has 71 main sections plus 4 panels inside Fretboard. Done: 1 Fretboard, 2 Controls, 3 Neck Diagram Explorer, 4 Theory Decks, 5 Piano and staff view, 6 Neck Designer, 7 Melodic patterns, 8 Practice, 9 Information, 10 Chord voicings, 11 Circle of fifths, 12 Favourites, 13 Tuner, 14 Settings, 15 Guitar tab, 16 Share, export & backup, 17 Standard notation, 18 Theory toolkit, 19 Sound engines, 20 Drills & flashcards, 21 Practice tools, 22 Jam Band, 23 Song player, 24 Jam Strip, 25 Progression library, 26 Tab export, 27 Song Strip. Next: 28 Study packages.
+The app has 71 main sections plus 4 panels inside Fretboard. Done: 1 Fretboard, 2 Controls, 3 Neck Diagram Explorer, 4 Theory Decks, 5 Piano and staff view, 6 Neck Designer, 7 Melodic patterns, 8 Practice, 9 Information, 10 Chord voicings, 11 Circle of fifths, 12 Favourites, 13 Tuner, 14 Settings, 15 Guitar tab, 16 Share, export & backup, 17 Standard notation, 18 Theory toolkit, 19 Sound engines, 20 Drills & flashcards, 21 Practice tools, 22 Jam Band, 23 Song player, 24 Jam Strip, 25 Progression library, 26 Tab export, 27 Song Strip, 28 Study packages. Next: 29 Jam DAW.
 
 # Section 1 – Fretboard
 
@@ -2804,3 +2804,106 @@ The section was an empty header; these build and polish a working panel.
 98. High contrast lights the playing chord
 99. The playing chord is outlined clearly
 100. Full screen gives the card a clean background
+
+# Section 28 – Study packages
+
+1. A “Quick controls” strip sits above the package options
+2. One big button downloads the PDF package
+3. The chosen scale, chord or interval is shown large
+4. The number of intervals, chords and scales is repeated
+5. A page estimate tells you how long the PDF will be
+6. A line lists what the package will contain
+7. The file name is shown before you download
+8. A warning appears when nothing extra is included
+9. Four switches choose what is included
+10. Select everything with one button
+11. Clear everything with one button
+12. The “Presets” area has ready-made packages
+13. A full package has everything
+14. A neck-and-tab package is short and simple
+15. A chords-only package
+16. A scales-only package
+17. An intervals-only package
+18. A quick button downloads the neck-and-tab handout
+19. A quick button downloads the full package
+20. The “Paper and dots” area has sheet and label choices
+21. Paper size is shown as buttons
+22. What the dots show is shown as buttons
+23. Download on A4 in one click
+24. Download on US Letter in one click
+25. Switch dots between note names and intervals
+26. The “Share” area copies and saves the summary
+27. Copy a plain summary of the package
+28. Copy only the list of contents
+29. Copy the file name
+30. Save the summary as a text file
+31. Go back up to the controls that choose the scale or chord
+32. The “My packages” area keeps named settings
+33. Name and save the current choices
+34. Use or delete a saved package setting
+35. Save settings to a file and load them back
+36. The “Downloads” area lists what you made today
+37. A list shows each download with its time
+38. A counter shows how many downloads happened today
+39. The download list can be cleared
+40. Copy the download list
+41. The “Look” area changes the panel only
+42. Bigger buttons for touch screens
+43. A compact panel for small screens
+44. A high-contrast panel
+45. Reset the panel look
+46. The “Help” area explains the package
+47. Plain help says what a package is
+48. Plain help explains the options
+49. Plain help explains where the file goes
+50. Keys: D download, 1 to 4 switch parts, P paper, L dots
+51. Keys are listed on screen
+52. The card header shows what will be downloaded
+53. Open areas are remembered
+54. The panel look is applied to the card
+55. A change of selection is announced to screen readers
+56. Chosen buttons show what is selected
+57. A reset clears this panel’s own saved items
+58. The download button is disabled while nothing is chosen
+59. The download button shows the paper size
+60. A confirmation line follows each download
+61. The panel has comfortable spacing
+62. Areas are framed
+63. Area headings are bold and easy to tap
+64. The quick controls have their own frame
+65. Content wraps
+66. Buttons are easy to tap
+67. Download is large and clear
+68. A disabled download looks disabled
+69. Chosen buttons are filled
+70. The chosen item is shown in large letters
+71. Info lines span the row
+72. Empty info lines take no space
+73. The header badge is small and quiet
+74. Print leaves the panel out
+75. Download list text wraps
+76. Hints are small and quiet
+77. Messages are bold and stay visible
+78. Text boxes are easy to type in
+79. Lists are easy to tap
+80. Switch rows are easy to hit
+81. Checkboxes are large
+82. Button groups wrap
+83. Help text keeps a readable width
+84. The download list is tidy
+85. Download list rows are separated
+86. Keyboard focus is clear
+87. Phones make Download fill the row
+88. Hidden file pickers take no room
+89. Large buttons for touch
+90. Large buttons make switch rows bigger
+91. Compact mode tightens spacing
+92. Compact mode shrinks buttons
+93. Compact mode hides the large title
+94. High contrast uses black and white
+95. High contrast buttons have white edges
+96. High contrast chosen buttons are yellow
+97. The old card box is tidy
+98. The old download button is larger
+99. The old option row wraps on phones
+100. The old options are easier to tap
