@@ -1,5 +1,10 @@
 # ManicRulesGuitar changelog
 
+## 2.34 – Section 31: Export Hub
+
+- Export Hub: a quick-export panel with source buttons and search, one button per format, export several formats, one format for every source, request list, saved export sets and help.
+- See SECTION-IMPROVEMENTS.md.
+
 ## 2.33 – Section 30: Jam Band 5
 
 - Jam Band 5: a quick-controls panel mirroring the main options: play, tempo, tap, key, feel presets and sliders, dynamics, form, harmony, randomizers, displays, slots, copy buttons, search, saved mixes and help.

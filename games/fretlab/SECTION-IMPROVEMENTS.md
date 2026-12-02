@@ -1,6 +1,6 @@
 # Section-by-section cleanup (ManicRulesGuitar)
 
-The app has 71 main sections plus 4 panels inside Fretboard. Done: 1 Fretboard, 2 Controls, 3 Neck Diagram Explorer, 4 Theory Decks, 5 Piano and staff view, 6 Neck Designer, 7 Melodic patterns, 8 Practice, 9 Information, 10 Chord voicings, 11 Circle of fifths, 12 Favourites, 13 Tuner, 14 Settings, 15 Guitar tab, 16 Share, export & backup, 17 Standard notation, 18 Theory toolkit, 19 Sound engines, 20 Drills & flashcards, 21 Practice tools, 22 Jam Band, 23 Song player, 24 Jam Strip, 25 Progression library, 26 Tab export, 27 Song Strip, 28 Study packages, 29 Jam DAW, 30 Jam Band 5. Next: 31 Export Hub.
+The app has 71 main sections plus 4 panels inside Fretboard. Done: 1 Fretboard, 2 Controls, 3 Neck Diagram Explorer, 4 Theory Decks, 5 Piano and staff view, 6 Neck Designer, 7 Melodic patterns, 8 Practice, 9 Information, 10 Chord voicings, 11 Circle of fifths, 12 Favourites, 13 Tuner, 14 Settings, 15 Guitar tab, 16 Share, export & backup, 17 Standard notation, 18 Theory toolkit, 19 Sound engines, 20 Drills & flashcards, 21 Practice tools, 22 Jam Band, 23 Song player, 24 Jam Strip, 25 Progression library, 26 Tab export, 27 Song Strip, 28 Study packages, 29 Jam DAW, 30 Jam Band 5, 31 Export Hub. Next: 32 Library.
 
 # Section 1 – Fretboard
 
@@ -3113,3 +3113,106 @@ The section was an empty header; these build and polish a working panel.
 98. Old option labels wrap
 99. The old search box is easier to use
 100. Old option rows have clear separators
+
+# Section 31 – Export Hub
+
+1. A “Quick export” strip sits above the Export Hub
+2. The chosen source is shown in large letters
+3. A warning appears when the instrument is switched off
+4. A source list mirrors the real one
+5. Previous and next source buttons
+6. Six quick sources: fretboard, piano, bass neck, drums, tab, melody
+7. Every Jam Band instrument is a button
+8. Songs you added are buttons too
+9. Pin a source so it is one tap away
+10. Pinned sources are listed as buttons
+11. Length in passes is shown as buttons
+12. The “Music files” area has one button per format
+13. MIDI, Guitar Pro, Power Tab and ASCII tab buttons
+14. Copy the tab or save all four in one zip
+15. The “Documents, video and everything” area
+16. Word, PDF, PNG and SVG buttons
+17. A button opens the video window
+18. One button exports every source in one zip
+19. The last message from the app is repeated here
+20. The “Export several” area ticks formats and sends them one after another
+21. A tick box for each format
+22. Tick all music files, all documents or nothing
+23. Export every ticked format for this source
+24. Progress and a stop button for long exports
+25. The “One format for every source” area
+26. Choose the format to send for every source
+27. Start the batch, with a question first
+28. The batch can be stopped
+29. The “Downloads from this panel” area keeps a list
+30. Each request is listed with its time
+31. A counter shows how many were requested today
+32. Clear or copy the list
+33. The “My export sets” area remembers source and formats
+34. Name and save the source, length and ticked formats
+35. Use or delete a set, or keep it in a file
+36. Shortcuts jump to the places that make the sources
+37. The second batch of Export Hub options opens from here
+38. The “Look” area changes the panel
+39. Large buttons, compact panel and high contrast
+40. The “Help” area explains the formats
+41. Keys: M, G, P, T, C, Z for formats and [ ] for sources
+42. The card header shows the chosen source
+43. Open areas are remembered
+44. The look is applied again after the hub redraws
+45. Every message from the app is announced
+46. Chosen buttons show what is selected
+47. A hint explains the music file formats
+48. A hint explains the document formats
+49. A button jumps down to the full list of options
+50. A line counts how many sources there are and how many are off
+51. Type a source name to jump straight to it
+52. A random source button
+53. Repeat the last export in one tap
+54. The last request is written out
+55. Three ready-made packs: handout, tab pack, backing track
+56. A line says how many formats are ticked
+57. Choose the pause between files
+58. Ask before sending several files at once
+59. A stop button also sits in the quick area
+60. Reset this panel’s own saved items
+61. Format buttons grey out while an export run is going
+62. The panel has comfortable spacing
+63. Areas are framed
+64. Area headings are bold and easy to tap
+65. The quick export area has its own frame
+66. Content wraps
+67. Buttons are easy to tap
+68. Format buttons are wide enough to read
+69. Video and zip buttons stand out
+70. Chosen buttons are filled
+71. The chosen source is shown in large letters
+72. Info lines span the row
+73. Empty info lines take no space
+74. Hints are small and quiet
+75. Messages are bold and stay visible
+76. Text boxes are easy to type in
+77. Lists are easy to tap
+78. Switch rows are easy to hit
+79. Checkboxes are large
+80. Button groups wrap
+81. Help text keeps a readable width
+82. The request list is tidy
+83. Request rows are separated
+84. Keyboard focus is clear
+85. Phones make format buttons share the row
+86. Hidden file pickers take no room
+87. The header badge is small and quiet
+88. Large buttons for touch
+89. Compact mode tightens spacing
+90. Compact mode shrinks buttons
+91. High contrast uses black and white
+92. High contrast chosen buttons are yellow
+93. Stop buttons are red
+94. The old buttons are easier to tap
+95. The old source list is wider on phones
+96. The old option rows wrap
+97. The old groups have a clearer frame
+98. Format ticks sit in tidy columns
+99. The jump box has room to type
+100. Disabled buttons look disabled
