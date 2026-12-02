@@ -6,6 +6,7 @@ window.TOOLS=[
 "img": "img/fretlab.webp",
 "gif": "gif/fretlab.gif",
 "kind": "Tool",
+"pdf": {"label": "View full reference (PDF, 266 pages)", "url": "../games/fretlab/Guitar-Explorer-Complete-Reference.pdf", "note": "Every menu, section, setting, lab panel, option list, shortcut and feature of the Guitar Explorer (ManicRulesGuitar 2.21), with screenshots."},
 "tags": [
 "Tool",
 "Music",
