@@ -1340,6 +1340,7 @@ window.TOOLS=[
 "img": "img/lockdownii.webp",
 "gif": "gif/lockdownii.gif",
 "kind": "Game",
+"pdf": {"label": "View full guide (PDF, 100 pages)", "url": "../games/lockdownii/LockDown-II-Complete-Players-Guide.pdf", "note": "Every mode, setting, survivor, item, recipe, enemy, site, Long Walk level, Pod and Year Inside system, feat and release note in v2.3.0, with screenshots."},
 "tags": [
 "Game",
 "Survival",
