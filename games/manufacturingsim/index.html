@@ -5375,7 +5375,7 @@ const demos=()=>{try{return JSON.parse(localStorage.getItem(DK)||'[]')}catch(e){
 const saveDemos=a=>{try{localStorage.setItem(DK,JSON.stringify(a))}catch(e){}};
 // single start: God mode (campaign modes removed)
 $('#kp-go').onclick=$('#kp-key').onclick=()=>{KPC.mode='god';$('#kp-start').hidden=true;go();};
-$('#kp-ll').onclick=()=>{KPC.mode='ll';document.body.classList.add('ty-on');$('#kp-start').hidden=true;import('./ll.js').then(()=>window.KPLessons.start()).catch(e=>{alert('Lessons Learned failed to load: '+e.message);location.reload();});};
+$('#kp-ll').onclick=()=>{KPC.mode='ll';document.body.classList.add('ty-on');$('#kp-start').hidden=true;import('./ll.js?v=2').then(()=>window.KPLessons.start()).catch(e=>{alert('Lessons Learned failed to load: '+e.message);location.reload();});};
 $('#kp-ty').onclick=()=>{KPC.mode='tycoon';document.body.classList.add('ty-on');$('#kp-start').hidden=true;import('./tycoon.js').then(()=>window.KPTycoon.start()).catch(e=>{alert('Tycoon mode failed to load: '+e.message);location.reload();});};
 // ---- hide unselected plants before geometry is merged ----
 KPC.hide=WS=>{if(KPC.mode!=='campaign')return;for(const id in WS.plants){if(KPC.sel.has(id))continue;const P=WS.plants[id];P.hidden=true;if(P.g)P.g.visible=false;if(P.lb)P.lb.visible=false;}};
