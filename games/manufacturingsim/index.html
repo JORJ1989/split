@@ -3778,7 +3778,7 @@ function drawPause(tab){const tabs=[['main','Menu'],['staff','Staffing & org'],[
   <h4>Drive a vehicle</h4><div class="chips">${D.VEHICLES.map(v=>`<button class="chip" data-act="drive" data-v="${v[0]}">${esc(v[1])}</button>`).join('')}</div>
   <h4>Quality & safety</h4><button class="btn" data-act="isoStartR">ISO 9001:2026 guided tour</button> <button class="btn" data-act="auditMenu">Audit the company (ISO 9001:2026)</button> <button class="btn" data-act="safeMenu">Safety audit (OSHA / ISO 45001)</button>
   <h4>Learn</h4><button class="btn" data-act="tabR" data-v="learn">Process courses</button> <button class="btn" data-act="tabR" data-v="make">Make Something!</button> <button class="btn" data-act="tabR" data-v="inspect">Inspect Something!</button>`;
- if(tab==='keys')b+=tbl(['Key','Action'],[['Esc','Pause menu / exit the current mode'],['H','Hide or show every on-screen menu'],['V / Shift+V','Next / previous camera view ('+(S.view&&S.view.viewList?S.view.viewList().length:'60+')+' views)'],['P or Space','Pause / resume simulation'],['1 2 3 4','Speed ×1, ×5, ×20, ×60'],['W A S D / arrows','Walk, drive, or pan the orbit camera'],['Q / E (orbit)','Rotate the camera left / right'],['R / F (orbit)','Zoom in / out'],['Shift','Run (walk mode)'],['E','Interact (shift tasks, pick up / drop loads)'],['C','Cutaway roofs (orbit) · camera mode (driving)'],['M','Toggle minimap'],['F','Focus the selected station'],['G','Drive the default forklift'],['+ / −','Zoom in / out'],['?','This list']].map(r=>`<tr><td><b>${r[0]}</b></td><td>${r[1]}</td></tr>`))+`<div class="row"><button class="btn" data-act="viewList">Show all camera views</button></div>`;
+ if(tab==='keys')b+=tbl(['Key','Action'],[['Esc','Pause menu / exit the current mode'],['H','Hide or show every on-screen menu'],['V / Shift+V','Next / previous camera view ('+(S.view&&S.view.viewList?S.view.viewList().length:'60+')+' views)'],['P or Space','Pause / resume simulation'],['1 2 3 4','Speed ×1, ×5, ×20, ×60'],['W A S D / arrows','Walk, drive, or pan the orbit camera'],['Q / E (orbit)','Rotate the camera left / right'],['R / F (orbit)','Zoom in / out'],['Shift','Run (walk mode)'],['E','Interact (shift tasks, pick up / drop loads)'],['C','Cutaway roofs (orbit) · camera mode (driving)'],['K / Shift+K','Camera style: Chase, Free (mouse), Drone, Cinematic, First person, Top-down, Side view, Low angle'],['Mouse drag / wheel','Orbit and zoom — during a run or tour this switches the camera to Free'],['M','Toggle minimap'],['F','Focus the selected station'],['G','Drive the default forklift'],['+ / −','Zoom in / out'],['?','This list']].map(r=>`<tr><td><b>${r[0]}</b></td><td>${r[1]}</td></tr>`))+`<div class="row"><button class="btn" data-act="viewList">Show all camera views</button></div>`;
  if(tab==='settings')b+=`<h4>Render quality</h4><div class="chips">${[['potato','Potato'],['vlow','Very low'],['low','Low'],['high','High'],['ultra','Ultra'],['extreme','Extreme'],['max','Maximum']].map(([k,n])=>`<button class="chip${S.quality===k?' on':''}" data-act="quality" data-v="${k}">${n}</button>`).join('')}</div><p class="muted">Potato and Very low drop resolution, shadows and post-processing for weak devices. Extreme and Maximum add 4K–8K shadow maps, ambient occlusion and supersampling for powerful GPUs.</p>`+(S.kpSettings?S.kpSettings():'');
  S.modal('Paused',b,true);}
 A.pause=v=>S.pause(v);A.resume=()=>{S.mclose();};A.overviewR=()=>{S.mclose();A.overview();};
@@ -5043,7 +5043,7 @@ function makePhase(i){const mk_=SIM.make;if(!mk_)return;const p=mk_.ph[i],prev=m
  if(kpMakeRide(i,p,prev,a,b))return;rideStop();if(path){path.unshift(a);path.push(b);}HERO.path=path||[a,new THREE.Vector3((a.x+b.x)/2,Math.max(a.y,b.y)+Math.min(20,a.distanceTo(b)*.25),(a.z+b.z)/2),b];HERO.t=0;HERO.dur=['move','ship'].includes(p.k)?8:2.6;follow='hero';}
 function heroTick(dt){if(!HERO.m||!HERO.m.visible||RIDE.on)return;HERO.t=Math.min(1,HERO.t+dt/HERO.dur);const P=HERO.path;let pos;if(P.length===3&&!SIM.make?.ph[SIM.make.i]?.move?.match(/shuttle|downhill|truck/)){const c=new THREE.QuadraticBezierCurve3(P[0],P[1],P[2]);pos=c.getPoint(ease(HERO.t));}else{const L=[];let tot=0;for(let i=1;i<P.length;i++){L.push(P[i].distanceTo(P[i-1]));tot+=L[L.length-1];}let d=ease(HERO.t)*tot,i=0;while(i<L.length-1&&d>L[i]){d-=L[i];i++;}pos=P[i].clone().lerp(P[i+1]||P[i],L[i]?d/L[i]:0);}
  HERO.m.position.copy(pos);HERO.m.rotation.y+=dt*.8;HERO.halo.position.copy(pos);HERO.halo.position.y-=.6;const s=1+Math.sin(performance.now()*.006)*.12;HERO.halo.scale.set(s,s,s);
- if(follow==='hero'&&!tw){const tgt=pos.clone();controls.target.lerp(tgt,Math.min(1,dt*2.5));const want=kpHeroCam(tgt);camera.position.lerp(want,Math.min(1,dt*1.5));}}
+ if(follow==='hero'&&!tw){const tgt=pos.clone();kpCam(tgt,dt,kcam==='chase'?kpHeroCam(tgt):null,tgt);}}
 function makeEnd(){rideStop();if(YOU.w)YOU.w.g.visible=false;if(HERO.m){scene.remove(HERO.m);scene.remove(HERO.halo);HERO.m=null;}follow=null;}
 // quality representative
 let REPM=null;const REPS={a:null,b:null,t:1};
@@ -5093,7 +5093,7 @@ function rideTick(dt){if(!RIDE.on)return;RIDE.t+=dt;const P=RIDE.P,seat=[[-.32,-
   const back=new THREE.Vector3(Math.sin(cart.rotation.y),0,Math.cos(cart.rotation.y));camAt=cart.position.clone().sub(back.clone().multiplyScalar(8)).add(new THREE.Vector3(0,3.4,0));camLook=cart.position.clone().add(back.multiplyScalar(6)).add(new THREE.Vector3(0,1.2,0));if(k>=1){RIDE.ph=2;RIDE.t=0;RIDE.from=RIDE.riders.map(w=>w.g.position.clone());}}
  else{const k=Math.min(1,RIDE.t/walkT);RIDE.riders.forEach((w,i)=>{const tgt=RIDE.b.clone().add(new THREE.Vector3(i*.7,0,0));tgt.y=TERR(tgt.x,tgt.z);w.g.position.copy(RIDE.from[i].clone().lerp(tgt,ease(k)));w.g.rotation.y=Math.atan2(tgt.x-RIDE.from[i].x,tgt.z-RIDE.from[i].z);kpLegs(w,RIDE.t,k<1);});
   camAt=cart.position.clone().add(off(-6,-5)).add(new THREE.Vector3(0,3,0));camLook=RIDE.riders[0].g.position.clone().add(new THREE.Vector3(0,1.3,0));if(k>=1){const d=RIDE.done;rideStop();d&&d();return;}}
- if(camAt){camera.position.lerp(camAt,Math.min(1,dt*3));controls.target.lerp(camLook,Math.min(1,dt*4));camera.lookAt(controls.target);}}
+ if(camAt){kpCam(RIDE.m.position.clone(),dt,camAt,camLook,RIDE.ph===1?RIDE.m.rotation.y:null,3,4);camera.lookAt(controls.target);}}
 // make / inspect hook: returns true if a ride took over this phase
 function kpMakeRide(i,p,prev,a,b){if(!i||SIM.kpShuttle===false||!p||!prev)return false;let q=null,label='';
  if(p.move==='shuttle'){const pa=kpPlantOf(prev.where);if(pa&&SIM.plants[pa]){q=SIM.route(p.from||pa,p.where.startsWith('PY')?'PY':'DC');label='Riding the campus shuttle to '+(p.where.startsWith('PY')?'the pipe yard':'the distribution centre');}}
@@ -5118,10 +5118,41 @@ function guideTick(dt){if(!GD.on)return;if(GD.state==='ride')return;const w=GD.w
  else{kpLegs(w,0,false);const tl=S_.look.clone().sub(w.g.position);w.g.rotation.y=Math.atan2(tl.x,tl.z);if(!GD.paused){GD.t+=dt;if(GD.t>(SIM.kpGuideDwell||11)){if(GD.i<GD.L.length-1)GD.go(GD.i+1);else{GD.paused=true;SIM.kpGuideShow&&SIM.kpGuideShow(id,GD.i,GD.L.length,false,true);}}}}
  const fwd=new THREE.Vector3(Math.sin(w.g.rotation.y),0,Math.cos(w.g.rotation.y));const right=new THREE.Vector3(fwd.z,0,-fwd.x);
  const camAt=w.g.position.clone().sub(fwd.clone().multiplyScalar(4.2)).add(right.multiplyScalar(1.5)).add(new THREE.Vector3(0,1.7,0));const look=GD.state==='walk'?w.g.position.clone().add(fwd.multiplyScalar(5)).add(new THREE.Vector3(0,1.4,0)):S_.look.clone().add(new THREE.Vector3(0,1.3,0));
- camera.position.lerp(camAt,Math.min(1,dt*2.5));controls.target.lerp(look,Math.min(1,dt*3));camera.lookAt(controls.target);}
+ kpCam(w.g.position.clone(),dt,camAt,look,w.g.rotation.y,2.5,3);camera.lookAt(controls.target);}
 
 // keep the Make/Inspect follow camera inside the building the hero is in (never behind a wall)
 let kpCamOff=null;window.__kpHeroCam=t=>kpHeroCam(new THREE.Vector3(t[0],t[1],t[2])).toArray().map(v=>+v.toFixed(1));window.__kpDbg=()=>({cam:camera.position.toArray().map(v=>+v.toFixed(1)),tgt:controls.target.toArray().map(v=>+v.toFixed(1)),hero:HERO.m?HERO.m.position.toArray().map(v=>+v.toFixed(1)):null,follow,mode,tw:!!tw});
+function kpBldAt(t){for(const id in WS.plants){const q=WS.plants[id];if(q.hidden)continue;const d=D.PLANTS.find(x=>x.id===id);const b=d&&(d.bld||'hall');if(!['hall','warehouse','datacenter','office'].includes(b))continue;if(Math.abs(t.x-q.cx)<q.L/2&&Math.abs(t.z-q.cz)<q.Wd/2){const H=(b==='hall'?(d.lab?9:11):b==='warehouse'?13:b==='office'?4:8)+q.y,m=1.6;return {x0:q.cx-q.L/2+m,x1:q.cx+q.L/2-m,z0:q.cz-q.Wd/2+m,z1:q.cz+q.Wd/2-m,H,y:q.y};}}return null;}
+// ---- camera styles: K / Shift+K cycle; mouse drag or wheel while following switches to Free ----
+const KCAMS=[['chase','Chase'],['free','Free (mouse)'],['drone','Drone'],['cine','Cinematic'],['fp','First person'],['top','Top-down'],['side','Side view'],['low','Low angle']];
+let kcam=(()=>{try{return localStorage.getItem('kp.cam')||'chase';}catch(e){return 'chase';}})();if(!KCAMS.some(c=>c[0]===kcam))kcam='chase';
+const KC={prev:null,yaw:0,t:0};
+SIM.camStyle=()=>kcam;SIM.camStyles=KCAMS;
+SIM.setCamStyle=v=>{if(!KCAMS.some(c=>c[0]===v))return;kcam=v;KC.t=0;try{localStorage.setItem('kp.cam',v);}catch(e){}const n=KCAMS.find(c=>c[0]===v)[1];SIM.toast&&SIM.toast('🎥 Camera: '+n+' — K to change'+(v==='free'?' · drag to orbit, scroll to zoom':''));const b=document.getElementById('kpCamBtn');if(b)b.textContent='🎥 '+n;};
+SIM.cycleCam=d=>{const i=KCAMS.findIndex(c=>c[0]===kcam);SIM.setCamStyle(KCAMS[(i+(d||1)+KCAMS.length)%KCAMS.length][0]);};
+function kpFollowing(){return follow==='hero'||GD.on||RIDE.on;}
+// subj: point being followed; want/look: the chase framing for this context; yawHint: heading if known
+function kpCam(subj,dt,want,look,yawHint,kp,kl){kp=kp||1.5;kl=kl||2.5;
+ if(yawHint!=null)KC.yaw=yawHint;else if(KC.prev){const d=subj.clone().sub(KC.prev);d.y=0;if(d.lengthSq()>1e-4){const y=Math.atan2(d.x,d.z);let dy=y-KC.yaw;dy=Math.atan2(Math.sin(dy),Math.cos(dy));KC.yaw+=dy*Math.min(1,dt*3);}}
+ const prev=KC.prev?KC.prev.clone():subj.clone();KC.prev=subj.clone();KC.t+=dt;
+ if(kcam==='free'){const mv=subj.clone().sub(prev);if(mv.lengthSq()<400){camera.position.add(mv);controls.target.add(mv);}else{controls.target.copy(subj);}return;}
+ if(kcam==='chase'){if(want){camera.position.lerp(want,Math.min(1,dt*kp));controls.target.lerp(look||subj,Math.min(1,dt*kl));}return;}
+ const fwd=new THREE.Vector3(Math.sin(KC.yaw),0,Math.cos(KC.yaw)),right=new THREE.Vector3(fwd.z,0,-fwd.x),t=KC.t;let p,l=subj.clone().add(new THREE.Vector3(0,1,0));
+ if(kcam==='drone'){const a=t*.12;p=subj.clone().add(new THREE.Vector3(Math.cos(a)*34,28,Math.sin(a)*34));kp=1;kl=2;}
+ else if(kcam==='cine'){const a=t*.07,r=13+6*Math.sin(t*.23),h=2+3*(.5+.5*Math.sin(t*.17));p=subj.clone().add(new THREE.Vector3(Math.cos(a)*r,h,Math.sin(a)*r));kp=.7;kl=1.2;}
+ else if(kcam==='fp'){p=subj.clone().add(new THREE.Vector3(0,1.35,0)).add(fwd.clone().multiplyScalar(.5));l=p.clone().add(fwd.clone().multiplyScalar(10)).add(new THREE.Vector3(0,-.6,0));kp=6;kl=5;}
+ else if(kcam==='top'){p=subj.clone().add(new THREE.Vector3(0,55,.05));l=subj.clone();kp=2;kl=3;}
+ else if(kcam==='side'){p=subj.clone().add(right.clone().multiplyScalar(15)).add(new THREE.Vector3(0,3,0));kp=1.5;}
+ else if(kcam==='low'){p=subj.clone().sub(fwd.clone().multiplyScalar(4.5)).add(new THREE.Vector3(0,-.25,0));l=subj.clone().add(fwd.clone().multiplyScalar(2)).add(new THREE.Vector3(0,1.3,0));kp=2;}
+ // inside a building: stay within the walls (and under the roof unless roofs are cut away)
+ const b=kpBldAt(subj);if(b&&kcam!=='fp'){p.x=Math.min(b.x1,Math.max(b.x0,p.x));p.z=Math.min(b.z1,Math.max(b.z0,p.z));if(!SIM.cutaway)p.y=Math.min(b.H-1.2,p.y);}
+ try{p.y=Math.max(p.y,WS.TERR(p.x,p.z)+.3);}catch(e){}
+ camera.position.lerp(p,Math.min(1,dt*kp));controls.target.lerp(l,Math.min(1,dt*kl));}
+// mouse: dragging or scrolling while the camera is following something hands control to you
+{let down=null;const el=renderer.domElement;el.addEventListener('pointerdown',e=>{down=[e.clientX,e.clientY];});addEventListener('pointerup',()=>{down=null;});
+ const animIdle=()=>!kpFollowing()&&mode==='orbit'&&!['chase','free','fp'].includes(kcam);el.addEventListener('pointermove',e=>{if(!down||kcam==='free'||!(kpFollowing()||animIdle()))return;if(Math.hypot(e.clientX-down[0],e.clientY-down[1])>6){down=null;SIM.setCamStyle('free');}});
+ el.addEventListener('wheel',()=>{if(kcam!=='free'&&(kpFollowing()||animIdle()))SIM.setCamStyle('free');},{passive:true});}
+addEventListener('keydown',e=>{if(/INPUT|SELECT|TEXTAREA/.test(document.activeElement.tagName))return;if(e.code==='KeyK'&&mode!=='walk'&&mode!=='drive'){SIM.cycleCam(e.shiftKey?-1:1);}});
 function kpHeroCam(t){const base=new THREE.Vector3(9,7,13);let P=null,pd=null;
  for(const id in WS.plants){const q=WS.plants[id];if(q.hidden)continue;const d=D.PLANTS.find(x=>x.id===id);const b=d&&(d.bld||'hall');if(!['hall','warehouse','datacenter','office'].includes(b))continue;if(Math.abs(t.x-q.cx)<q.L/2&&Math.abs(t.z-q.cz)<q.Wd/2){P=q;pd=d;break;}}
  if(!P){kpCamOff=null;return t.clone().add(base);}
@@ -5142,9 +5173,9 @@ function kpPark(){if(!D.PARK)return;const z0=D.PARK.z0,z1=D.PARK.z1;
  // park entrance sign
  const sg=grp(scene,450,0,z0+14);mk(G.plane(36,5),new THREE.MeshStandardMaterial({map:tex(signCanvas('KESTREL POINT INDUSTRIAL PARK','100 plants · 9 industry groups','#0f1a24','#ffcf1f',1280,180)),emissive:0x222222}),sg,0,6,.2);B(sg,37,5.6,.3,M.dark,0,3.2,0);for(const x of [-15,15])B(sg,.5,3.2,.5,M.dark,x,0,0);
  try{VIEWS.push({name:'Industrial Park — overview (100 plants)',p:[0,420,-560],t:[0,0,-1150]},{name:'Industrial Park — metal processes',p:[-200,120,-700],t:[-200,0,-820]},{name:'Industrial Park — food, textiles & paper',p:[300,120,-1300],t:[300,0,-1420]});}catch(e){}}
-function kpTick(dt){rideTick(dt);kpHeroRide();guideTick(dt);KPOL.tick(dt);}
-SIM.kpLook=(dx,dy)=>{if(GD.on||RIDE.on)return;if(mode==='walk'){yaw-=dx;pitch=Math.max(-1.3,Math.min(1.3,pitch-dy));}else if(mode==='orbit'){tw=null;follow=null;const t=controls.target,o=camera.position.clone().sub(t);const sp=new THREE.Spherical().setFromVector3(o);sp.theta-=dx;sp.phi=Math.max(.08,Math.min(1.52,sp.phi-dy));o.setFromSpherical(sp);camera.position.copy(t).add(o);}};
-SIM.kpZoom=f=>{if(mode!=='orbit'||GD.on||RIDE.on)return;tw=null;const t=controls.target,o=camera.position.clone().sub(t).multiplyScalar(f);if(o.length()>2&&o.length()<1600)camera.position.copy(t).add(o);};
+function kpTick(dt){rideTick(dt);kpHeroRide();guideTick(dt);KPOL.tick(dt);if(!kpFollowing()){KC.prev=null;if(!tw&&mode==='orbit'&&!['chase','free','fp'].includes(kcam)&&!SIM.tour){if(!KC.anchor||KC.anchor.distanceTo(controls.target)>40)KC.anchor=controls.target.clone();kpCam(KC.anchor.clone(),dt,null,null,null);}else KC.anchor=null;}}
+SIM.kpLook=(dx,dy)=>{if(kpFollowing()){if(kcam!=='free')SIM.setCamStyle('free');const t=controls.target,o=camera.position.clone().sub(t);const sp=new THREE.Spherical().setFromVector3(o);sp.theta-=dx;sp.phi=Math.max(.08,Math.min(1.52,sp.phi-dy));o.setFromSpherical(sp);camera.position.copy(t).add(o);return;}if(mode==='walk'){yaw-=dx;pitch=Math.max(-1.3,Math.min(1.3,pitch-dy));}else if(mode==='orbit'){tw=null;follow=null;const t=controls.target,o=camera.position.clone().sub(t);const sp=new THREE.Spherical().setFromVector3(o);sp.theta-=dx;sp.phi=Math.max(.08,Math.min(1.52,sp.phi-dy));o.setFromSpherical(sp);camera.position.copy(t).add(o);}};
+SIM.kpZoom=f=>{if(mode!=='orbit')return;if(kpFollowing()&&kcam!=='free')SIM.setCamStyle('free');tw=null;const t=controls.target,o=camera.position.clone().sub(t).multiplyScalar(f);if(o.length()>2&&o.length()<1600)camera.position.copy(t).add(o);};
 SIM.kpMode=()=>mode;
 // course fly-through
 let ROUTEF=null;

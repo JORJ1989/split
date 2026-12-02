@@ -6015,7 +6015,8 @@ window.TOOLS=[
 "Visual polish layer: landscaping and campus-wide trees, site light poles that glow at night, rooftop air handlers and vents, plinths in each plant's colour, bollards, office parking and flagpoles, drifting clouds and a colour-grade pass (can be turned off in Settings)",
 "Large illuminated building signs on every plant (code, name and plant colour; they light up at night). Floating tags are off by default; God mode can turn plant tags or plant + station tags back on",
 "Make Something camera stays inside the building with your character instead of behind a wall",
-"Industrial Park can be switched off in Settings for slower devices"
+"Industrial Park can be switched off in Settings for slower devices",
+"Camera styles: Chase, Free (mouse), Drone, Cinematic, First person, Top-down, Side view and Low angle — K / Shift+K, the 🎥 button or right-stick click; dragging or scrolling during a run hands the camera to you"
 ],
 "gif2": "gif/manufacturingsim-2.gif",
 "guide": {
@@ -6035,6 +6036,14 @@ window.TOOLS=[
 [
 "Guided tour",
 "Tour button at the top; Next section skips a division"
+],
+[
+"Camera style",
+"K / Shift+K, the 🎥 button, or right-stick click on a controller"
+],
+[
+"Take the camera during a run",
+"Drag to orbit, scroll to zoom (switches to Free)"
 ],
 [
 "Step through a run",
@@ -6165,6 +6174,15 @@ window.TOOLS=[
 "Moving between plants, you ride a golf cart (or the campus shuttle to the distribution centre or pipe yard). Turn ride scenes off in Pause → Settings.",
 "Plug in a controller: D-pad or left stick moves the yellow focus ring through menus, A selects, B goes back, Start pauses.",
 "On a phone: the ⏸ button opens the pause menu, 🚶 switches walk mode, and the joystick walks."
+]
+],
+[
+"Camera styles",
+[
+"Press K (Shift+K goes back) or the 🎥 button to change how the camera follows the action.",
+"Chase follows from behind and stays inside the building. Free lets you orbit and zoom with the mouse while it keeps tracking. Drone circles overhead. Cinematic sweeps slowly at changing heights. First person rides along with the product or guide. Top-down looks straight down. Side view tracks from the side. Low angle looks up from just behind.",
+"Styles work during Make and Inspect runs, the floor guide and cart rides. Drone, Cinematic, Top-down, Side view and Low angle also frame whatever you are looking at when nothing is moving.",
+"Dragging or scrolling during a run switches to Free. Pick a style in Pause → Settings to make it the default; your choice is remembered."
 ]
 ]
 ],
