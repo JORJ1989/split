@@ -329,6 +329,7 @@ const ECO=(function(){
    Elk River Valley Explorer — open-world 3D / 2D from OSM data
    ============================================================ */
 const $ = id => document.getElementById(id);
+function unpred(buf,C,R){const n=C*R,b=new Uint8Array(buf),o=new Uint16Array(n);for(let y=0;y<R;y++)for(let x=0;x<C;x++){const i=y*C+x;let p;if(y&&x)p=o[i-C]+o[i-1]-o[i-C-1];else if(x)p=o[i-1];else if(y)p=o[i-C];else p=0;o[i]=(p+(b[i]|(b[n+i]<<8)))&65535;}return o;}
 function b64buf(t){const s=atob(t.trim());const u=new Uint8Array(s.length);for(let i=0;i<s.length;i++)u[i]=s.charCodeAt(i);return u.buffer;}
 function showErr(m){ const e=$('err'); if(!e) return; e.style.display='block'; e.textContent += m+'\n'; }
 window.addEventListener('error', ev => showErr('Error: '+ev.message+' @'+(ev.lineno||'')));
@@ -363,10 +364,10 @@ async function loadData(){
     fetch('world.json').then(r=>r.json()).then(async w=>{const parts=w.parts||[];const done=await Promise.all(parts.map(f=>fetch(f).then(r=>r.json())));parts.forEach((f,i)=>{w[f.replace('.json','')]=done[i];});w.buildings=w.buildings||[];w.areas=w.areas||[];w.maps=w.maps||[];
       if(w.enc==='dq4'){const dec=f=>{const o=new Array(f.length);let x=0,z=0;for(let i=0;i<f.length;i+=2){x+=f[i];z+=f[i+1];o[i]=x/4;o[i+1]=z/4;}return o;};for(const L of [w.roads,w.water,w.protected,w.buildings,w.areas])for(const e of L)e.p=dec(e.p);}
       return w;}),
-    fetch('height.b64.txt').then(r=>r.text()).then(b64buf),
+    fetch('height.pred.txt').then(r=>r.arrayBuffer()),
     fetch('class.b64.txt').then(r=>r.text()).then(b64buf)]);
-  W=wj; G=W.grid; H=new Uint16Array(hb); CLS=new Uint8Array(cb);
-  if(W.detail){lb(14,'Loading the detailed Elk River corridor…');const [dh,dc]=await Promise.all([fetch('detail.height.b64.txt').then(r=>r.text()).then(b64buf),fetch('detail.class.b64.txt').then(r=>r.text()).then(b64buf)]);DET=W.detail;DETH=new Uint16Array(dh);DETC=new Uint8Array(dc);}
+  W=wj; G=W.grid; H=unpred(hb,G.cols,G.rows); CLS=new Uint8Array(cb);
+  if(W.detail){lb(14,'Loading the detailed Elk River corridor…');const [dh,dc]=await Promise.all([fetch('detail.height.pred.txt').then(r=>r.arrayBuffer()),fetch('detail.class.b64.txt').then(r=>r.text()).then(b64buf)]);DET=W.detail;DETH=unpred(dh,DET.cols,DET.rows);DETC=new Uint8Array(dc);}
   X0=G.x0; Z0=G.z0; COLS=G.cols; ROWS=G.rows; CELL=G.cell; HMIN=G.hmin;
   CPC=Math.round(CS/CELL); NCX=Math.ceil((COLS-1)/CPC); NCZ=Math.ceil((ROWS-1)/CPC);
   lb(20,'Indexing roads, buildings and terrain…'); await tick();
