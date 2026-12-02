@@ -6638,5 +6638,115 @@ window.TOOLS=[
       "Browser localStorage"
     ]
   ]
+},
+{
+  "id": "trail",
+  "name": "Trail",
+  "url": "../games/trail/index.html",
+  "img": "img/trail.webp",
+  "gif": "gif/trail.gif",
+  "kind": "Game",
+  "tags": [
+    "3D",
+    "survival",
+    "hiking",
+    "Hawaii",
+    "open world",
+    "WebGL"
+  ],
+  "desc": "A survival-hiking game across the main Hawaiian islands, built from OpenStreetMap trails and state elevation data — with 3,334 expeditions.",
+  "long": "Trail (Hawaiʻi Trails) drops you at a trailhead on Kauaʻi, Oʻahu, Molokaʻi, Lānaʻi, Maui, Kahoʻolawe or Hawaiʻi Island and asks you to hike safely. Keep hydration, energy, stamina, warmth and health up; purify stream water; forage guava, mango and ʻōhelo; and don't get caught on a summit after dark. Pick from 3,334 generated expeditions in 12 categories, discover about 3,000 real places for XP, unlock fast travel and flights, and climb from Malihini to Trail legend. Pure WebGL2 with procedural sound; progress saves in your browser.",
+  "feats": [
+    "Real OpenStreetMap trails, peaks, waterfalls, springs and camps",
+    "3,334 expeditions in 12 categories with daily picks and 3-star goals",
+    "Survival stats, weather, wind, day and night, moon phase",
+    "Foraging, water purification, resting and camps",
+    "Auto-hike, fast travel and inter-island flights",
+    "Map, journal, calendar, 11 achievements and ranks",
+    "Gamepad and phone touch controls",
+    "Procedural wind, rain, birds and insects"
+  ],
+  "guide": {
+    "controls": [
+      [
+        "Move",
+        "WASD (Shift to run, Space to jump)"
+      ],
+      [
+        "Crouch",
+        "X or Ctrl"
+      ],
+      [
+        "Interact",
+        "E"
+      ],
+      [
+        "Drink / eat",
+        "Q / G"
+      ],
+      [
+        "Headlamp",
+        "F"
+      ],
+      [
+        "Rest",
+        "R"
+      ],
+      [
+        "Map",
+        "M"
+      ],
+      [
+        "Journal",
+        "J"
+      ],
+      [
+        "Calendar",
+        "T"
+      ],
+      [
+        "Camera",
+        "C (first / third person)"
+      ],
+      [
+        "Auto-hike",
+        "V"
+      ],
+      [
+        "Mute",
+        "N"
+      ],
+      [
+        "Pause",
+        "Esc"
+      ],
+      [
+        "Phone",
+        "On-screen stick and buttons"
+      ]
+    ],
+    "howto": [
+      "Pick an expedition on the start screen (filter by category and island, or take a daily pick).",
+      "Read the objective, par time and bonus at the bottom of the screen.",
+      "Follow trails — they are fast; rainforest, wetland and lava are slow, steep slopes can't be climbed.",
+      "Drink only from springs and taps, or use a tablet on stream water.",
+      "Eat rations or forage, rest at camps and shelters, and be off high summits before dark.",
+      "Reach the objective healthy to earn all three stars."
+    ]
+  },
+  "tech": [
+    [
+      "Engine",
+      "Pure WebGL2, no libraries"
+    ],
+    [
+      "Data",
+      "OpenStreetMap + Hawaiʻi 500 ft elevation bands"
+    ],
+    [
+      "Saves",
+      "Browser localStorage"
+    ]
+  ]
 }
 ];

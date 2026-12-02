@@ -1,0 +1,202 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no">
+<meta name="trails-data-ext" content=".bin">
+<title>Hawaiʻi Trails</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,500;9..144,700&family=Work+Sans:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+/* VOICE: field-guide calm, warm, outdoorsy
+   IDEA: a weathered trail-map / ranger's field notebook laid over the live 3D island
+   PICTURE: the game canvas itself; menus are paper cards with contour-line texture
+   COLOUR and TYPE: volcanic black #141210, ʻōhiʻa red #c8432b accent, fern green #5f8a3a, paper #f1e8d6; Fraunces + Work Sans
+   LAYOUT: full-bleed canvas, HUD in corners, menus as centred field cards */
+:root{--ink:#f4efe4;--dim:#b9b2a3;--paper:#f1e8d6;--paperInk:#231d16;--lava:#141210;--red:#c8432b;--fern:#5f8a3a;--sea:#2d8fa8;--panel:rgba(20,18,16,.78)}
+*{box-sizing:border-box;min-width:0}
+html,body{margin:0;height:100%;background:#0d0c0b;color:var(--ink);font:15px/1.45 "Work Sans",system-ui,sans-serif;overflow:hidden;-webkit-user-select:none;user-select:none;touch-action:none}
+canvas#gl{position:fixed;inset:0;width:100%;height:100%;display:block}
+.hud{position:fixed;pointer-events:none;z-index:2}
+#tl{top:12px;left:14px;padding:8px 12px 9px;background:rgba(20,18,16,.52);border-radius:0;backdrop-filter:blur(3px);text-shadow:0 1px 3px rgba(0,0,0,.6)}
+#tl .clock{font:600 20px/1.1 "Work Sans";letter-spacing:.01em}
+#tl .sub{color:var(--dim);font-size:13px;margin-top:3px}
+#tl .date{font-size:14px;margin-top:2px;font-weight:500}#tl .date i,#tl .wind i{font-style:normal;color:var(--dim);font-weight:400}
+#tl .wind{display:flex;align-items:center;gap:6px;font-size:13px;margin-top:4px}#tl .wind svg{flex:none;transition:transform .15s linear}
+#cal{display:none;margin-top:8px;width:218px;background:var(--panel);border:1px solid rgba(244,239,228,.14);border-radius:0;padding:8px 10px;font-size:12px;text-shadow:none}
+#cal.on{display:block}#cal .ch{display:flex;justify-content:space-between;align-items:center;font:600 13px "Work Sans";margin-bottom:5px}#cal .mn{display:flex;align-items:center;gap:4px;font-weight:400;font-size:11px;color:var(--dim)}
+#cal .cg{display:grid;grid-template-columns:repeat(7,1fr);gap:2px;text-align:center}#cal .cg span,#cal .cg b{padding:2px 0;border-radius:0}#cal .dw{color:var(--dim);font-weight:500;font-size:10.5px}
+#cal .past{color:var(--dim);text-decoration:underline;text-decoration-color:var(--fern);text-underline-offset:2px}#cal .today{background:var(--red);color:#fff;font-weight:600}
+#cal .cs{margin-top:6px;color:var(--dim);font-size:11px;text-align:center}#cal .cs b{color:var(--ink);font-weight:500}
+#compassWrap{top:10px;left:50%;transform:translateX(-50%);width:min(560px,70vw);text-align:center}
+#compass{width:100%;height:38px;display:block}
+#where{font:500 13px "Work Sans";color:var(--ink);text-shadow:0 1px 3px #000;margin-top:2px;min-height:18px}
+#where b{font-family:Fraunces,serif;font-weight:700;font-size:15px;color:#ffe2b8}
+#stats{left:16px;bottom:16px;width:230px;background:var(--panel);border-radius:0;padding:10px 12px;backdrop-filter:blur(4px)}
+.bar{display:grid;grid-template-columns:78px 1fr 30px;gap:8px;align-items:center;font-size:12px;margin:4px 0}
+.bar .t{height:7px;background:rgba(255,255,255,.12);border-radius:0;overflow:hidden}
+.bar .t i{display:block;height:100%;border-radius:0;transition:width .3s}
+.bar span:last-child{text-align:right;color:var(--dim);font-variant-numeric:tabular-nums}
+.bar.low span:first-child{color:#ff8b6b}
+#inv{margin-top:8px;padding-top:7px;border-top:1px solid rgba(255,255,255,.12);display:flex;flex-wrap:wrap;gap:4px 12px;font-size:12px;color:var(--dim)}
+#inv b{color:var(--ink);font-weight:600}
+#mini{right:16px;bottom:16px;width:180px;height:180px;border-radius:0;box-shadow:0 0 0 3px rgba(20,18,16,.8),0 6px 20px rgba(0,0,0,.4)}
+#prompt{left:50%;bottom:90px;transform:translateX(-50%);background:var(--panel);padding:8px 14px;border-radius:0;font-weight:500;display:none;white-space:nowrap}
+#prompt kbd,.keys kbd{display:inline-block;min-width:22px;padding:1px 6px;margin-right:6px;border-radius:0;background:var(--paper);color:var(--paperInk);font:600 12px "Work Sans";text-align:center}
+#toasts{right:16px;top:14px;width:290px;display:flex;flex-direction:column;gap:8px;align-items:flex-end}
+.toast{background:var(--paper);color:var(--paperInk);padding:9px 13px;border-radius:0;box-shadow:0 6px 18px rgba(0,0,0,.35);font-size:13px;animation:tin .35s ease-out;max-width:290px}
+.toast b{font-family:Fraunces,serif;font-size:15px;display:block}
+.toast.warn{background:#3b1a12;color:#ffd9cc}
+@keyframes tin{from{transform:translateX(30px);opacity:0}}
+#cross{left:50%;top:50%;width:4px;height:4px;margin:-2px 0 0 -2px;border-radius:0;background:rgba(255,255,255,.7)}
+#vignette{inset:0;background:radial-gradient(ellipse at center,transparent 55%,rgba(60,0,0,.0) 100%);transition:background .5s}
+/* overlays */
+.overlay{position:fixed;inset:0;z-index:5;display:none;align-items:center;justify-content:center;background:rgba(10,9,8,.55);backdrop-filter:blur(3px)}
+.overlay.on{display:flex}
+.card{background:var(--paper);color:var(--paperInk);border-radius:0;box-shadow:0 20px 60px rgba(0,0,0,.5);max-width:min(980px,94vw);max-height:92vh;overflow:auto;position:relative;
+  background-image:repeating-radial-gradient(circle at 85% 10%,transparent 0 22px,rgba(120,90,50,.07) 22px 23px)}
+.card h1{font:700 clamp(34px,6vw,52px)/1.02 Fraunces,serif;margin:0;letter-spacing:-.01em}
+.card h2{font:700 22px/1.15 Fraunces,serif;margin:0 0 8px}
+.card p{margin:.4em 0}
+.muted{color:#6c6253}
+button{font:600 15px "Work Sans";border:0;border-radius:0;padding:11px 16px;min-height:44px;cursor:pointer;background:var(--lava);color:var(--paper)}
+button.alt{background:transparent;color:var(--paperInk);box-shadow:inset 0 0 0 1.5px #a89c86}
+button:focus-visible{outline:3px solid var(--red);outline-offset:2px}
+#start .card{padding:clamp(20px,4vw,40px);width:min(980px,94vw)}
+.hero{display:grid;grid-template-columns:minmax(0,1.1fr) minmax(0,1fr);gap:28px;align-items:end;margin-bottom:22px}
+.hero .lede{font-size:16px;color:#4a4136;max-width:52ch}
+.tabs{display:flex;gap:6px;flex-wrap:wrap;margin:6px 0 12px}
+.tabs button{padding:8px 12px;min-height:38px;font-size:14px;background:transparent;color:var(--paperInk);box-shadow:inset 0 0 0 1.5px #c9bda5}
+.tabs button.on{background:var(--paperInk);color:var(--paper);box-shadow:none}
+.trails{display:grid;grid-template-columns:repeat(auto-fill,minmax(250px,1fr));gap:10px}
+.trail{text-align:left;background:#fbf6ec;color:var(--paperInk);box-shadow:inset 0 0 0 1px #ddd1ba;border-radius:0;padding:12px 14px;display:block;width:100%}
+.trail:hover{box-shadow:inset 0 0 0 2px var(--red)}
+.trail b{font:700 17px/1.2 Fraunces,serif;display:block;margin-bottom:4px}
+.trail small{color:#6c6253;font-weight:500}
+.diff{display:inline-block;font-size:11px;font-weight:600;padding:2px 7px;border-radius:0;margin-left:6px;vertical-align:1px}
+.d1{background:#dfe9cf;color:#38551c}.d2{background:#f6e2b8;color:#7a4c06}.d3{background:#f3cdc2;color:#8a2a14}
+.keys{display:flex;flex-wrap:wrap;gap:6px 16px;font-size:13px;color:#4a4136;margin-top:16px}
+#loading{position:fixed;inset:0;z-index:9;display:flex;flex-direction:column;align-items:center;justify-content:center;background:#141210;gap:14px}
+#loading h1{font:700 44px Fraunces,serif;margin:0;color:var(--paper)}
+#loadbar{width:min(360px,70vw);height:6px;background:#2b2723;border-radius:0;overflow:hidden}
+#loadbar i{display:block;height:100%;width:0;background:var(--red);transition:width .2s}
+#loadtxt{color:var(--dim);font-size:13px}
+#map{background:#0f1d24}
+#map canvas{position:absolute;inset:0;width:100%;height:100%;cursor:grab}
+#mapSide{position:absolute;left:16px;top:16px;width:300px;max-height:calc(100% - 32px);overflow:auto;padding:16px}
+#mapSide .row{display:flex;gap:8px;margin-top:10px;flex-wrap:wrap}
+#mapClose{position:absolute;right:16px;top:16px}
+.legend{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:4px 10px;font-size:12px;margin-top:10px}
+.legend i{display:inline-block;width:9px;height:9px;border-radius:0;margin-right:6px;vertical-align:0}
+#journal .card,#pause .card{padding:28px;width:min(760px,94vw)}
+.grid2{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:18px}
+.ach{display:flex;gap:10px;align-items:flex-start;padding:7px 0;border-bottom:1px solid #e2d7c2;font-size:14px}
+.ach i{flex:none;width:18px;height:18px;border-radius:0;box-shadow:inset 0 0 0 2px #b9ab90;margin-top:2px}
+.ach.done i{background:var(--fern);box-shadow:none}
+.kv{display:flex;justify-content:space-between;padding:4px 0;border-bottom:1px dashed #dccfb6;font-size:14px}
+.kv span:last-child{font-variant-numeric:tabular-nums;font-weight:600}
+.rank{font:700 28px Fraunces,serif}
+.xpbar{height:8px;background:#e2d7c2;border-radius:0;overflow:hidden;margin:6px 0 4px}.xpbar i{display:block;height:100%;background:var(--red)}
+label.set{display:flex;justify-content:space-between;align-items:center;gap:10px;margin:10px 0}
+select,input[type=range]{font:15px "Work Sans";min-height:40px}
+
+/* expeditions */
+.cats{display:flex;gap:6px;flex-wrap:wrap;margin:10px 0 4px}
+.cats button{padding:7px 11px;min-height:36px;font-size:13.5px;background:transparent;color:var(--paperInk);box-shadow:inset 0 0 0 1.5px #c9bda5;display:flex;gap:6px;align-items:center}
+.cats button.on{background:var(--red);color:#fff;box-shadow:none}.cats button small{opacity:.65;font-size:11.5px}
+.tools{display:flex;gap:8px;margin:6px 0}.tools input{flex:1;min-height:40px;padding:0 12px;border-radius:0;border:1.5px solid #c9bda5;background:#fffaf0;font:15px "Work Sans"}.tools select{border-radius:0;border:1.5px solid #c9bda5;background:#fffaf0;padding:0 8px}
+button.exp{text-align:left;display:grid;grid-template-columns:34px 1fr;gap:2px 10px;align-items:center;padding:10px 12px;min-height:72px;background:#fffaf0;color:var(--paperInk);box-shadow:inset 0 0 0 1.5px #d9cdb4}
+button.exp:hover{box-shadow:inset 0 0 0 2px var(--red)}button.exp .ic{grid-row:1/4;font-size:24px;text-align:center}button.exp b{font-size:15px;line-height:1.2}button.exp small{color:#6d6350;font-size:12.5px}
+button.exp .meta{font-size:11.5px;color:#8a7f69;display:flex;gap:8px;flex-wrap:wrap}button.exp .st{color:#d9962b;letter-spacing:1px}.pill{background:#efe4cc;border-radius:0;padding:1px 7px}
+#dailyRow{margin:12px 0 2px}#dailyRow h3{font:600 13px "Work Sans";text-transform:uppercase;letter-spacing:.08em;color:#8a7f69;margin-bottom:6px}#dailyRow .trails{grid-template-columns:repeat(auto-fill,minmax(230px,1fr))}
+#obj{left:50%;transform:translateX(-50%);bottom:84px;min-width:300px;max-width:460px;background:rgba(20,18,16,.66);border-radius:0;padding:8px 14px;font-size:13px;backdrop-filter:blur(3px);text-align:left;display:none}
+#obj.on{display:block}#obj b{font:600 15px "Work Sans"}#obj .go{color:#ffd36a;margin-top:2px}#obj .bn{color:var(--dim);margin-top:3px;font-size:12px;display:flex;gap:12px;flex-wrap:wrap}#obj .bn .ok{color:#9fe870}
+#autoTag{left:50%;transform:translateX(-50%);top:80px;background:rgba(63,169,255,.85);color:#06121e;border-radius:0;padding:4px 14px;font:600 13px "Work Sans";display:none}#autoTag.on{display:block}
+#done .card{max-width:560px;text-align:center}#done h2{font-size:30px;margin:4px 0}#done .stars{font-size:44px;color:#d9962b;letter-spacing:6px}#done .row{display:flex;gap:8px;justify-content:center;flex-wrap:wrap;margin:10px 0}
+/* touch controls */
+#touch{position:fixed;inset:0;z-index:3;display:none;pointer-events:none}
+#touch.on{display:block}
+#stick{position:absolute;left:24px;bottom:120px;width:130px;height:130px;border-radius:0;background:rgba(255,255,255,.08);box-shadow:inset 0 0 0 2px rgba(255,255,255,.25);pointer-events:auto}
+#stick i{position:absolute;left:40px;top:40px;width:50px;height:50px;border-radius:0;background:rgba(255,255,255,.35)}
+#tbtns{position:absolute;right:16px;bottom:210px;display:grid;grid-template-columns:repeat(3,58px);gap:8px;pointer-events:auto}
+#tbtns button{min-height:50px;padding:0;font-size:12px;background:rgba(20,18,16,.72);color:var(--ink)}
+#tbtns button.on{background:var(--red)}
+@media(max-width:700px){
+  .hero{grid-template-columns:1fr}
+  #stats{width:180px;padding:8px 10px}.bar{grid-template-columns:62px 1fr 26px}
+  #mini{width:120px;height:120px}
+  #mapSide{width:auto;right:16px;top:auto;bottom:16px;max-height:40%;padding:12px}
+  #legend{display:none}
+  .grid2{grid-template-columns:1fr}
+  #toasts{width:220px}
+}
+@media (prefers-reduced-motion:reduce){.toast{animation:none}}
+*,*::before,*::after{border-radius:0 !important}
+</style>
+</head>
+<body>
+<canvas id="gl"></canvas>
+
+<div id="tl" class="hud"><div class="clock" id="clock">7:00 AM</div><div class="date" id="date"></div><div class="sub" id="wx"></div>
+  <div class="wind"><svg id="wArrow" width="18" height="18" viewBox="-9 -9 18 18"><path d="M0 -7 L5 6 L0 3 L-5 6Z" fill="#9fd3e6" stroke="#0d0c0b" stroke-width=".8" stroke-linejoin="round"/></svg><span id="wtxt"></span></div>
+  <div class="sub" id="hum"></div><div id="cal"></div></div>
+<div id="compassWrap" class="hud"><canvas id="compass" width="1120" height="76"></canvas><div id="where"></div></div>
+<div id="stats" class="hud">
+  <div class="bar" id="b-hyd"><span>Hydration</span><span class="t"><i style="background:#3fa9ff"></i></span><span></span></div>
+  <div class="bar" id="b-food"><span>Energy</span><span class="t"><i style="background:#e0a63a"></i></span><span></span></div>
+  <div class="bar" id="b-stam"><span>Stamina</span><span class="t"><i style="background:#9fe870"></i></span><span></span></div>
+  <div class="bar" id="b-warm"><span>Warmth</span><span class="t"><i style="background:#ff8f5a"></i></span><span></span></div>
+  <div class="bar" id="b-hp"><span>Health</span><span class="t"><i style="background:#e8564a"></i></span><span></span></div>
+  <div id="inv"></div>
+</div>
+<canvas id="mini" class="hud" width="360" height="360"></canvas>
+<div id="obj" class="hud"></div>
+<div id="autoTag" class="hud">AUTO-HIKE · press V or move to take over</div>
+<div id="prompt" class="hud"></div>
+<div id="toasts" class="hud"></div>
+<div id="cross" class="hud"></div>
+
+<div id="loading"><h1>Hawaiʻi Trails</h1><div id="loadbar"><i></i></div><div id="loadtxt">Loading island data…</div></div>
+
+<div id="start" class="overlay"><div class="card">
+  <div class="hero">
+    <div><h1>Hawaiʻi Trails</h1><p class="muted" style="margin-top:10px">A survival hike across every island, from your own OpenStreetMap data.</p></div>
+    <p class="lede">Pick a trailhead. Keep your water up, eat before you run out, and don't get caught on a high summit after dark. Find springs, camps, waterfalls and peaks to fill your field journal and unlock new places to travel.</p>
+  </div>
+  <div id="contRow" style="display:none;margin-bottom:16px"><button id="contBtn">Continue your hike</button> <span class="muted" id="contInfo"></span></div>
+  <div id="dailyRow"></div>
+  <div class="cats" id="cats"></div>
+  <div class="tabs" id="islandTabs"></div>
+  <div class="tools"><input id="expSearch" type="search" placeholder="Search expeditions, peaks, trails, places…" autocomplete="off"><select id="expSort"><option value="rec">Recommended</option><option value="short">Shortest first</option><option value="hard">Hardest first</option><option value="near">Nearest to me</option><option value="stars">Unfinished first</option></select></div>
+  <div id="expCount" class="muted" style="margin:4px 0 8px"></div>
+  <div class="trails" id="trailList"></div>
+  <div style="text-align:center;margin:12px 0"><button class="alt" id="moreBtn">Show more</button></div>
+  <div class="keys"><span><kbd>W A S D</kbd>walk</span><span><kbd>Shift</kbd>run</span><span><kbd>Space</kbd>jump</span><span><kbd>X</kbd>crouch</span><span><kbd>V</kbd>auto-walk</span><span><kbd>E</kbd>interact</span><span><kbd>Q</kbd>drink</span><span><kbd>G</kbd>eat</span><span><kbd>F</kbd>headlamp</span><span><kbd>R</kbd>rest</span><span><kbd>M</kbd>map</span><span><kbd>J</kbd>journal</span><span><kbd>C</kbd>camera</span><span><kbd>T</kbd>calendar</span><span><kbd>Esc</kbd>pause</span></div>
+  <p class="muted" style="font-size:12px;margin-top:14px">Map data © OpenStreetMap contributors (ODbL). Terrain is interpolated from the State of Hawaiʻi's 500 ft elevation bands, then detailed with OSM peaks and streams, so small features are approximate.</p>
+</div></div>
+
+<div id="done" class="overlay"><div class="card"><div id="doneBody"></div></div></div>
+<div id="map" class="overlay"><canvas id="mapCanvas"></canvas>
+  <div id="mapSide" class="card"><h2>Island map</h2><div id="mapInfo" class="muted" style="font-size:14px">Drag to pan, scroll or pinch to zoom. Click a lit place to travel or set a waypoint.</div><div id="mapSel"></div>
+  <div class="legend" id="legend"></div></div>
+  <button id="mapClose">Close map</button>
+</div>
+
+<div id="journal" class="overlay"><div class="card"><button class="alt" style="position:absolute;right:16px;top:16px" data-close>Close</button><div id="jBody"></div></div></div>
+
+<div id="pause" class="overlay"><div class="card">
+  <h2>Paused</h2>
+  <label class="set">Graphics quality <select id="qSel"><option value="0">Low (phones)</option><option value="1">Medium</option><option value="2">High</option></select></label>
+  <label class="set">Look sensitivity <input type="range" id="sens" min="0.3" max="2.5" step="0.1" value="1"></label>
+  <label class="set">Invert look up/down <input type="checkbox" id="invY"></label>
+  <div style="display:flex;gap:8px;flex-wrap:wrap;margin-top:16px"><button id="resume">Resume</button><button class="alt" id="toMenu">Choose another trailhead</button><button class="alt" id="photo">Photo mode (hide HUD)</button><button class="alt" id="reset">Reset all progress</button></div>
+  <p class="muted" id="perf" style="font-size:12px;margin-top:14px"></p>
+</div></div>
+
+<div id="touch"><div id="stick"><i></i></div>
+  <div id="tbtns"><button data-k="run">Run</button><button data-k="e">Use</button><button data-k="jump">Jump</button><button data-k="q">Drink</button><button data-k="g">Eat</button><button data-k="f">Lamp</button><button data-k="r">Rest</button><button data-k="m">Map</button><button data-k="j">Journal</button><button data-k="c">Camera</button></div>
+</div>
+
+<script type="module" src="js/main.js"></script>
+</body>
+</html>
