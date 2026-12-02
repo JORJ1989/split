@@ -348,6 +348,7 @@ const M2FT=3.28084;
 /* ---------------- settings ---------------- */
 const S={mode:'3d',move:'walk',draw:3,fov:70,sens:1,time:15.5,flow:0,shadows:1,units:'ft',tspeed:60,veh:null,labels:0};
 try{Object.assign(S,JSON.parse(localStorage.getItem('erv_settings')||'{}'));}catch(e){}
+{const D0={draw:3,fov:70,sens:1,time:15.5,flow:0,tspeed:60};for(const k in D0)if(typeof S[k]!=='number'||!isFinite(S[k]))S[k]=D0[k];if(S.sens<=0)S.sens=1;}
 S.mode = (S.mode==='2d'||S.mode==='rpg'||S.mode==='map')?S.mode:'3d'; S.move='walk';
 function saveSettings(){try{localStorage.setItem('erv_settings',JSON.stringify(S));}catch(e){}}
 
@@ -7387,7 +7388,7 @@ canvas.addEventListener('mousedown',e=>{ if(!started||paused)return; if(e.button
 window.addEventListener('mouseup',()=>{dragging=false;});
 window.addEventListener('mousemove',e=>{
   if(!started||paused||S.mode==='2d'||(lookOff&&S.mode==='3d'))return; if(!locked&&!dragging)return;
-  const k=.0022*S.sens; CAM.yaw+=e.movementX*k; CAM.pitch=clamp(CAM.pitch-e.movementY*k,-1.3,.7); CAM.lastLook=performance.now();
+  const k=.0022*(isFinite(+S.sens)&&+S.sens>0?+S.sens:1),mx=isFinite(e.movementX)?e.movementX:0,my=isFinite(e.movementY)?e.movementY:0; CAM.yaw+=mx*k; CAM.pitch=clamp(CAM.pitch-my*k,-1.3,.7); CAM.lastLook=performance.now();
   if(P.mode==='walk'&&false)P.face=CAM.yaw;
 });
 canvas.addEventListener('wheel',e=>{ if(!started||paused)return; e.preventDefault();
@@ -7528,3 +7529,25 @@ const STORYWORLDMAP=(()=>{
   ev('click',()=>{});ev('wheel',e=>{const d=MV.dpr||1,f=Math.exp(-e.deltaY*.0015),px=e.offsetX*d,py=e.offsetY*d,nk=Math.max(.2,Math.min(12,SV.k*f));SV.ox=px-(px-SV.ox)*nk/SV.k;SV.oy=py-(py-SV.oy)*nk/SV.k;SV.k=nk;drawMap();});
   {const _f=mapFit;mapFit=function(){_f.apply(this,arguments);if(on())fit();};}
   return{places,go};})();
+
+/* ---- crash guard: never let a NaN position/camera or a non-finite audio value stop the game ---- */
+(function(){
+  try{const AP=window.AudioParam&&AudioParam.prototype;if(AP&&!AP.__fin){AP.__fin=1;
+    for(const m of ['setTargetAtTime','setValueAtTime','linearRampToValueAtTime','exponentialRampToValueAtTime']){const o=AP[m];
+      AP[m]=function(){for(let i=0;i<arguments.length;i++)if(typeof arguments[i]==='number'&&!isFinite(arguments[i]))return this;return o.apply(this,arguments);};}
+    const sv=Object.getOwnPropertyDescriptor(AP,'value');if(sv&&sv.set){Object.defineProperty(AP,'value',{configurable:true,get:sv.get,set:function(v){if(typeof v==='number'&&!isFinite(v))return;sv.set.call(this,v);}});}}}catch(e){}
+  let good=null,bad=0;
+  const ok=()=>[P.x,P.y,P.z,P.face,P.vy,CAM.yaw,CAM.pitch,CAM.dist].every(isFinite)&&[CAR.x,CAR.y,CAR.z,CAR.h].every(isFinite);
+  (function g(){requestAnimationFrame(g);
+    try{
+      if(typeof P==='undefined'||typeof CAM==='undefined'||typeof CAR==='undefined')return;
+      if(ok()){good={x:P.x,y:P.y,z:P.z,face:P.face,yaw:CAM.yaw,pitch:CAM.pitch,dist:CAM.dist,cx:CAR.x,cy:CAR.y,cz:CAR.z,ch:CAR.h};bad=0;return;}
+      bad++;
+      const r=good||(typeof campSpawn==='function'&&CAMPW?(function(){const s=campSpawn(0);return{x:s.x,z:s.z,y:groundAt(s.x,s.z)+.3,face:s.yaw,yaw:s.yaw,pitch:-.22,dist:6.5,cx:s.x+8,cy:0,cz:s.z+8,ch:0};})():null);
+      if(!r)return;
+      P.x=r.x;P.y=r.y;P.z=r.z;P.face=r.face;P.vx=P.vz=P.vy=0;CAM.yaw=r.yaw;CAM.pitch=isFinite(r.pitch)?r.pitch:-.22;CAM.dist=isFinite(r.dist)?r.dist:6.5;
+      CAR.x=r.cx;CAR.y=r.cy;CAR.z=r.cz;CAR.h=r.ch;CAR.v=0;CAR.steer=0;CAR.pitch=0;CAR.roll=0;CAR.spin=0;
+      if(bad===1&&typeof EXTRA!=='undefined'&&EXTRA.toast)try{EXTRA.toast('Position recovered','A bad value was reset');}catch(e){}
+    }catch(e){}
+  })();
+})();
