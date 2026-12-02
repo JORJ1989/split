@@ -1,5 +1,10 @@
 # ManicRulesGuitar changelog
 
+## 2.24 – Section 21: Practice tools
+
+- 100 improvements: tool cards, timer presets and laps, routine and journal helpers, strum pattern tools, tone generator shortcuts, bigger controls.
+- See SECTION-IMPROVEMENTS.md.
+
 ## 2.23 – Section 20: Drills & flashcards
 
 - 100 improvements: drill picker with search, favourites and recents, session score and review, keyboard shortcuts, bigger answer buttons.

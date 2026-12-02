@@ -1,6 +1,6 @@
 # Section-by-section cleanup (ManicRulesGuitar)
 
-The app has 71 main sections plus 4 panels inside Fretboard. Done: 1 Fretboard, 2 Controls, 3 Neck Diagram Explorer, 4 Theory Decks, 5 Piano and staff view, 6 Neck Designer, 7 Melodic patterns, 8 Practice, 9 Information, 10 Chord voicings, 11 Circle of fifths, 12 Favourites, 13 Tuner, 14 Settings, 15 Guitar tab, 16 Share, export & backup, 17 Standard notation, 18 Theory toolkit, 19 Sound engines, 20 Drills & flashcards. Next: 21 Practice tools.
+The app has 71 main sections plus 4 panels inside Fretboard. Done: 1 Fretboard, 2 Controls, 3 Neck Diagram Explorer, 4 Theory Decks, 5 Piano and staff view, 6 Neck Designer, 7 Melodic patterns, 8 Practice, 9 Information, 10 Chord voicings, 11 Circle of fifths, 12 Favourites, 13 Tuner, 14 Settings, 15 Guitar tab, 16 Share, export & backup, 17 Standard notation, 18 Theory toolkit, 19 Sound engines, 20 Drills & flashcards, 21 Practice tools. Next: 22 Jam Band.
 
 # Section 1 – Fretboard
 
@@ -2083,3 +2083,106 @@ The section was an empty header; these build and polish a working panel.
 98. Scoreboard tables scroll on phones
 99. Learning path checkboxes are large
 100. Learning path rows have room
+
+# Section 21 – Practice tools
+
+1. Each of the 7 tools gets its own button with a description
+2. A “Now using” strip is always on top
+3. It names the tool and says what it does
+4. Previous tool button
+5. Next tool button
+6. Timer readings are shown here from any tool
+7. A big-timer view fills the screen width
+8. The “Timer helpers” area opens by default
+9. Countdown presets: 5, 10, 15, 20 minutes
+10. Long countdown presets: 30, 45, 60 minutes
+11. Add or take away 5 minutes
+12. A 25-minute focus session starts in one tap
+13. Start the countdown from here
+14. Start or pause the session timer from here
+15. Add the timer to your practice log from here
+16. A Lap button notes the time
+17. Laps are listed and can be copied
+18. The “Routines” area handles checklists
+19. One tap picks each routine
+20. Tick every item at once
+21. Untick every item
+22. Copy the routine as a text list
+23. The next item to do is named
+24. The “Journal” area helps you write
+25. Buttons add Scale, Tempo, Song, Next and feel notes to the entry
+26. Insert today’s date at the cursor
+27. A word count updates as you type
+28. Copy the entry as text
+29. Save the entry as a text file
+30. Clear the entry, with Undo
+31. The “Summary and badges” area covers progress
+32. Copy the weekly summary as text
+33. Show every badge, only earned, or only locked
+34. The “Strum helpers” area edits patterns
+35. Previous and next preset buttons
+36. A random preset button
+37. Play the pattern from here
+38. Set every step to down
+39. Clear every step to a rest
+40. Swap every down for an up and back
+41. Reverse the pattern
+42. Shift the pattern left or right
+43. A random pattern button
+44. The pattern is written out as letters
+45. Copy the pattern as text
+46. Save the pattern here and bring it back later
+47. Saved patterns are buttons
+48. The “Tone helpers” area sets a reference tone
+49. All 12 notes are one tap each
+50. Octave down and up
+51. Four wave shapes are one tap each
+52. Each open guitar string plays in one tap
+53. Reference pitch A = 432, 440 or 442 Hz
+54. Volume presets
+55. Play or stop the tone from here
+56. The tone settings are written out
+57. The “Help” area explains the tools
+58. Plain help explains the timers
+59. Plain help explains routines and the journal
+60. Plain help explains the strum editor
+61. Keys: [ ] change tool, L adds a lap, B toggles big timer
+62. The classic controls stay under a switch
+63. The card header names the current tool
+64. Open areas are remembered
+65. Badge filter and big view are applied as you switch tools
+66. Tool buttons show which tool is open
+67. Panels have comfortable spacing
+68. Areas are framed
+69. Area headings are bold and easy to tap
+70. The Now using strip has its own frame
+71. Content wraps
+72. Tool buttons form a grid
+73. Tool buttons show a description
+74. Descriptions inside buttons are lighter
+75. The open tool is filled
+76. Buttons are easy to tap
+77. Info lines span the row
+78. Empty info lines take no space
+79. Hints are small and quiet
+80. Messages are bold and stay visible
+81. Help text keeps a readable width
+82. Keyboard focus is clear
+83. Saved patterns wrap in a row
+84. Phones use one column of tools
+85. The real tool area has breathing room
+86. Timer digits are large and steady
+87. Big view makes the digits fill the width
+88. Start and pause buttons are easy to tap
+89. Number boxes are easy to type in
+90. Lists are easy to tap
+91. Routine checkboxes are large
+92. Routine rows have room
+93. The journal box is tall and comfortable
+94. Badges sit in a grid
+95. Earned badges stand out
+96. Locked badges are softer
+97. Strum steps are big and easy to tap
+98. Strum steps wrap on phones
+99. Strum options line up in rows
+100. The tone volume slider is wide
