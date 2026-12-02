@@ -124,6 +124,6 @@ export function createFarm(scene){
    v.spool.scale.setScalar(.65+.35*Math.min(1,(m.spoolLeft||0)/250));
   }
  }
- return{root,build,clear,setSelected,setHover,pick,update,get cfg(){return cfg},get env(){return env},get count(){return minis.length},slotPos:i=>minis[i]?.g.position,
+ return{root,build,clear,setSelected,setHover,pick,update,get cfg(){return cfg},get env(){return env},get count(){return minis.length},slotPos:i=>minis[i]?.g.position,slotRot:i=>minis[i]?.g.rotation.y||0,
   setVisible:v=>{root.visible=v}};
 }

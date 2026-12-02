@@ -103,7 +103,7 @@ G.fly=function(name,instant){const s=SPOTS[name];if(!s)return;const a=look(s.p,s
  if(instant){cam.x=s.p[0];cam.z=s.p[2];cam.y=s.p[1];cam.yaw=a.yaw;cam.pitch=a.pitch;return}
  let dy=a.yaw-cam.yaw;while(dy>PI)dy-=2*PI;while(dy<-PI)dy+=2*PI;
  cam.tw={t:0,x0:cam.x,z0:cam.z,y0:cam.y||1.6,yaw0:cam.yaw,x1:s.p[0],z1:s.p[2],y1:s.p[1],yaw1:cam.yaw+dy,p0:cam.pitch,p1:a.pitch}};
-cam.y=1.6;
+cam.y=1.6;G.cam=cam;
 
 /* ---------- sim events ---------- */
 function onSim(e){

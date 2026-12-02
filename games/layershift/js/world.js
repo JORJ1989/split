@@ -410,6 +410,13 @@ W.setFarm=function(cfg,mcs){
   const lm=new THREE.MeshBasicMaterial({color:0x555d6a});const led=new THREE.Mesh(new THREE.SphereGeometry(.018,10,8),lm);led.position.set(-fit/2+.05,.07,.25);g.add(led);farmMats[i]=lm;
   g.userData.entry={type:'unit',idx:i,label:'Unit '+(i+1)+': '+mc.name};PICK.push(g)});
  return root};
+W.snapView=function(cvs,p,l){const w=cvs.width,h=cvs.height,pr=renderer.getPixelRatio(),src=renderer.domElement;
+ if(src.width<w*pr||src.height<h*pr)return;
+ const op=camera.position.clone(),orot=camera.rotation.clone();
+ camera.clearViewOffset();camera.aspect=w/h;camera.position.set(p[0],p[1],p[2]);camera.lookAt(l[0],l[1],l[2]);camera.updateProjectionMatrix();
+ renderer.setScissorTest(true);renderer.setViewport(0,0,w,h);renderer.setScissor(0,0,w,h);renderer.render(scene,camera);renderer.setScissorTest(false);renderer.setViewport(0,0,innerWidth,innerHeight);
+ cvs.getContext('2d').drawImage(src,0,src.height-h*pr,w*pr,h*pr,0,0,w,h);
+ camera.position.copy(op);camera.rotation.copy(orot);camera.aspect=innerWidth/innerHeight;camera.updateProjectionMatrix();W._fit=''};
 W.farmLights=function(cols){cols.forEach((c,i)=>{if(farmMats[i])farmMats[i].color.setHex(c)})};
 W.render=function(){W.fit();renderer.render(scene,camera)};
 W.frameMachineTargets=function(){return CTL};

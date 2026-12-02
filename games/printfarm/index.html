@@ -31,7 +31,7 @@
               <div class="farm-title"><div><span class="selected-label">PRINT FARM</span><strong id="farm-name">WORKSHOP WALL</strong></div><button type="button" id="farm-change">LAYOUT ▾</button></div>
               <div class="farm-stats"><span><i class="d-busy"></i>PRINTING <b id="fs-print">0</b></span><span><i class="d-ready"></i>READY <b id="fs-ready">0</b></span><span><i class="d-done"></i>DONE <b id="fs-done">0</b></span></div>
               <div class="farm-nav"><button type="button" id="farm-prev" aria-label="Previous machine">◂</button><span id="farm-sel">MACHINE 01</span><button type="button" id="farm-next" aria-label="Next machine">▸</button></div>
-              <div class="farm-actions"><button type="button" id="farm-startall">▶ START ALL READY</button><button type="button" id="farm-collect">✓ COLLECT ALL</button><button type="button" id="farm-enter" class="primary">ENTER MACHINE ↦</button></div>
+              <div class="farm-actions"><button type="button" id="farm-startall">▶ START ALL READY</button><button type="button" id="farm-collect">✓ COLLECT ALL</button><button type="button" id="farm-service">🔧 SERVICE (E)</button><button type="button" id="farm-multicam">🎥 MULTICAM (V)</button><button type="button" id="farm-enter" class="primary">ENTER MACHINE ↦</button></div>
             </div>
             <div class="farm-tip" id="farm-tip" hidden></div>
           </div>
@@ -63,6 +63,7 @@
   </main>
   <div class="farm-picker" id="farm-picker" hidden role="dialog" aria-label="Choose a farm layout"><div class="farm-picker-box"><div class="farm-picker-head"><div><span class="selected-label">ZOOM OUT</span><h2>Choose your print farm</h2><p>Your printer joins the farm as machine 01. Click any machine to run it yourself.</p></div><button type="button" id="farm-close" aria-label="Close">✕</button></div><div class="farm-cards" id="farm-cards"></div></div></div>
   <div class="toast" id="toast" role="status" aria-live="polite"></div>
+  <script src="../shapes-pack-1/shapes.js"></script>
   <script type="module" src="app.js"></script>
 </body>
 </html>

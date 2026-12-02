@@ -235,9 +235,16 @@ export function createStudio(hooks){
  }
  function buildLibrary(){
   const lib=$('#st-lib');lib.replaceChildren();
+  {const h=document.createElement('h4');h.textContent='3D SHAPES · PACK 1';const row=document.createElement('div');row.className='st-libgrid';
+   const b=document.createElement('button');b.textContent='Open 3D Shapes Pack 1 (900 models: shapes, screws, bolts, washers, allen keys, springs, trees, vegetables, fruit)';b.style.gridColumn='1 / -1';b.style.borderColor='#c5e07a';
+   b.addEventListener('click',()=>{if(!window.ShapesPack){hooks.toast('Shapes pack not found.');return}$('#st-madd').hidden=true;window.ShapesPack.open({onPick:(m,it)=>addPackModel(m,it)})});row.append(b);lib.append(h,row)}
   for(const group of ['Print Lab','Shapes']){const h=document.createElement('h4');h.textContent=group.toUpperCase();const row=document.createElement('div');row.className='st-libgrid';
    for(const it of LIBRARY.filter(l=>l.group===group)){const b=document.createElement('button');b.textContent=it.name;b.addEventListener('click',()=>{addGeometry(buildLibraryGeometry(it.id),it.name);$('#st-madd').hidden=true});row.append(b)}lib.append(h,row)}
  }
+ function addPackModel(m,it){
+  const t=m.tris,pos=new Float32Array(t.length);for(let i=0;i<t.length;i+=3){pos[i]=t[i];pos[i+1]=t[i+2];pos[i+2]=-t[i+1]}
+  const g=new THREE.BufferGeometry();g.setAttribute('position',new THREE.BufferAttribute(pos,3));g.computeVertexNormals();
+  addGeometry(g,it.name.slice(0,28));hooks.toast('Added '+it.name+' ('+(t.length/9).toLocaleString()+' triangles)')}
  async function importFile(file){
   try{const buf=await file.arrayBuffer(),t=parseSTL(buf),n=t.length/9,pos=new Float32Array(t.length);
    for(let i=0;i<t.length;i+=3){pos[i]=t[i];pos[i+1]=t[i+2];pos[i+2]=-t[i+1]}// STL (x,y,z-up) -> three (x,z,-y)

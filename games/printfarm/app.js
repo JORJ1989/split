@@ -116,7 +116,7 @@ const spoolStat=document.querySelector('#spool-stat');spoolStat.addEventListener
 /* ---------- Print farm: many machines, one shared workshop ---------- */
 const farm=createFarm(scene),hemi=scene.children.find(o=>o.isHemisphereLight),baseObjs=scene.children.filter(o=>!o.isLight&&o!==farm.root);
 const baseLook={bg:scene.background.clone(),fog:scene.fog.clone(),hemi:hemi?hemi.intensity:2,key:key.intensity,shadow:key.castShadow};
-const fleet=[],liveSnap={},view=[];let cur=0,farmCfgId=null,farmLast=0,lastClick={i:-1,t:0},mvCam=null;
+const careMul=[],fleet=[],liveSnap={},view=[];let cur=0,farmCfgId=null,farmLast=0,lastClick={i:-1,t:0},mvCam=null;
 try{farmCfgId=localStorage.getItem('printlab.farm.cfg')}catch{}
 const $=s=>document.querySelector(s),ui=$('#farm-ui'),tip=$('#farm-tip'),picker=$('#farm-picker'),ray=new THREE.Raycaster(),ndc=new THREE.Vector2();
 function newMachine(i){
@@ -148,7 +148,7 @@ function syncLive(){liveSnap.state=state;liveSnap.progress=progress;liveSnap.col
 function snap(i){if(i===cur){syncLive();return liveSnap}return getM(i)}
 function farmTick(dt,now){
  const n=farm.count;if(!n)return;
- for(let i=0;i<n;i++){if(i===cur)continue;const m=fleet[i];if(!m||m.state!=='printing')continue;m.elapsed+=dt;m.progress=Math.min(1,m.elapsed/m.printDuration);if(m.depositMesh)m.depositMesh.count=Math.floor(m.progress*m.gcodeSegments.length);if(m.progress>=1){m.state='complete';if(m.depositMesh){const j=jobs[m.active];m.depositMesh.count=j.kind==='custom'&&!(j.geometries&&j.geometries.length)?m.gcodeSegments.length:0}}}
+ for(let i=0;i<n;i++){if(i===cur)continue;const m=fleet[i];if(!m||m.state!=='printing')continue;m.elapsed+=dt*(careMul[i]??1);m.progress=Math.min(1,m.elapsed/m.printDuration);if(m.depositMesh)m.depositMesh.count=Math.floor(m.progress*m.gcodeSegments.length);if(m.progress>=1){m.state='complete';if(m.depositMesh){const j=jobs[m.active];m.depositMesh.count=j.kind==='custom'&&!(j.geometries&&j.geometries.length)?m.gcodeSegments.length:0}}}
  if(viewMode!=='farm')return;
  for(let i=0;i<n;i++)view[i]=snap(i);farm.update(view,now/1000);
  if(now-farmLast>300){farmLast=now;farmHud()}
@@ -218,8 +218,31 @@ function fit(){const w=viewport.clientWidth,h=viewport.clientHeight;if(!w||!h)re
 document.querySelectorAll('.speed-option').forEach(option=>option.addEventListener('click',()=>{const next=option.dataset.mode;if(next===printMode)return;printMode=next;if(state==='printing'||state==='paused'){printDuration=durationFor(jobs[active]);elapsed=progress*printDuration}fleet.forEach((m,i)=>{if(m&&i!==cur&&(m.state==='printing'||m.state==='paused')){m.printDuration=durationFor(jobs[m.active]);m.elapsed=m.progress*m.printDuration}});updateUI()}));
 let last=performance.now(),lastFrame=0;
 function animate(now){requestAnimationFrame(animate);const dt=Math.max(0,(now-last)/1000);last=now;farmTick(dt,now);
- if(state==='printing'){elapsed+=dt;progress=Math.min(elapsed/printDuration,1);const cursor=progress*gcodeSegments.length,index=Math.min(Math.floor(cursor),Math.max(0,gcodeSegments.length-1));if(depositMesh)depositMesh.count=index;const segment=gcodeSegments[index];if(segment){const t=Math.min(1,cursor-index),x=THREE.MathUtils.lerp(segment.a.x,segment.b.x,t),z=THREE.MathUtils.lerp(segment.a.z,segment.b.z,t),layerY=THREE.MathUtils.lerp(segment.a.y,segment.b.y,t);bedGroup.position.z=-z;toolhead.position.x=x;toolhead.position.z=0;const nozzleY=1.055+layerY;gantry.position.y=THREE.MathUtils.damp(gantry.position.y,nozzleY+.84,12,dt);toolhead.position.y=gantry.position.y}if(progress>=1){state='complete';if(depositMesh){const cj=jobs[active];depositMesh.count=cj.kind==='custom'&&!(cj.geometries&&cj.geometries.length)?gcodeSegments.length:0}bedGroup.position.z=0;setGhost(printModel,false);toolhead.position.x=0;toast('Print complete · ready to collect')}updateUI()}
+ if(state==='printing'){elapsed+=dt*(careMul[cur]??1);progress=Math.min(elapsed/printDuration,1);const cursor=progress*gcodeSegments.length,index=Math.min(Math.floor(cursor),Math.max(0,gcodeSegments.length-1));if(depositMesh)depositMesh.count=index;const segment=gcodeSegments[index];if(segment){const t=Math.min(1,cursor-index),x=THREE.MathUtils.lerp(segment.a.x,segment.b.x,t),z=THREE.MathUtils.lerp(segment.a.z,segment.b.z,t),layerY=THREE.MathUtils.lerp(segment.a.y,segment.b.y,t);bedGroup.position.z=-z;toolhead.position.x=x;toolhead.position.z=0;const nozzleY=1.055+layerY;gantry.position.y=THREE.MathUtils.damp(gantry.position.y,nozzleY+.84,12,dt);toolhead.position.y=gantry.position.y}if(progress>=1){state='complete';if(depositMesh){const cj=jobs[active];depositMesh.count=cj.kind==='custom'&&!(cj.geometries&&cj.geometries.length)?gcodeSegments.length:0}bedGroup.position.z=0;setGhost(printModel,false);toolhead.position.x=0;toast('Print complete · ready to collect')}updateUI()}
  else if(state!=='paused'){gantry.position.y=THREE.MathUtils.damp(gantry.position.y,3.65,2,dt);toolhead.position.y=gantry.position.y;toolhead.position.x=Math.sin(now*.0007)*.12;toolhead.position.z=0}
  glow.material.color.set(state==='printing'?'#ff9d50':'#e6a45f');if(!studioOpen&&(!low||now-lastFrame>900)){renderer.render(scene,camera);lastFrame=now}}
 requestAnimationFrame(animate);
-
+/* ---------- care / multicam hook (care.js) ---------- */
+function flyTo(i){const p=farm.slotPos(i);if(!p)return;const A0={t:target.clone(),r:orbit.radius,th:orbit.theta,ph:orbit.phi},T=new THREE.Vector3(p.x,p.y+.5,p.z);let th=farm.slotRot(i);while(th-A0.th>Math.PI)th-=2*Math.PI;while(th-A0.th<-Math.PI)th+=2*Math.PI;radLim[0]=2;const t0=performance.now();(function st(now){const k=Math.min(1,(now-t0)/700),e=k*k*(3-2*k);target.lerpVectors(A0.t,T,e);orbit.radius=A0.r+(3.4-A0.r)*e;orbit.theta=A0.th+(th-A0.th)*e;orbit.phi=A0.ph+(1.25-A0.ph)*e;cameraMove();if(k<1)requestAnimationFrame(st)})(t0)}
+function careAct(i,w,v){const live=i===cur,m=getM(i),busy=live?printing():(m.state==='printing'||m.state==='paused');
+ const reset=fn=>{if(live)saveReg(m);fn(m);if(live)loadReg(m);drawJobs();updateUI();farmHud()};
+ const S=live?state:m.state;
+ switch(w){
+  case 'spool':if(live)spoolLeft=v;else m.spoolLeft=v;break;
+  case 'pause':if(S==='printing'){if(live)state='paused';else m.state='paused'}break;
+  case 'resume':if(S==='paused'){if(live)state='printing';else m.state='printing'}break;
+  case 'cancel':reset(x=>{x.state='ready';x.progress=0;x.elapsed=0;dropModel(x)});break;
+  case 'start':{const job=jobs[live?active:m.active];if(S!=='ready'&&S!=='empty')return false;if((live?spoolLeft:m.spoolLeft)<job.grams){toast('Needs '+job.grams+' g of filament');return false}
+   if(live){button.click()}else{m.spoolLeft-=job.grams;m.elapsed=0;m.progress=0;m.printDuration=durationFor(job);m.state='printing';dropDeposit(m)}break}
+  case 'collect':if(S!=='complete')return false;if(live)button.click();else{collected++;credits+=42;m.state='ready';m.progress=0;m.elapsed=0;dropModel(m)}break;
+  case 'color':if(busy)return false;reset(x=>{x.color=v;dropModel(x)});break;
+  case 'job':if(busy)return false;reset(x=>{x.active=v;dropModel(x)});break;
+ }
+ updateUI();farmHud();return true}
+window.PFCare={THREE,renderer,scene,camera,canvas,jobs,farm,toast,snap,setView,fly:flyTo,act:careAct,colors,
+ select:selectMachine,farmCam:applyFarmCam,
+ get count(){return farm.count},get cur(){return cur},get view(){return viewMode},get credits(){return credits},
+ spend(c){if(credits<c){toast('Not enough credits ('+c+' CR needed)');return false}credits-=c;updateUI();return true},
+ mul:i=>careMul[i]??1,setMul:(i,v)=>{careMul[i]=v},target:()=>target,orbit:()=>orbit,
+ spool:i=>i===cur?spoolLeft:getM(i).spoolLeft,job:i=>jobs[i===cur?active:getM(i).active],color:i=>i===cur?color:getM(i).color};
+import('./care.js').catch(e=>console.warn('care.js',e));
