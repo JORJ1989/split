@@ -236,7 +236,7 @@ export function createStudio(hooks){
  function buildLibrary(){
   const lib=$('#st-lib');lib.replaceChildren();
   {const h=document.createElement('h4');h.textContent='3D SHAPES · PACK 1';const row=document.createElement('div');row.className='st-libgrid';
-   const b=document.createElement('button');b.textContent='Open 3D Shapes Pack 1 (1100 models: shapes, screws, bolts, washers, allen keys, springs, gears, cogs, trees, vegetables, fruit)';b.style.gridColumn='1 / -1';b.style.borderColor='#c5e07a';
+   const b=document.createElement('button');b.textContent='Open 3D Shapes Pack 1 (1300 models: shapes, screws, bolts, washers, allen keys, springs, gears, cogs, pipes, valves, trees, vegetables, fruit)';b.style.gridColumn='1 / -1';b.style.borderColor='#c5e07a';
    b.addEventListener('click',()=>{if(!window.ShapesPack){hooks.toast('Shapes pack not found.');return}$('#st-madd').hidden=true;window.ShapesPack.open({onPick:(m,it)=>addPackModel(m,it)})});row.append(b);lib.append(h,row)}
   for(const group of ['Print Lab','Shapes']){const h=document.createElement('h4');h.textContent=group.toUpperCase();const row=document.createElement('div');row.className='st-libgrid';
    for(const it of LIBRARY.filter(l=>l.group===group)){const b=document.createElement('button');b.textContent=it.name;b.addEventListener('click',()=>{addGeometry(buildLibraryGeometry(it.id),it.name);$('#st-madd').hidden=true});row.append(b)}lib.append(h,row)}

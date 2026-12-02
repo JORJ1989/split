@@ -49,7 +49,7 @@ function modelPicker(b){const sl=S.sl,mc=S.mc;
  b.append(h('div',{class:'frm'},h('span',{text:'Model'}),h('select',{disabled:lock,onchange:e=>{sl.model=e.target.value;sl.prog=null;UI.render()}},ids.map(id=>h('option',{value:id,text:mdl(id).name+(mdl(id).custom?' ★':'')+' — '+(mdl(id).dims?mdl(id).dims.map(v=>fnum(v,0)).join('×'):'h '+mdl(id).h)+' mm',selected:id===sl.model})))));
  if(lock)b.append(h('div',{class:'fine',text:'The guide requires this model (unscaled).'}));
  else{
-  b.append(h('div',{class:'row'},btn('3D Shapes: Pack 1 (1100 models)',()=>UI.openShapes(),'sm primary'),fileBtn('Upload model / SVG / G-code','.stl,.obj,.ply,.3mf,.svg,.gcode,.gco,.nc,.txt'),h('span',{class:'fine',text:' …or drop a file here. Supports STL (binary/ASCII), OBJ, PLY, 3MF, SVG.'})));
+  b.append(h('div',{class:'row'},btn('3D Shapes: Pack 1 (1300 models)',()=>UI.openShapes(),'sm primary'),fileBtn('Upload model / SVG / G-code','.stl,.obj,.ply,.3mf,.svg,.gcode,.gco,.nc,.txt'),h('span',{class:'fine',text:' …or drop a file here. Supports STL (binary/ASCII), OBJ, PLY, 3MF, SVG.'})));
   b.append(slider('Scale','scale',sl,10,400,5,v=>v+' %',()=>{sl.prog=null}));
   if(S.uploads[sl.model]){const id=sl.model;b.append(h('div',{class:'row'},h('span',{class:'fine',text:'Orientation: '}),['rx','ry','rz'].map(ax=>[btn(ax.toUpperCase()+' −90°',()=>rotateUpload(id,ax,-90),'sm'),btn('+90°',()=>rotateUpload(id,ax,90),'sm')]),btn('Lay flat: rotate until the broad face is down',()=>{},'sm',{style:{display:'none'}})))}
   // SVG -> solid
