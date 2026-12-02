@@ -5531,5 +5531,187 @@ window.TOOLS=[
 "gif2": "gif/printfarm-2.gif",
 "guide": {"controls": [["Orbit / zoom the camera", "Drag / scroll"], ["Pan (farm and studio)", "Shift or right-drag"], ["Enter a machine in Farm View", "Double-click it"], ["Studio: Move / Rotate / Scale", "M / R / S"], ["Studio: Lay flat / Arrange / Delete", "L / A / D or Del"], ["Studio: Undo / Redo", "Ctrl+Z / Ctrl+Shift+Z"], ["Studio: leave a tool", "Esc"], ["Print pace", "REAL TIME or QUICK"]], "howto": ["From the main screen pick a model and press START PRINT, or open PRINT STUDIO to make your own.", "In Print Studio choose your machine, add or import models and position them on the plate.", "Press SLICE, check the layer preview and estimates, then SAVE G-CODE and/or SEND TO PRINTER.", "Back on the main screen press START PRINT to play your own G-code on the virtual printer.", "G-CODE loads a .gcode file from your computer. SD CARD lists files saved from the Studio.", "Press FARM VIEW, choose a layout, click machines to run them, or START ALL READY. Double-click to enter one."], "tips": ["Slicing handles overlapping shells by merging them. Supports are not included yet.", "Tap FILAMENT to buy a 250 g spool for 60 credits when you run low.", "The workshop printer is 300 x 200 x 200 mm, so larger machines are clamped to that.", "G-code can use corner or centre origin and absolute or relative extrusion."]},
 "tech": [["Location", "github.com/JORJ2026/shelf/printfarm"], ["Entry file", "index.html + print_lab_farm.html (single file)"], ["Package", "2.3 MB in 29 files"], ["Rendering", "WebGL (three.js r160, bundled)"], ["Input", "keyboard, mouse, touch"], ["Saved data", "localStorage (printlab.studio.machine, printlab.farm.cfg, SD card)"], ["External requests", "None (three.js is bundled locally)"], ["Source repo", "JORJ2026/start (bundled)"]]
+},
+{
+"id": "manufacturingsim",
+"name": "Manufacturing Sim",
+"url": "../games/manufacturingsim/index.html",
+"img": "img/manufacturingsim.webp",
+"gif": "gif/manufacturingsim.gif",
+"kind": "Game",
+"tags": [
+"Game",
+"Simulation",
+"Manufacturing",
+"Industrial",
+"Quality",
+"3D",
+"Offline"
+],
+"desc": "Kestrel Point: a 3D industrial campus simulator. Build your own campus, then Make Something or Inspect Something station by station, or open God mode for the whole plant.",
+"long": "Kestrel Point is a live 3D manufacturing campus with 57 sites: pipe, valve, flange and fitting plants, advanced manufacturing, building materials, quality and testing, logistics, oil and gas, water, power, IT, mining and vehicles. A splash screen and start page offer two ways in. Press the key button for God mode, the full simulator with every plant, alarm, audit, course, test and engineering tool. Or choose Start campaign: pick the industries and plants you want, create your own campus (only those plants are built and shown), then play two things only. Make Something follows a product from raw material through every station to storage and shipping. Inspect Something follows only its inspection and test plan. While a run plays, the rest of the interface is hidden and a slim step bar docks at the bottom so the 3D view stays clear. Create an inspection lets you pick a product, choose which inspection points it includes, add your own points at any station, and save the result as a new demo you can run again. Any complete run can be exported as an MP4 video with the step captions.",
+"feats": [
+"Splash screen and start page with a key button for God mode and a Start campaign button",
+"Campaign: choose industries and plants and create your own campus; only the chosen plants are built, shown and listed",
+"Campaign shows only Make Something and Inspect Something, and hides all other interface while a run plays",
+"Docked, collapsible step bar that does not cover the 3D view; previous, next, auto-play and exit controls at the top",
+"Create an inspection: pick a product, tick the inspection points it includes, add your own at any station, save as a new demo",
+"Saved demos list with Run, MP4 export and Delete (stored in your browser)",
+"Export any complete Make Something or Inspect Something run as an MP4 video with step captions (WebM in browsers that cannot record MP4)",
+"God mode: all plants, alarms, ISO 9001:2026 tour, audits, courses, tests, warehouse QA, manuals and engineering calculators",
+"Runs from its own folder with the 3D engine bundled; nothing to install"
+],
+"gif2": "gif/manufacturingsim-2.gif",
+"guide": {
+"controls": [
+[
+"Open God mode",
+"Key button (top right of the splash or start page)"
+],
+[
+"Start a campaign",
+"Press to start, then Start campaign"
+],
+[
+"Orbit the view",
+"Drag"
+],
+[
+"Zoom",
+"Scroll wheel or pinch"
+],
+[
+"Step through a run",
+"Previous / Next buttons at the top of the screen"
+],
+[
+"Auto-play a run",
+"Auto button"
+],
+[
+"Hide or show the step bar",
+"Hide steps button at the bottom right"
+],
+[
+"Export a run as video",
+"Export MP4 button during a run"
+],
+[
+"Back to the start page",
+"Menu button (campaign mode)"
+]
+],
+"howto": [
+"Press to start, then choose Start campaign.",
+"Tick the industries and plants for your campus, name it and press Create campus & start.",
+"In Make Something, pick a plant and product, set the quantity and destination, add any modifications and press Make it!",
+"Watch the run: the camera visits each station while the step bar shows the method, standards and live readings.",
+"In Inspect Something, pick a product and press Inspect it! to see only its inspection and test plan.",
+"In Create inspection, tick the points you want, add your own and press Save as new demo & watch it.",
+"Press Export MP4 during any run, or the MP4 button on a saved demo, to save it as a video."
+],
+"tips": [
+"Start with one or two plants: the campus builds faster and the 3D view is smoother.",
+"Choose Render quality: Low in God mode if the frame rate drops.",
+"Saved demos and your campaign choice live in this browser; clearing site data removes them.",
+"MP4 export needs Chrome, Edge or Safari; other browsers save WebM."
+]
+},
+"wiki": [
+[
+"Getting started",
+[
+"The splash screen has a Press to start button and a key button. The key opens God mode straight away.",
+"The start page offers Start campaign, Continue campaign (if you have one saved) and God mode.",
+"The first load builds the whole 3D campus, so it can take a few seconds; a loading bar shows progress."
+]
+],
+[
+"Building a campus (campaign)",
+[
+"Each industry is a group with a tick box; tick it to take every plant in it, or tick plants one by one.",
+"Use Select all or Clear for quick changes, and give the campus a name.",
+"Press Create campus & start. Only the chosen plants are built, listed in the plant menu and offered in the product lists.",
+"Use the Menu button (left of the 3D view) to return to the start page and pick a different campus."
+]
+],
+[
+"Make Something",
+[
+"Pick a plant and search the product catalog (100 products per plant).",
+"Choose quantity, destination and any modifications, then press Make it!",
+"The run goes phase by phase: raw material, each station, inspection, storage and shipping, with cost, time, traceability and CO2 shown.",
+"Use Previous, Next or Auto to move through the phases."
+]
+],
+[
+"Inspect Something",
+[
+"Pick a product and press Inspect it! to follow only its inspection and test plan.",
+"Points include receiving inspection, PMI for alloys, in-process checks, tests, final release, warehouse sampling, pre-shipment checks and the customer's receiving inspection.",
+"Each point shows the method, sample size, record and a simulated result at the real station."
+]
+],
+[
+"Create an inspection and save a demo",
+[
+"Open the Create inspection tab and choose a plant and product.",
+"Untick any default inspection point you do not want.",
+"Add your own point: a name, the station, what is inspected, the acceptance criterion and the minutes it takes.",
+"Name the demo and press Save as new demo & watch it. It runs straight away and is added to Saved demos.",
+"Saved demos also appear at the top of the Inspect Something tab. Run them again, export them as MP4 or delete them."
+]
+],
+[
+"Exporting a video",
+[
+"During any Make Something or Inspect Something run, press Export MP4.",
+"The simulator restarts the run, plays every step for about five seconds and records the 3D view with a caption bar showing the step, station, method and result.",
+"The file downloads automatically when the run finishes. Press Cancel in the red banner to stop early.",
+"Chrome, Edge and Safari save MP4; browsers that cannot record MP4 save WebM instead."
+]
+],
+[
+"God mode",
+[
+"Opens the full simulator with every plant, tab and tool, as before.",
+"Create inspection and saved demos are available here too, under Learn & do."
+]
+]
+],
+"tech": [
+[
+"Location",
+"/games/manufacturingsim"
+],
+[
+"Entry file",
+"index.html"
+],
+[
+"Package",
+"46 MB in 38 files (includes 16 model catalogs)"
+],
+[
+"Rendering",
+"WebGL (three.js r170, bundled)"
+],
+[
+"Input",
+"keyboard, mouse, touch"
+],
+[
+"Saved data",
+"localStorage (campaign choice, saved inspection demos)"
+],
+[
+"Video",
+"MediaRecorder (MP4 in Chrome, Edge, Safari)"
+],
+[
+"External requests",
+"fonts.googleapis.com (Barlow font, optional)"
+]
+]
 }
 ];
