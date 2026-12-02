@@ -1,0 +1,255 @@
+MANUFACTURING POINT — UNFINISHED PLANTS (audit of all 257 plants / 2,065 machines)
+
+How "unfinished" was decided: a plant is listed when its data or models are templated, placeholder or missing. Nothing here stops the sim from running.
+
+1. INDUSTRIAL PARK PLANTS WITH TEMPLATED (NOT HAND-WRITTEN) MACHINE TEXT — 200 plants
+   Their machine descriptions, process tags and sequences come from one shared template per machine type, so the same wording repeats across plants.
+   Plants where every machine is templated: 169 of 200. Templated machines: 1562 of 1600.
+   Also: none of the 200 has a conveyor/product-flow animation, because they have no process-flow data.
+
+   MP1    Steel Foundry                                              6 of 8 machines templated
+   MP2    Grey & Ductile Iron Foundry                                7 of 8 machines templated
+   MP3    Aluminium Die Casting Plant                                8 of 8 machines templated
+   MP4    Investment (Lost-Wax) Casting Plant                        8 of 8 machines templated
+   MP5    Open-Die Forging Shop                                      7 of 8 machines templated
+   MP6    Closed-Die Forging Plant                                   8 of 8 machines templated
+   MP7    Commercial Heat Treatment Shop                             8 of 8 machines templated
+   MP8    Structural Steel Fabrication Shop                          8 of 8 machines templated
+   MP9    Wire Drawing & Wire Products Plant                         8 of 8 machines templated
+   MP10   Powder Metallurgy Plant                                    8 of 8 machines templated
+   MP11   Sheet-Metal Stamping & Laser Cutting Plant                 8 of 8 machines templated
+   MP12   Precision CNC Machining Plant                              7 of 8 machines templated
+   MP13   Welding & Weld Fabrication Shop                            8 of 8 machines templated
+   MP14   Hot-Dip Galvanizing Plant                                  7 of 8 machines templated
+   MP15   Anodizing & Electroplating Plant                           6 of 8 machines templated
+   PR1    Injection Moulding Plant                                   8 of 8 machines templated
+   PR2    Blow Moulding Plant                                        8 of 8 machines templated
+   PR3    Blown & Cast Film Extrusion Plant                          8 of 8 machines templated
+   PR4    Thermoforming Plant                                        8 of 8 machines templated
+   PR5    Composites & Fibreglass Plant                              8 of 8 machines templated
+   PR6    Rubber Compounding Plant                                   8 of 8 machines templated
+   PR7    O-Ring & Seal Manufacturing Plant                          8 of 8 machines templated
+   PR8    Hose & Belt Manufacturing Plant                            8 of 8 machines templated
+   PR9    Tyre Manufacturing Plant                                   8 of 8 machines templated
+   PR10   Foam & Insulation Plant                                    8 of 8 machines templated
+   AD1    Aircraft Structures Plant                                  8 of 8 machines templated
+   AD2    Jet Engine & Turbine Plant                                 8 of 8 machines templated
+   AD3    Avionics Plant                                             8 of 8 machines templated
+   AD4    Landing Gear Plant                                         8 of 8 machines templated
+   AD5    Satellites & Space Hardware Plant                          8 of 8 machines templated
+   AD6    Munitions & Ordnance Plant                                 8 of 8 machines templated
+   AD7    Armoured Vehicle Plant                                     8 of 8 machines templated
+   EE1    PCB Fabrication Plant                                      8 of 8 machines templated
+   EE2    PCB Assembly (SMT) Plant                                   8 of 8 machines templated
+   EE3    Semiconductor Wafer Fab                                    8 of 8 machines templated
+   EE4    Chip Packaging & Test Plant                                8 of 8 machines templated
+   EE5    Display Panel Plant                                        8 of 8 machines templated
+   EE6    Sensors & Instruments Plant                                8 of 8 machines templated
+   EE7    Electric Motor Plant                                       8 of 8 machines templated
+   EE8    Transformer Plant                                          8 of 8 machines templated
+   EE9    Switchgear Plant                                           8 of 8 machines templated
+   EE10   Wire & Cable Plant                                         8 of 8 machines templated
+   EE11   Lead-Acid & Stationary Battery Plant                       7 of 8 machines templated
+   EE12   Solar Panel Plant                                          8 of 8 machines templated
+   EE13   Wind Turbine Plant                                         8 of 8 machines templated
+   MQ1    Pump Manufacturing Plant                                   8 of 8 machines templated
+   MQ2    Compressor Plant                                           8 of 8 machines templated
+   MQ3    HVAC & Refrigeration Plant                                 8 of 8 machines templated
+   MQ4    Boiler & Heat Exchanger Plant                              7 of 8 machines templated
+   MQ5    Gearbox & Drives Plant                                     8 of 8 machines templated
+   MQ6    Hydraulics & Pneumatics Plant                              8 of 8 machines templated
+   MQ7    Machine Tool Plant                                         8 of 8 machines templated
+   MQ8    Industrial Robot Plant                                     8 of 8 machines templated
+   MQ9    Conveyor & Material Handling Plant                         8 of 8 machines templated
+   MQ10   Cranes & Hoists Plant                                      8 of 8 machines templated
+   MQ11   Construction Equipment Plant                               8 of 8 machines templated
+   MQ12   Agricultural Machinery Plant                               8 of 8 machines templated
+   MQ13   Mining Machinery Plant                                     8 of 8 machines templated
+   MQ14   Elevators & Escalators Plant                               8 of 8 machines templated
+   MQ15   Packaging Machinery Plant                                  8 of 8 machines templated
+   TR1    Shipyard (Block Construction)                              8 of 8 machines templated
+   TR2    Rail Car & Locomotive Plant                                8 of 8 machines templated
+   TR3    Aircraft MRO Hangar                                        8 of 8 machines templated
+   TR4    Bus & Coach Plant                                          8 of 8 machines templated
+   TR5    Motorcycle & Bicycle Plant                                 7 of 8 machines templated
+   TR6    Marine Engine Plant                                        7 of 8 machines templated
+   TR7    Autonomous Vehicles & Drones Plant                         8 of 8 machines templated
+   CL1    Petrochemical Complex (ethylene & polymers)                8 of 8 machines templated
+   CL2    Industrial Gases Plant (air separation)                    8 of 8 machines templated
+   CL3    Fertilizer Plant (ammonia, urea, NPK)                      8 of 8 machines templated
+   CL4    Paints & Coatings Plant                                    8 of 8 machines templated
+   CL5    Adhesives & Sealants Plant                                 8 of 8 machines templated
+   CL6    Plastics Resin Plant (PVC & PP)                            8 of 8 machines templated
+   CL7    Pharmaceutical Tablet Plant                                8 of 8 machines templated
+   CL8    Sterile Injectables Plant                                  8 of 8 machines templated
+   CL9    Biologics Plant (cell culture)                             8 of 8 machines templated
+   CL10   Medical Device Plant                                       8 of 8 machines templated
+   CL11   Implants & Orthopaedics Plant                              7 of 8 machines templated
+   CL12   Dental & Optical Products Plant                            8 of 8 machines templated
+   CL13   Cosmetics & Personal Care Plant                            8 of 8 machines templated
+   FT1    Meat Processing Plant                                      8 of 8 machines templated
+   FT2    Dairy Plant                                                8 of 8 machines templated
+   FT3    Industrial Bakery                                          8 of 8 machines templated
+   FT4    Beverage Bottling Plant                                    8 of 8 machines templated
+   FT5    Brewery & Distillery                                       8 of 8 machines templated
+   FT6    Food Canning Plant                                         8 of 8 machines templated
+   FT7    Frozen Foods Plant                                         8 of 8 machines templated
+   FT8    Textile Mill (spinning, weaving, dyeing)                   7 of 8 machines templated
+   FT9    Garment Manufacturing Plant                                8 of 8 machines templated
+   FT10   Pulp & Paper Mill                                          6 of 8 machines templated
+   FT11   Corrugated Packaging Plant                                 8 of 8 machines templated
+   FT12   Printing & Labels Plant                                    8 of 8 machines templated
+   OT1    Furniture Plant                                            7 of 8 machines templated
+   OT2    Home Appliance Plant                                       8 of 8 machines templated
+   OT3    Toys & Consumer Goods Plant                                8 of 8 machines templated
+   OT4    Ceramics & Tile Plant                                      8 of 8 machines templated
+   OT5    Brick & Refractory Plant                                   7 of 8 machines templated
+   OT6    Nuclear Fuel & Components Plant                            8 of 8 machines templated
+   OT7    Waste-to-Energy & Recycling Plant                          8 of 8 machines templated
+   OT8    Hydrogen & Fuel Cell Plant                                 8 of 8 machines templated
+   MT1    Aluminium Smelter                                          8 of 8 machines templated
+   MT2    Copper Smelter & Refinery                                  8 of 8 machines templated
+   MT3    Hot Strip Rolling Mill                                     8 of 8 machines templated
+   MT4    Cold Rolling & Coil Coating Mill                           8 of 8 machines templated
+   MT5    Seamless Tube & OCTG Mill                                  7 of 8 machines templated
+   MT6    Stainless Steel Melt Shop                                  7 of 8 machines templated
+   MT7    Titanium Sponge & Melt Plant                               7 of 8 machines templated
+   MT8    Aluminium Extrusion Plant                                  8 of 8 machines templated
+   MT9    Copper Tube & Rod Mill                                     8 of 8 machines templated
+   MT10   Precious Metals Refinery                                   8 of 8 machines templated
+   MT11   Rare-Earth Magnet Plant                                    8 of 8 machines templated
+   MT12   Carbon & Graphite Electrode Plant                          8 of 8 machines templated
+   EN1    LNG Export Terminal                                        8 of 8 machines templated
+   EN2    Ethanol Biorefinery                                        8 of 8 machines templated
+   EN3    Biodiesel & Renewable Diesel Plant                         8 of 8 machines templated
+   EN4    Nuclear Power Station                                      8 of 8 machines templated
+   EN5    Hydroelectric Station                                      7 of 8 machines templated
+   EN6    Geothermal Power Plant                                     7 of 8 machines templated
+   EN7    Battery Energy Storage Integrator                          8 of 8 machines templated
+   EN8    OCTG Threading & Oilfield Services Shop                    7 of 8 machines templated
+   EN9    Offshore Platform Fabrication Yard                         8 of 8 machines templated
+   EN10   Wood Pellet & Biomass Plant                                6 of 8 machines templated
+   EN11   Carbon Capture & Storage Plant                             7 of 8 machines templated
+   CP1    Rebar & Merchant Bar Mill                                  8 of 8 machines templated
+   CP2    Gypsum Wallboard Plant                                     8 of 8 machines templated
+   CP3    Asphalt Shingle & Roofing Plant                            8 of 8 machines templated
+   CP4    Vinyl Windows & Doors Plant                                8 of 8 machines templated
+   CP5    Hot-Mix Asphalt Plant                                      6 of 8 machines templated
+   CP6    Mineral Wool Insulation Plant                              8 of 8 machines templated
+   CP7    Modular Homes & Buildings Factory                          8 of 8 machines templated
+   CP8    Faucets & Plumbing Fixtures Plant                          8 of 8 machines templated
+   CP9    Engineered Wood (OSB & Plywood) Mill                       7 of 8 machines templated
+   CP10   Fibre Cement Siding Plant                                  8 of 8 machines templated
+   CP11   Float Glass Plant                                          6 of 8 machines templated
+   EL1    LED Lighting & Luminaire Plant                             8 of 8 machines templated
+   EL2    Connectors & Wire Harness Plant                            8 of 8 machines templated
+   EL3    Capacitors & Passive Components Plant                      8 of 8 machines templated
+   EL4    Fibre Optics & Photonics Plant                             8 of 8 machines templated
+   EL5    EV Charger Plant                                           8 of 8 machines templated
+   EL6    Power Electronics & Inverter Plant                         8 of 8 machines templated
+   EL7    Telecom Equipment Plant (5G radios)                        8 of 8 machines templated
+   EL8    Consumer Electronics Assembly Plant                        8 of 8 machines templated
+   EL9    Servers & Data-Centre Hardware Plant                       8 of 8 machines templated
+   EL10   Medical Imaging Equipment Plant                            8 of 8 machines templated
+   EL11   Smart Home Devices Plant                                   8 of 8 machines templated
+   MC1    Industrial Fans & Blowers Plant                            8 of 8 machines templated
+   MC2    Turbocharger Plant                                         8 of 8 machines templated
+   MC3    Welding Equipment Plant                                    8 of 8 machines templated
+   MC4    Food-Processing Machinery Plant                            8 of 8 machines templated
+   MC5    3D Printer Manufacturing Plant                             7 of 8 machines templated
+   MC6    Locks & Security Hardware Plant                            8 of 8 machines templated
+   MC7    Springs & Wire Forms Plant                                 8 of 8 machines templated
+   MC8    Chains & Sprockets Plant                                   8 of 8 machines templated
+   MC9    Water Heater & Boiler Plant                                8 of 8 machines templated
+   MC10   Lawn & Garden Equipment Plant                              8 of 8 machines templated
+   MC11   Power Tools Plant                                          8 of 8 machines templated
+   TV1    Automotive Seating & Interiors Plant                       8 of 8 machines templated
+   TV2    Automotive Glass Plant                                     8 of 8 machines templated
+   TV3    Brake Systems Plant                                        8 of 8 machines templated
+   TV4    Wheels & Rims Plant                                        8 of 8 machines templated
+   TV5    Fire Trucks & Emergency Vehicles Plant                     8 of 8 machines templated
+   TV6    Recreational Vehicle Plant                                 8 of 8 machines templated
+   TV7    Boats & Yachts Plant                                       8 of 8 machines templated
+   TV8    Helicopter Plant                                           8 of 8 machines templated
+   TV9    Forklift & Industrial Truck Plant                          8 of 8 machines templated
+   TV10   Aircraft Seats & Interiors Plant                           8 of 8 machines templated
+   CH1    Chlor-Alkali Plant                                         8 of 8 machines templated
+   CH2    Sulfuric Acid Plant                                        8 of 8 machines templated
+   CH3    Soap & Detergents Plant                                    8 of 8 machines templated
+   CH4    Catalysts & Specialty Chemicals Plant                      8 of 8 machines templated
+   CH5    Carbon Black Plant                                         8 of 8 machines templated
+   CH6    Synthetic Fibres Plant (nylon & polyester)                 8 of 8 machines templated
+   CH7    Diagnostics & Test Kits Plant                              8 of 8 machines templated
+   CH8    Active Pharmaceutical Ingredients Plant                    8 of 8 machines templated
+   CH9    Nutraceuticals & Supplements Plant                         8 of 8 machines templated
+   CH10   Animal Health & Veterinary Plant                           8 of 8 machines templated
+   CH11   Lubricants & Greases Blending Plant                        8 of 8 machines templated
+   CH12   Inks & Pigments Plant                                      8 of 8 machines templated
+   FC1    Sugar Refinery                                             7 of 8 machines templated
+   FC2    Flour Mill                                                 8 of 8 machines templated
+   FC3    Confectionery & Chocolate Plant                            8 of 8 machines templated
+   FC4    Snack Foods Plant                                          8 of 8 machines templated
+   FC5    Coffee Roasting Plant                                      8 of 8 machines templated
+   FC6    Pet Food Plant (dry kibble)                                8 of 8 machines templated
+   FC7    Edible Oils Plant                                          8 of 8 machines templated
+   FC8    Seafood Processing Plant                                   8 of 8 machines templated
+   FC9    Plant-Based & Alternative Protein Plant                    8 of 8 machines templated
+   FC10   Aluminium Can-Making Plant                                 8 of 8 machines templated
+   FC11   Paper Cups & Food-Service Packaging Plant                  8 of 8 machines templated
+   FC12   Tissue & Hygiene Products Plant                            8 of 8 machines templated
+   FC13   Footwear Plant                                             8 of 8 machines templated
+   FC14   Carpet & Flooring Plant                                    7 of 8 machines templated
+   SV1    Industrial Laundry & Uniform Services                      8 of 8 machines templated
+   SV2    E-Waste Recycling Plant                                    6 of 8 machines templated
+   SV3    Tyre Recycling Plant                                       8 of 8 machines templated
+   SV4    Desalination Plant                                         7 of 8 machines templated
+   SV5    Air Cargo & Logistics Hub                                  8 of 8 machines templated
+   SV6    Cold-Chain Distribution Center                             8 of 8 machines templated
+   SV7    Railway Maintenance Depot                                  8 of 8 machines templated
+   SV8    Rocket Assembly & Launch Site                              8 of 8 machines templated
+
+2. MAIN CAMPUS PLANTS: all 57 have hand-written machine text; none are templated.
+
+3. SUPPORT SITES WITH NO PRODUCTION FLOW OR OUTPUT RATE (no product conveyor or output animation)
+   QC    QA Laboratory & Central Control (5 machines)
+   IC    Inspection, NDE & NCR Center (8 machines)
+   DC1   Distribution Center & Shipping Yard (10 machines)
+   RM    Raw Materials Warehouse & Receiving Yard (4 machines)
+   HQ    Corporate Headquarters (8 machines)
+   SO    Sales Office & Customer Center (6 machines)
+   PY    Covered Pipe Yard (7 machines)
+   TT    Truck Terminal & Pickup Lanes (6 machines)
+   IT    Information Technology Campus (data center, NOC & SOC) (8 machines)
+   IS    Information Systems Campus (enterprise applications & data) (8 machines)
+   KV    Manufacturing Village — employee housing (5 machines)
+   WH2   Central Inventory Warehouse (4 machines)
+
+4. VERY SMALL PLANTS (fewer than 5 machines)
+   RM    Raw Materials Warehouse & Receiving Yard (4 machines)
+   WH2   Central Inventory Warehouse (4 machines)
+
+5. MACHINES THAT USED A PLACEHOLDER MODEL (kind "vessel" had no 3D model and showed as a CNC machine). A pressure-vessel model was added in this update.
+   MP4   MP4-5 Dewax autoclave
+   PR5   PR5-5 Autoclave curing
+   PR8   PR8-5 Vulcanising autoclave
+   PR10  PR10-6 EPS pre-expander
+   EE13  EE13-2 Resin infusion & curing
+   CL2   CL2-2 Pre-purification
+   CL10  CL10-7 EtO sterilisation
+   FT6   FT6-6 Retort sterilisation
+   OT6   OT6-1 UF6 receipt & conversion
+   MT12  MT12-5 Pitch impregnation
+   EN1   EN1-2 Dehydration
+   EN2   EN2-6 Molecular sieves
+   EN4   EN4-1 Reactor containment
+   EN11  EN11-5 Dehydration
+   CP10  CP10-6 Autoclave curing
+   EL10  EL10-4 Cryostat & helium fill
+   TV2   TV2-6 Autoclave
+   TV7   TV7-3 Infusion & curing
+
+6. MACHINE DATA GAPS BEFORE THIS UPDATE (fixed with generic filler; hand-written text is still better)
+   1937 machines in 253 plants lacked a step sequence, PPE list, hazards or a full description.
+   The update fills them with generic defaults (for example a 5-step sequence per machine type).
+
+7. NOT DECORATED BY THE NEW PLANT EXTRAS (hand-placed layouts): P5 HDPE line, the QC lab, and office / control / warehouse / dock / pack / cleanroom machine kinds.
