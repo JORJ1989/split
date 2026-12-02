@@ -144,7 +144,15 @@ function loadReg(m){
  document.querySelectorAll('.color-chip').forEach(c=>c.classList.toggle('active',c.dataset.color===color));
  m.printModel=m.depositMesh=null;
 }
-function selectMachine(i){if(i!==cur){saveReg(getM(cur));loadReg(getM(i));cur=i;drawJobs();updateUI()}farm.setSelected(cur);farmHud()}
+function selectMachine(i){if(i!==cur){saveReg(getM(cur));loadReg(getM(i));cur=i;drawJobs();updateUI()}farm.setSelected(cur);farmHud();refreshFil()}
+const ftypeOf=i=>(window.Supplies&&Supplies.typeById[getM(i).ftype])||(window.Supplies&&Supplies.types[0])||{name:'PLA',nozzle:205,bed:60,abr:0,diff:1,flex:0,enc:0,id:'f0'};
+function refreshFil(){const t=ftypeOf(cur),l=document.querySelector('.material-line .selected-label');if(l)l.textContent='FILAMENT · '+t.name.toUpperCase();const a=document.querySelector('#panel-temp'),b=document.querySelector('#panel-bed');if(a)a.textContent=t.nozzle;if(b)b.textContent=t.bed}
+function applyFilament(i,t,hex,cost){const busy=i===cur?printing():['printing','paused'].includes(getM(i).state);if(busy){toast('Finish the current print before changing filament.');return false}
+ getM(i).ftype=t.id;careAct(i,'spool',Math.min(1000,(i===cur?spoolLeft:getM(i).spoolLeft)+250));careAct(i,'color',hex);if(i===cur&&spoolWindingMaterial)spoolWindingMaterial.color.set(hex);refreshFil();toast(t.name+' loaded ('+Math.round(cost)+' CR)');return true}
+function filLib(i){if(!window.Supplies)return;const busy=i===cur?printing():['printing','paused'].includes(getM(i).state);if(busy){toast('Finish the current print before changing filament.');return}
+ Supplies.open('filament',{money:n=>n+' CR',typeId:getM(i).ftype,colorHex:i===cur?color:getM(i).color,spoolKg:.25,priceScale:.4,action:'Buy 250 g spool & load',spend:c=>{if(credits<c){toast('Not enough credits ('+c+' CR needed)');return false}credits-=c;updateUI();return true},onChoose:({type,color:c,cost})=>applyFilament(i,type,c.hex,cost)})}
+function toolbox(){if(!window.Supplies)return;Supplies.open('tools',{money:n=>Math.round(n)+' CR',spend:c=>{c=Math.round(c);if(credits<c){toast('Not enough credits ('+c+' CR needed)');return false}credits-=c;updateUI();return true}})}
+document.querySelector('#open-fil').addEventListener('click',()=>filLib(cur));document.querySelector('#open-tools').addEventListener('click',toolbox);
 function syncLive(){liveSnap.state=state;liveSnap.progress=progress;liveSnap.color=color;liveSnap.spoolLeft=spoolLeft;liveSnap.active=active}
 function snap(i){if(i===cur){syncLive();return liveSnap}return getM(i)}
 function farmTick(dt,now){
@@ -240,7 +248,7 @@ function careAct(i,w,v){const live=i===cur,m=getM(i),busy=live?printing():(m.sta
   case 'job':if(busy)return false;reset(x=>{x.active=v;dropModel(x)});break;
  }
  updateUI();farmHud();return true}
-window.PFCare={THREE,renderer,scene,camera,canvas,jobs,farm,toast,snap,setView,fly:flyTo,act:careAct,colors,
+window.PFCare={filLib,toolbox,type:ftypeOf,THREE,renderer,scene,camera,canvas,jobs,farm,toast,snap,setView,fly:flyTo,act:careAct,colors,
  select:selectMachine,farmCam:applyFarmCam,
  get count(){return farm.count},get cur(){return cur},get view(){return viewMode},get credits(){return credits},
  spend(c){if(credits<c){toast('Not enough credits ('+c+' CR needed)');return false}credits-=c;updateUI();return true},

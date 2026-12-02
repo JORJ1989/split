@@ -50,6 +50,7 @@
           <div class="mini-badge"><span id="badge-kind">STL</span><br><b>READY</b></div>
         </div>
         <div class="material-line"><span class="selected-label">FILAMENT · PLA</span><div class="color-options" aria-label="Choose filament color"><button class="color-chip active" data-color="#2878dd" style="--chip:#2878dd" aria-label="Ocean blue"></button><button class="color-chip" data-color="#dd7954" style="--chip:#dd7954" aria-label="Terracotta"></button><button class="color-chip" data-color="#a2b79c" style="--chip:#a2b79c" aria-label="Sage green"></button><button class="color-chip" data-color="#e6d9bd" style="--chip:#e6d9bd" aria-label="Bone white"></button></div></div>
+        <div class="studio-row"><button type="button" class="tool-btn" id="open-fil" title="Choose from 650 filament types and 1,000 colours"><span>🎨</span> FILAMENT · 650 TYPES · 1,000 COLOURS</button><button type="button" class="tool-btn" id="open-tools" title="500 tools"><span>🧰</span> TOOLBOX · 500 TOOLS</button></div>
         <div class="studio-row"><button type="button" class="tool-btn primary" id="open-studio" title="Edit models, pick a machine, slice and save G-code"><span>✎</span> PRINT STUDIO</button><button type="button" class="tool-btn" id="load-gcode" title="Load a .gcode file from your computer"><span>⇪</span> G-CODE</button><button type="button" class="tool-btn" id="open-sd" title="Files saved from Print Studio"><span>▤</span> SD CARD</button><input type="file" id="gcode-input" accept=".gcode,.gco,.g,.nc,.txt,text/plain" hidden></div>
         <div class="job-list" id="job-list" aria-label="Print files"></div>
         <div class="panel-footer">
@@ -76,6 +77,7 @@
   </div>
   <div class="toast" id="toast" role="status" aria-live="polite"></div>
   <script src="../shapes-pack-1/shapes.js"></script>
+  <script src="../shared/supplies.js"></script>
   <script type="module" src="app.js"></script>
 </body>
 </html>

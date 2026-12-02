@@ -30,8 +30,9 @@ setInterval(()=>{
   for(let i=0;i<A.count;i++){
     const s=A.snap(i),c=C(i);
     if(s.state==='printing'){
-      c.nozzle=Math.max(0,c.nozzle-.35*(c.temp>230?1.6:1));c.clean=Math.max(0,c.clean-.4);
-      const risk=.0009+(100-c.nozzle)*.00004+Math.abs(c.bed)*.004+(100-c.clean)*.00003;
+      const ft=A.type(i),S=window.Supplies,hard=S&&S.hasTool(/hardened|ruby/i),tb=S?Math.min(.5,(S.bonus('nozzle')+S.bonus('clean')+S.bonus('level')+S.bonus('filament'))/2):0;
+      c.nozzle=Math.max(0,c.nozzle-.35*(c.temp>230?1.6:1)*(ft.abr&&!hard?2.2:1));c.clean=Math.max(0,c.clean-.4);
+      const risk=(.0009+(100-c.nozzle)*.00004+Math.abs(c.bed)*.004*(ft.enc&&!(S&&S.hasTool(/enclosure/i))?1.6:1)+(100-c.clean)*.00003)*(1+(ft.diff-2)*.2+(ft.flex?.3:0))*(1-tb);
       if(!c.fault&&Math.random()<risk*3){
         c.fault=Math.abs(c.bed)>.2&&Math.random()<.6?'bed':c.nozzle<35?'clog':'jam';
         A.act(i,'pause');A.toast('Machine '+(i+1)+': '+faultName(c.fault)+' — walk up and fix it');
@@ -56,7 +57,7 @@ function bar(v,warn){return `<div class="bar ${v<20?'r':v<45?'w':''}"><i style="
 function drawPanel(soft){
   if(!panel||panelI<0)return;
   if(soft&&panel.contains(document.activeElement)&&document.activeElement.type==='range')return;
-  const i=panelI,s=A.snap(i),c=C(i),job=A.job(i),spool=A.spool(i),st=s.state,busy=st==='printing'||st==='paused';
+  const i=panelI,s=A.snap(i),c=C(i),job=A.job(i),ft=A.type(i);if(c.ftid!==ft.id){c.ftid=ft.id;c.temp=ft.nozzle},spool=A.spool(i),st=s.state,busy=st==='printing'||st==='paused';
   const jobOpts=A.jobs.map((j,k)=>`<option value="${k}" ${j===job?'selected':''}>${j.name}</option>`).join('');
   panel.innerHTML=`<div class="row"><h3>MACHINE ${String(i+1).padStart(2,'0')}${i===0?' · YOURS':''}</h3><span style="flex:1"></span><button data-a="prev">◂</button><button data-a="next">▸</button><button data-a="close">✕</button></div>
   <small>${STATE[st]||'READY'} · ${job.name}${busy?' · '+Math.floor(s.progress*100)+'%':''}</small>
@@ -68,8 +69,9 @@ function drawPanel(soft){
    ${busy?'<button data-a="cancel">✕ Cancel job</button>':''}${st==='complete'?'<button class="p" data-a="collect">✓ Collect print (+42 CR)</button>':''}</div>
   <div class="row"><div class="bar"><i style="width:${Math.floor(s.progress*100)}%"></i></div><small>${Math.floor(s.progress*100)}%</small></div>
   <div class="sec">SUPPLIES</div>
-  <div class="row"><small style="width:70px">Filament</small>${bar(spool/2.5)}<small>${Math.round(spool)} g</small></div>
+  <div class="row"><small style="width:70px">Filament</small><small>${ft.name}</small></div><div class="row"><small style="width:70px"></small>${bar(spool/2.5)}<small>${Math.round(spool)} g</small></div>
   <div class="row"><button data-a="spool">＋ New spool 250 g · 30 CR</button><button data-a="spool2">＋ 1 kg · 100 CR</button></div>
+  <div class="row"><button data-a="fil">🎨 Filament library (650 types, 1,000 colours)</button><button data-a="tools">🧰 Toolbox (500)</button></div>
   <div class="row"><small style="width:70px">Colour</small>${A.colors.map(k=>`<button class="chip ${k===A.color(i)?'on':''}" data-a="color" data-v="${k}" style="background:${k}" ${busy?'disabled':''}></button>`).join('')}</div>
   <div class="row"><small style="width:70px">Nozzle</small>${bar(c.nozzle)}<small>${Math.round(c.nozzle)}%</small></div>
   <div class="row"><button data-a="nozzle">Replace nozzle · 15 CR</button><button data-a="clean">Clean &amp; lube (free)</button></div>
@@ -79,7 +81,7 @@ function drawPanel(soft){
   <div class="row"><button data-a="lvl-">−0.05</button><button class="p" data-a="level">Auto-level bed</button><button data-a="lvl+">+0.05</button></div>
   <div class="sec">ADJUST</div>
   <div class="row"><small style="width:70px">Speed</small><input type="range" min="50" max="200" step="10" value="${A.mul(i)*100}" data-a="speed"><small>${Math.round(A.mul(i)*100)}%</small></div>
-  <div class="row"><small style="width:70px">Nozzle °C</small><input type="range" min="180" max="260" step="5" value="${c.temp}" data-a="temp"><small>${c.temp}°</small></div>
+  <div class="row"><small style="width:70px">Nozzle °C</small><input type="range" min="150" max="420" step="5" value="${c.temp}" data-a="temp"><small>${c.temp}°</small></div>
   <div class="row"><small style="width:70px">Flow</small><input type="range" min="90" max="110" step="1" value="${c.flow}" data-a="flow"><small>${c.flow}%</small></div>
   <small>Higher speed and temperature wear the nozzle faster and raise jam risk. A badly levelled bed causes adhesion faults.</small>`;
 }
@@ -93,6 +95,7 @@ document.addEventListener('click',e=>{
   else if(a==='cancel')A.act(i,'cancel');else if(a==='collect')A.act(i,'collect');
   else if(a==='spool'){if(A.spend(30)){A.act(i,'spool',Math.min(1000,A.spool(i)+250));if(c.fault==='runout')c.fault=null}}
   else if(a==='spool2'){if(A.spend(100)){A.act(i,'spool',Math.min(1000,A.spool(i)+1000));if(c.fault==='runout')c.fault=null}}
+  else if(a==='fil'){A.filLib(i);return}else if(a==='tools'){A.toolbox();return}
   else if(a==='color')A.act(i,'color',b.dataset.v);
   else if(a==='nozzle'){if(A.spend(15)){c.nozzle=100;if(c.fault==='clog')c.fault=null}}
   else if(a==='clean'){c.clean=100;if(c.fault==='jam')c.fault=null}
