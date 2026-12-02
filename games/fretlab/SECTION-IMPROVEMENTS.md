@@ -1,6 +1,6 @@
 # Section-by-section cleanup (ManicRulesGuitar)
 
-The app has 71 main sections plus 4 panels inside Fretboard. Done: 1 Fretboard, 2 Controls, 3 Neck Diagram Explorer, 4 Theory Decks, 5 Piano and staff view, 6 Neck Designer, 7 Melodic patterns, 8 Practice, 9 Information, 10 Chord voicings, 11 Circle of fifths, 12 Favourites, 13 Tuner, 14 Settings, 15 Guitar tab, 16 Share, export & backup, 17 Standard notation, 18 Theory toolkit, 19 Sound engines, 20 Drills & flashcards, 21 Practice tools, 22 Jam Band, 23 Song player, 24 Jam Strip, 25 Progression library. Next: 26 Tab export.
+The app has 71 main sections plus 4 panels inside Fretboard. Done: 1 Fretboard, 2 Controls, 3 Neck Diagram Explorer, 4 Theory Decks, 5 Piano and staff view, 6 Neck Designer, 7 Melodic patterns, 8 Practice, 9 Information, 10 Chord voicings, 11 Circle of fifths, 12 Favourites, 13 Tuner, 14 Settings, 15 Guitar tab, 16 Share, export & backup, 17 Standard notation, 18 Theory toolkit, 19 Sound engines, 20 Drills & flashcards, 21 Practice tools, 22 Jam Band, 23 Song player, 24 Jam Strip, 25 Progression library, 26 Tab export. Next: 27 Song Strip.
 
 # Section 1 – Fretboard
 
@@ -2598,3 +2598,106 @@ The section was an empty header; these build and polish a working panel.
 98. Larger list text for easy reading
 99. Rows outside the chosen length are hidden
 100. Recent search buttons look like chips
+
+# Section 26 – Tab export
+
+1. An “Add to the list” strip sits above the tool
+2. The six quick adds are repeated with their names
+3. A line says how many items are in the list
+4. A scale search box filters 182 scales
+5. A chord search box filters 82 chords
+6. Intervals are searchable too
+7. Practice patterns are searchable too
+8. Add every scale, chord, interval or pattern in one tap
+9. A beginner set adds the scale and its chords
+10. A mode-study set adds all the modes
+11. An every-key set adds the scale in all 12 keys
+12. Undo the last add
+13. The “Your list” area manages the order
+14. The items are listed as a numbered line
+15. Reverse the list
+16. Sort the list from A to Z
+17. Remove duplicates
+18. Remove every item that contains some text
+19. Keep only items that contain some text
+20. Clear the whole list
+21. Copy the list names
+22. Save the list names as a text file
+23. The “Layout” area sets the look of the tab
+24. A title box mirrors the real title
+25. Note length is shown as buttons
+26. Direction is shown as buttons
+27. Separation between examples is shown as buttons
+28. Keys to add are shown as buttons
+29. A tempo box with presets
+30. The “Export” area writes the files
+31. Each file type is one button
+32. Copy the tab to the clipboard
+33. Save the tab preview as a text file
+34. A line says how big the preview is
+35. Jump to the preview
+36. The “My layouts” area keeps named settings
+37. Name and save the layout settings
+38. Load or delete a saved layout
+39. Save layouts to a file and load them back
+40. The “Help” area explains the tool
+41. Plain help explains building a list
+42. Plain help explains the file types
+43. Plain help explains the undo and sort buttons
+44. Keys: / search scales, U undo add, E copy tab
+45. A shortcut list is written out
+46. Reset this panel’s own saved items
+47. The card header shows how many items are listed
+48. Open areas are remembered
+49. Layout buttons show what is chosen
+50. Changes to the list are announced
+51. A long list shows a count of how many pages it will fill
+52. Export buttons are disabled while the list is empty
+53. Shuffle the list into a random order
+54. Tempo moves by 5 with two buttons
+55. Back to the default layout in one tap
+56. Use the first item as the title
+57. Put today’s date in the title
+58. Write all four file types one after another
+59. Copy the tab as a code block for forums and chats
+60. The preview can wrap long lines
+61. The preview text can be larger
+62. The list is counted by kind
+63. A button goes back to the top of the card
+64. The preview options are applied again after each redraw
+65. The strip has comfortable spacing
+66. Areas are framed
+67. Area headings are bold and easy to tap
+68. The first strip has its own frame
+69. Content wraps
+70. Buttons are easy to tap
+71. Chosen buttons are filled
+72. Info lines span the row
+73. Empty info lines take no space
+74. Hints are small and quiet
+75. Messages are bold and stay visible
+76. Search boxes are wide and easy to type in
+77. Text boxes are easy to type in
+78. Number boxes are wide enough for three digits
+79. Lists are easy to tap
+80. Button groups wrap
+81. Pick rows keep search, list and Add together
+82. Pick rows are labelled
+83. Help text keeps a readable width
+84. Keyboard focus is clear
+85. Hidden file pickers take no room
+86. Disabled buttons look disabled
+87. Phones put each pick row on its own lines
+88. The list rows are easy to tap
+89. The list buttons are bigger
+90. The list scrolls on its own when long
+91. The preview uses a fixed-width font and scrolls sideways
+92. The preview has a visible frame
+93. The title and note boxes are easy to type in
+94. Details markers are visible
+95. Open areas have a divider under the heading
+96. Large screens use a wider max width
+97. Chip rows keep their size
+98. A wrapped preview breaks long lines
+99. A larger preview is easier to read
+100. Export buttons stand out

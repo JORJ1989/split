@@ -1,5 +1,10 @@
 # ManicRulesGuitar changelog
 
+## 2.29 – Section 26: Tab export
+
+- 100 improvements: searchable scale, chord, interval and pattern pickers, quick sets, undo last add, reverse/sort/shuffle/dedupe/filter for the list, layout buttons, export shortcuts and saved layouts.
+- See SECTION-IMPROVEMENTS.md.
+
 ## 2.28 – Section 25: Progression library
 
 - 100 improvements: search and category buttons, quick searches, length filter, previous/next/random/hear, favourites and recents, export style chips, sorting and compact views.
