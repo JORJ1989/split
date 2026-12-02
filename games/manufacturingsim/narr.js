@@ -67,12 +67,17 @@ N.say=(text,flush)=>{if(!N.on||!N.canSpeak())return;if(flush)N.stop();
 // caption hook: say each new caption once
 N.cap=txt=>{if(!N.on||!txt)return;const k=String(txt).slice(0,40);if(k===N.last)return;N.last=k;N.say(txt);};
 N.reset=()=>{N.last='';};
-N.toggle=()=>{if(!N.canSpeak()){toast('This browser has no speech synthesis','bad');return;}N.on=!N.on;LS.set('kp.narr',N.on);if(!N.on)N.stop();else{N.say('Narration on.',true);}sync();toast(N.on?'Narration on — '+N.vlabel()+' (Y voice, T engine)':'Narration off');document.dispatchEvent(new CustomEvent('kpn',{detail:'toggle'}));};
-N.nextEngine=d=>{const i=ENG.indexOf(N.engine);let n=(i+(d||1)+ENG.length)%ENG.length;if(n===0&&!N.ok&&!window.speechSynthesis)n=(n+1)%ENG.length;
- const e=ENG[n];if(e==='server'&&!LS.get('kp.nserver',null)){let u=null;try{u=window.prompt('URL of your OpenAI-compatible speech server (POST /v1/audio/speech):','http://localhost:8880/v1/audio/speech');}catch(x){}if(!u){toast('Server voice needs a URL — staying on '+ENAME[N.engine],'warn');return;}LS.set('kp.nserver',u);}
+N.toggle=()=>{if(!N.canSpeak()){toast('This browser has no speech synthesis','bad');return;}N.on=!N.on;LS.set('kp.narr',N.on);if(!N.on)N.stop();else{N.say('Narration on.',true);}sync();toast(N.on?'Narration on — '+N.vlabel()+' (Y voice, T engine)':'Narration off');document.dispatchEvent(new CustomEvent('kpn',{detail:'toggle'}));N.refreshMenu();};
+N.setEngine=e=>{if(ENG.indexOf(e)<0||e===N.engine)return;if(e==='server'&&!LS.get('kp.nserver',null)){let u=null;try{u=window.prompt('URL of your OpenAI-compatible speech server (POST /v1/audio/speech):','http://localhost:8880/v1/audio/speech');}catch(x){}if(!u){toast('Server voice needs a URL — staying on '+ENAME[N.engine],'warn');N.refreshMenu();return;}LS.set('kp.nserver',u);}
  N.stop();N.engine=e;LS.set('kp.neng',e);sync();toast('Narration engine: '+N.vlabel());if(e==='kokoro')loadKokoro().catch(x=>fallback(x,'kokoro'));if(e==='piper')loadPiper().catch(x=>fallback(x,'piper'));
- if(N.on)N.say('This is the '+ENAME[e].replace(/\(.*\)/,'')+' voice.',true);};
-N.nextVoice=d=>{if(neural()){const L=NV[N.engine],i=L.indexOf(nvoice(N.engine)),v=L[(i+(d||1)+L.length)%L.length];LS.set('kp.nv.'+N.engine,v);sync();toast('Narration voice: '+N.vlabel());if(N.on)N.say('This is the voice '+(NVLAB[v]||v).replace(/\(.*\)/,'')+'.',true);return;}
+ if(N.on)N.say('This is the '+ENAME[e].replace(/\(.*\)/,'')+' voice.',true);N.refreshMenu();};
+N.nextEngine=d=>{const i=ENG.indexOf(N.engine);let n=(i+(d||1)+ENG.length)%ENG.length;if(n===0&&!N.ok&&!window.speechSynthesis)n=(n+1)%ENG.length;N.setEngine(ENG[n]);};
+N.voiceList=()=>{if(neural())return NV[N.engine].map(v=>({id:v,label:NVLAB[v]||v,on:v===nvoice(N.engine)}));if(!voices.length)loadV();const cur=N.voice();return voices.map(v=>({id:v.name,label:v.name.replace(/^(Microsoft|Google)\s+/,'')+' ('+v.lang+')',on:v===cur}));};
+N.setVoice=id=>{if(neural()){if(NV[N.engine].indexOf(id)<0)return;LS.set('kp.nv.'+N.engine,id);}else{N.vname=id;LS.set('kp.nvoice',id);}sync();toast('Narration voice: '+N.vlabel());if(N.on)N.say('This is the voice '+String(id).replace(/^(Microsoft|Google)\s+/,'').replace(/\(.*\)/,'').replace(/^[a-z]{2}_/i,'')+'.',true);N.refreshMenu();};
+N.refreshMenu=()=>{document.querySelectorAll('.kpn-eng').forEach(x=>x.value=N.engine);document.querySelectorAll('.kpn-voice').forEach(x=>{x.innerHTML=N.voiceList().map(v=>`<option value="${v.id.replace(/"/g,'&quot;')}"${v.on?' selected':''}>${v.label}</option>`).join('');});document.querySelectorAll('.kpn-on').forEach(x=>x.checked=N.on);};
+N.menuHTML=()=>`<div class="card kpn-menu" style="margin:8px 0"><b>🔊 Narration</b><div class="row" style="gap:8px;flex-wrap:wrap;align-items:center;margin-top:6px"><label><input type="checkbox" class="kpn-on"${N.on?' checked':''}> On</label><label>Engine <select class="kpn-eng">${ENG.map(e=>`<option value="${e}"${e===N.engine?' selected':''}>${ENAME[e]}</option>`).join('')}</select></label><label>Voice <select class="kpn-voice">${N.voiceList().map(v=>`<option value="${v.id.replace(/"/g,'&quot;')}"${v.on?' selected':''}>${v.label}</option>`).join('')}</select></label></div><small class="muted">Kokoro is the most natural engine (first use downloads the model). Keys: N on/off · T engine · Y voice.</small></div>`;
+document.addEventListener('change',e=>{const t=e.target;if(!t||!t.classList)return;if(t.classList.contains('kpn-eng'))N.setEngine(t.value);else if(t.classList.contains('kpn-voice'))N.setVoice(t.value);else if(t.classList.contains('kpn-on')){if(t.checked!==N.on)N.toggle();}},true);
+N.nextVoice=d=>{if(neural()){const L=NV[N.engine],i=L.indexOf(nvoice(N.engine));N.setVoice(L[(i+(d||1)+L.length)%L.length]);return;}
  if(!voices.length)loadV();if(!voices.length){toast('No voices available','warn');return;}const i=Math.max(0,voices.findIndex(v=>v===N.voice()));const v=voices[(i+(d||1)+voices.length)%voices.length];N.vname=v.name;LS.set('kp.nvoice',v.name);sync();toast('Narration voice: '+N.vlabel());if(N.on)N.say('This is the voice '+v.name.replace(/^(Microsoft|Google)\s+/,'').replace(/\(.*\)/,'')+'.',true);};
 // ---- audio capture for MP4 export (needs a user click; browser asks the user to share this tab's audio) ----
 N.captureAudio=async()=>{if(!N.on)return null;if(neural()){actx();return {track:A.dest.stream.getAudioTracks()[0],stop:()=>{}};}if(!navigator.mediaDevices||!navigator.mediaDevices.getDisplayMedia){toast('This browser cannot record narration into the MP4 — captions only','warn');return null;}
@@ -91,15 +96,40 @@ document.addEventListener('click',e=>{const x=e.target.closest&&e.target.closest
 addEventListener('keydown',e=>{if(/INPUT|SELECT|TEXTAREA/.test((document.activeElement||{}).tagName||''))return;if(e.ctrlKey||e.metaKey||e.altKey)return;const k=e.key.toLowerCase();if(k==='n'){N.toggle();}else if(k==='y'){N.nextVoice(e.shiftKey?-1:1);}else if(k==='t'){N.nextEngine(e.shiftKey?-1:1);}},true);
 addEventListener('pagehide',()=>N.stop());
 // ---- Make Something / Inspect Something and in-sim catastrophes ----
+const money=n=>Math.round(n).toLocaleString()+' dollars';
+function runSummary(m){try{const c=m.cost||{},tot=(c.mat||0)+(c.lab||0)+(c.en||0)+(c.oh||0);return (m.inspect?'Inspection complete. ':'Run complete. ')+m.qty+' of '+m.sku.name+' for '+(m.dest&&m.dest.name||'the customer')+'. Total time about '+Math.round(m.mins||0)+' minutes. Cost: material '+money(c.mat||0)+', labour '+money(c.lab||0)+', energy '+money(c.en||0)+', overhead '+money(c.oh||0)+', total '+money(tot)+'.'+(m.co2?' About '+Math.round(m.co2).toLocaleString()+' kilograms of CO2.':'')+' Heat '+m.heat+', lot '+m.lot+'.';}catch(e){return '';}}
+const CATROOT={tornado:'no tested shelter-in-place plan, roof and cladding connections not designed for wind uplift, and loose outdoor storage that turned into debris',
+quake:'unbraced racks and tanks, equipment not anchored for seismic loads, and no automatic shutoff for gas and process lines',
+flood:'critical equipment and electrical gear below the flood level, no flood barrier or pumping plan, and warning triggers that came too late',
+hurricane:'a storm plan activated too late, unsecured outdoor equipment, and backup power that was never tested under load',
+wildfire:'combustible vegetation too close to buildings, no defensible space or fire breaks, and slow evacuation decisions',
+refire:'loss of containment from degraded piping, a missed inspection or management of change, and ignition sources that were not controlled',
+chlorine:'a failed connection or relief path, no leak detection with automatic isolation, and operators not drilled on the scrubber and shelter plan',
+h2s:'gas detectors and alarms not proof tested, no escape breathing air at the point of work, and permit to work gaps',
+blackout:'a single point of failure on power, an untested generator transfer, and no priority list for load shedding',
+cyber:'flat IT and OT networks, missing patches and multifactor login, and backups that were not isolated or restore tested',
+pandemic:'no cross training or continuity staffing plan, critical roles held by one person, and no tested reduced operating mode',
+pipeline:'corrosion or third-party damage that inspection did not catch, slow leak detection, and isolation valves that were slow to close',
+tailings:'rising pore pressure that was not monitored, inadequate drainage and freeboard, and monitoring data that nobody acted on',
+batteryfire:'cell damage or overcharge with no battery management cutoff, no spacing or suppression for thermal runaway, and charging mixed with storage',
+dust:'dust left to build up on surfaces, no collection or explosion venting, and ignition sources such as sparks and hot surfaces',
+supply:'single sourcing of critical materials, low safety stock, and no qualified alternative supplier'};
+N.catRoot=id=>CATROOT[id]||'';
 function wire(){const S=window.SIM;if(!S||!S.makeGo)return setTimeout(wire,300);
- const mg=S.makeGo;S.makeGo=function(i){const r=mg.apply(this,arguments);try{const m=S.make;if(m&&N.on){const p=m.ph[m.i]||{};const st=p.where&&S.st&&S.st[p.where]?'At '+S.st[p.where].def.n+'. ':'';N.stop();N.say((m.i===0?(m.inspect?'Inspect Something. ':'Make Something. ')+m.qty+' of '+m.sku.name+'. ':'')+'Step '+(m.i+1)+' of '+m.ph.length+'. '+(p.title||'')+'. '+st+(p.txt||'')+(p.checks?' Checks: '+p.checks.slice(0,3).join('; ')+'.':'')+(p.result?(p.result.ok===false?' Result, failed: ':' Result: ')+p.result.txt+'.':''));}}catch(e){}return r;};
+ const mg=S.makeGo;S.makeGo=function(i){const r=mg.apply(this,arguments);try{const m=S.make;if(m&&N.on){const p=m.ph[m.i]||{};const st=p.where&&S.st&&S.st[p.where]?'At '+S.st[p.where].def.n+'. ':'';N.stop();N.say((m.i===0?(m.inspect?'Inspect Something. ':'Make Something. ')+m.qty+' of '+m.sku.name+'. ':'')+'Step '+(m.i+1)+' of '+m.ph.length+'. '+(p.title||'')+'. '+st+(p.txt||'')+(p.checks&&p.checks.length?' Checks: '+p.checks.join('; ')+'.':'')+(p.tags&&p.tags.length?' Live readings to watch: '+p.tags.map(t=>t&&(t.n||t.name||t.id||t)).filter(x=>typeof x==='string').join(', ')+'.':'')+(p.mins?' About '+Math.round(p.mins)+' minutes.':'')+(p.result?(p.result.ok===false?' Result, failed: ':' Result: ')+p.result.txt+'.':'')+(m.i===m.ph.length-1?' '+runSummary(m):''));}}catch(e){}return r;};
  const mst=S.makeStart;if(mst)S.makeStart=function(){const r=mst.apply(this,arguments);try{if(S.make&&N.on&&!N._insp){N.stop();S.makeGo(0);}}catch(e){}return r;};
  const mist=S.inspectStart;if(mist)S.inspectStart=function(){N._insp=true;let r;try{r=mist.apply(this,arguments);}finally{N._insp=false;}try{if(S.make&&N.on){N.stop();S.makeGo(0);}}catch(e){}return r;};
 const ms=S.makeStop;S.makeStop=function(){N.stop();return ms.apply(this,arguments);};
  const vh=S.vhook;S.vhook=function(vdt){if(S.make&&S.make.auto&&N.busy())return;return vh?vh.apply(this,arguments):undefined;};
- const cs=S.catStart;if(cs)S.catStart=function(id){const r=cs.apply(this,arguments);try{const c=S.cat;if(c&&N.on)N.say('Catastrophe. '+c.name+'. '+c.desc+' '+c.sites.length+' site'+(c.sites.length===1?'':'s')+' affected, damage about '+Math.round(c.damage).toLocaleString()+' dollars. '+(c.std||''),true);}catch(e){}return r;};
+ const cs=S.catStart;if(cs)S.catStart=function(id){const r=cs.apply(this,arguments);try{const c=S.cat;if(c&&N.on){const root=N.catRoot(c.id);N.say('Catastrophe. '+c.name+'. '+c.desc+' '+c.sites.length+' site'+(c.sites.length===1?'':'s')+' affected, '+c.down.size+' stations down, damage about '+Math.round(c.damage).toLocaleString()+' dollars'+(c.injuries?', '+c.injuries+' injured':', no injuries')+'. Standards: '+(c.std||'')+'. '+(root?'Typical root cause in real events like this: '+root+'. ':'')+'Recovery plan. '+c.actions.map((a,i)=>'Step '+(i+1)+', '+a[0]).join('. ')+'.',true);N._cp={id:c.id,pr:0,a6:!!c.actions[6][1],a7:!!c.actions[7][1]};}}catch(e){}return r;};
  const ce=S.catEnd;if(ce)S.catEnd=function(silent){const c=S.cat;const r=ce.apply(this,arguments);try{if(c&&!silent&&N.on)N.say('Recovery complete. '+c.name+'. All sites restarted after inspection.');}catch(e){}return r;};
+ const pm=S.kpPauseMain;S.kpPauseMain=function(){return N.menuHTML()+(pm?pm.apply(this,arguments):'');};
+ const ks=S.kpSettings;S.kpSettings=function(){return N.menuHTML()+(ks?ks.apply(this,arguments):'');};
  }
+setInterval(()=>{try{const S=window.SIM,c=S&&S.cat,p=N._cp;if(!c||!p||!N.on||p.id!==c.id)return;const pr=Math.floor(c.prog*4);
+ if(!p.a6&&c.actions[6][1]){p.a6=true;N.say('Recovery update. Damage assessment and safe restart inspections complete.');}
+ if(!p.a7&&c.actions[7][1]){p.a7=true;N.say('Recovery update. Root cause investigation and corrective actions under way. '+(N.catRoot(c.id)?'Remember the typical root cause: '+N.catRoot(c.id)+'.':''));}
+ if(pr>p.pr&&pr<4){p.pr=pr;N.say('Recovery '+pr*25+' percent. '+Math.max(0,c.down.size-Math.floor(c.down.size*c.prog))+' stations still down.');}}catch(e){}},1000);
 wire();
 sync();
 })();
