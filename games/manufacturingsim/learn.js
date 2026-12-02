@@ -1,4 +1,4 @@
-// Kestrel Point — lessons, real-world case studies, floor guide UI, shuttle option, MP3 soundtrack,
+// Manufacturing Point — lessons, real-world case studies, floor guide UI, shuttle option, MP3 soundtrack,
 // Documented information (campaign), gamepad and touch controls.
 (function(){'use strict';
 const S=window.SIM,KPC=window.KPC,L=window.KPL;if(!S||!KPC||!L)return;
@@ -135,15 +135,15 @@ function cheese(c,cs,k,t){const n=cs.b.length,x0=180,x1=W-200,dx=(x1-x0)/(n-1||1
  const p=ez(seg(k,.1,.8));const ax=60+(x1+150-60)*p;arrow(c,60,cy,ax,cy,C.r,6);if(k>.8)ctext(c,'Hazard ➜ harm: every barrier had a hole at the same time',W/2,Y0+30,F(700,26),C.r);else ctext(c,'Barriers that should have stopped it',W/2,Y0+30,F(600,24),C.mut);}
 
 // ---------- story building ----------
-function header(c,kind,title,sub,i,n){c.fillStyle=C.bg;c.fillRect(0,0,W,H);c.fillStyle='#0f1418';c.fillRect(0,0,W,84);c.fillStyle=C.y;c.fillRect(0,84,W,3);c.font=F(600,18);c.fillStyle=C.mut;c.fillText(kind,28,30);c.font=F(700,32);c.fillStyle=C.txt;wrap(c,title,28,66,W-300,34,1);c.font=F(700,20);c.fillStyle=C.y;c.textAlign='right';c.fillText('KESTREL POINT',W-28,30);c.fillStyle=C.mut;c.font=F(500,18);c.fillText(sub||'',W-28,60);c.textAlign='left';
+function header(c,kind,title,sub,i,n){c.fillStyle=C.bg;c.fillRect(0,0,W,H);c.fillStyle='#0f1418';c.fillRect(0,0,W,84);c.fillStyle=C.y;c.fillRect(0,84,W,3);c.font=F(600,18);c.fillStyle=C.mut;c.fillText(kind,28,30);c.font=F(700,32);c.fillStyle=C.txt;wrap(c,title,28,66,W-300,34,1);c.font=F(700,20);c.fillStyle=C.y;c.textAlign='right';c.fillText('MANUFACTURING POINT',W-28,30);c.fillStyle=C.mut;c.font=F(500,18);c.fillText(sub||'',W-28,60);c.textAlign='left';
  const dw=(W-56)/n;for(let j=0;j<n;j++){c.fillStyle=j<i?C.g:j===i?C.y:'#3a4650';c.fillRect(28+j*dw,H-14,Math.max(2,dw-4),6);}}
 function caption(c,txt,k){const a=Math.min(1,k*6);c.globalAlpha=a;c.fillStyle='rgba(15,20,24,.96)';c.fillRect(0,Y0+VH+12,W,H-(Y0+VH+12)-22);c.fillStyle=C.y;c.fillRect(0,Y0+VH+12,6,H-(Y0+VH+12)-22);c.font=F(500,25);c.fillStyle=C.txt;wrap(c,txt,30,Y0+VH+48,W-60,31,5);c.globalAlpha=1;}
 const durFor=t=>cl(4+String(t).split(/\s+/).length*.33,6,16);
 function lessonStory(kind,i){const set=kind==='q'?L.Q:L.S,ls=set[i],label=(kind==='q'?'QUALITY LESSON ':'SAFETY LESSON ')+(i+1)+' / '+set.length;const n=ls.s.length+2;const st=S.st[ls.st];const where=st?ls.st+' · '+st.def.n:'';
- const sc=[{dur:4,st:ls.st,draw(c,k){header(c,label,ls.t,where,0,n);ctext(c,kind==='q'?'📏':'🦺',W/2,Y0+150,F(400,120),'#fff');ctext(c,ls.t,W/2,Y0+290,F(700,52),C.y,1000);ctext(c,where?'Seen at '+where:'Kestrel Point campus',W/2,Y0+360,F(500,24),C.mut);caption(c,'In this lesson: '+ls.s.map((x,j)=>(j+1)+') '+x.c.split(/[.:]/)[0]).join('  '),k);}}];
+ const sc=[{dur:4,st:ls.st,draw(c,k){header(c,label,ls.t,where,0,n);ctext(c,kind==='q'?'📏':'🦺',W/2,Y0+150,F(400,120),'#fff');ctext(c,ls.t,W/2,Y0+290,F(700,52),C.y,1000);ctext(c,where?'Seen at '+where:'Manufacturing Point campus',W/2,Y0+360,F(500,24),C.mut);caption(c,'In this lesson: '+ls.s.map((x,j)=>(j+1)+') '+x.c.split(/[.:]/)[0]).join('  '),k);}}];
  ls.s.forEach((s,j)=>sc.push({dur:durFor(s.c),st:ls.st,draw(c,k,t){header(c,label,ls.t,where,j+1,n);(V[s.v.v]||V.text)(c,s.v,k,t);caption(c,s.c,k);}}));
  sc.push({dur:5,draw(c,k){header(c,label,ls.t,where,n-1,n);ctext(c,'Key points',W/2,Y0+50,F(700,30),C.y);ls.s.forEach((s,j)=>{const ap=seg(k,j*.2,.2+j*.2);c.globalAlpha=ap;box(c,120,Y0+90+j*100,W-240,84,C.panel,C.line,10);c.font=F(500,21);c.fillStyle=C.txt;wrap(c,'✓ '+s.c,140,Y0+124+j*100,W-280,24,2);c.globalAlpha=1;});caption(c,'Lesson complete. Use ◀ ▶ to review, or ⏺ to save this lesson as an MP4.',k);}});
- return {title:ls.t,file:'kestrel-'+(kind==='q'?'quality':'safety')+'-lesson-'+String(i+1).padStart(2,'0'),sc};}
+ return {title:ls.t,file:'manufacturing-'+(kind==='q'?'quality':'safety')+'-lesson-'+String(i+1).padStart(2,'0'),sc};}
 function caseStory(set,i){const cs=(set==='CP'?L.CP:L.CW)[i];const kind=(set==='CP'?'PLANT CASE STUDY ':'WAREHOUSE CASE STUDY ')+(i+1)+' / 50';const sub=(cs.y?cs.y+' · ':'')+cs.pl;const n=8;const real=!!cs.y;
  const sc=[{dur:6,draw(c,k){header(c,kind,cs.t,sub,0,n);ctext(c,cs.tag==='q'?'🔍':'🚨',W/2,Y0+130,F(400,110),'#fff');ctext(c,cs.t,W/2,Y0+260,F(700,46),C.y,1100);ctext(c,real?'Based on a real event · '+sub:'Composite case built from common incident patterns',W/2,Y0+330,F(500,24),C.mut);
   caption(c,(real?'A simplified training summary of a real-world incident, written to show which quality and safety controls matter. Details are shortened; see the official investigation reports for the full facts.':'This is not one specific event. It combines patterns that investigators report again and again, so you can practise the root-cause method.'),k);}}];
@@ -152,7 +152,7 @@ function caseStory(set,i){const cs=(set==='CP'?L.CP:L.CW)[i];const kind=(set==='
  sc.push({dur:9,draw(c,k,t){header(c,kind,cs.t,sub,5,n);cheese(c,cs,k,t);caption(c,'Swiss-cheese model: these barriers should each have stopped it. Accidents happen when the holes in several barriers line up.',k);}});
  sc.push({dur:Math.max(9,cs.le.length*3),draw(c,k){header(c,kind,cs.t,sub,6,n);V.check(c,{items:cs.le,label:'Lessons — the controls that prevent a repeat'},k);caption(c,'Investigation findings turned into controls: '+cs.le.join('; ')+'.',k);}});
  sc.push({dur:6,draw(c,k){header(c,kind,cs.t,sub,7,n);ctext(c,cs.tag==='q'?'Quality controls protect people too.':'Safety controls only work if they are maintained, tested and respected.',W/2,Y0+VH/2,F(700,36),C.y,1000);caption(c,'Ask: which of these barriers exist at your station today, and when were they last checked?',k);}});
- return {title:cs.t,file:'kestrel-'+(set==='CP'?'plant':'warehouse')+'-case-'+String(i+1).padStart(2,'0'),sc,plant:cs.p};}
+ return {title:cs.t,file:'manufacturing-'+(set==='CP'?'plant':'warehouse')+'-case-'+String(i+1).padStart(2,'0'),sc,plant:cs.p};}
 
 // ---------- player overlay ----------
 const css=document.createElement('style');css.textContent=`
@@ -187,7 +187,7 @@ A.kpsList=()=>{const l=P.list;close();if(l==='specs'){A.tab&&A.tab('kpspecs');re
 const vmimes=['video/mp4;codecs=avc1.640028','video/mp4;codecs=avc1.42E01E','video/mp4;codecs=avc1','video/mp4','video/webm;codecs=vp9','video/webm;codecs=vp8','video/webm'];
 A.kpsRec=async()=>{if(P.rec||!P.story)return;if(typeof MediaRecorder==='undefined'||!cv.captureStream){toast('This browser cannot record video','bad');return;}const mime=(KPC.music?KPC.amimes||[]:[]).concat(vmimes).find(x=>MediaRecorder.isTypeSupported(x));if(!mime){toast('No video format available in this browser','bad');return;}
  const stream=cv.captureStream(30);const mus=KPC.musicTrack();if(mus)stream.addTrack(mus.track);const chunks=[];const mr=new MediaRecorder(stream,{mimeType:mime,videoBitsPerSecond:5000000,audioBitsPerSecond:160000});P.rec={mr,cancel:false};mr.ondataavailable=e=>{if(e.data&&e.data.size)chunks.push(e.data);};
- const done=new Promise(r=>mr.onstop=r);go(0);P.play=true;const rb=ov.querySelector('.rec');rb.textContent='● Recording… (plays to the end)';mr.start(500);await done;if(mus)mus.stop();const cancelled=P.rec&&P.rec.cancel;const file=P.story?P.story.file:'kestrel-video';P.rec=null;rb.textContent='⏺ Download MP4';
+ const done=new Promise(r=>mr.onstop=r);go(0);P.play=true;const rb=ov.querySelector('.rec');rb.textContent='● Recording… (plays to the end)';mr.start(500);await done;if(mus)mus.stop();const cancelled=P.rec&&P.rec.cancel;const file=P.story?P.story.file:'manufacturing-video';P.rec=null;rb.textContent='⏺ Download MP4';
  if(cancelled||!chunks.length){toast('Recording cancelled','warn');return;}const isMp4=/mp4/.test(mime);const blob=new Blob(chunks,{type:mime.split(';')[0]});const a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download=file+(isMp4?'.mp4':'.webm');document.body.appendChild(a);a.click();setTimeout(()=>{URL.revokeObjectURL(a.href);a.remove();},4000);toast(isMp4?'Saved '+a.download:'This browser records WebM, not MP4 — saved '+a.download,'ok');};
 document.addEventListener('keydown',e=>{if(ov.hidden)return;if(e.key==='Escape'){e.stopPropagation();e.preventDefault();close();}else if(e.key==='ArrowRight')A.kpsNext();else if(e.key==='ArrowLeft')A.kpsPrev();else if(e.key===' '){e.preventDefault();A.kpsPlay();}},true);
 A.kpLesson=v=>{const [k,i]=v.split(':');open(lessonStory(k,+i),k);};A.kpCase=v=>{const [k,i]=v.split(':');open(caseStory(k,+i),k);};
