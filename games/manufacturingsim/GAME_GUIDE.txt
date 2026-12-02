@@ -1,0 +1,211 @@
+MANUFACTURING POINT — UI, SETTINGS, ACTIONS, GAMEPLAY AND HOW TO FINISH
+=======================================================================
+Written from reading the code (index.html, learn.js, host.js, tycoon.js, ll.js, and the
+data files). Nothing here comes from playing the game. Where the code does not show
+something clearly, this file says so.
+
+Files: index.html (simulator), learn.js / learn-data.js (lessons, stories, MP4 export),
+host.js (Ask Al, Ask Chuck, machine manuals, Learn Specs), tycoon.js (Tycoon),
+ll.js + ll-data.js + ql-data.js (Lessons Learned), ll "?llp=" start in index.html.
+
+-----------------------------------------------------------------------
+1. START SCREEN (splash)
+-----------------------------------------------------------------------
+Four ways in:
+ - "Press to start" (also the key icon in the corner) = GOD MODE. The full simulator.
+   Campaign modes were removed; God mode is the only simulator start.
+ - "Tycoon mode" = start an empty campus and build a company (section 5).
+ - "Lessons Learned" = 200 real disasters + 50 quality worst-case demos (section 6).
+ - URL options: ?llp=N starts the simulator on one Lessons Learned plant; ?lld=N opens
+   that Lessons Learned demo.
+
+-----------------------------------------------------------------------
+2. GOD MODE — SCREEN LAYOUT
+-----------------------------------------------------------------------
+Top bar: title, simulated clock/day, speed buttons, Ask Al, Ask Chuck, E-STOP.
+Left side: plant list (campus overview + every plant), lighting (Clock/Day/Dusk/Night),
+ render quality (Low/High/Ultra), Cutaway roofs, Tags, Help, PPE locker (choose what you
+ wear), walk-in PPE check.
+Centre: the 3D view. View mode buttons: Orbit / Walk / Tour. Mini-map (M).
+Right panel: tabs in three groups.
+ OPERATE:  Station, Plant, Orders, Logistics, Materials, Energy
+ MANAGE:   Quality, ISO 9001:2026, Safety, People, Business
+ LEARN & DO: Make Something!, Inspect Something!, Create inspection, Courses, Tests,
+   Warehouse QA, Manuals, Standards, Engineering, Training, Quality lessons (100),
+   Safety lessons (50), Documented information, Learn specs, Machine manuals
+Bottom bar: alarm counters (critical / warning / info), alarm log line, Ack all.
+Modal windows: used for pause menu, courses, audits, reports (Esc closes).
+
+Plant tab buttons: Start line, Stop line, Camera, Walk in, plus live OEE, good today,
+ rejects today, rate. Station tab: tags (live process values with limits), alarms, faults.
+
+-----------------------------------------------------------------------
+3. GOD MODE — CONTROLS
+-----------------------------------------------------------------------
+Keyboard (from the keydown handlers):
+ Esc           close modal / leave Make or Inspect run / leave walk or drive / open pause menu
+ P or Space    pause and resume (Space only in Orbit mode)
+ 1 2 3 4       simulation speed x1, x5, x20, x60
+ ?             controls list (pause menu)
+ H             hide / show the UI
+ V / Shift+V   next / previous preset camera view
+ K / Shift+K   next / previous camera STYLE (Free, drone, cinematic, first person,
+               top down, etc. — see Settings)
+ M             show / hide mini-map
+ C             toggle cutaway roofs (or cycle camera in drive mode)
+ F             focus on selected station
+ G             get on a forklift (drive mode)
+ + / -         zoom in / out (Orbit mode)
+ W A S D / arrows  move the camera target (Orbit) or walk (Walk mode)
+ Q / E         rotate the Orbit camera (E = interact in drive mode)
+ R / F         raise / lower forks (drive mode, lift trucks)
+Mouse: left-drag orbit, wheel zoom, right-drag pan, click a plant or station to select.
+Touch / gamepad: supported by the code (virtual sticks, gamepad axes); not tested.
+
+-----------------------------------------------------------------------
+4. GOD MODE — PAUSE MENU AND SETTINGS (Esc)
+-----------------------------------------------------------------------
+Pause menu tabs: Menu, Staffing & org, Catastrophes, Modes, Controls, Settings.
+ Menu: Resume, Back to campus overview, quick actions.
+ Staffing & org: Fire all / Rehire everyone, scale all sites 50% or 120%, per-division
+   plan or none.
+ Catastrophes: 100 plant catastrophe case studies + warehouse cases; "Expedite recovery".
+ Modes: Clock in (shift), drive vehicles (forklift, lift truck etc.), ISO 9001:2026
+   guided tour, audit the company (ISO 9001:2026), safety audit (OSHA / ISO 45001),
+   process courses, Make Something!, Inspect Something!, camera view list.
+ Controls: key list and camera views.
+ Settings: render quality; camera style buttons; floating tags (Off / Plant tags /
+   Plant + station tags); visual polish layer on/off; floor guide on/off; golf-cart
+   and shuttle scenes on/off; "explain every acknowledgement" switch; AI host settings
+   (show Ask Al and Ask Chuck, spoken voice on/off); Tycoon and other options saved in
+   the browser (localStorage keys kp.shuttle, kp.tags, kp.polish, kp.park, kp.cam,
+   kp.host, kp.voice, kp.tycoon.v1).
+ kp.park = "0" in localStorage skips building the 200-plant Industrial Park (faster).
+
+-----------------------------------------------------------------------
+5. GOD MODE — GAMEPLAY (WHAT YOU CAN DO)
+-----------------------------------------------------------------------
+There is no score or fail state in God mode. It is a live, simulated campus with
+ - 257 plants (57 main campus + Industrial Park South and North), each with stations
+   running live tags with noise, limits, alarms and faults, OEE, scrap, energy.
+ - Operate: start/stop lines, acknowledge alarms, E-STOP, run orders, logistics,
+   materials, energy.
+ - Make Something!: pick a plant and product; a guided, animated run through every
+   step of the process (Auto or step with the arrows); can be exported as MP4.
+ - Inspect Something!, Create inspection: inspection runs; also exportable as MP4.
+ - Courses, Tests, Warehouse QA, Training: learning content and quizzes.
+ - 100 quality lessons and 50 safety lessons (animated stories, MP4 export, optional
+   MP3 soundtrack loop). Learn specs: stories on materials, pipe, API 5L, B31.3, standards.
+ - Ask Al: scripted talk-show host that walks plants and machines.
+   Ask Chuck: machine expert. Machine manuals: a full reference manual per machine
+   (12 sections). Voice uses the browser's built-in speech.
+ - Tour: automatic tour of every site. Walk: first-person with PPE checks.
+ - Documented information: ISO 9001 style records.
+ - Audits: ISO 9001:2026 company audit, OSHA / ISO 45001 safety audit.
+
+-----------------------------------------------------------------------
+6. TYCOON MODE — SETUP
+-----------------------------------------------------------------------
+Found the company: name, campus size (Small 8x8, Medium 12x12, Large 16x16 lots),
+difficulty by starting cash (Easy $12M, Normal $6M, Hard $3M). Continue loads the save.
+Saves every month (localStorage kp.tycoon.v1). Exit returns to the splash.
+
+Screen: top bar (date, cash, last month result, reputation, morale, staff, customers,
+machine types owned of all types; pause + speed 1x/2x/4x; save; Exit). Left tabs:
+Build, Plants & machines, Staff, Sales & customers, Quality, Finance, IT & ERP,
+Supply chain, Advancements, Goals, News, Roofs. Right panel shows the selected tab.
+
+Camera and controls (added): drag to orbit; scroll or + / - to zoom; WASD or arrow keys
+to move; Q / E rotate; on-screen pad (rotate, move, home, zoom); right-drag pans;
+Space pauses; R rotates a building you are placing; Esc cancels placing.
+Hover: any plant shows a card (what it makes, process steps, operators needed, output,
+safety and certificates); hover a machine inside for its full card (what it does, place
+in the process, operators needed, specs, output, safety, standards, common failures,
+major failures). Hover works best with Roofs toggled off.
+
+-----------------------------------------------------------------------
+7. TYCOON — THE ECONOMY AND WHAT TO DO
+-----------------------------------------------------------------------
+Build: support buildings — office (40 desks), warehouse & shipping, QA laboratory,
+maintenance shop, data center, electrical substation, training center, sales center,
+cafeteria — and plants of any of the 256 plant types in sizes S (1 line), M (2 lines),
+L (3 lines). Click a free lot; costs scale with size.
+Equip: each plant needs at least one machine in EVERY process step before the line runs.
+ You can buy, upgrade (Basic -> Automated -> Smart) and sell machines. "Buy all" buys
+ one of each missing machine.
+Hire (Staff): Production (operators 2 per machine, supervisors 1 per 15 operators,
+ plant managers 1 per plant); Maintenance & engineering (technicians 1 per 6 machines,
+ process engineers 1 per plant); Quality (QA inspectors 2 per plant, quality managers,
+ internal auditors); Support (HR, IT, information security, legal, EHS); Finance (AR,
+ AP, controller, ERP admin); Commercial (inside, field, strategic sales reps, customer
+ service); Supply chain (buyers, planners, supplier account managers); Leadership
+ (executives). Short roles cause problems (shortages reduce output and raise incidents).
+Sell: accept customer offers (contracts), deliver monthly, collect invoices (AR).
+Quality: NCRs, customer complaints, certifications (ISO 9001, ISO 14001, ISO 45001,
+ AS9100, IATF 16949, ISO 13485). Certification audits can pass or fail.
+Advancements (tech tree): Lean, SPC, ERP 1, Automation, Predictive maintenance, MES,
+ Six Sigma, CRM, Cybersecurity, Energy management, Industry 4.0 Smart, Digital twin.
+Finance: loans up to a credit limit; energy, payroll, taxes.
+Random events (code): lawsuits, product recalls, cyber attacks, acts of God and
+ catastrophes ("Catastrophe — ..."), certification audit results, customer complaints.
+Failure: if cash falls below -$2M and you are at the credit limit, a bankruptcy warning
+ appears; the text says the bank will close the company. The code shows the warning; I
+ did not find a separate game-over screen.
+
+-----------------------------------------------------------------------
+8. TYCOON — HOW TO FINISH (COMPLETE) THE GAME
+-----------------------------------------------------------------------
+There is no scripted ending screen in the code. The game has ten GOALS (Goals tab).
+Each pays cash and +3 reputation when reached. Finishing = completing all ten; the
+last one is the real finish line.
+ 1. First line running   — complete every step of one plant with machines   ($250k)
+ 2. First customer       — sign a contract                                  ($100k)
+ 3. $1M revenue          — sell $1M in total                                ($200k)
+ 4. Certified            — earn ISO 9001                                    ($300k)
+ 5. Second plant of a type — build a second plant of the same type          ($500k)
+ 6. Diversified          — run 3 different plant types                      ($750k)
+ 7. Ten customers        — hold 10 contracts at once                        ($500k)
+ 8. Fully smart line     — every machine in one plant at Smart level        ($1M)
+ 9. $100M revenue        — sell $100M in total                              ($5M)
+ 10. Every machine possible — install every type of machine that exists on
+     Manufacturing Point (shown as "x / 179 types" in the top bar)           ($25M)
+Suggested route (my reading of the dependencies, not tested):
+ 1. Build a small plant, buy one machine per step, hire operators, a supervisor, a plant
+    manager, technician, engineer, two inspectors and a quality manager.
+ 2. Take a customer offer; deliver monthly; build the warehouse and office for HR/AR.
+ 3. Research Lean and SPC, earn ISO 9001 (needs QA lab, auditors).
+ 4. Add ERP 1, Automation, MES, Smart machines (needs Automation + MES + data center).
+ 5. Add plants of new types so you own every machine kind; use the top-bar counter.
+ 6. Keep cash positive: watch payroll, AR, energy; fix complaints and NCRs quickly.
+
+-----------------------------------------------------------------------
+9. LESSONS LEARNED MODE
+-----------------------------------------------------------------------
+Campus of 250 numbered plots: 200 real disasters (numbers 1-200, grey/coloured by hazard)
+and 50 quality worst-case scenarios (Q1-Q50, purple, east block). Click a plot or open
+the list (search + hazard filter).
+Real-event demo (about 103 s): title, before, the hazard, the event (explosions, fires,
+collapse, gas, flood, radiation, aircraft, rocket, vehicle etc.), aftermath, human and
+financial impact, root cause analysis (5 whys + 6M fishbone), corrective actions,
+legislation, "bring it home" quality and safety controls, close.
+Quality worst-case demo (about 106 s): title, at the plant, the escape, failure at the
+customer, complaint and returns, customer 8D root cause, financial cost breakdown,
+corrective actions, requirement not met, quality guards, close. Quality scenarios are
+illustrative composites with typical figures, not specific real events.
+Buttons: Previous/Next case, Play/Pause, Speed (0.5x-8x), Next section, Download full
+demo (MP4, always recorded at 1x; WebM if the browser cannot record MP4), Soundtrack
+(optional MP3 loop), Run this plant, Events list, Campus, Exit.
+"Run this plant": reloads into the simulator with ONLY that plant (full process line
+for the facility type, red-flagged station where the case went wrong). "Watch the
+disaster demo" and "Back to Lessons Learned" appear on the top bar there.
+
+-----------------------------------------------------------------------
+10. KNOWN LIMITS (from the code and my testing notes)
+-----------------------------------------------------------------------
+ - Real-device performance with all 257 plants, speech voices, gamepads and Tycoon at
+   real speed have not been tested.
+ - Lessons Learned facts are summaries; figures for older events are approximate and
+   some are marked "not reliably recorded".
+ - The Lessons Learned plant process lines are generic for each facility type, not a
+   reconstruction of the actual plant.
+ - Tycoon has no separate victory screen; completion is the Goals tab.
