@@ -6748,5 +6748,123 @@ window.TOOLS=[
       "Browser localStorage"
     ]
   ]
+},
+{
+  "id": "living-rough",
+  "name": "Living Rough",
+  "url": "../games/living-rough/index.html",
+  "img": "img/living-rough.webp",
+  "gif": "gif/living-rough.gif",
+  "kind": "Game",
+  "tags": [
+    "3D",
+    "survival",
+    "life sim",
+    "city",
+    "homelessness",
+    "Three.js"
+  ],
+  "desc": "A survival and life simulator about being homeless in a modern city: find shelter, water, food, papers and work across six maps.",
+  "long": "Living Rough is a 3D survival and life simulator set in a modern city. You are homeless after an eviction, and every day is about the basics: water, food, warmth, sleep, health and dignity. Use services such as shelters, the library, outreach offices and benefits offices, use the phone and buses, earn money, and work towards getting your papers back. Six maps are available: Harbor City, Port Maren, Dry Creek, Kettle Falls, Marlow Fields and Sunridge. It is a game about the difficulty of getting out of homelessness, not about a single right route.",
+  "feats": [
+    "Six maps with their own streets, weather and scenery",
+    "Needs for hunger, thirst, warmth, energy, hygiene, health and morale",
+    "Phone for calls, bus times and place hours",
+    "Journal with goals, people, places and appointments",
+    "Interiors you can enter, from shelters to libraries",
+    "Day and night, seasons and weather",
+    "Plain-language help and a how-to-play screen"
+  ],
+  "guide": {
+    "controls": [
+      [
+        "Walk",
+        "W A S D"
+      ],
+      [
+        "Brisk walk (costs energy)",
+        "Shift"
+      ],
+      [
+        "Slow careful walk",
+        "X"
+      ],
+      [
+        "Look",
+        "Mouse (click view to capture)"
+      ],
+      [
+        "Turn camera",
+        "Arrow keys"
+      ],
+      [
+        "Zoom",
+        "Mouse wheel"
+      ],
+      [
+        "First / third person",
+        "C"
+      ],
+      [
+        "Interact (doors, bins, benches, people)",
+        "E"
+      ],
+      [
+        "What can I do here?",
+        "G"
+      ],
+      [
+        "Most urgent need (hint)",
+        "H"
+      ],
+      [
+        "Inventory",
+        "Tab or I"
+      ],
+      [
+        "Journal",
+        "J"
+      ],
+      [
+        "City map",
+        "M"
+      ],
+      [
+        "Pause, save, load, settings",
+        "Esc or P"
+      ],
+      [
+        "Choose numbered option",
+        "1–9"
+      ]
+    ],
+    "howto": [
+      "Choose a map and start a New Game (Begin).",
+      "Press H for your most urgent need, and J to check your goals.",
+      "Water first: the library and park have fountains.",
+      "Eat at the meal programmes at the times shown on the phone or in your journal.",
+      "Find a bed before dark: the shelter queue forms in the evening.",
+      "Use the Outreach Office, Benefits Office and Job Center to get papers back.",
+      "Save often (Esc) before you walk into a new area."
+    ]
+  },
+  "tech": [
+    [
+      "Engine",
+      "Three.js r160 (CDN), plain JavaScript modules"
+    ],
+    [
+      "Files",
+      "index.html + js/ (no build step); single-file build in dist/"
+    ],
+    [
+      "Saves",
+      "Browser localStorage"
+    ],
+    [
+      "Tests",
+      "tests/selftest.mjs, tests/maps.mjs"
+    ]
+  ]
 }
 ];
