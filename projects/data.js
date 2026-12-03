@@ -6508,363 +6508,467 @@ window.TOOLS=[
 ]
 },
 {
-  "id": "0h-shit",
-  "name": "0h $hit",
-  "url": "../tools/0h-shit/index.html",
-  "img": "img/0h-shit.webp",
-  "gif": "gif/0h-shit.gif",
-  "kind": "Tool",
-  "tags": [
-    "Tool",
-    "Budget",
-    "Finance",
-    "Household",
-    "Offline"
-  ],
-  "desc": "A phone-first household budget: Safe to Spend until payday, bills, shopping, meals, cars, debt, goals and workbook import/export.",
-  "long": "0h $hit is a phone-first household budget app built around one number: what is safe to spend until payday. It covers budget, bills, shopping and price checks, meals, cars and mileage, utilities, subscriptions, debt, goals, family, reports and workbook import/export. It is a single HTML file that works offline on one device; cloud sync needs the Claude version.",
-  "feats": [
-    "Safe to Spend until payday",
-    "Bills, budget and forecast",
-    "Shopping, price check and meals",
-    "Cars, mileage and home care",
-    "Debt, goals and subscriptions",
-    "Workbook (.xlsx) import and export",
-    "Works offline in one file"
-  ],
-  "tech": [
-    [
-      "Build",
-      "Single self-contained HTML file"
+    "id": "0h-shit",
+    "name": "0h $hit",
+    "url": "../tools/0h-shit/index.html",
+    "img": "img/0h-shit.webp",
+    "gif": "gif/0h-shit.gif",
+    "kind": "Tool",
+    "tags": [
+      "Tool",
+      "Budget",
+      "Finance",
+      "Household",
+      "Offline"
     ],
-    [
-      "Storage",
-      "IndexedDB in the browser"
+    "desc": "A phone-first household budget: Safe to Spend until payday, bills, shopping, meals, cars, debt, goals and workbook import/export.",
+    "long": "0h $hit is a phone-first household budget app built around one number: what is safe to spend until payday. It covers budget, bills, shopping and price checks, meals, cars and mileage, utilities, subscriptions, debt, goals, family, reports and workbook import/export. It is a single HTML file that works offline on one device; cloud sync needs the Claude version.",
+    "feats": [
+      "Safe to Spend until payday",
+      "Bills, budget and forecast",
+      "Shopping, price check and meals",
+      "Cars, mileage and home care",
+      "Debt, goals and subscriptions",
+      "Workbook (.xlsx) import and export",
+      "Works offline in one file"
     ],
-    [
-      "Tests",
-      "Playwright (tools/0h-shit/tests)"
-    ]
-  ]
-},
-{
-  "id": "homefix3d",
-  "name": "HomeFix 3D",
-  "url": "../games/homefix3d/index.html",
-  "img": "img/homefix3d.webp",
-  "gif": "gif/homefix3d.gif",
-  "kind": "Game",
-  "tags": [
-    "3D",
-    "home repair",
-    "DIY",
-    "simulation",
-    "safety",
-    "plumbing",
-    "electrical"
-  ],
-  "desc": "A walkable 3D home-repair simulator: diagnose and fix plumbing, electrical, car and building jobs, with guided, pro and sandbox modes.",
-  "long": "HomeFix 3D puts you in a 3D workshop and home-repair environment. Pick a mode (Guided with hints, Pro with real consequences, or Sandbox to break things), then pick a job from more than 400 — 3D station jobs and drills covering plumbing, water and sewer, automotive, shop basics and projects. Use the tool wheel, read the explanations, follow the safety rules and check the service manual. It is an educational simulation, not a substitute for professional training or manufacturer service data.",
-  "feats": [
-    "Guided, Pro and Sandbox modes",
-    "400+ jobs, including 3D station jobs and drills",
-    "Tool wheel, socket sizes, torque and impact modes",
-    "Explain-what-you-see and inspection",
-    "Service manual and PPE checks",
-    "Works with a keyboard, gamepad or touch screen"
-  ],
-  "guide": {
-    "controls": [
+    "tech": [
       [
-        "Walk",
-        "WASD"
+        "Build",
+        "Single self-contained HTML file"
       ],
       [
-        "Use / pick up",
-        "E"
+        "Storage",
+        "IndexedDB in the browser"
       ],
       [
-        "Explain what you see",
-        "X"
-      ],
-      [
-        "Tool wheel / tools 1–9",
-        "Q, 1–9"
-      ],
-      [
-        "Direction / socket size",
-        "R, , ."
-      ],
-      [
-        "Torque / impact",
-        "[ ]"
-      ],
-      [
-        "Inspect",
-        "F"
-      ],
-      [
-        "Objectives / PPE / manual",
-        "O, P, M"
-      ],
-      [
-        "Wait 5 min",
-        "T"
-      ],
-      [
-        "Inventory / jobs / crouch",
-        "I, J, C"
+        "Tests",
+        "Playwright (tools/0h-shit/tests)"
       ]
     ],
-    "howto": [
-      "Choose Guided, Pro or Sandbox on the start screen.",
-      "Press J to pick a job, then walk to its station.",
-      "Use X to explain what you are looking at and Q for the tool wheel.",
-      "Follow the safety rules and check PPE before you start.",
-      "Use the service manual (M) when you need specs."
-    ]
-  },
-  "tech": [
-    [
-      "Engine",
-      "three.js r160 (CDN)"
-    ],
-    [
-      "Files",
-      "index.html (single file)"
-    ],
-    [
-      "Saves",
-      "Browser localStorage"
-    ]
-  ]
-},
-{
-  "id": "trail",
-  "name": "Trail",
-  "url": "../games/trail/index.html",
-  "img": "img/trail.webp",
-  "gif": "gif/trail.gif",
-  "kind": "Game",
-  "tags": [
-    "3D",
-    "survival",
-    "hiking",
-    "Hawaii",
-    "open world",
-    "WebGL"
-  ],
-  "desc": "A survival-hiking game across the main Hawaiian islands, built from OpenStreetMap trails and state elevation data — with 3,334 expeditions.",
-  "long": "Trail (Hawaiʻi Trails) drops you at a trailhead on Kauaʻi, Oʻahu, Molokaʻi, Lānaʻi, Maui, Kahoʻolawe or Hawaiʻi Island and asks you to hike safely. Keep hydration, energy, stamina, warmth and health up; purify stream water; forage guava, mango and ʻōhelo; and don't get caught on a summit after dark. Pick from 3,334 generated expeditions in 12 categories, discover about 3,000 real places for XP, unlock fast travel and flights, and climb from Malihini to Trail legend. Pure WebGL2 with procedural sound; progress saves in your browser.",
-  "feats": [
-    "Real OpenStreetMap trails, peaks, waterfalls, springs and camps",
-    "3,334 expeditions in 12 categories with daily picks and 3-star goals",
-    "Survival stats, weather, wind, day and night, moon phase",
-    "Foraging, water purification, resting and camps",
-    "Auto-hike, fast travel and inter-island flights",
-    "Map, journal, calendar, 11 achievements and ranks",
-    "Gamepad and phone touch controls",
-    "Procedural wind, rain, birds and insects"
-  ],
-  "guide": {
-    "controls": [
+    "wiki": [
       [
-        "Move",
-        "WASD (Shift to run, Space to jump)"
+        "Getting started",
+        [
+          "Open the app on your phone or computer; it works offline in one file.",
+          "Set up your income, bills and savings first.",
+          "Check Safe to Spend before you buy anything."
+        ]
       ],
       [
-        "Crouch",
-        "X or Ctrl"
-      ],
-      [
-        "Interact",
-        "E"
-      ],
-      [
-        "Drink / eat",
-        "Q / G"
-      ],
-      [
-        "Headlamp",
-        "F"
-      ],
-      [
-        "Rest",
-        "R"
-      ],
-      [
-        "Map",
-        "M"
-      ],
-      [
-        "Journal",
-        "J"
-      ],
-      [
-        "Calendar",
-        "T"
-      ],
-      [
-        "Camera",
-        "C (first / third person)"
-      ],
-      [
-        "Auto-hike",
-        "V"
-      ],
-      [
-        "Mute",
-        "N"
-      ],
-      [
-        "Pause",
-        "Esc"
-      ],
-      [
-        "Phone",
-        "On-screen stick and buttons"
+        "Tools",
+        [
+          "Bills and budget track what is due before payday.",
+          "Shopping and meals help you plan spending.",
+          "Workbook (.xlsx) import and export keeps your data portable."
+        ]
       ]
     ],
-    "howto": [
-      "Pick an expedition on the start screen (filter by category and island, or take a daily pick).",
-      "Read the objective, par time and bonus at the bottom of the screen.",
-      "Follow trails — they are fast; rainforest, wetland and lava are slow, steep slopes can't be climbed.",
-      "Drink only from springs and taps, or use a tablet on stream water.",
-      "Eat rations or forage, rest at camps and shelters, and be off high summits before dark.",
-      "Reach the objective healthy to earn all three stars."
-    ]
+    "guide": {
+      "controls": [
+        [
+          "Open the app",
+          "Click the tile on the library page"
+        ]
+      ],
+      "howto": [
+        "Enter your income and bills.",
+        "Check Safe to Spend each day.",
+        "Export a workbook when you want a copy of your data."
+      ],
+      "tips": [
+        "Check the details before you rely on any number.",
+        "Export a backup regularly."
+      ]
+    }
   },
-  "tech": [
-    [
-      "Engine",
-      "Pure WebGL2, no libraries"
-    ],
-    [
-      "Data",
-      "OpenStreetMap + Hawaiʻi 500 ft elevation bands"
-    ],
-    [
-      "Saves",
-      "Browser localStorage"
-    ]
-  ]
-},
 {
-  "id": "living-rough",
-  "name": "Living Rough",
-  "url": "../games/living-rough/index.html",
-  "img": "img/living-rough.webp",
-  "gif": "gif/living-rough.gif",
-  "kind": "Game",
-  "tags": [
-    "3D",
-    "survival",
-    "life sim",
-    "city",
-    "homelessness",
-    "Three.js"
-  ],
-  "desc": "A survival and life simulator about being homeless in a modern city: find shelter, water, food, papers and work across six maps.",
-  "long": "Living Rough is a 3D survival and life simulator set in a modern city. You are homeless after an eviction, and every day is about the basics: water, food, warmth, sleep, health and dignity. Use services such as shelters, the library, outreach offices and benefits offices, use the phone and buses, earn money, and work towards getting your papers back. Six maps are available: Harbor City, Port Maren, Dry Creek, Kettle Falls, Marlow Fields and Sunridge. It is a game about the difficulty of getting out of homelessness, not about a single right route.",
-  "feats": [
-    "Six maps with their own streets, weather and scenery",
-    "Needs for hunger, thirst, warmth, energy, hygiene, health and morale",
-    "Phone for calls, bus times and place hours",
-    "Journal with goals, people, places and appointments",
-    "Interiors you can enter, from shelters to libraries",
-    "Day and night, seasons and weather",
-    "Plain-language help and a how-to-play screen"
-  ],
-  "guide": {
-    "controls": [
+    "id": "homefix3d",
+    "name": "HomeFix 3D",
+    "url": "../games/homefix3d/index.html",
+    "img": "img/homefix3d.webp",
+    "gif": "gif/homefix3d.gif",
+    "kind": "Game",
+    "tags": [
+      "3D",
+      "home repair",
+      "DIY",
+      "simulation",
+      "safety",
+      "plumbing",
+      "electrical"
+    ],
+    "desc": "A walkable 3D home-repair simulator: diagnose and fix plumbing, electrical, car and building jobs, with guided, pro and sandbox modes.",
+    "long": "HomeFix 3D puts you in a 3D workshop and home-repair environment. Pick a mode (Guided with hints, Pro with real consequences, or Sandbox to break things), then pick a job from more than 400 — 3D station jobs and drills covering plumbing, water and sewer, automotive, shop basics and projects. Use the tool wheel, read the explanations, follow the safety rules and check the service manual. It is an educational simulation, not a substitute for professional training or manufacturer service data.",
+    "feats": [
+      "Guided, Pro and Sandbox modes",
+      "400+ jobs, including 3D station jobs and drills",
+      "Tool wheel, socket sizes, torque and impact modes",
+      "Explain-what-you-see and inspection",
+      "Service manual and PPE checks",
+      "Works with a keyboard, gamepad or touch screen"
+    ],
+    "guide": {
+      "controls": [
+        [
+          "Walk",
+          "WASD"
+        ],
+        [
+          "Use / pick up",
+          "E"
+        ],
+        [
+          "Explain what you see",
+          "X"
+        ],
+        [
+          "Tool wheel / tools 1–9",
+          "Q, 1–9"
+        ],
+        [
+          "Direction / socket size",
+          "R, , ."
+        ],
+        [
+          "Torque / impact",
+          "[ ]"
+        ],
+        [
+          "Inspect",
+          "F"
+        ],
+        [
+          "Objectives / PPE / manual",
+          "O, P, M"
+        ],
+        [
+          "Wait 5 min",
+          "T"
+        ],
+        [
+          "Inventory / jobs / crouch",
+          "I, J, C"
+        ]
+      ],
+      "howto": [
+        "Choose Guided, Pro or Sandbox on the start screen.",
+        "Press J to pick a job, then walk to its station.",
+        "Use X to explain what you are looking at and Q for the tool wheel.",
+        "Follow the safety rules and check PPE before you start.",
+        "Use the service manual (M) when you need specs."
+      ],
+      "tips": [
+        "Guided mode gives hints; Pro mode has real consequences.",
+        "Read the explanation before you touch a tool.",
+        "This is an educational simulation, not a substitute for professional training."
+      ]
+    },
+    "tech": [
       [
-        "Walk",
-        "W A S D"
+        "Engine",
+        "three.js r160 (CDN)"
       ],
       [
-        "Brisk walk (costs energy)",
-        "Shift"
+        "Files",
+        "index.html (single file)"
       ],
       [
-        "Slow careful walk",
-        "X"
-      ],
-      [
-        "Look",
-        "Mouse (click view to capture)"
-      ],
-      [
-        "Turn camera",
-        "Arrow keys"
-      ],
-      [
-        "Zoom",
-        "Mouse wheel"
-      ],
-      [
-        "First / third person",
-        "C"
-      ],
-      [
-        "Interact (doors, bins, benches, people)",
-        "E"
-      ],
-      [
-        "What can I do here?",
-        "G"
-      ],
-      [
-        "Most urgent need (hint)",
-        "H"
-      ],
-      [
-        "Inventory",
-        "Tab or I"
-      ],
-      [
-        "Journal",
-        "J"
-      ],
-      [
-        "City map",
-        "M"
-      ],
-      [
-        "Pause, save, load, settings",
-        "Esc or P"
-      ],
-      [
-        "Choose numbered option",
-        "1–9"
+        "Saves",
+        "Browser localStorage"
       ]
     ],
-    "howto": [
-      "Choose a map and start a New Game (Begin).",
-      "Press H for your most urgent need, and J to check your goals.",
-      "Water first: the library and park have fountains.",
-      "Eat at the meal programmes at the times shown on the phone or in your journal.",
-      "Find a bed before dark: the shelter queue forms in the evening.",
-      "Use the Outreach Office, Benefits Office and Job Center to get papers back.",
-      "Save often (Esc) before you walk into a new area."
+    "wiki": [
+      [
+        "Getting started",
+        [
+          "Pick Guided, Pro or Sandbox on the start screen.",
+          "Press J to choose a job, then walk to its station.",
+          "Use X to explain what you are looking at."
+        ]
+      ],
+      [
+        "Tools and safety",
+        [
+          "Q opens the tool wheel; number keys pick a tool.",
+          "Check PPE (P) before you start any job.",
+          "Use the service manual (M) for specs and torque values."
+        ]
+      ]
     ]
   },
-  "tech": [
-    [
-      "Engine",
-      "Three.js r160 (CDN), plain JavaScript modules"
+{
+    "id": "trail",
+    "name": "Trail",
+    "url": "../games/trail/index.html",
+    "img": "img/trail.webp",
+    "gif": "gif/trail.gif",
+    "kind": "Game",
+    "tags": [
+      "3D",
+      "survival",
+      "hiking",
+      "Hawaii",
+      "open world",
+      "WebGL"
     ],
-    [
-      "Files",
-      "index.html + js/ (no build step); single-file build in dist/"
+    "desc": "A survival-hiking game across the main Hawaiian islands, built from OpenStreetMap trails and state elevation data — with 3,334 expeditions.",
+    "long": "Trail (Hawaiʻi Trails) drops you at a trailhead on Kauaʻi, Oʻahu, Molokaʻi, Lānaʻi, Maui, Kahoʻolawe or Hawaiʻi Island and asks you to hike safely. Keep hydration, energy, stamina, warmth and health up; purify stream water; forage guava, mango and ʻōhelo; and don't get caught on a summit after dark. Pick from 3,334 generated expeditions in 12 categories, discover about 3,000 real places for XP, unlock fast travel and flights, and climb from Malihini to Trail legend. Pure WebGL2 with procedural sound; progress saves in your browser.",
+    "feats": [
+      "Real OpenStreetMap trails, peaks, waterfalls, springs and camps",
+      "3,334 expeditions in 12 categories with daily picks and 3-star goals",
+      "Survival stats, weather, wind, day and night, moon phase",
+      "Foraging, water purification, resting and camps",
+      "Auto-hike, fast travel and inter-island flights",
+      "Map, journal, calendar, 11 achievements and ranks",
+      "Gamepad and phone touch controls",
+      "Procedural wind, rain, birds and insects"
     ],
-    [
-      "Saves",
-      "Browser localStorage"
+    "guide": {
+      "controls": [
+        [
+          "Move",
+          "WASD (Shift to run, Space to jump)"
+        ],
+        [
+          "Crouch",
+          "X or Ctrl"
+        ],
+        [
+          "Interact",
+          "E"
+        ],
+        [
+          "Drink / eat",
+          "Q / G"
+        ],
+        [
+          "Headlamp",
+          "F"
+        ],
+        [
+          "Rest",
+          "R"
+        ],
+        [
+          "Map",
+          "M"
+        ],
+        [
+          "Journal",
+          "J"
+        ],
+        [
+          "Calendar",
+          "T"
+        ],
+        [
+          "Camera",
+          "C (first / third person)"
+        ],
+        [
+          "Auto-hike",
+          "V"
+        ],
+        [
+          "Mute",
+          "N"
+        ],
+        [
+          "Pause",
+          "Esc"
+        ],
+        [
+          "Phone",
+          "On-screen stick and buttons"
+        ]
+      ],
+      "howto": [
+        "Pick an expedition on the start screen (filter by category and island, or take a daily pick).",
+        "Read the objective, par time and bonus at the bottom of the screen.",
+        "Follow trails — they are fast; rainforest, wetland and lava are slow, steep slopes can't be climbed.",
+        "Drink only from springs and taps, or use a tablet on stream water.",
+        "Eat rations or forage, rest at camps and shelters, and be off high summits before dark.",
+        "Reach the objective healthy to earn all three stars."
+      ],
+      "tips": [
+        "Steep slopes can't be climbed; go around them.",
+        "Rainforest, wetland and lava are slow to cross.",
+        "Check the weather before a summit."
+      ]
+    },
+    "tech": [
+      [
+        "Engine",
+        "Pure WebGL2, no libraries"
+      ],
+      [
+        "Data",
+        "OpenStreetMap + Hawaiʻi 500 ft elevation bands"
+      ],
+      [
+        "Saves",
+        "Browser localStorage"
+      ]
     ],
-    [
-      "Tests",
-      "tests/selftest.mjs, tests/maps.mjs"
+    "wiki": [
+      [
+        "Getting started",
+        [
+          "Pick an expedition, or take the daily pick.",
+          "Read the objective, par time and bonus at the bottom of the screen.",
+          "Follow the trail: it is faster than open ground."
+        ]
+      ],
+      [
+        "Surviving the hike",
+        [
+          "Keep hydration and energy up; drink only from springs and taps, or purify stream water.",
+          "Rest at camps and shelters, and be off high summits before dark.",
+          "Forage only the plants the game marks as safe."
+        ]
+      ]
     ]
-  ]
-}
+  },
+{
+    "id": "living-rough",
+    "name": "Living Rough",
+    "url": "../games/living-rough/index.html",
+    "img": "img/living-rough.webp",
+    "gif": "gif/living-rough.gif",
+    "kind": "Game",
+    "tags": [
+      "3D",
+      "survival",
+      "life sim",
+      "city",
+      "homelessness",
+      "Three.js"
+    ],
+    "desc": "A survival and life simulator about being homeless in a modern city: find shelter, water, food, papers and work across six maps.",
+    "long": "Living Rough is a 3D survival and life simulator set in a modern city. You are homeless after an eviction, and every day is about the basics: water, food, warmth, sleep, health and dignity. Use services such as shelters, the library, outreach offices and benefits offices, use the phone and buses, earn money, and work towards getting your papers back. Six maps are available: Harbor City, Port Maren, Dry Creek, Kettle Falls, Marlow Fields and Sunridge. It is a game about the difficulty of getting out of homelessness, not about a single right route.",
+    "feats": [
+      "Six maps with their own streets, weather and scenery",
+      "Needs for hunger, thirst, warmth, energy, hygiene, health and morale",
+      "Phone for calls, bus times and place hours",
+      "Journal with goals, people, places and appointments",
+      "Interiors you can enter, from shelters to libraries",
+      "Day and night, seasons and weather",
+      "Plain-language help and a how-to-play screen"
+    ],
+    "guide": {
+      "controls": [
+        [
+          "Walk",
+          "W A S D"
+        ],
+        [
+          "Brisk walk (costs energy)",
+          "Shift"
+        ],
+        [
+          "Slow careful walk",
+          "X"
+        ],
+        [
+          "Look",
+          "Mouse (click view to capture)"
+        ],
+        [
+          "Turn camera",
+          "Arrow keys"
+        ],
+        [
+          "Zoom",
+          "Mouse wheel"
+        ],
+        [
+          "First / third person",
+          "C"
+        ],
+        [
+          "Interact (doors, bins, benches, people)",
+          "E"
+        ],
+        [
+          "What can I do here?",
+          "G"
+        ],
+        [
+          "Most urgent need (hint)",
+          "H"
+        ],
+        [
+          "Inventory",
+          "Tab or I"
+        ],
+        [
+          "Journal",
+          "J"
+        ],
+        [
+          "City map",
+          "M"
+        ],
+        [
+          "Pause, save, load, settings",
+          "Esc or P"
+        ],
+        [
+          "Choose numbered option",
+          "1–9"
+        ]
+      ],
+      "howto": [
+        "Choose a map and start a New Game (Begin).",
+        "Press H for your most urgent need, and J to check your goals.",
+        "Water first: the library and park have fountains.",
+        "Eat at the meal programmes at the times shown on the phone or in your journal.",
+        "Find a bed before dark: the shelter queue forms in the evening.",
+        "Use the Outreach Office, Benefits Office and Job Center to get papers back.",
+        "Save often (Esc) before you walk into a new area."
+      ],
+      "tips": [
+        "Save often (Esc) before you walk into a new area.",
+        "Needs drop faster in heat, cold and rain.",
+        "Each map has its own streets, buses and services."
+      ]
+    },
+    "tech": [
+      [
+        "Engine",
+        "Three.js r160 (CDN), plain JavaScript modules"
+      ],
+      [
+        "Files",
+        "index.html + js/ (no build step); single-file build in dist/"
+      ],
+      [
+        "Saves",
+        "Browser localStorage"
+      ],
+      [
+        "Tests",
+        "tests/selftest.mjs, tests/maps.mjs"
+      ]
+    ],
+    "wiki": [
+      [
+        "Getting started",
+        [
+          "Choose a map and start a New Game.",
+          "Press H for your most urgent need and J for your goals.",
+          "Find water first: the library and the park have fountains."
+        ]
+      ],
+      [
+        "Services and papers",
+        [
+          "Use the Outreach Office, Benefits Office and Job Center to get your papers back.",
+          "Shelters queue in the evening: arrive early.",
+          "The phone shows place hours and bus times."
+        ]
+      ]
+    ]
+  }
 ];
