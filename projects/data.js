@@ -6970,5 +6970,272 @@ window.TOOLS=[
         ]
       ]
     ]
+  },
+  {
+    "id": "manufacturingsim-test-v2",
+    "name": "Manufacturing Sim — Test v2",
+    "url": "../games/manufacturingsim-test-v2/index.html",
+    "img": "img/manufacturingsim-test-v2.webp",
+    "gif": "gif/manufacturingsim-test-v2.gif",
+    "kind": "Game",
+    "tags": [
+      "Game",
+      "Simulation",
+      "Manufacturing",
+      "Industrial",
+      "Quality",
+      "3D",
+      "Offline",
+      "Test"
+    ],
+    "desc": "Test version 2 of Manufacturing Point: the same 3D campus with the December upgrade — signs, park teaching, plant extras and a new pause menu. Try it before it goes into the main sim.",
+    "long": "Manufacturing Sim — Test v2 is a copy of the Manufacturing Point simulator with the December upgrade added. It adds signs for buildings, roads and lots, teaching for all 200 Industrial Park stations, product flow on the park lines, extra plant detail and an iPhone-style pause menu, plus the upgrade's visual items. Some items are marked as done but not yet seen in a picture. Use it to try the upgrade; the main Manufacturing Sim is unchanged.",
+    "feats": [
+      "Tycoon mode: start on an empty campus, build any of 156 plant types (or a second of one you run), buy every real machine, upgrade to Automated and Smart, hire 26 roles (operators to executives, HR, IT, IS, legal, EHS, AR/AP, ERP, ISR/FSR/SSR/CSR, account managers, buyers, supplier QE, auditors), win contracts, earn certifications and research advancements — while acts of God, catastrophes, cyber attacks, outages, lawsuits, recalls and OSHA inspections hit",
+      "🎤 Ask Al — el último hombre: a talk-show host who walks any plant, explains products, process, quality, safety and integrations, makes five items and finds the odd one out (raises a real NCR); spoken voice; switch off in the pause menu",
+      "🔧 Ask Chuck: pick any plant and machine; Chuck explains how it works, runs it while reading the live instruments, and covers lockout, maintenance and standards",
+      "📖 A 12-section reference manual for every machine on campus (parameters and limits, LOTO points, procedure, maintenance, troubleshooting, spares, standards) — readable and printable",
+      "December upgrade: teaching for all 200 Industrial Park stations",
+      "Signs for buildings, roads, areas and lots",
+      "Product-flow conveyors on Industrial Park lines",
+      "Pause menu redesigned for phones",
+      "Full notes in UPGRADES.txt in the game folder"
+    ],
+    "guide": {
+      "controls": [
+        [
+          "Start",
+          "Press to start on the splash screen; 🏗 Tycoon mode for the business game; ⚠ Lessons Learned for 200 real disasters and 50 quality worst-case escapes, each a full animated demo you can download as MP4 — and 🏭 Run this plant to start the simulator on that plant"
+        ],
+        [
+          "Orbit the view",
+          "Drag"
+        ],
+        [
+          "Zoom",
+          "Scroll wheel or pinch"
+        ],
+        [
+          "Guided tour",
+          "Tour button at the top; Next section skips a division"
+        ],
+        [
+          "Camera style",
+          "K / Shift+K, the 🎥 button, or right-stick click on a controller"
+        ],
+        [
+          "Take the camera during a run",
+          "Drag to orbit, scroll to zoom (switches to Free)"
+        ],
+        [
+          "Step through a run",
+          "Previous / Next buttons at the top of the screen"
+        ],
+        [
+          "Auto-play a run",
+          "Auto button"
+        ],
+        [
+          "Hide or show the step bar",
+          "Hide steps button at the bottom right"
+        ],
+        [
+          "Export a run as video",
+          "Export MP4 button during a run"
+        ],
+        [
+          "Pause menu",
+          "Esc · Start button · ⏸ on touch screens"
+        ],
+        [
+          "Floor guide on/off",
+          "Pause menu → Floor guide"
+        ],
+        [
+          "Ride scenes on/off",
+          "Pause menu → Settings → Travel between areas"
+        ],
+        [
+          "Controller",
+          "D-pad / left stick move menu focus, A select, B back, LB/RB previous/next step, sticks walk and look, triggers zoom"
+        ],
+        [
+          "Touch walk",
+          "On-screen joystick (walk mode); drag to look"
+        ],
+        [
+          "Floating tags (God mode)",
+          "Tags button next to Cutaway roofs, or Pause → Settings → Floating tags"
+        ],
+        [
+          "Ask Al / Ask Chuck",
+          "Buttons in the top bar, or the pause menu; Esc ends the show"
+        ],
+        [
+          "Tycoon",
+          "Click the map to place buildings · R rotates · Esc cancels · Space pauses"
+        ]
+      ],
+      "howto": [
+        "Press to start.",
+        "Pick a plant in the left panel, or press Tour to visit every plant.",
+        "In Make Something, pick a plant and product, set the quantity and destination, and press Make it!",
+        "Watch the run: the camera follows each station while the step bar shows the method, standards and live readings.",
+        "In Inspect Something, pick a product and press Inspect it! to see its inspection and test plan.",
+        "In Create inspection, tick the points you want and press Save as new demo & watch it.",
+        "Press Export MP4 during any run to save it as a video."
+      ],
+      "tips": [
+        "Start with one or two plants: the campus builds faster and the 3D view is smoother.",
+        "Choose Render quality: Low in God mode if the frame rate drops.",
+        "Saved demos and your campaign choice live in this browser; clearing site data removes them.",
+        "MP4 export needs Chrome, Edge or Safari; other browsers save WebM."
+      ]
+    },
+    "wiki": [
+      [
+        "Getting started",
+        [
+          "Press to start. The full simulator opens on the campus overview.",
+          "Use the left panel to pick a plant, or press Tour for a guided walk past every plant.",
+          "Make Something, Inspect Something, Create inspection, the lessons and Documented information are in the tabs on the right.",
+          "Press Esc (or Start on a controller, ⏸ on a phone) for the pause menu: floor guide, catastrophes, staffing and settings."
+        ]
+      ],
+      [
+        "Ask Al and Ask Chuck",
+        [
+          "Press 🎤 Ask Al and pick a plant. Al walks the floor station by station: what the plant produces, the process, quality, safety and how it connects to the rest of the campus.",
+          "At the end he makes five items on a table, inspects each one and finds the one that is out of specification, then raises an NCR — it appears in the plant's quality records.",
+          "Press 🔧 Ask Chuck, pick a plant and a machine. Chuck explains how it works, reads the live instruments, covers lockout and maintenance, and offers the full reference manual.",
+          "Use ◀ ▶ to skip, ❚❚ to pause, 🔊 for the spoken voice. Al and Chuck are scripted from the simulator's data, not a live AI. Turn them off in Pause → AI host."
+        ]
+      ],
+      [
+        "Machine manuals and Learn Specs",
+        [
+          "Lessons → 📖 Machine manuals: pick a plant or search all machines; each manual has 12 sections and a Print button.",
+          "Lessons → 📐 Learn specs: start with the ANSI/ASME essentials, then the material specifications, then any of the 297 standards grouped by type. Each plays in the lesson player and can be saved as an MP4."
+        ]
+      ],
+      [
+        "Tycoon mode",
+        [
+          "On the splash screen press 🏗 Tycoon mode, name your company and choose campus size and difficulty.",
+          "Build → pick a plant type and size (S, M, L) and click the map. Plants & machines → buy one of every step (or Buy one of every missing machine). The line runs only when every step has a machine.",
+          "Staff → hire what the company needs; short roles show in red and cause problems (low morale, outages, late payments, lawsuits, incidents).",
+          "Sales → accept offers you can supply. Deliver each month; AR staff get you paid faster. Certifications open bigger customers.",
+          "Grow with warehouses, offices, a QA lab, data center and substations, ERP upgrades and advancements. Build a second plant of a type or a new industry. The final goal: every machine type on Manufacturing Point.",
+          "The game saves every month; Continue appears on the setup screen."
+        ]
+      ],
+      [
+        "The Industrial Park",
+        [
+          "The park is north of the main campus: 100 plants in a 10 × 10 grid, one division per group of rows.",
+          "Each plant has eight stations in order, live process tags, a product catalogue and a big building sign. Make Something routes park products down the park roads to the distribution centre.",
+          "Camera views: press V to cycle views, including Industrial Park overview.",
+          "The tour includes every park plant; use Next section to skip a division.",
+          "If the simulator is slow, untick Pause → Settings → Industrial Park and reload."
+        ]
+      ],
+      [
+        "Make Something",
+        [
+          "Pick a plant and search the product catalog (100 products per plant).",
+          "Choose quantity, destination and any modifications, then press Make it!",
+          "The run goes phase by phase: raw material, each station, inspection, storage and shipping, with cost, time, traceability and CO2 shown.",
+          "Use Previous, Next or Auto to move through the phases."
+        ]
+      ],
+      [
+        "Inspect Something",
+        [
+          "Pick a product and press Inspect it! to follow only its inspection and test plan.",
+          "Points include receiving inspection, PMI for alloys, in-process checks, tests, final release, warehouse sampling, pre-shipment checks and the customer's receiving inspection.",
+          "Each point shows the method, sample size, record and a simulated result at the real station."
+        ]
+      ],
+      [
+        "Create an inspection and save a demo",
+        [
+          "Open the Create inspection tab and choose a plant and product.",
+          "Untick any default inspection point you do not want.",
+          "Add your own point: a name, the station, what is inspected, the acceptance criterion and the minutes it takes.",
+          "Name the demo and press Save as new demo & watch it. It runs straight away and is added to Saved demos.",
+          "Saved demos also appear at the top of the Inspect Something tab. Run them again, export them as MP4 or delete them."
+        ]
+      ],
+      [
+        "Exporting a video",
+        [
+          "During any Make Something or Inspect Something run, press Export MP4.",
+          "The simulator restarts the run, plays every step for about five seconds and records the 3D view with a caption bar showing the step, station, method and result.",
+          "The file downloads automatically when the run finishes. Press Cancel in the red banner to stop early.",
+          "Chrome, Edge and Safari save MP4; browsers that cannot record MP4 save WebM instead."
+        ]
+      ],
+      [
+        "Lessons, case studies and videos",
+        [
+          "God mode: open the Lessons tab and pick one of 50 quality or 50 safety lessons; the camera flies to the station and an animated example plays with captions.",
+          "Pause menu → Catastrophes → Jump to real-world catastrophes: pick one of 100 cases (plants or warehouses). Each plays the timeline, the 5 Whys, the failed barriers and the lessons. Real cases are simplified training summaries; composite cases are marked.",
+          "In any player press ⏺ Download MP4. Press 🎵 first to add an optional MP3 that loops under the video.",
+          "Make or Inspect runs: the ⏺ Export MP4 button records the whole run; the 🎵 button adds the same soundtrack."
+        ]
+      ],
+      [
+        "Floor guide, rides and controllers",
+        [
+          "Pause menu → Floor guide: On. A guide in a green vest walks you station to station at floor level; Back, Next, Next area and Guide off are on the panel. It is separate from the lessons.",
+          "Moving between plants, you ride a golf cart (or the campus shuttle to the distribution centre or pipe yard). Turn ride scenes off in Pause → Settings.",
+          "Plug in a controller: D-pad or left stick moves the yellow focus ring through menus, A selects, B goes back, Start pauses.",
+          "On a phone: the ⏸ button opens the pause menu, 🚶 switches walk mode, and the joystick walks."
+        ]
+      ],
+      [
+        "Camera styles",
+        [
+          "Press K (Shift+K goes back) or the 🎥 button to change how the camera follows the action.",
+          "Chase follows from behind and stays inside the building. Free lets you orbit and zoom with the mouse while it keeps tracking. Drone circles overhead. Cinematic sweeps slowly at changing heights. First person rides along with the product or guide. Top-down looks straight down. Side view tracks from the side. Low angle looks up from just behind.",
+          "Styles work during Make and Inspect runs, the floor guide and cart rides. Drone, Cinematic, Top-down, Side view and Low angle also frame whatever you are looking at when nothing is moving.",
+          "Dragging or scrolling during a run switches to Free. Pick a style in Pause → Settings to make it the default; your choice is remembered."
+        ]
+      ]
+    ],
+    "tech": [
+      [
+        "Location",
+        "/games/manufacturingsim"
+      ],
+      [
+        "Entry file",
+        "index.html"
+      ],
+      [
+        "Package",
+        "46 MB in 38 files (includes 16 model catalogs)"
+      ],
+      [
+        "Rendering",
+        "WebGL (three.js r170, bundled)"
+      ],
+      [
+        "Input",
+        "keyboard, mouse, touch"
+      ],
+      [
+        "Saved data",
+        "localStorage (campaign choice, saved inspection demos)"
+      ],
+      [
+        "Video",
+        "MediaRecorder (MP4 in Chrome, Edge, Safari)"
+      ],
+      [
+        "External requests",
+        "fonts.googleapis.com (Barlow font, optional)"
+      ]
+    ]
   }
 ];

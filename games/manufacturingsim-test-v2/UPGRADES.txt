@@ -1,0 +1,56 @@
+MANUFACTURING POINT — UPGRADE OF 3 DEC 2026: WHAT WAS DONE, ITEM BY ITEM
+========================================================================
+Checked by loading the game in headless Chrome (software renderer) and looking at screenshots.
+"Done" = built and seen working. "Done, not seen" = built, the code runs, but I did not get a picture
+of it working. "Already there" = the game had it; left as it was. "Not done" = not built.
+
+A. TEACHING — INDUSTRIAL PARK (200 plants, 1,600 stations)
+ Done  Every station: how the step works, place in the process, 2-3 tags with limits, sequence,
+       hazards, what goes wrong, what quality checks.
+ Done  336 named processes; 831 stations use one. The other 769 use a fuller machine-type entry
+       (113 types) plus the plant context. Those 769 are still less specific than the main campus.
+ Done  Product-flow conveyor in every park plant; the product changes shape and finish per station.
+ Part  3D model mismatches: only the pattern shop was given a better model (CNC router).
+ Note  Process values are typical textbook figures. They were not checked against a reference
+       plant by plant. Treat them as teaching values, not as settings for a real machine.
+
+B. LATER REQUESTS
+ Done  No two plants look the same (wall colour, roof colour, banding, door colour, vents, stacks,
+       monitor roof, parapet, ten yard layouts, flag, car park). Non-hall sites (yards, offices,
+       outdoor units) keep their own building type and get their own lot sign.
+ Done  Signage for buildings, roads, areas and lots: 5,634 signs with all 257 sites loaded.
+ Done  iPhone-style pause menu.
+
+C. THE 100 VISUAL ITEMS
+ 1 Not done (still one shadow map that follows the camera)   2 Done   3 Done   4 Done   5 Done
+ 6 Done   7 Done   8 Done   9 Done   10 Done, not seen
+ 11 Done   12 Done   13 Already there   14 Done   15 Done (heavy plants)   16 Done   17 Done
+ 18 Already there (now a different colour per plant)   19 Done   20 Done (flow products)
+ 21 Done   22 Already there   23 Already there   24 Done   25 Done   26 Done   27 Done
+ 28 Done, not seen   29 Done   30 Done
+ 31 Not done   32 Not done   33 Done, not seen (beacon only)   34 Part: head and tail lights, not seen
+ 35 Not done   36 Not done   37 Not done   38 Done, not seen   39 Done, not seen   40 Done, not seen
+ 41 Already there   42 Done   43 Done   44 Done   45 Done (park fence and gates)   46 Done
+ 47 Done   48 Done (rain and snow seen; no wind control)   49 Done   50 Done
+ 51 Already there   52 Part: tilt-shift blur in Tour and Photo, not true depth of field
+ 53 Done, not seen   54 Done   55 Done   56 Done   57 Already there   58 Done, not seen
+ 59 Done   60 Not done
+ 61 Done   62 Done   63 Done   64 Done, not seen   65 Done   66 Done, not seen   67 Done
+ 68 Part: view cone and area names; the minimap still does not cover the park   69 Part: text card
+ 70 Done
+ 71 Part: animated 2D skyline, not live 3D (the 3D world is not built until you press start)
+ 72 Done   73 Done (drawn previews)   74 Done   75 Done   76 Done   77 Done   78 Done, not seen
+ 79 Already there   80 Done
+ 81 Done, not seen   82 Already there   83 Done, not seen   84 Done, not seen   85 Done
+ 86 Done, not seen   87 Done (empty state seen)   88 Not done   89 Done, not seen   90 Done
+ 91 Already there   92 Already there   93 Already there   94 Not done   95 Already there
+ 96 Not done   97 Done   98 Done, not seen   99 Not done (already 4x / 8x MSAA)   100 Part: bloom per level
+
+D. THINGS TO KNOW
+ - Frame rate on a real device was not measured. The test renderer runs at about 1 frame a second, so
+   it cannot tell. The new layer adds draw calls, particles and a second render for Mini view.
+ - Memory: with half the park loaded the upgraded game used about 13 % more than the original.
+   To pay for that, the roof-sign textures were halved in size (1024 x 224 instead of 2048 x 448).
+   With that change all 257 sites load in the test browser.
+ - Tycoon now has a real ending both ways. A save made before this upgrade still loads.
+ - Settings are kept in localStorage: mp.polish (weather, mini view), mp.ui (theme, text, contrast).
