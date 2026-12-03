@@ -1,6 +1,6 @@
 # Section-by-section cleanup (ManicRulesGuitar)
 
-The app has 71 main sections plus 4 panels inside Fretboard. Done: 1 Fretboard, 2 Controls, 3 Neck Diagram Explorer, 4 Theory Decks, 5 Piano and staff view, 6 Neck Designer, 7 Melodic patterns, 8 Practice, 9 Information, 10 Chord voicings, 11 Circle of fifths, 12 Favourites, 13 Tuner, 14 Settings, 15 Guitar tab, 16 Share, export & backup, 17 Standard notation, 18 Theory toolkit, 19 Sound engines, 20 Drills & flashcards, 21 Practice tools, 22 Jam Band, 23 Song player, 24 Jam Strip, 25 Progression library, 26 Tab export, 27 Song Strip, 28 Study packages, 29 Jam DAW, 30 Jam Band 5, 31 Export Hub, 32 Library, 33 Neck Diagram Explorer – Export Studio, 34 Site Map. Next: 35 In-depth Testing.
+The app has 71 main sections plus 4 panels inside Fretboard. Done: 1 Fretboard, 2 Controls, 3 Neck Diagram Explorer, 4 Theory Decks, 5 Piano and staff view, 6 Neck Designer, 7 Melodic patterns, 8 Practice, 9 Information, 10 Chord voicings, 11 Circle of fifths, 12 Favourites, 13 Tuner, 14 Settings, 15 Guitar tab, 16 Share, export & backup, 17 Standard notation, 18 Theory toolkit, 19 Sound engines, 20 Drills & flashcards, 21 Practice tools, 22 Jam Band, 23 Song player, 24 Jam Strip, 25 Progression library, 26 Tab export, 27 Song Strip, 28 Study packages, 29 Jam DAW, 30 Jam Band 5, 31 Export Hub, 32 Library, 33 Neck Diagram Explorer – Export Studio, 34 Site Map, 35 In-depth Testing. Next: 36 About.
 
 # Section 1 – Fretboard
 
@@ -3524,4 +3524,107 @@ The section was an empty header; these build and polish a working panel.
 97. The page bar buttons are easier to tap
 98. The page bar wraps on phones
 99. The page frame has a clear edge
+100. The strip does not print
+
+# Section 35 – In-depth Testing
+
+1. A “Quick controls” strip sits above the In-depth Testing page
+2. Reload, full screen and page lab buttons are repeated
+3. A line repeats the page’s own progress summary
+4. A line counts the pages shown and open
+5. A search box finds a page by name or path
+6. A button clears the search and every filter
+7. Pages can be filtered by how far you got
+8. Pages can be filtered by their source check
+9. A list jumps to any page and opens it
+10. Previous and next page buttons
+11. Open or close every shown page
+12. Run the source checks for all pages from here
+13. Jump to the next step that is not tested yet
+14. Jump to the next step marked fail
+15. Jump to the next step marked blocked
+16. A line counts steps in the pages that are open
+17. A find box searches the whole page text
+18. Zoom the page smaller, larger or back to 100%
+19. Frame height has four buttons
+20. The chosen zoom and height are applied again after a reload
+21. Jump to the top or bottom of the page
+22. Print the page from here
+23. The card title shows how many steps passed
+24. The “Mark steps” area sets results quickly
+25. A list picks one page to mark
+26. Mark every step of that page as pass
+27. Mark every step of that page as fail
+28. Mark every step of that page as blocked
+29. Reset every step of that page to not tested
+30. Mark every step in the pages that are open
+31. Open the page’s own test page in a new tab
+32. Run the source check for that page
+33. Copy the feedback prompt for that page
+34. A line shows the progress of that page
+35. The “Report” area copies and saves results
+36. Copy a list of every failed or blocked step
+37. Copy a short report of all results
+38. Save the problems as a text file
+39. Save every result as a spreadsheet file
+40. Back up your results to a file
+41. Restore results from a backup file
+42. Erase every result, with a question first
+43. A hint says the files stay on this device
+44. The “Look” area changes how the page reads
+45. Hide the “Expected” text under each step
+46. Colour each step by its result
+47. Compact steps use less space
+48. Larger text on the page
+49. Hide the page header
+50. High contrast for the page
+51. Hide the introduction and scope notes
+52. The page style is written into the frame again after a reload
+53. Large, compact and high contrast for this strip
+54. The strip look is applied again after changes
+55. The “Saved views” area keeps filters and looks
+56. Save the filters and look under a name
+57. Apply or delete a saved view
+58. A history line lists your last actions
+59. The “Help” area explains the page
+60. Keys: / search, n next untested, f next failed, [ and ] pages
+61. Open areas are remembered
+62. Buttons that need the page are disabled until it loads
+63. Filters are applied again after a reload
+64. Messages from the strip are announced
+65. Reset this strip’s own settings
+66. The forced-open strip is visible when the card is open
+67. The strip hides when the card is closed
+68. The strip has comfortable spacing
+69. Areas are framed
+70. Area headings are bold and easy to tap
+71. The quick controls have their own frame
+72. Content wraps
+73. Buttons are easy to tap
+74. Chosen buttons are filled
+75. Info lines span the row
+76. Empty info lines take no space
+77. Hints are small and quiet
+78. Messages are bold and stay visible
+79. Text boxes are easy to type in
+80. Lists are easy to tap
+81. Button groups wrap
+82. Hidden parts take no room
+83. Help text keeps a readable width
+84. Keyboard focus is clear
+85. Disabled buttons look disabled
+86. The progress badge is quiet
+87. Phones let button groups share the row
+88. Large buttons for touch
+89. Compact mode tightens spacing
+90. High contrast uses black and white
+91. High contrast chosen buttons are yellow
+92. The page bar buttons are easier to tap
+93. The page bar wraps on phones
+94. The page frame has a clear edge
+95. Hidden file pickers take no room
+96. Compact mode shrinks buttons
+97. Selects in the strip never overflow
+98. Progress buttons keep a readable width
+99. The strip stays inside the card
 100. The strip does not print

@@ -1,5 +1,10 @@
 # ManicRulesGuitar changelog
 
+## 2.38 – Section 35: In-depth Testing
+
+- A quick-controls strip above the In-depth Testing page: filter pages by progress and source status, jump to the next untested, failed or blocked step, mark whole pages, copy or save reports (text, CSV), back up and restore results, page looks, saved views, find, zoom and height. Also fixed: the page's test list was empty because the content security policy blocked its data: module imports; they now load from blob: addresses. 100 improvements.
+- See SECTION-IMPROVEMENTS.md.
+
 ## 2.37 – Section 34: Site Map
 
 - A quick-controls strip above the Site Map page: filter, section buttons, pick a link and open it in the app or on the web, stars, visited marks, copy and save the link list (text, CSV, Markdown), page looks, saved views, find, zoom and height. 100 improvements.
