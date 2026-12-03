@@ -1,6 +1,6 @@
 # Section-by-section cleanup (ManicRulesGuitar)
 
-The app has 71 main sections plus 4 panels inside Fretboard. Done: 1 Fretboard, 2 Controls, 3 Neck Diagram Explorer, 4 Theory Decks, 5 Piano and staff view, 6 Neck Designer, 7 Melodic patterns, 8 Practice, 9 Information, 10 Chord voicings, 11 Circle of fifths, 12 Favourites, 13 Tuner, 14 Settings, 15 Guitar tab, 16 Share, export & backup, 17 Standard notation, 18 Theory toolkit, 19 Sound engines, 20 Drills & flashcards, 21 Practice tools, 22 Jam Band, 23 Song player, 24 Jam Strip, 25 Progression library, 26 Tab export, 27 Song Strip, 28 Study packages, 29 Jam DAW, 30 Jam Band 5, 31 Export Hub, 32 Library, 33 Neck Diagram Explorer – Export Studio. Next: 34 Site Map.
+The app has 71 main sections plus 4 panels inside Fretboard. Done: 1 Fretboard, 2 Controls, 3 Neck Diagram Explorer, 4 Theory Decks, 5 Piano and staff view, 6 Neck Designer, 7 Melodic patterns, 8 Practice, 9 Information, 10 Chord voicings, 11 Circle of fifths, 12 Favourites, 13 Tuner, 14 Settings, 15 Guitar tab, 16 Share, export & backup, 17 Standard notation, 18 Theory toolkit, 19 Sound engines, 20 Drills & flashcards, 21 Practice tools, 22 Jam Band, 23 Song player, 24 Jam Strip, 25 Progression library, 26 Tab export, 27 Song Strip, 28 Study packages, 29 Jam DAW, 30 Jam Band 5, 31 Export Hub, 32 Library, 33 Neck Diagram Explorer – Export Studio, 34 Site Map. Next: 35 In-depth Testing.
 
 # Section 1 – Fretboard
 
@@ -3413,6 +3413,109 @@ The section was an empty header; these build and polish a working panel.
 89. Keyboard focus is clear
 90. Disabled buttons look disabled
 91. The studio badge is quiet
+92. Phones let button groups share the row
+93. Large buttons for touch
+94. Compact mode tightens spacing
+95. High contrast uses black and white
+96. High contrast chosen buttons are yellow
+97. The page bar buttons are easier to tap
+98. The page bar wraps on phones
+99. The page frame has a clear edge
+100. The strip does not print
+
+# Section 34 – Site Map
+
+1. A “Quick controls” strip sits above the Site Map page
+2. Reload, full screen and page lab buttons are repeated
+3. A line counts the links and what is shown
+4. A filter box narrows the links as you type
+5. A button clears every filter
+6. Section buttons show one section at a time
+7. A jump list scrolls to any section
+8. Previous and next section buttons
+9. Show only links that open inside this app
+10. Show only links that go somewhere else
+11. Show only the links you starred
+12. A find box searches the whole page text
+13. Zoom the page smaller, larger or back to 100%
+14. Frame height has four buttons
+15. The chosen zoom and height are applied again after a reload
+16. Jump to the top or bottom of the page
+17. Print the page from here
+18. The card title shows the link count
+19. The “Pick a link” area works on single links
+20. A list holds every link on the page
+21. Scroll to the chosen link and flash it
+22. A random link button
+23. Open the chosen link inside this app when it has a card
+24. Open the chosen link on the web in a new tab
+25. Copy the chosen link’s name and address
+26. Star or unstar the chosen link
+27. A line tells where the chosen link goes
+28. A line shows the description of the chosen link
+29. Starred links appear as buttons
+30. A button clears the starred list
+31. A line counts the links that open in this app
+32. Visited links are marked with a tick
+33. Visited links get a class so they can be styled
+34. A line counts the visited links
+35. Forget the visited links
+36. Jump to the next link you have not visited
+37. The “Copy and save” area exports the list
+38. Copy every link as text
+39. Copy only the links now shown
+40. Copy the links of one section
+41. Copy the starred links
+42. Save the links as a text file
+43. Save the links as a spreadsheet file
+44. Save the links as a Markdown list
+45. A line counts the links in each section
+46. A hint says what the files contain
+47. The “Look” area changes how the page reads
+48. Larger text on the page
+49. Hide the descriptions under each link
+50. Show the links in two columns
+51. Hide the page header
+52. Underline every link
+53. High contrast for the page
+54. Sort each group from A to Z
+55. Open web links in a new tab
+56. The page style is written into the frame again after a reload
+57. Large, compact and high contrast for this strip
+58. The strip look is applied again after changes
+59. The “Saved views” area keeps filters and looks
+60. Save the filters and look under a name
+61. Apply or delete a saved view
+62. A history line lists your last actions
+63. The “Help” area explains the page
+64. Keys: / filter, r random, [ and ] sections
+65. Open areas are remembered
+66. Buttons that need the page are disabled until it loads
+67. Filters are applied again after a reload
+68. Messages from the strip are announced
+69. Reset this strip’s own settings
+70. A line names the section of the chosen link
+71. The forced-open strip is visible when the card is open
+72. The strip hides when the card is closed
+73. The strip has comfortable spacing
+74. Areas are framed
+75. Area headings are bold and easy to tap
+76. The quick controls have their own frame
+77. Content wraps
+78. Buttons are easy to tap
+79. Chosen buttons are filled
+80. Info lines span the row
+81. Empty info lines take no space
+82. Hints are small and quiet
+83. Messages are bold and stay visible
+84. Text boxes are easy to type in
+85. Lists are easy to tap
+86. Button groups wrap
+87. Hidden parts take no room
+88. Help text keeps a readable width
+89. Keyboard focus is clear
+90. Disabled buttons look disabled
+91. The link count badge is quiet
 92. Phones let button groups share the row
 93. Large buttons for touch
 94. Compact mode tightens spacing

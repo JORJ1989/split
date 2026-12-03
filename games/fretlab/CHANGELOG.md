@@ -1,5 +1,10 @@
 # ManicRulesGuitar changelog
 
+## 2.37 – Section 34: Site Map
+
+- A quick-controls strip above the Site Map page: filter, section buttons, pick a link and open it in the app or on the web, stars, visited marks, copy and save the link list (text, CSV, Markdown), page looks, saved views, find, zoom and height. 100 improvements.
+- See SECTION-IMPROVEMENTS.md.
+
 ## 2.36 – Section 33: Neck Diagram Explorer – Export Studio
 
 - A quick-controls strip above the Export Studio page: open and close the studio, create exports, studio tabs, paper, orientation, columns, format, key choices, ZIP and Word saves, board and pattern controls, find, zoom, height, saved views, keys and look options. 100 improvements.
