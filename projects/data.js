@@ -484,7 +484,7 @@ window.TOOLS=[
 {
 "id": "pocketreference",
 "name": "Pocket Ref",
-"url": "../games/pocketreference/index.html",
+"url": "https://jorj1989.github.io/Reference/",
 "img": "img/pocketreference.webp",
 "gif": "gif/pocketreference.gif",
 "kind": "Tool",
@@ -545,7 +545,7 @@ window.TOOLS=[
 "tech": [
 [
 "Location",
-"/games/pocketreference"
+"https://github.com/JORJ1989/Reference"
 ],
 [
 "Entry file",
