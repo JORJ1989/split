@@ -1360,13 +1360,13 @@ window.TOOLS=[
 {
 "id": "lockdownii",
 "name": "LockDown II",
-"url": "../games/lockdownii/index.html",
+"url": "https://jorj1989.github.io/LockDown/",
 "img": "img/lockdownii.webp",
 "gif": "gif/lockdownii.gif",
 "kind": "Game",
 "pdf": {
 "label": "View full guide (PDF, 100 pages)",
-"url": "../games/lockdownii/LockDown-II-Complete-Players-Guide.pdf",
+"url": "https://jorj1989.github.io/LockDown/LockDown-II-Complete-Players-Guide.pdf",
 "note": "Every mode, setting, survivor, item, recipe, enemy, site, Long Walk level, Pod and Year Inside system, feat and release note in v2.3.0, with screenshots."
 },
 "tags": [
@@ -1449,7 +1449,7 @@ window.TOOLS=[
 "tech": [
 [
 "Location",
-"/games/lockdownii"
+"https://github.com/JORJ1989/LockDown"
 ],
 [
 "Entry file",
