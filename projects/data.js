@@ -814,7 +814,7 @@ window.TOOLS=[
 {
 "id": "localtube",
 "name": "LocalTube",
-"url": "../games/localtube/index.html",
+"url": "https://jorj1989.github.io/LocalTube/",
 "img": "img/localtube.webp",
 "gif": "gif/localtube.gif",
 "gif2": "gif/localtube-2.gif",
@@ -878,7 +878,7 @@ window.TOOLS=[
 "tech": [
 [
 "Location",
-"/games/localtube"
+"https://github.com/JORJ1989/LocalTube"
 ],
 [
 "Entry file",
