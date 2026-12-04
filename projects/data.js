@@ -2374,7 +2374,7 @@ window.TOOLS=[
 {
 "id": "threadbare",
 "name": "Threadbare",
-"url": "../games/threadbare/index.html",
+"url": "https://jorj1989.github.io/threadbare/",
 "img": "img/threadbare.webp",
 "gif": "gif/threadbare.gif",
 "kind": "Game",
@@ -2446,7 +2446,7 @@ window.TOOLS=[
 "tech": [
 [
 "Location",
-"/games/threadbare"
+"https://github.com/JORJ1989/ThreadBare"
 ],
 [
 "Entry file",
