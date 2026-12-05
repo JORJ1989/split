@@ -22,7 +22,6 @@
     { id: 'paint', name: 'Paint', blurb: 'Draw and paint in 2D and 3D', icon: '🎨', img: 'img/prev/paint.webp', href: 'apps/paint/index.html', direct: 1 },
     { id: 'texteditor', name: 'Text Editor', blurb: 'Hand-drawn logo text maker', icon: '✏️', img: 'img/prev/texteditor.webp', href: 'apps/texteditor/index.html', direct: 1 },
     { id: 'catarcade', name: 'Cat Arcade (old)', blurb: 'The original cat arcade', icon: '🕹️', img: 'img/prev/catarcade.webp', href: 'https://jorj2026.github.io/nobodypurrfect/', direct: 1 },
-    { id: 'oldschool', name: 'Old School', blurb: 'Play your homemade GBA & SNES games', icon: '🎮', img: 'img/prev/oldschool.webp', href: 'apps/oldschool/index.html', direct: 1 },
     { id: 'midi', name: 'MIDI', blurb: 'Piano MIDI visualizer', icon: '🎹', img: 'img/prev/midi.webp', href: 'apps/midi/index.html', direct: 1 }
   ];
   const $ = id => document.getElementById(id);
