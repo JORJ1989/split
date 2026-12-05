@@ -925,7 +925,7 @@ window.TOOLS=[
 {
 "id": "logo",
 "name": "Text Editor",
-"url": "../games/logo/index.html",
+"url": "https://jorj1989.github.io/Text/",
 "img": "img/logo.webp",
 "gif": "gif/logo.gif",
 "gif2": "gif/logo-2.gif",
@@ -988,7 +988,7 @@ window.TOOLS=[
 "tech": [
 [
 "Location",
-"/games/logo"
+"https://github.com/JORJ1989/Text"
 ],
 [
 "Entry file",
