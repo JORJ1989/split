@@ -458,4 +458,5 @@ addEventListener('keydown',e=>{const tg=e.target;if(tg.closest&&tg.closest('dial
 if(matchMedia('(max-width:860px),(max-height:520px)').matches)document.body.classList.add('lib');$('#scrim').onclick=()=>document.body.classList.remove('lib');const fixVP=()=>{setTimeout(()=>{layout();scrollTo(0,0)},120);setTimeout(layout,500)};addEventListener('orientationchange',fixVP);if(window.visualViewport)visualViewport.addEventListener('resize',()=>layout());
 initApp();const fillR=el=>el.style.setProperty('--p',((el.value-el.min)/(el.max-el.min)*100)+'%');document.querySelectorAll('input[type=range]').forEach(r=>{fillR(r);r.addEventListener('input',()=>fillR(r))});try{horiz=localStorage.getItem('mc-h')==='1'}catch(e){}setIcons();render();layout();draw();
 </script><script src="../storeback.js"></script>
+<div id="lastUpdateStamp" style="position:fixed;right:6px;bottom:4px;font-size:8pt;line-height:1.2;color:#777;background:transparent;border-radius:0;z-index:2147483647;pointer-events:none;user-select:none;margin:0;padding:0">Last updated: 2026-12-04 20:38 EST</div>
 </body></html>

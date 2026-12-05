@@ -34,4 +34,5 @@ function loop(t){t/=1000;const an=document.getElementById('an').value;
   for(const p of people){const a=an==='mixed'?p.an:an;const st=a==='walk'?{mode:'walk',speed:1.35*p.R.gait,phase:(t+p.off)*1.35*p.R.gait/(.42*p.R.height)*Math.PI}:a==='run'?{mode:'run',speed:5,phase:(t+p.off)*5/(.42*p.R.height*1.35)*Math.PI}:{mode:a,t:t+p.off,blink:((t+p.off)%3.3)<.12};p.m.apply(st);}
   cam.position.set(focus.x+Math.sin(yaw)*Math.cos(pit)*dist,focus.y+Math.sin(pit)*dist,focus.z+Math.cos(yaw)*Math.cos(pit)*dist);cam.lookAt(focus);rd.render(sc,cam);requestAnimationFrame(loop);}
 requestAnimationFrame(loop);
-</script></body></html>
+</script><div id="lastUpdateStamp" style="position:fixed;right:6px;bottom:4px;font-size:8pt;line-height:1.2;color:#777;background:transparent;border-radius:0;z-index:2147483647;pointer-events:none;user-select:none;margin:0;padding:0">Last updated: 2026-12-04 20:38 EST</div>
+</body></html>
