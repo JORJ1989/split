@@ -4240,7 +4240,7 @@ window.TOOLS=[
   {
     "id": "elkrivervalley",
     "name": "Elk River Valley Farm",
-    "url": "../games/elkrivervalley/index.html",
+    "url": "https://jorj1989.github.io/ElkRiverHarvest/",
     "img": "img/elkrivervalley.webp",
     "gif": "gif/elkrivervalley.gif",
     "kind": "Game",
@@ -4313,7 +4313,7 @@ window.TOOLS=[
     "tech": [
       [
         "Location",
-        "/games/elkrivervalley"
+        "JORJ1989/ElkRiverHarvest"
       ],
       [
         "Rendering",
