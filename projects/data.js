@@ -248,13 +248,13 @@ window.TOOLS=[
 {
 "id": "bible-verses",
 "name": "Bible Verses",
-"url": "../games/bible-verses/index.html",
+"url": "https://jorj1989.github.io/Bible/",
 "img": "img/bible-verses.webp",
 "gif": "gif/bible-verses.gif",
 "kind": "Tool",
 "pdf": {
 "label": "View full reference (PDF, 26 pages)",
-"url": "../games/bible-verses/Bible-Verses-Complete-Reference.pdf",
+"url": "https://jorj1989.github.io/Bible/Bible-Verses-Complete-Reference.pdf",
 "note": "Every control, dialog, prayer, the devotional and survey, with screenshots"
 },
 "tags": [
@@ -317,7 +317,7 @@ window.TOOLS=[
 "tech": [
 [
 "Location",
-"/games/bible-verses"
+"https://github.com/JORJ1989/Bible"
 ],
 [
 "Entry file",
