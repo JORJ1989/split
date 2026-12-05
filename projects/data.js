@@ -2617,7 +2617,7 @@ window.TOOLS=[
   {
     "id": "pew",
     "name": "Pew!-Pew!",
-    "url": "../games/arenaduel.html",
+    "url": "https://jorj1989.github.io/2DFun/games/arenaduel/",
     "img": "img/pew.webp",
     "gif": "gif/pew.gif",
     "kind": "Game",
@@ -4336,7 +4336,7 @@ window.TOOLS=[
   {
     "id": "layershift",
     "name": "Layer Shift",
-    "url": "https://jorj2026.github.io/shelf/layershift/",
+    "url": "https://jorj1989.github.io/3DPSim/layershift/",
     "img": "img/layershift.webp",
     "gif": "gif/layershift.gif",
     "kind": "Game",
@@ -4467,7 +4467,7 @@ window.TOOLS=[
   {
     "id": "printlab",
     "name": "Print Lab",
-    "url": "https://jorj2026.github.io/shelf/printlab/",
+    "url": "https://jorj1989.github.io/3DPSim/printlab/",
     "img": "img/printlab.webp",
     "gif": "gif/printlab.gif",
     "kind": "Game",
@@ -4585,7 +4585,7 @@ window.TOOLS=[
   {
     "id": "printfarm",
     "name": "Print Lab Farm + Studio",
-    "url": "https://jorj2026.github.io/shelf/printfarm/",
+    "url": "https://jorj1989.github.io/3DPSim/printfarm/",
     "img": "img/printfarm.webp",
     "gif": "gif/printfarm.gif",
     "kind": "Game",
