@@ -1141,8 +1141,8 @@ window.TOOLS=[
 },
 {
 "id": "clearmind",
-"name": "Quiet Corner",
-"url": "../tools/clearmind/index.html",
+"name": "Journal",
+"url": "https://jorj1989.github.io/Journal/",
 "img": "img/clearmind.webp",
 "gif": "gif/clearmind.gif",
 "gif2": "gif/clearmind-2.gif",
@@ -1205,7 +1205,7 @@ window.TOOLS=[
 "tech": [
 [
 "Location",
-"/tools/clearmind"
+"https://jorj1989.github.io/Journal/"
 ],
 [
 "Entry file",
