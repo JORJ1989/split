@@ -3702,7 +3702,7 @@ window.TOOLS=[
   {
     "id": "erp",
     "name": "Forge ERP",
-    "url": "../tools/erp/index.html",
+    "url": "https://jorj1989.github.io/QMS/erp/",
     "img": "img/erp.webp",
     "gif": "gif/erp.gif",
     "gif2": "gif/erp-2.gif",
@@ -3791,7 +3791,7 @@ window.TOOLS=[
     "tech": [
       [
         "Location",
-        "/tools/erp (front end) and /uploads/ERP.zip (full program)"
+        "Moved to its own repo"
       ],
       [
         "Package",
@@ -3822,7 +3822,7 @@ window.TOOLS=[
   {
     "id": "qms",
     "name": "Offline QMS",
-    "url": "../tools/qms/index.html",
+    "url": "https://jorj1989.github.io/QMS/qms/",
     "img": "img/qms.webp",
     "gif": "gif/qms.gif",
     "gif2": "gif/qms-2.gif",
@@ -3894,7 +3894,7 @@ window.TOOLS=[
     "tech": [
       [
         "Location",
-        "/tools/qms"
+        "Moved to its own repo"
       ],
       [
         "Entry file",
@@ -5238,7 +5238,7 @@ window.TOOLS=[
   {
     "id": "0h-shit",
     "name": "0h $hit",
-    "url": "../tools/0h-shit/index.html",
+    "url": "https://jorj1989.github.io/Budget/",
     "img": "img/0h-shit.webp",
     "gif": "gif/0h-shit.gif",
     "kind": "Tool",
