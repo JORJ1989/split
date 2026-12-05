@@ -702,7 +702,7 @@ window.TOOLS=[
 {
 "id": "paint3d",
 "name": "Paint 3D",
-"url": "../games/paint3d/index.html",
+"url": "https://jorj1989.github.io/Paint/",
 "img": "img/paint3d.webp",
 "gif": "gif/paint3d.gif",
 "gif2": "gif/paint3d-2.gif",
@@ -767,7 +767,7 @@ window.TOOLS=[
 "tech": [
 [
 "Location",
-"/games/paint3d"
+"https://github.com/JORJ1989/Paint"
 ],
 [
 "Entry file",
