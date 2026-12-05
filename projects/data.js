@@ -1252,7 +1252,7 @@ window.TOOLS=[
   {
     "id": "playsomething",
     "name": "Play Something!",
-    "url": "../games/playsomething/index.html",
+    "url": "https://jorj1989.github.io/Play/",
     "img": "img/playsomething.webp",
     "gif": "gif/playsomething.gif",
     "kind": "Game",
@@ -1317,7 +1317,7 @@ window.TOOLS=[
     "tech": [
       [
         "Location",
-        "/games/playsomething"
+        "Moved to its own repo"
       ],
       [
         "Entry file",
