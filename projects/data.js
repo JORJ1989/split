@@ -364,7 +364,7 @@ window.TOOLS=[
   {
     "id": "polyglot",
     "name": "Polyglot (Learn Languages)",
-    "url": "../games/polyglot/index.html",
+    "url": "https://jorj1989.github.io/Language/",
     "img": "img/polyglot.webp",
     "gif": "gif/polyglot.gif",
     "kind": "Tool",
@@ -433,7 +433,7 @@ window.TOOLS=[
     "tech": [
       [
         "Location",
-        "/games/polyglot"
+        "Moved to its own repo"
       ],
       [
         "Entry file",
@@ -592,7 +592,7 @@ window.TOOLS=[
   {
     "id": "granstudy",
     "name": "Gran’s Study Corner",
-    "url": "../games/granstudy/index.html",
+    "url": "https://jorj1989.github.io/2DFun/games/granstudy/",
     "img": "img/granstudy.webp",
     "gif": "gif/granstudy.gif",
     "kind": "Tool",
@@ -655,7 +655,7 @@ window.TOOLS=[
     "tech": [
       [
         "Location",
-        "/games/granstudy"
+        "Moved to its own repo"
       ],
       [
         "Entry file",
@@ -1492,7 +1492,7 @@ window.TOOLS=[
   {
     "id": "elkriverbandit",
     "name": "Elk River Bandit",
-    "url": "../games/elkriverbandit/index.html",
+    "url": "https://jorj1989.github.io/2DFun/games/elkriverbandit/",
     "img": "img/elkriverbandit.webp",
     "gif": "gif/elkriverbandit.gif",
     "kind": "Game",
@@ -1553,7 +1553,7 @@ window.TOOLS=[
     "tech": [
       [
         "Location",
-        "/games/elkriverbandit"
+        "Moved to its own repo"
       ],
       [
         "Entry file",
@@ -1600,7 +1600,7 @@ window.TOOLS=[
   {
     "id": "hollow-woods",
     "name": "Hollow Woods",
-    "url": "../games/hollow-woods/index.html",
+    "url": "https://jorj1989.github.io/WeirdGames/games/hollow-woods/",
     "img": "img/hollow-woods.webp",
     "gif": "gif/hollow-woods.gif",
     "kind": "Game",
@@ -1674,7 +1674,7 @@ window.TOOLS=[
     "tech": [
       [
         "Location",
-        "/games/hollow-woods"
+        "Moved to its own repo"
       ],
       [
         "Entry file",
@@ -1717,7 +1717,7 @@ window.TOOLS=[
   {
     "id": "hollow-woods-ii",
     "name": "Hollow Woods II",
-    "url": "../games/hollow-woods-ii/index.html",
+    "url": "https://jorj1989.github.io/WeirdGames/games/hollow-woods-ii/",
     "img": "img/hollow-woods-ii.webp",
     "gif": "gif/hollow-woods-ii.gif",
     "kind": "Game",
@@ -1788,7 +1788,7 @@ window.TOOLS=[
     "tech": [
       [
         "Location",
-        "/games/hollow-woods-ii"
+        "Moved to its own repo"
       ],
       [
         "Entry file",
@@ -1835,7 +1835,7 @@ window.TOOLS=[
   {
     "id": "wildroot",
     "name": "Wildroot",
-    "url": "../games/wildroot/index.html",
+    "url": "https://jorj1989.github.io/WeirdGames/games/wildroot/",
     "img": "img/wildroot.webp",
     "gif": "gif/wildroot.gif",
     "kind": "Game",
@@ -1898,7 +1898,7 @@ window.TOOLS=[
     "tech": [
       [
         "Location",
-        "/games/wildroot"
+        "Moved to its own repo"
       ],
       [
         "Entry file",
@@ -1945,7 +1945,7 @@ window.TOOLS=[
   {
     "id": "lanternwoods",
     "name": "Lantern Woods",
-    "url": "../games/lanternwoods/index.html",
+    "url": "https://jorj1989.github.io/WeirdGames/games/lanternwoods/",
     "img": "img/lanternwoods.webp",
     "gif": "gif/lanternwoods.gif",
     "kind": "Game",
@@ -2018,7 +2018,7 @@ window.TOOLS=[
     "tech": [
       [
         "Location",
-        "/games/lanternwoods"
+        "Moved to its own repo"
       ],
       [
         "Entry file",
@@ -2065,7 +2065,7 @@ window.TOOLS=[
   {
     "id": "timeserved",
     "name": "Time Served",
-    "url": "../games/timeserved/index.html",
+    "url": "https://jorj1989.github.io/WeirdGames/games/timeserved/",
     "img": "img/timeserved.webp",
     "gif": "gif/timeserved.gif",
     "kind": "Game",
@@ -2132,7 +2132,7 @@ window.TOOLS=[
     "tech": [
       [
         "Location",
-        "/games/timeserved"
+        "Moved to its own repo"
       ],
       [
         "Entry file",
@@ -2275,7 +2275,7 @@ window.TOOLS=[
   {
     "id": "neon-borough",
     "name": "Neon Borough",
-    "url": "../games/neon-borough/index.html",
+    "url": "https://jorj1989.github.io/WeirdGames/games/neon-borough/",
     "img": "img/neon-borough.webp",
     "gif": "gif/neon-borough.gif",
     "kind": "Game",
@@ -2327,7 +2327,7 @@ window.TOOLS=[
     "tech": [
       [
         "Location",
-        "/games/neon-borough"
+        "Moved to its own repo"
       ],
       [
         "Entry file",
@@ -2826,7 +2826,7 @@ window.TOOLS=[
   {
     "id": "liberty-95",
     "name": "Liberty ’95",
-    "url": "../games/gtaii/index.html",
+    "url": "https://jorj1989.github.io/WeirdGames/games/liberty-95/",
     "img": "img/liberty-95.webp",
     "gif": "gif/liberty-95.gif",
     "kind": "Game",
@@ -2875,7 +2875,7 @@ window.TOOLS=[
     "tech": [
       [
         "Location",
-        "/games/gtaii"
+        "Moved to its own repo"
       ],
       [
         "Entry file",
@@ -2922,7 +2922,7 @@ window.TOOLS=[
   {
     "id": "listening-dark",
     "name": "The Listening Dark",
-    "url": "../games/listening-dark/index.html",
+    "url": "https://jorj1989.github.io/WeirdGames/games/listening-dark/",
     "img": "img/listening-dark.webp",
     "gif": "gif/listening-dark.gif",
     "kind": "Game",
@@ -2976,7 +2976,7 @@ window.TOOLS=[
     "tech": [
       [
         "Location",
-        "/games/listening-dark"
+        "Moved to its own repo"
       ],
       [
         "Entry file",
@@ -3086,7 +3086,7 @@ window.TOOLS=[
   {
     "id": "plushvalley",
     "name": "Plush Valley",
-    "url": "../games/plush-valley/index.html",
+    "url": "https://jorj1989.github.io/2DFun/games/plush-valley/",
     "img": "img/plushvalley.webp",
     "gif": "gif/plushvalley.gif",
     "gif2": "gif/plushvalley-2.gif",
@@ -3175,7 +3175,7 @@ window.TOOLS=[
     "tech": [
       [
         "Location",
-        "/games/plush-valley"
+        "Moved to its own repo"
       ],
       [
         "Entry file",
@@ -3222,7 +3222,7 @@ window.TOOLS=[
   {
     "id": "stuffingshowdown",
     "name": "Stuffing Showdown",
-    "url": "../games/stuffing-showdown/index.html",
+    "url": "https://jorj1989.github.io/2DFun/games/stuffing-showdown/",
     "img": "img/stuffingshowdown.webp",
     "gif": "gif/stuffingshowdown.gif",
     "gif2": "gif/stuffingshowdown-2.gif",
@@ -3293,7 +3293,7 @@ window.TOOLS=[
     "tech": [
       [
         "Location",
-        "/games/stuffing-showdown"
+        "Moved to its own repo"
       ],
       [
         "Entry file",
@@ -4992,7 +4992,7 @@ window.TOOLS=[
   {
     "id": "offcut-workshop",
     "name": "Offcut Workshop",
-    "url": "../games/offcut-workshop/index.html",
+    "url": "https://jorj1989.github.io/3DPSim/offcut-workshop/",
     "img": "img/offcut-workshop.webp",
     "gif": "gif/offcut-workshop.gif",
     "kind": "Game",
@@ -5115,7 +5115,7 @@ window.TOOLS=[
   {
     "id": "woodworking-sim",
     "name": "Woodworking Sim",
-    "url": "../games/woodworking-sim/index.html",
+    "url": "https://jorj1989.github.io/3DPSim/woodworking-sim/",
     "img": "img/woodworking-sim.webp",
     "gif": "gif/woodworking-sim.gif",
     "kind": "Game",
@@ -5313,7 +5313,7 @@ window.TOOLS=[
   {
     "id": "homefix3d",
     "name": "HomeFix 3D",
-    "url": "../games/homefix3d/index.html",
+    "url": "https://jorj1989.github.io/3DPSim/homefix3d/",
     "img": "img/homefix3d.webp",
     "gif": "gif/homefix3d.gif",
     "kind": "Game",
@@ -5428,7 +5428,7 @@ window.TOOLS=[
   {
     "id": "trail",
     "name": "Trail",
-    "url": "../games/trail/index.html",
+    "url": "https://jorj1989.github.io/Trail/",
     "img": "img/trail.webp",
     "gif": "gif/trail.gif",
     "kind": "Game",
@@ -5561,7 +5561,7 @@ window.TOOLS=[
   {
     "id": "living-rough",
     "name": "Living Rough",
-    "url": "../games/living-rough/index.html",
+    "url": "https://jorj1989.github.io/WeirdGames/games/living-rough/",
     "img": "img/living-rough.webp",
     "gif": "gif/living-rough.gif",
     "kind": "Game",
